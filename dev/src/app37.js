@@ -45,7 +45,9 @@ async function mymLoad(force){
   mymApply();
 }
 const mymOn = part=>MYM[part].code===200 && !!MYM[part].data;
-function mymShown(){ return mymOn("rep") || mymOn("tri") || myaOn(); }
+function mymShown(){ return mymOn("rep") || mymOn("tri") || myaOn() || (typeof svyOn==="function" && svyOn()); }
+/* the Results card shows while MyMISMO's stats or a summit's survey results answer 200 */
+function mymResOn(){ return mymOn("stats") || (typeof svyOn==="function" && svyOn()); }
 function mymReports(){ const d=MYM.rep.data; return mymOn("rep") && Array.isArray(d.reports) ? d.reports.filter(r=>r && r.id) : []; }
 function mymOpenCount(){ return mymReports().filter(r=>r.status!=="closed").length; }
 /* show or hide the menu item, the open-reports number and the Results card, then redraw what's on screen */
@@ -53,9 +55,9 @@ function mymApply(){
   const b=document.querySelector('.hq nav button[data-hq="mymismo"]'); if(b) b.hidden=!mymShown();
   badge("mymismo", mymOpenCount(), true);
   const i=RS_ORDER.indexOf("mymismo");
-  if(mymOn("stats") && i<0) RS_ORDER.splice(RS_ORDER.indexOf("tools")<0?RS_ORDER.length:RS_ORDER.indexOf("tools"), 0, "mymismo");
-  if(!mymOn("stats") && i>=0) RS_ORDER.splice(i,1);
-  if(PANE && PANE.rsKey==="mymismo" && !mymOn("stats")) closePane(true);
+  if(mymResOn() && i<0) RS_ORDER.splice(RS_ORDER.indexOf("tools")<0?RS_ORDER.length:RS_ORDER.indexOf("tools"), 0, "mymismo");
+  if(!mymResOn() && i>=0) RS_ORDER.splice(i,1);
+  if(PANE && PANE.rsKey==="mymismo" && !mymResOn()) closePane(true);
   if(TAB==="mymismo" || TAB==="results" || TAB==="overview") renderTab(TAB);
 }
 if(!TOUR){
@@ -81,10 +83,10 @@ document.addEventListener("click", e=>{ const b=e.target && e.target.closest && 
 /* ---- the MyMISMO page ---- */
 function renderMyMISMO(){
   const el=$("#page-mymismo");
-  const head='<div class="phead"><div><div class="eyebrow">MISMO\'s App</div><h1>MyMISMO</h1><div class="sub">Summit alerts, year-round updates, presentation slides, attendee reports and MISMO Trivia for MyMISMO. MyMISMO\'s numbers are on the Results page; Summit Photos are on Summits.</div></div></div>';
+  const head='<div class="phead"><div><div class="eyebrow">MISMO\'s App</div><h1>MyMISMO</h1><div class="sub">Summit alerts, year-round updates, presentation slides, summit survey results, attendee reports and MISMO Trivia for MyMISMO. MyMISMO\'s numbers are on the Results page; Summit Photos are on Summits.</div></div></div>';
   if(!mymShown()){ el.innerHTML=head+'<div class="card"><div class="empty">'+(MYM.busy||(!MYM.at&&mymTok()&&!TOUR)?'Checking MyMISMO…':'Nothing to show here. This page is for the people MyMISMO lets in, once its team routes are live.')+'</div></div>'; return; }
   /* a part that isn't available falls back to the first one that is */
-  const avail=[mymOn("rep")&&"reports", mymOn("tri")&&"trivia", myaOn()&&"alerts", myaOn()&&"update", myaOn()&&"slides"].filter(Boolean);
+  const avail=[mymOn("rep")&&"reports", mymOn("tri")&&"trivia", myaOn()&&"alerts", myaOn()&&"update", myaOn()&&"slides", svyOn()&&"survey"].filter(Boolean);
   if(!avail.includes(MYM.sub)) MYM.sub=avail[0];
   const open=mymOpenCount();
   /* a redraw (records arriving) keeps the box being typed in, and where in it */
@@ -92,10 +94,11 @@ function renderMyMISMO(){
   const tabs='<div class="subtabs" role="group" aria-label="MyMISMO">'+
     (mymOn("rep")?'<button type="button" data-mym-sub="reports" aria-pressed="'+(MYM.sub==="reports")+'">Attendee Reports'+(open?' <span class="cnt">'+open+' open</span>':'')+'</button>':'')+
     (mymOn("tri")?'<button type="button" data-mym-sub="trivia" aria-pressed="'+(MYM.sub==="trivia")+'">MISMO Trivia</button>':'')+
-    (myaOn()?'<button type="button" data-mym-sub="alerts" aria-pressed="'+(MYM.sub==="alerts")+'">Summit Alerts</button><button type="button" data-mym-sub="update" aria-pressed="'+(MYM.sub==="update")+'">Send an Update</button><button type="button" data-mym-sub="slides" aria-pressed="'+(MYM.sub==="slides")+'">Slides</button>':'')+'</div>';
-  el.innerHTML=head+tabs+({reports:mymReportsHtml, trivia:mymTriviaHtml, alerts:myaAlertsHtml, update:myuHtml, slides:myaSlidesHtml})[MYM.sub]();
-  $$("[data-mym-sub]",el).forEach(b=>b.onclick=()=>{ MYM.sub=b.dataset.mymSub; MYM.msg=""; renderMyMISMO(); if(MYM.sub==="alerts"||MYM.sub==="update"||MYM.sub==="slides") myaLoad(false); });
-  ({reports:mymWireReports, trivia:mymWireTrivia, alerts:myaWireAlerts, update:myuWire, slides:myaWireSlides})[MYM.sub](el);
+    (myaOn()?'<button type="button" data-mym-sub="alerts" aria-pressed="'+(MYM.sub==="alerts")+'">Summit Alerts</button><button type="button" data-mym-sub="update" aria-pressed="'+(MYM.sub==="update")+'">Send an Update</button><button type="button" data-mym-sub="slides" aria-pressed="'+(MYM.sub==="slides")+'">Slides</button>':'')+
+    (svyOn()?'<button type="button" data-mym-sub="survey" aria-pressed="'+(MYM.sub==="survey")+'">Summit Survey</button>':'')+'</div>';
+  el.innerHTML=head+tabs+({reports:mymReportsHtml, trivia:mymTriviaHtml, alerts:myaAlertsHtml, update:myuHtml, slides:myaSlidesHtml, survey:svyHtml})[MYM.sub]();
+  $$("[data-mym-sub]",el).forEach(b=>b.onclick=()=>{ MYM.sub=b.dataset.mymSub; MYM.msg=""; renderMyMISMO(); if(MYM.sub==="alerts"||MYM.sub==="update"||MYM.sub==="slides") myaLoad(false); if(MYM.sub==="survey") svyLoad(false); });
+  ({reports:mymWireReports, trivia:mymWireTrivia, alerts:myaWireAlerts, update:myuWire, slides:myaWireSlides, survey:svyWire})[MYM.sub](el);
   if(keep){ const n=document.getElementById(keep.id); if(n && n!==document.activeElement){ try{ n.focus(); if(keep.s!=null && n.setSelectionRange) n.setSelectionRange(keep.s, keep.e); }catch(e){} } }
 }
 
@@ -201,22 +204,32 @@ const MYM_ROWS=[["signedIn","People signed in"],["alertsSent","Summit alerts sen
 function mymStatSummits(){ const d=MYM.stats.data; return mymOn("stats") && Array.isArray(d.summits) ? d.summits.filter(Boolean) : []; }
 const mymV=(s,k)=>k.split(".").reduce((o,p)=>o&&o[p],s);
 function mymSum(k){ return mymStatSummits().reduce((n,s)=>n+(+mymV(s,k)||0),0); }
+/* summit survey response counts (CN-092, app41.js): [{id, name, s, e, n}] for each summit whose results answer 200 */
+function mymSurveyCounts(){ return typeof svySummits==="function" ? svySummits().map(x=>{ const d=svyGot(x.id), s=svyCount(d,"sessions"), e=svyCount(d,"experience"); return {id:x.id, name:x.name, s, e, n:s+e, draw:svyDraw(d).length}; }) : []; }
 function mymCard(){
-  if(!mymOn("stats")) return "";
+  if(!mymResOn()) return "";
+  const sv=mymSurveyCounts(), svRow=sv.length?["Survey responses",rsN(sv.reduce((n,x)=>n+x.n,0))]:null;
+  if(!mymOn("stats")){ const top=sv.filter(x=>x.n);
+    return rsCard("mymismo",{eye:"MyMISMO", color:"--c5", v:rsN(sv.reduce((n,x)=>n+x.n,0)), vk:"summit survey responses",
+      viz:rsMini(top.slice(0,3).map(x=>({l:x.name, v:x.n, c:"--c5"}))), none:"No survey answers yet",
+      rows:[["General Sessions",rsN(sv.reduce((n,x)=>n+x.s,0))],["Summit Experience",rsN(sv.reduce((n,x)=>n+x.e,0))]], more:"Survey responses for each summit"}); }
   const ph=(MYM.stats.data||{}).phones||{}, ss=mymStatSummits();
   return rsCard("mymismo",{eye:"MyMISMO", color:"--c5", v:rsN(mymSum("signedIn")), vk:"people signed in, every summit",
     viz:rsMini(ss.filter(s=>+s.signedIn).slice(0,3).map(s=>({l:mymSummit(s.summit), v:+s.signedIn, c:"--c5"}))), none:"Nobody has signed in yet",
-    rows:[["Phones with summit alerts on",rsN(ph.summitAlerts)],["MISMO News and Updates on",rsN(ph.newsAlerts)],["Check-ins",rsN(mymSum("checkins"))],["Open reports",mymSum("reports.open")?'<span class="rs-due">'+rsN(mymSum("reports.open"))+'</span>':'0']],
+    rows:[["Phones with summit alerts on",rsN(ph.summitAlerts)],["MISMO News and Updates on",rsN(ph.newsAlerts)],["Check-ins",rsN(mymSum("checkins"))],["Open reports",mymSum("reports.open")?'<span class="rs-due">'+rsN(mymSum("reports.open"))+'</span>':'0'],svRow],
     more:"Each summit, and Trivia players by month"});
 }
 function mymRail(){
   const d=MYM.stats.data||{}, ph=d.phones||{}, ss=mymStatSummits();
   const boards=mymOn("tri") ? (MYM.tri.data.boards||[]).slice().sort((a,b)=>String(a.month).localeCompare(String(b.month))) : [];
+  const sv=mymSurveyCounts();
+  const svH=sv.length?'<h3>Summit Survey Responses</h3><table class="t"><thead><tr><th>Summit</th><th class="num">General Sessions</th><th class="num">Summit Experience</th><th class="num">Gift card drawing</th></tr></thead><tbody>'+sv.map(x=>'<tr><td>'+esc(x.name)+'</td><td class="num">'+rsN(x.s)+'</td><td class="num">'+rsN(x.e)+'</td><td class="num">'+rsN(x.draw)+'</td></tr>').join("")+'</tbody></table><p class="mym-foot">The charts, the CSV files and Draw a Winner are on MyMISMO › Summit Survey.</p>':'';
+  if(!mymOn("stats")) return '<div class="rs-sec"><p class="mym-foot">Counts from MyMISMO. Survey answers name no one.</p>'+svH+(mymShown()?'<p><button class="btn sm" type="button" data-go="mymismo">Open MyMISMO</button></p>':'')+'</div>';
   return '<div class="rs-sec"><p class="mym-foot">Counts from MyMISMO'+(d.at?' as of '+esc(mymWhen(d.at)):'')+'. No names, emails or messages come to MISMO Media.</p>'+
     '<table class="t"><tbody><tr><td>Phones with summit alerts on</td><td class="num">'+rsN(ph.summitAlerts)+'</td></tr><tr><td>Phones with MISMO News and Updates on</td><td class="num">'+rsN(ph.newsAlerts)+'</td></tr></tbody></table>'+
     (ss.length?'<h3>Each Summit</h3><div class="mym-scroll"><table class="t"><thead><tr><th></th>'+ss.map(s=>'<th class="num">'+esc(mymSummit(s.summit))+'</th>').join("")+'</tr></thead><tbody>'+
       MYM_ROWS.map(([k,l])=>'<tr><td>'+esc(l)+'</td>'+ss.map(s=>'<td class="num">'+rsN(mymV(s,k))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>':'<div class="empty">No summits in MyMISMO yet.</div>')+
-    '<h3>MISMO Trivia Players by Month</h3>'+(boards.length?'<table class="t"><thead><tr><th>Month</th><th class="num">Players</th><th>Winner</th></tr></thead><tbody>'+boards.map(b=>'<tr><td>'+esc(mymMonth(b.month))+'</td><td class="num">'+rsN(b.players)+'</td><td>'+(b.month===MYM.tri.data.month?'<small class="t2">still being played</small>':esc(((b.top||[])[0]||{}).name||"—"))+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">'+(mymOn("tri")?'No Trivia months yet.':'Trivia numbers show once MyMISMO\'s Trivia route is live.')+'</div>')+
+    svH+'<h3>MISMO Trivia Players by Month</h3>'+(boards.length?'<table class="t"><thead><tr><th>Month</th><th class="num">Players</th><th>Winner</th></tr></thead><tbody>'+boards.map(b=>'<tr><td>'+esc(mymMonth(b.month))+'</td><td class="num">'+rsN(b.players)+'</td><td>'+(b.month===MYM.tri.data.month?'<small class="t2">still being played</small>':esc(((b.top||[])[0]||{}).name||"—"))+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">'+(mymOn("tri")?'No Trivia months yet.':'Trivia numbers show once MyMISMO\'s Trivia route is live.')+'</div>')+
     (mymShown()?'<p><button class="btn sm" type="button" data-go="mymismo">Open MyMISMO</button></p>':'')+
     '<p class="mym-foot">Summit alerts and presentation slides are sent and added on the MyMISMO page; their counts are here.</p></div>';
 }
