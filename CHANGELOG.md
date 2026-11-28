@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-28 · Results: Show Without Bot Traffic
+
+- Jonna: "for anything that has bot traffic can i get a show without bot traffic button and it shows with and without it". When the period has bot traffic in it, **Show Without Bot Traffic** sits at the top of Results and on the Website and Mailchimp cards; one press switches them all to people only, and the button flips to **Show With Bot Traffic**. Results opens with bot traffic in and remembers the choice until the tab closes. Website without bots: Bot Traffic days come out of the totals, the chart (a small Bot mark stays), the averages and the lists. Mailchimp with bots: rates, the chart, topics and Every Send use Mailchimp's own count; without: real people only. Real People and Bots and Whole List Against Whole List always show both.
+
 ## 2026-11-28 · Episode kits saved one file per record (CN-092)
 
 - Approved by Jonna Nov 28, 2026 (the Requests for Perry clean-up). Each Mic'd Up episode kit is now saved in a file of its own in marketing-hq-data (`data/kits-<episode id>.json`, listed in `own-index.json`), the way the subscriber lists are, instead of all kits sharing `data/kits.json`. Nothing looks different; a kit with long transcripts can no longer fill the shared file, and finished episodes' kits are re-read every 30 minutes instead of every 2. The five existing kits were moved across; `kits.json` stays as it was, no longer used. No relay change was needed.
