@@ -94,7 +94,7 @@ function myaAlertsHtml(){
     '<div class="mya-row"><div class="mya-form">'+
     '<label class="flabel" for="mya-t">Title <small id="mya-tc" class="'+(tl>MYA_MAXT?'over':'')+'">'+tl+' of '+MYA_MAXT+'</small></label><input type="text" id="mya-t" maxlength="'+MYA_MAXT+'" value="'+esc(d.title)+'" placeholder="Room Change: Data Standards COP">'+
     '<label class="flabel" for="mya-b">Message <small id="mya-bc" class="'+(bl>MYA_MAXB?'over':'')+'">'+bl+' of '+MYA_MAXB+'</small></label><textarea id="mya-b" rows="4" maxlength="'+MYA_MAXB+'" placeholder="The Data Standards COP has moved to Napoleon Ballroom C.">'+esc(d.body)+'</textarea>'+
-    '<label class="flabel" for="mya-s">Session It\'s About <small>optional; tapping the alert opens it</small></label><select id="mya-s">'+opts.join("")+'</select>'+
+    '<label class="flabel" for="mya-s">Session It\'s About <small>optional · tapping the alert opens that session</small></label><select id="mya-s">'+opts.join("")+'</select>'+
     '<div class="mya-acts">'+act+'</div><div class="mya-msg'+(m&&m.bad?' bad':'')+'" id="mya-msg" role="status" aria-live="polite">'+esc(m?m.t:"")+'</div></div>'+
     '<div class="mya-phone" aria-label="How it looks on a phone"><div class="mya-clock">9:41</div><div class="mya-pn"><div class="mya-app"><span>MyMISMO</span><span>now</span></div><b id="mya-pt">'+esc(d.title||"Your title")+'</b><p id="mya-pb">'+esc(d.body||"Your message shows here.")+'</p></div>'+
     '<div class="mya-tap" id="mya-tap">'+(sTitle?'Tapping it opens '+esc(sTitle):'')+'</div></div></div></div></div>'+
@@ -262,12 +262,14 @@ function myaWireSlides(el){
 (function(){
   const st=document.createElement("style");
   st.textContent='.mya-sum{display:flex;gap:10px;align-items:center;margin:0 0 14px}.mya-sum select{min-width:260px}'+
-    '.mya-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}@media(max-width:1100px){.mya-grid{grid-template-columns:1fr}}'+
-    '.mya-lede{font-size:13px;color:var(--ink-2);margin:0 0 10px}.mya-row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.mya-form{flex:1 1 280px;min-width:0}'+
+    /* the alert card full width with the phone beside the form, and Alerts Sent under it (Jonna, Nov 28, 2026: "it feels crowded") */
+    '.mya-grid{display:flex;flex-direction:column;gap:22px}.mya-grid>.card{margin:0;width:100%;box-sizing:border-box}'+
+    '.mya-lede{font-size:13px;color:var(--ink-2);margin:0 0 16px;max-width:900px}.mya-row{display:grid;grid-template-columns:minmax(0,620px) 260px;gap:40px;align-items:start}@media(max-width:820px){.mya-row{grid-template-columns:1fr}}.mya-form{min-width:0}'+
+    '.mya-form label.flabel{display:block;margin:12px 0 5px}.mya-form label.flabel:first-child{margin-top:0}.mya-form select{max-width:100%}'+
     '.mya-form input,.mya-form textarea,.mya-form select{width:100%;box-sizing:border-box;margin-bottom:8px}.mya-form small{font-weight:500;color:var(--ink-3);margin-left:6px}.mya-form small.over{color:var(--bad)}'+
     '.mya-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.mya-note{font-size:12.5px;color:var(--ink-3)}'+
     '.mya-msg{font-size:13px;min-height:1.2em;margin:6px 0 0}.mya-msg.bad{color:var(--bad)}'+
-    '.mya-phone{flex:0 0 240px;background:#0d314c;border-radius:22px;padding:18px 12px 22px;color:#fff}.mya-clock{text-align:center;font-size:30px;font-weight:300;margin:4px 0 12px}'+
+    '.mya-phone{width:260px;max-width:100%;box-sizing:border-box;background:#0d314c;border-radius:22px;padding:18px 12px 22px;color:#fff}.mya-clock{text-align:center;font-size:30px;font-weight:300;margin:4px 0 12px}'+
     '.mya-pn{background:rgba(255,255,255,.92);color:#0d314c;border-radius:12px;padding:10px 12px}.mya-pn b{display:block;font-size:13px;margin:2px 0}.mya-pn p{margin:0;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}'+
     '.mya-app{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#4a6378}.mya-tap{font-size:11px;color:#a9cbe2;margin-top:8px;text-align:center}'+
     '.mya-day{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ink-3);margin:16px 0 6px}'+
