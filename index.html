@@ -4326,10 +4326,10 @@ function signupsCard(){
 const UNST = {pending:["Still in Higher Logic","review"], removed:["Removed in Higher Logic","ok"]};
 function unsubsCard(){
   const list=unsubsSorted(), t=T(), wk=list.filter(u=>localDay(u.at)>=add(t,-6)).length, todo=list.filter(u=>unsubHL(u)==="pending");
-  return '<div class="card" style="margin-bottom:22px"><div class="ch"><h2>Unsubscribes</h2><span class="cnt">'+list.length+'</span><span class="note">'+wk+' this week · from resources.mismo.org/forms/unsubscribe/</span><div class="r"><a class="btn sm" href="'+UNSUB_URL+'" target="_blank" rel="noopener">Open Unsubscribe Page&nbsp;↗</a><button class="btn sm" type="button" id="un-iz" title="For people who used the unsubscribe button in Gmail or Outlook">Bring In Informz Unsubscribes</button><input type="file" id="un-iz-f" accept=".csv,.xlsx,.xls" hidden>'+
+  return '<div class="card" style="margin-bottom:22px"><div class="ch"><h2>Unsubscribes</h2><span class="cnt">'+list.length+'</span><span class="note">'+wk+' this week · MISMO\'s unsubscribe page, Informz and Mailchimp</span><div class="r"><a class="btn sm" href="'+UNSUB_URL+'" target="_blank" rel="noopener">Open Unsubscribe Page&nbsp;↗</a><button class="btn sm" type="button" id="un-iz" title="For people who used the unsubscribe button in Gmail or Outlook">Bring In Informz Unsubscribes</button><input type="file" id="un-iz-f" accept=".csv,.xlsx,.xls" hidden>'+
       (todo.length?'<button class="btn sm" type="button" id="un-csv">Copy '+todo.length+' for Higher Logic</button><button class="btn sm pri" type="button" id="un-done">Mark Removed in Higher Logic</button>':'')+'</div></div>'+
     (list.length?'<div class="tw"><table class="t"><thead><tr><th>Unsubscribed</th><th>Email</th><th>Name</th><th>Why</th><th>Higher Logic</th></tr></thead><tbody>'+
-      list.slice(0,25).map(u=>{ const s=vals("signups").find(x=>(x.e||"").toLowerCase()===u.e); return '<tr class="click" data-pe="'+esc(u.e)+'"><td><b>'+esc(fS(localDay(u.at)))+'</b></td><td>'+esc(u.e)+'</td><td>'+esc(s&&s.n||"")+'</td><td class="note">'+esc((u.reasons||[]).join(", ")||(u.source==="Informz"?"Gmail or Outlook button (Informz)":"—"))+'</td><td>'+chip(UNST,unsubHL(u))+'</td></tr>'; }).join("")+'</tbody></table></div>'
+      list.slice(0,25).map(u=>{ const s=vals("signups").find(x=>(x.e||"").toLowerCase()===u.e); return '<tr class="click" data-pe="'+esc(u.e)+'"><td><b>'+esc(fS(localDay(u.at)))+'</b></td><td>'+esc(u.e)+'</td><td>'+esc(s&&s.n||"")+'</td><td class="note">'+esc((u.reasons||[]).join(", ")||(u.source==="Informz"?"Gmail or Outlook button (Informz)":u.source==="Mailchimp"?"Unsubscribed in Mailchimp":"—"))+'</td><td>'+chip(UNST,unsubHL(u))+'</td></tr>'; }).join("")+'</tbody></table></div>'
     :'<div class="empty">Anyone who uses the Unsubscribe link at the bottom of MISMO Matters lands here and comes off the subscriber list right away.</div>')+
     (todo.length?'<div class="cb"><div class="hint">Until Higher Logic\'s marketing API is connected, opt these people out in Informz before the next send: Copy for Higher Logic, import them as unsubscribes, then press Mark Removed.</div></div>':'')+'</div>';
 }
@@ -5250,7 +5250,7 @@ const HELP = [
    <li><b>Other Videos</b> logs FRAME videos, the MISMO Initiatives series, webinar recordings and special content.</li>
   </ul>`},
  {id:"mailchimp", t:"Mailchimp", g:"Channels", b:`
-  <p>Mailchimp is the stopgap while marketing email moves into Higher Logic. Log each campaign with its subject, audience (for example the compliance list or the tech list), send date and copy. Before any send, pull Mailchimp's latest unsubscribes into the one unsubscribe list. Results come from the Mailchimp export on Results, or the daily feed once it's set up.</p>`},
+  <p>Mailchimp is the stopgap while marketing email moves into Higher Logic. Log each campaign with its subject, audience (for example the compliance list or the tech list), send date and copy. Mailchimp's unsubscribes come into the one unsubscribe list by themselves (with the Mailchimp read), so they're left off MISMO Matters too. Results come from the Mailchimp export on Results, or the daily feed once it's set up.</p>`},
  {id:"summits", t:"Summits", g:"Events & Brand", b:`
   <ul>
    <li>Pick the summit at the top. The clock counts down to its first day, the ring shows how much of the marketing is done, and the timeline puts every task on one line: blue before, gold at the summit, pink after, green when done, red when past due. Click a dot to open that task.</li>
@@ -8574,7 +8574,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-11-28 12:36 ET · a715e8e";
+const BUILD = "2026-11-28 13:18 ET · 40bf1f0";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -11720,7 +11720,7 @@ function mcFindPiece(x, taken){
 function mcSoon(){ clearTimeout(MC_API.timer); MC_API.timer=setTimeout(mcApiSync, 3500); }
 async function mcApiSync(){
   const r=mcRun();
-  if(MC_API.busy || (typeof STALE!=="undefined" && STALE.on) || !CANWRITE || !r || !r.ok || !LOADED.has("mailchimp") || !LOADED.has("pieces")) return 0;
+  if(MC_API.busy || (typeof STALE!=="undefined" && STALE.on) || !CANWRITE || !r || !r.ok || !LOADED.has("mailchimp") || !LOADED.has("pieces") || !LOADED.has("unsubs") || !LOADED.has("signups")) return 0;
   if(MC_API.done===r.at) return 0;
   MC_API.busy=true; let n=0;
   try{
@@ -11733,9 +11733,32 @@ async function mcApiSync(){
       await put("pieces", nid, Object.assign({channel:"mailchimp", title:x.subject||x.name||"Mailchimp campaign", mcName:x.name||"", mcId:x.id, date:x.date, sentAt:x.date,
         status:"done", kind:"Email", owner:"", segment:"", resend:!!x.resend, mcFrom:"Mailchimp (read automatically)"}, nums)); n++;
     }
+    n+=await mcUnsubSync();
     MC_API.done=r.at; MC_API.err="";
   }catch(e){ MC_API.err=(e&&e.message)||"couldn't save"; }
   finally{ MC_API.busy=false; }
+  return n;
+}
+/* Mailchimp's unsubscribes into MISMO's one unsubscribe list (Jonna, Nov 28, 2026: "what about unsubscribes for
+   mailchimp do we not get those?" ... "yes"). Everyone Mailchimp has as unsubscribed is filed like an unsubscribe-page
+   entry (id u-<sha1 of the email>, source Mailchimp), so they come off the subscriber list here and show under Copy for
+   Higher Logic until they're opted out in Informz. Skipped: anyone already on the list, and anyone who signed up again
+   on MISMO's own form after Mailchimp's date. Nothing changes in Mailchimp or Aptify. */
+function mcApiUnsubs(){ const out=[]; Object.values(S.mailchimp||{}).filter(d=>d && Array.isArray(d.people)).forEach(d=>d.people.forEach(p=>out.push({e:String(p[0]||"").trim().toLowerCase(), at:String(p[1]||""), why:String(p[2]||""), list:d.list||""}))); return out; }
+const mcWhy=w=>(!w || /^n\/a\b/i.test(w)) ? [] : [w];
+async function mcUnsubSync(){
+  if(!LOADED.has("unsubs") || !LOADED.has("signups")) return 0;
+  const U=unsubMap(), back={}; vals("signups").forEach(x=>{ const e=(x.e||"").toLowerCase(); if(String(x.at||"")>String(back[e]||"")) back[e]=x.at; });
+  const seen=new Set(); let n=0;
+  for(const x of mcApiUnsubs()){
+    if(!/^[^\s@]{1,64}@[^\s@]+\.[a-z]{2,}$/.test(x.e) || seen.has(x.e)) continue; seen.add(x.e);
+    if(U[x.e]) continue;
+    const at=(()=>{ const d=new Date(x.at); return isNaN(d)||d>new Date() ? new Date().toISOString() : d.toISOString(); })();
+    if(back[x.e] && String(back[x.e])>at) continue;
+    const id="u-"+Array.from(new Uint8Array(await crypto.subtle.digest("SHA-1",new TextEncoder().encode(x.e)))).map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,12);
+    if(S.unsubs[id]) continue;
+    const ok=await put("unsubs",id,{e:x.e, at, firstAt:at, times:1, reasons:mcWhy(x.why), note:"", source:"Mailchimp", hl:"pending"}); if(ok===false) break; n++;
+  }
   return n;
 }
 /* System Health */
@@ -11745,7 +11768,7 @@ function hhMailchimp(){
   if(r.waiting) return hhRow("mcapi","Mailchimp Reports","off",(r.error||"Not connected yet.")+" Until then, drop the Mailchimp campaigns export on Results.");
   if(!r.ok) return hhRow("mcapi","Mailchimp Reports","bad","The read failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good read "+hhWhen(r.lastOk)+".":"No good read yet.")+" The export can still be dropped on Results.");
   if((Date.now()-Date.parse(r.at))/36e5>20) return hhRow("mcapi","Mailchimp Reports","warn","Last read "+hhWhen(r.at)+", more than 20 hours ago (it's set for every 6 hours, and GitHub often runs it less often). The \"Mailchimp reports\" workflow in marketing-hq-data may be paused.");
-  return hhRow("mcapi","Mailchimp Reports","ok","Read "+hhWhen(r.at)+": "+rsN(r.campaigns)+" campaigns from the last 120 days."+(MC_API.err?" Matching them here hit a problem: "+MC_API.err:""));
+  return hhRow("mcapi","Mailchimp Reports","ok","Read "+hhWhen(r.at)+": "+rsN(r.campaigns)+" campaigns from the last 120 days"+(r.unsubs!=null?" and "+rsN(r.unsubs)+" unsubscribes":"")+"."+(r.unsubsError?" The unsubscribes couldn't be read: "+r.unsubsError+".":"")+(MC_API.err?" Matching them here hit a problem: "+MC_API.err:""));
 }
 /* the Mailchimp sends still missing their real (bot-filtered) opens and clicks, newest first */
 function mcNeedsReal(per){ return vals("pieces").filter(p=>p.channel==="mailchimp" && !p.archived && +p.sent && p.mcId && !mcHasReal(p) && (!per || String(p.date||"").slice(0,7)===per)).sort((a,b)=>String(b.date).localeCompare(String(a.date))); }
@@ -11997,7 +12020,7 @@ function renderMailchimp(){
   const month=list.filter(p=>p.date&&p.date.slice(0,7)===t.slice(0,7)).length;
   const sent=done.filter(p=>+p.sent && p.opens!=null && p.opens!=="");   /* only sends with their real (bot-filtered) opens in */ const avgOpen = sent.length ? sent.reduce((n,p)=>n+(+p.opens||0)/(+p.sent),0)/sent.length : 0;
   el.innerHTML='<div class="phead"><div><div class="eyebrow">Marketing Email</div><h1>Mailchimp</h1><div class="sub">Campaign sends while marketing email moves into Higher Logic. Unsubscribes from here go into the one unsubscribe list.</div></div><div class="tools"><button class="btn pri" type="button" id="mc-new">+ New Campaign</button></div></div>'+
-    '<div class="band">'+mailchimpHero(list)+'<div class="say">'+(up.length?'<em>'+up.length+' campaign'+(up.length>1?"s":"")+'</em> in the works. ':'No campaigns in the works. ')+'Before any send, pull the latest unsubscribes so the unified list stays whole.</div><div class="tiles">'+
+    '<div class="band">'+mailchimpHero(list)+'<div class="say">'+(up.length?'<em>'+up.length+' campaign'+(up.length>1?"s":"")+'</em> in the works. ':'No campaigns in the works. ')+'Mailchimp\'s unsubscribes come into the one unsubscribe list by themselves.</div><div class="tiles">'+
       '<div class="tile"><div class="v sky">'+up.length+'</div><div class="k">In the Works</div><div class="s">not sent yet</div></div>'+
       '<div class="tile"><div class="v">'+month+'</div><div class="k">This Month</div><div class="s">'+esc(MONL[today().getMonth()])+'</div></div>'+
       '<div class="tile"><div class="v">'+done.length+'</div><div class="k">Sent</div><div class="s">logged here</div></div>'+
