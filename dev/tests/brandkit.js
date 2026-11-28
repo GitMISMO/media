@@ -7,6 +7,8 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.cwd()+'/live.html#images');await p.waitForTimeout(2500);
 const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
   const m=document.getElementById("mn-pop"); if(m) m.remove();
+  /* only this test's Brand Kit files: MISMO's real sample records have logos and badges of their own */
+  Object.keys(S.images).forEach(k=>{ if(S.images[k] && S.images[k].campaign==="brand") delete S.images[k]; });
   const now=new Date().toISOString(), add=(id,o)=>{ S.images[id]=Object.assign({id, at:now, archived:false, campaign:"brand"}, o); };
   [["Full Color","fc"],["Black","bk"],["White","wh"]].forEach(([c,k])=>{
     add("k-"+k+"-png",{name:"MISMO Logo, "+c+" (PNG)", file:"MISMO Logo "+c+".png", type:"image/png"});
