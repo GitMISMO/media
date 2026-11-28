@@ -203,10 +203,10 @@ function hbars(items, fmt){
 }
 const RS = {mcAll:false, ed:"", msg:""};
 /* Show Without Bot Traffic (Jonna, Nov 28, 2026): one switch for every Results card that has bot traffic in it (the
-   website's Bot Traffic days and Mailchimp's bot opens and clicks). With bots is how the cards open; without bots shows
-   people only, everywhere on the card. Remembered for the browser session. */
-const RSB = {withBots:true};
-try{ RSB.withBots=sessionStorage.getItem("mm.rs.bots")!=="without"; }catch(e){}
+   website's Bot Traffic days and Mailchimp's bot opens and clicks). The cards open without bot traffic, people only
+   (Jonna: "can it be default no bot traffic?"); Show With Bot Traffic puts it back. Remembered for the browser session. */
+const RSB = {withBots:false};
+try{ RSB.withBots=sessionStorage.getItem("mm.rs.bots")==="with"; }catch(e){}
 function rsBotBtn(){ return '<button class="btn sm rs-botbtn" type="button" data-rs-bots aria-pressed="'+(!RSB.withBots)+'">'+(RSB.withBots?'Show Without Bot Traffic':'Show With Bot Traffic')+'</button>'; }
 document.addEventListener("click", e=>{ const b=e.target && e.target.closest && e.target.closest("[data-rs-bots]"); if(!b) return; e.preventDefault();
   RSB.withBots=!RSB.withBots; try{ sessionStorage.setItem("mm.rs.bots", RSB.withBots?"with":"without"); }catch(err){}
