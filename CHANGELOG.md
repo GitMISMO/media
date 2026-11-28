@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-28 · Episode kits saved one file per record (CN-092)
+
+- Approved by Jonna Nov 28, 2026 (the Requests for Perry clean-up). Each Mic'd Up episode kit is now saved in a file of its own in marketing-hq-data (`data/kits-<episode id>.json`, listed in `own-index.json`), the way the subscriber lists are, instead of all kits sharing `data/kits.json`. Nothing looks different; a kit with long transcripts can no longer fill the shared file, and finished episodes' kits are re-read every 30 minutes instead of every 2. The five existing kits were moved across; `kits.json` stays as it was, no longer used. No relay change was needed.
+
 ## 2026-11-28 · MyMISMO messages and Send an Update (CN-086)
 
 - Approved by Jonna Nov 28, 2026 (from MyMISMO). A MyMISMO notification can now carry a **message**: a full, email-style page the app opens when the notification is tapped and keeps in its Notifications list. Build it from blocks (heading, paragraph with bold and links, picture with a description, button to a web page, button to a place in the app, bulleted list, pull quote, divider), pick a header color and an optional header picture; pictures come from MISMO's own sites, and the Image Library offers the ones already there. A live preview beside the builder shows the lock-screen notification and the message as MyMISMO shows it, in light and dark, as you type. Summit Alerts and Push to MyMISMO take an optional message; the new **MyMISMO › Send an Update** sends year-round news (kind update) to everyone who turned on **MISMO News and Updates** (MyMISMO's new name for MISMO Matters and Mic'd Up), listed under Updates Sent (new collection `mymismoupdates`). Problems show in red beside the block they name, MyMISMO's own included. Nothing is sent without Send and a yes. Until Perry puts relay request 19 live, a message or an update is refused and the page says so.

@@ -48,6 +48,7 @@ out=$(node calfil.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":tru
 out=$(node rsdl.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node rsperiod.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node ratelimit.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node kitfiles.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node spell.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node mypush.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node schedule.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1

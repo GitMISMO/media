@@ -17,6 +17,8 @@
                          one file per collection: {docs:{"<collection>/<id>": {...}}}
      audience-...        the subscriber and downloader lists, one file per part:
                          {doc:{...}}, listed in own-index so the collection can be read
+     kits-<episode id>   each episode kit, one file per record the same way (CN-092, Nov 28, 2026;
+                         the old single kits.json is kept as it was and no longer read)
 
    PREVIEW: while PREVIEW is true, the page opens for everyone with access but saves
    nothing, and says so. Switching on = set PREVIEW to false, after Claude re-copies
@@ -50,9 +52,22 @@
     rlUntil = Math.max(rlUntil, now() + RL_WAIT, reset || 0);
     return rlUntil - now();
   }
-  /* collections whose documents each get a file of their own (the big synced ones) */
-  var OWN = ['audience'];
-  function hot(name) { return !/^audience-|^own-index$/.test(name); }
+  /* collections whose documents each get a file of their own (the big synced ones; the episode kits since CN-092,
+     Nov 28, 2026, so one kit's transcripts and files can never push all of them past the relay's 1 MB limit) */
+  var OWN = ['audience', 'kits'];
+  /* which files are read every 2 minutes rather than every 30 (CN-014): the subscriber lists never; own-index always
+     (it is small, and a new kit made in another tab shows); a kit only while it was changed in the last 14 days, so
+     a growing list of finished episodes doesn't eat the shared GitHub allowance */
+  var KIT_HOT_MS = 14 * 86400000;
+  function hot(f) {
+    var name = f.name;
+    if (/^audience-/.test(name)) return false;
+    if (/^kits-/.test(name)) {
+      var d = f.own && f.server && f.server.doc, t = Date.parse((d && d.updatedAt) || '');
+      return !!t && now() - t < KIT_HOT_MS;
+    }
+    return true;
+  }
   var FLUSH_MS = 350, RETRY_MS = 8000;
   var MAX_FILE = 940000;        /* the relay takes at most 1,000,000 bytes a save */
 
@@ -696,7 +711,7 @@
     Object.keys(F).forEach(function (k) {
       var f = F[k];
       if (!f.loaded || f.flushing || f.pending.length || f.loading || !hasListener(f)) return;
-      var gap = hot(k) ? (idle ? IDLE_POLL_MS : POLL_MS) : COOL_POLL_MS;
+      var gap = hot(f) ? (idle ? IDLE_POLL_MS : POLL_MS) : COOL_POLL_MS;
       if (!force && now() - (f.polledAt || f.loadedAt) < gap) return;
       f.polledAt = now();
       load(f).catch(function () {});

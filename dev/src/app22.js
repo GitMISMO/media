@@ -57,8 +57,8 @@ function dateWarnings(){
   return out;
 }
 /* ---------- how full each data file is ----------
-   The save relay takes files up to about 940 KB. Each collection (all episode kits, all sections...) is one
-   file, so this watches them and warns at 70%, long before a save could fail. */
+   The save relay takes files up to about 940 KB. Each collection (all sections, all posts...) is one
+   file (episode kits and the subscriber lists have one file per record), so this watches them and warns at 70%, long before a save could fail. */
 const FILE_MAX = 940000;
 function fileSizes(){
   const F=(window.__hqRelay && window.__hqRelay.files) || {};

@@ -68,7 +68,12 @@ The version (build time and code fingerprint) shows on **Help > System Health**.
 
 ## How saving works (short)
 
-- Each collection is one JSON file in the data repo; every save is a commit.
+- Each collection is one JSON file in the data repo; every save is a commit. Two are stored one file per record
+  instead, listed in `data/own-index.json`: the subscriber and downloader lists (`audience-…`) and, since CN-092
+  (Nov 28, 2026), the episode kits (`data/kits-<episode id>.json`, `{doc}`), so one kit's files can never push the
+  rest past the relay's 1 MB limit. The old `data/kits.json` is kept as it was and no longer read or written. A kit
+  file is read every 2 minutes while it was changed in the last 14 days, otherwise every 30 (`hot()` in
+  `dev/shim.html`); `dev/tests/kitfiles.js` checks it.
 - Each save carries the record as it was when the change began (when its panel opened, or the newest
   copy). Only what differs from that is written onto the newest copy, again after any 409, so different
   fields never undo each other. If two people changed the same field, the person saving chooses.
