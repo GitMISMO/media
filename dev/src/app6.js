@@ -282,7 +282,7 @@ const HELP = [
    <li><b>Other Videos</b> logs FRAME videos, the MISMO Initiatives series, webinar recordings and special content.</li>
   </ul>`},
  {id:"mailchimp", t:"Mailchimp", g:"Channels", b:`
-  <p>Mailchimp is the stopgap while marketing email moves into Higher Logic. Log each campaign with its subject, audience (for example the compliance list or the tech list), send date and copy. Before any send, pull Mailchimp's latest unsubscribes into the one unsubscribe list. Results come from the Mailchimp export on Results, or the daily feed once it's set up.</p>`},
+  <p>Mailchimp is the stopgap while marketing email moves into Higher Logic. Log each campaign with its subject, audience (for example the compliance list or the tech list), send date and copy. Mailchimp's unsubscribes come into the one unsubscribe list by themselves (with the Mailchimp read), so they're left off MISMO Matters too. Results come from the Mailchimp export on Results, or the daily feed once it's set up.</p>`},
  {id:"summits", t:"Summits", g:"Events & Brand", b:`
   <ul>
    <li>Pick the summit at the top. The clock counts down to its first day, the ring shows how much of the marketing is done, and the timeline puts every task on one line: blue before, gold at the summit, pink after, green when done, red when past due. Click a dot to open that task.</li>

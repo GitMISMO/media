@@ -30,7 +30,7 @@ function mcFindPiece(x, taken){
 function mcSoon(){ clearTimeout(MC_API.timer); MC_API.timer=setTimeout(mcApiSync, 3500); }
 async function mcApiSync(){
   const r=mcRun();
-  if(MC_API.busy || (typeof STALE!=="undefined" && STALE.on) || !CANWRITE || !r || !r.ok || !LOADED.has("mailchimp") || !LOADED.has("pieces")) return 0;
+  if(MC_API.busy || (typeof STALE!=="undefined" && STALE.on) || !CANWRITE || !r || !r.ok || !LOADED.has("mailchimp") || !LOADED.has("pieces") || !LOADED.has("unsubs") || !LOADED.has("signups")) return 0;
   if(MC_API.done===r.at) return 0;
   MC_API.busy=true; let n=0;
   try{
@@ -43,9 +43,32 @@ async function mcApiSync(){
       await put("pieces", nid, Object.assign({channel:"mailchimp", title:x.subject||x.name||"Mailchimp campaign", mcName:x.name||"", mcId:x.id, date:x.date, sentAt:x.date,
         status:"done", kind:"Email", owner:"", segment:"", resend:!!x.resend, mcFrom:"Mailchimp (read automatically)"}, nums)); n++;
     }
+    n+=await mcUnsubSync();
     MC_API.done=r.at; MC_API.err="";
   }catch(e){ MC_API.err=(e&&e.message)||"couldn't save"; }
   finally{ MC_API.busy=false; }
+  return n;
+}
+/* Mailchimp's unsubscribes into MISMO's one unsubscribe list (Jonna, Nov 28, 2026: "what about unsubscribes for
+   mailchimp do we not get those?" ... "yes"). Everyone Mailchimp has as unsubscribed is filed like an unsubscribe-page
+   entry (id u-<sha1 of the email>, source Mailchimp), so they come off the subscriber list here and show under Copy for
+   Higher Logic until they're opted out in Informz. Skipped: anyone already on the list, and anyone who signed up again
+   on MISMO's own form after Mailchimp's date. Nothing changes in Mailchimp or Aptify. */
+function mcApiUnsubs(){ const out=[]; Object.values(S.mailchimp||{}).filter(d=>d && Array.isArray(d.people)).forEach(d=>d.people.forEach(p=>out.push({e:String(p[0]||"").trim().toLowerCase(), at:String(p[1]||""), why:String(p[2]||""), list:d.list||""}))); return out; }
+const mcWhy=w=>(!w || /^n\/a\b/i.test(w)) ? [] : [w];
+async function mcUnsubSync(){
+  if(!LOADED.has("unsubs") || !LOADED.has("signups")) return 0;
+  const U=unsubMap(), back={}; vals("signups").forEach(x=>{ const e=(x.e||"").toLowerCase(); if(String(x.at||"")>String(back[e]||"")) back[e]=x.at; });
+  const seen=new Set(); let n=0;
+  for(const x of mcApiUnsubs()){
+    if(!/^[^\s@]{1,64}@[^\s@]+\.[a-z]{2,}$/.test(x.e) || seen.has(x.e)) continue; seen.add(x.e);
+    if(U[x.e]) continue;
+    const at=(()=>{ const d=new Date(x.at); return isNaN(d)||d>new Date() ? new Date().toISOString() : d.toISOString(); })();
+    if(back[x.e] && String(back[x.e])>at) continue;
+    const id="u-"+Array.from(new Uint8Array(await crypto.subtle.digest("SHA-1",new TextEncoder().encode(x.e)))).map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,12);
+    if(S.unsubs[id]) continue;
+    const ok=await put("unsubs",id,{e:x.e, at, firstAt:at, times:1, reasons:mcWhy(x.why), note:"", source:"Mailchimp", hl:"pending"}); if(ok===false) break; n++;
+  }
   return n;
 }
 /* System Health */
@@ -55,7 +78,7 @@ function hhMailchimp(){
   if(r.waiting) return hhRow("mcapi","Mailchimp Reports","off",(r.error||"Not connected yet.")+" Until then, drop the Mailchimp campaigns export on Results.");
   if(!r.ok) return hhRow("mcapi","Mailchimp Reports","bad","The read failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good read "+hhWhen(r.lastOk)+".":"No good read yet.")+" The export can still be dropped on Results.");
   if((Date.now()-Date.parse(r.at))/36e5>20) return hhRow("mcapi","Mailchimp Reports","warn","Last read "+hhWhen(r.at)+", more than 20 hours ago (it's set for every 6 hours, and GitHub often runs it less often). The \"Mailchimp reports\" workflow in marketing-hq-data may be paused.");
-  return hhRow("mcapi","Mailchimp Reports","ok","Read "+hhWhen(r.at)+": "+rsN(r.campaigns)+" campaigns from the last 120 days."+(MC_API.err?" Matching them here hit a problem: "+MC_API.err:""));
+  return hhRow("mcapi","Mailchimp Reports","ok","Read "+hhWhen(r.at)+": "+rsN(r.campaigns)+" campaigns from the last 120 days"+(r.unsubs!=null?" and "+rsN(r.unsubs)+" unsubscribes":"")+"."+(r.unsubsError?" The unsubscribes couldn't be read: "+r.unsubsError+".":"")+(MC_API.err?" Matching them here hit a problem: "+MC_API.err:""));
 }
 /* the Mailchimp sends still missing their real (bot-filtered) opens and clicks, newest first */
 function mcNeedsReal(per){ return vals("pieces").filter(p=>p.channel==="mailchimp" && !p.archived && +p.sent && p.mcId && !mcHasReal(p) && (!per || String(p.date||"").slice(0,7)===per)).sort((a,b)=>String(b.date).localeCompare(String(a.date))); }
