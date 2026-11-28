@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-28 · MyMISMO Summit Alerts, rebalanced
+
+- Jonna: "what is this IT and it feels crowded ... can you balance this out". The stray "IT" was the end of the Session label's hint wrapping beside the box. Send a Summit Alert now runs the full width with the phone preview beside a wider form, each label sits on its own line above its box, and Alerts Sent is a full-width card underneath.
+
 ## 2026-11-28 · Website: Bot Traffic days marked (CN-084)
 
 - Approved by Jonna Nov 28, 2026 (from the website's Claude). On Results › Website, Nov 20, Nov 21, Nov 27 and Nov 28, 2026 are marked **Bot Traffic**: mostly an automated crawler, not people (about 98% US, 99% desktop, no referrer, 1 page per visit). Their bars are grey and labelled Bot, with a note under the chart; the raw counts stay in the bars and totals (Visits shows how many were on bot days and how many without), and they're left out of Visits a Day, Pages per Visit, Busiest Day and the top pages, sources, devices and countries. The Results card shows a Bot traffic line. Any later day with the same signature (US and desktop 95%+, no referrer 95%+, 1.1 pages per visit or less, at least twice a normal day and over 1,650 visits) is marked the same way by itself. Nothing stored changes.
