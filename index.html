@@ -3133,7 +3133,7 @@ function toast(msg, ms){ const t=$("#toast"); t.textContent=msg; t.hidden=false;
 const words = s=>mdPlain(s).replace(/^• /gm,"").trim().split(/\s+/).filter(Boolean).length;
 
 /* ================= the shared records ================= */
-const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, mailchimp:{}};
+const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, nextsummit:{}, mailchimp:{}};
 /* Tour mode (CN-059): the MMS's Work Request Journey runs MISMO Media on practice records; see app36.js and dev/shim.html */
 const TOUR=!!window.__mmTourOn;
 let DB=null, ASSETS=null, SAMPLE=null, LIVE=false, LOADED=new Set(), CONNECTED=false, FIRST_LOAD=0; const HOST_AT_BOOT=!!(window.claude && window.claude.use);
@@ -5305,9 +5305,9 @@ const HELP = [
    <li><b>Summit Photos</b> (from MyMISMO): attendees take selfies and photos with friends in the summit frame and send them to MISMO, ticking the box that says MISMO may use them and everyone in them is OK with it. Amy picks the ones she wants in MyMISMO and presses <b>Send to MISMO Media</b>. Each send shows here as a batch, newest first, with each photo's caption, who took it, the Photo Challenge, who's in it and Amy's note. MISMO Media keeps a copy of each photo in SharePoint (Image Library, Summits) and drafts one summit post per batch, set to Ready for Review for Amy, with the captions in the copy and the people to tag in the notes. <b>Nothing posts on its own</b>: Amy reads it, picks the photos and decides whether to post it. Photos without the consent box ticked never come over.</li>
    <li>Summit planning (the agenda, Run of Show, hotel) stays in Summit HQ. This page is only the marketing.</li>
   </ul>`},
- {id:"mymismo-team", t:"MyMISMO: Summit Alerts, Updates, Slides, Survey, Reports and Trivia", g:"Channels", b:`
-  <p>Everything the MISMO team does with MyMISMO, MISMO's app, is in MISMO Media (since Nov 27, 2026; it used to be on Team HQ). <b>MyMISMO</b> in the left menu, under Channels just below Mailchimp, has <b>Summit Alerts</b>, <b>Send an Update</b> (since Nov 28, 2026), <b>Slides</b> (Summit Alerts and Slides moved here from Summit HQ on Nov 27, 2026), <b>Summit Survey</b> (since Nov 28, 2026), <b>Attendee Reports</b> and <b>MISMO Trivia</b>. MyMISMO's numbers are on <b>Results</b>, Summit Photos are on <b>Summits</b>, and <b>Push to MyMISMO</b> is on each MISMO Matters edition and Mic'd Up episode. The agenda, the attendee list and the check-in sessions still come from Summit HQ.</p>
-  <p><b>Who sees it:</b> Summit Alerts, Send an Update and Slides show for everyone who can save in MISMO Media; only the people Jonna named in MyMISMO (the same people who can push notifications) get <b>Send to Phones</b> and <b>Send to MyMISMO</b>. Attendee Reports, MISMO Trivia and the Results card show only for those people, and only once MyMISMO's team routes are live. MISMO Media reads MyMISMO with your own sign-in when it opens and every 5 minutes while it's open, and keeps no copy.</p>
+ {id:"mymismo-team", t:"MyMISMO: Summit Alerts, Next Summit, Updates, Slides, Survey, Reports and Trivia", g:"Channels", b:`
+  <p>Everything the MISMO team does with MyMISMO, MISMO's app, is in MISMO Media (since Nov 27, 2026; it used to be on Team HQ). <b>MyMISMO</b> in the left menu, under Channels just below Mailchimp, has <b>Summit Alerts</b>, <b>Next Summit</b> (the next summit's announcement, since Nov 28, 2026; it moved here from Summit HQ), <b>Send an Update</b> (since Nov 28, 2026), <b>Slides</b> (Summit Alerts and Slides moved here from Summit HQ on Nov 27, 2026), <b>Summit Survey</b> (since Nov 28, 2026), <b>Attendee Reports</b> and <b>MISMO Trivia</b>. MyMISMO's numbers are on <b>Results</b>, Summit Photos are on <b>Summits</b>, and <b>Push to MyMISMO</b> is on each MISMO Matters edition and Mic'd Up episode. The agenda, the attendee list and the check-in sessions still come from Summit HQ.</p>
+  <p><b>Who sees it:</b> Summit Alerts, Next Summit, Send an Update and Slides show for everyone who can save in MISMO Media; only the people Jonna named in MyMISMO (the same people who can push notifications) get <b>Send to Phones</b> and <b>Send to MyMISMO</b>. Attendee Reports, MISMO Trivia and the Results card show only for those people, and only once MyMISMO's team routes are live. MISMO Media reads MyMISMO with your own sign-in when it opens and every 5 minutes while it's open, and keeps no copy.</p>
   <h3>Summit Alerts</h3>
   <p>For room changes and summit news, sent to every phone that turned on MyMISMO alerts for that summit. It also shows in the app's inbox.</p>
   <ol>
@@ -5318,6 +5318,17 @@ const HELP = [
    <li>It says how many phones it reached, and <b>Alerts Sent</b> keeps the list: when, by whom, the words, the session and the phones.</li>
   </ol>
   <p>Send to Phones shows only once MyMISMO's alerts are switched on (the save relay answers that it's ready). Until then you can write an alert, but not send it.</p>
+  <h3>Next Summit</h3>
+  <p>MISMO announces the next summit during the current summit's Tuesday General Sessions. The moment it's announced, MyMISMO shows a Next Summit card (city, summit name, dates, venue, days to go and Register Now). The announcement is made here; Summit HQ keeps the summit's details.</p>
+  <ol>
+   <li>Open <b>MyMISMO › Next Summit</b>. It shows the next summit as MyMISMO will show it: name, dates, venue and Registration Link. These come from the website agenda, where Summit HQ publishes the next summit once its dates and Registration Link are filled in; change them in Summit HQ, not here. If the agenda has no next summit yet, the card says so.</li>
+   <li><b>Announce Now</b> (and say yes) announces it straight away. Jonna presses it during the General Sessions.</li>
+   <li><b>Announce At</b> is the backup: pick a date and time and press <b>Set the Time</b>. MyMISMO shows the summit at exactly that time even if nobody presses Announce Now. <b>Clear the Time</b> removes it. The time must be in the future; times are your own time zone.</li>
+   <li><b>Take Back</b> (and say yes) undoes the announcement and clears the set time. MyMISMO stops showing the card.</li>
+   <li><b>History</b> lists each change, when and by whom. Nothing is ever deleted.</li>
+   <li><b>Write the MISMO News and Updates Notification…</b> fills in <b>Send an Update</b> with a ready-made notification about the new summit (with a Register Now button). Check it, then press <b>Send to MyMISMO</b>; nothing is sent until you do, and announcing never sends anything by itself.</li>
+  </ol>
+  <p>MISMO Media publishes the announcement for MyMISMO within about 5 minutes of a change (the public file next-summit.json: which summit, when it was announced and the set time), and open MyMISMO apps check every 2 minutes. A set time is exact, because MyMISMO reads the time itself. Anything set in Summit HQ before the move shows here (marked as from Summit HQ) until it's changed here.</p>
   <h3>Send an Update</h3>
   <p>Year-round news from the MISMO team (webinars, new standards, membership and other news), not just at summits. It goes to everyone who turned on <b>MISMO News and Updates</b> in MyMISMO, the same people who get MISMO Matters and Mic'd Up.</p>
   <ol>
@@ -5378,6 +5389,8 @@ const HELP = [
    <li><b>isn't a PDF or PowerPoint file</b> or <b>slides can be up to 25 MB:</b> save a PDF, or a smaller copy (File › Compress Pictures).</li>
    <li><b>MyMISMO's slides list didn't update:</b> the file is saved here; the list updates with the next change, or try again.</li>
    <li><b>Only the people Jonna named can…:</b> your sign-in isn't on MyMISMO's list.</li>
+   <li><b>The website agenda has no next summit yet</b> (Next Summit): Summit HQ hasn't filled in the next summit's dates and Registration Link. Nothing can be announced until it shows.</li>
+   <li><b>That time has already passed</b> (Announce At): pick a later time, or press Announce Now.</li>
    <li><b>Couldn't reach MyMISMO. Nothing changed:</b> check your connection and try again.</li>
   </ul>`},
  {id:"news", t:"In the News", g:"Library", b:`
@@ -8657,7 +8670,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-11-28 16:43 ET · 459bdb8";
+const BUILD = "2026-11-28 17:11 ET · 54142ca";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -11316,7 +11329,7 @@ if(TOUR) (function(){
    Everything the MISMO team does with MyMISMO lives here (it was on Team HQ, CN-041 and CN-043; Team HQ removes its copy
    in CN-062). Summit Photos (app35.js) and Push to MyMISMO (app34.js) were already here; Summit Alerts and Slides
    moved here from Summit HQ in CN-063 (app38.js).
-   - MyMISMO page (left menu, under Channels below Mailchimp since Nov 28, 2026; it was under Events & Brand): Attendee Reports, MISMO Trivia, Summit Alerts and Slides.
+   - MyMISMO page (left menu, under Channels below Mailchimp since Nov 28, 2026; it was under Events & Brand): Attendee Reports, MISMO Trivia, Summit Alerts, Next Summit (app42.js, CN-098) and Slides.
        GET  /mymismo/staff/reports  -> { reports: [{ summit, id, about, aboutName, byName, reason, note, at, status, action }], open }
        POST /mymismo/staff/reports  { summit, id, status: 'closed' | 'open', action }   (relay request 15)
        GET  /mymismo/staff/trivia   -> { month, quarter, boards: [{ month, players, top: [{ rank, name, score, right }] }],
@@ -11396,10 +11409,10 @@ document.addEventListener("click", e=>{ const b=e.target && e.target.closest && 
 /* ---- the MyMISMO page ---- */
 function renderMyMISMO(){
   const el=$("#page-mymismo");
-  const head='<div class="phead"><div><div class="eyebrow">MISMO\'s App</div><h1>MyMISMO</h1><div class="sub">Summit alerts, year-round updates, presentation slides, summit survey results, attendee reports and MISMO Trivia for MyMISMO. MyMISMO\'s numbers are on the Results page; Summit Photos are on Summits.</div></div></div>';
+  const head='<div class="phead"><div><div class="eyebrow">MISMO\'s App</div><h1>MyMISMO</h1><div class="sub">Summit alerts, the next summit\'s announcement, year-round updates, presentation slides, summit survey results, attendee reports and MISMO Trivia for MyMISMO. MyMISMO\'s numbers are on the Results page; Summit Photos are on Summits.</div></div></div>';
   if(!mymShown()){ el.innerHTML=head+'<div class="card"><div class="empty">'+(MYM.busy||(!MYM.at&&mymTok()&&!TOUR)?'Checking MyMISMO…':'Nothing to show here. This page is for the people MyMISMO lets in, once its team routes are live.')+'</div></div>'; return; }
   /* a part that isn't available falls back to the first one that is */
-  const avail=[mymOn("rep")&&"reports", mymOn("tri")&&"trivia", myaOn()&&"alerts", myaOn()&&"update", myaOn()&&"slides", svyOn()&&"survey"].filter(Boolean);
+  const avail=[mymOn("rep")&&"reports", mymOn("tri")&&"trivia", myaOn()&&"alerts", myaOn()&&"next", myaOn()&&"update", myaOn()&&"slides", svyOn()&&"survey"].filter(Boolean);
   if(!avail.includes(MYM.sub)) MYM.sub=avail[0];
   const open=mymOpenCount();
   /* a redraw (records arriving) keeps the box being typed in, and where in it */
@@ -11407,11 +11420,11 @@ function renderMyMISMO(){
   const tabs='<div class="subtabs" role="group" aria-label="MyMISMO">'+
     (mymOn("rep")?'<button type="button" data-mym-sub="reports" aria-pressed="'+(MYM.sub==="reports")+'">Attendee Reports'+(open?' <span class="cnt">'+open+' open</span>':'')+'</button>':'')+
     (mymOn("tri")?'<button type="button" data-mym-sub="trivia" aria-pressed="'+(MYM.sub==="trivia")+'">MISMO Trivia</button>':'')+
-    (myaOn()?'<button type="button" data-mym-sub="alerts" aria-pressed="'+(MYM.sub==="alerts")+'">Summit Alerts</button><button type="button" data-mym-sub="update" aria-pressed="'+(MYM.sub==="update")+'">Send an Update</button><button type="button" data-mym-sub="slides" aria-pressed="'+(MYM.sub==="slides")+'">Slides</button>':'')+
+    (myaOn()?'<button type="button" data-mym-sub="alerts" aria-pressed="'+(MYM.sub==="alerts")+'">Summit Alerts</button><button type="button" data-mym-sub="next" aria-pressed="'+(MYM.sub==="next")+'">Next Summit</button><button type="button" data-mym-sub="update" aria-pressed="'+(MYM.sub==="update")+'">Send an Update</button><button type="button" data-mym-sub="slides" aria-pressed="'+(MYM.sub==="slides")+'">Slides</button>':'')+
     (svyOn()?'<button type="button" data-mym-sub="survey" aria-pressed="'+(MYM.sub==="survey")+'">Summit Survey</button>':'')+'</div>';
-  el.innerHTML=head+tabs+({reports:mymReportsHtml, trivia:mymTriviaHtml, alerts:myaAlertsHtml, update:myuHtml, slides:myaSlidesHtml, survey:svyHtml})[MYM.sub]();
-  $$("[data-mym-sub]",el).forEach(b=>b.onclick=()=>{ MYM.sub=b.dataset.mymSub; MYM.msg=""; renderMyMISMO(); if(MYM.sub==="alerts"||MYM.sub==="update"||MYM.sub==="slides") myaLoad(false); if(MYM.sub==="survey") svyLoad(false); });
-  ({reports:mymWireReports, trivia:mymWireTrivia, alerts:myaWireAlerts, update:myuWire, slides:myaWireSlides, survey:svyWire})[MYM.sub](el);
+  el.innerHTML=head+tabs+({reports:mymReportsHtml, trivia:mymTriviaHtml, alerts:myaAlertsHtml, next:nxsHtml, update:myuHtml, slides:myaSlidesHtml, survey:svyHtml})[MYM.sub]();
+  $$("[data-mym-sub]",el).forEach(b=>b.onclick=()=>{ MYM.sub=b.dataset.mymSub; MYM.msg=""; renderMyMISMO(); if(MYM.sub==="alerts"||MYM.sub==="next"||MYM.sub==="update"||MYM.sub==="slides") myaLoad(false); if(MYM.sub==="survey") svyLoad(false); });
+  ({reports:mymWireReports, trivia:mymWireTrivia, alerts:myaWireAlerts, next:nxsWire, update:myuWire, slides:myaWireSlides, survey:svyWire})[MYM.sub](el);
   if(keep){ const n=document.getElementById(keep.id); if(n && n!==document.activeElement){ try{ n.focus(); if(keep.s!=null && n.setSelectionRange) n.setSelectionRange(keep.s, keep.e); }catch(e){} } }
 }
 
@@ -11612,7 +11625,7 @@ async function myaLoad(force){
   await Promise.all(jobs);
   const changed=force || was!==JSON.stringify([MYA.ready, MYA.agenda&&MYA.agenda.updated, MYA.agenda&&Object.keys(MYA.agenda.summits||{}).length]);
   if(!MYA.synced && CANWRITE && LIVE && LOADED.has("mymismoslides") && window.__hqFile){ MYA.synced=true; myaPublish(); }
-  if(changed && TAB==="mymismo" && (MYM.sub==="alerts" || MYM.sub==="update" || MYM.sub==="slides")) renderTab(TAB);
+  if(changed && TAB==="mymismo" && (MYM.sub==="alerts" || MYM.sub==="next" || MYM.sub==="update" || MYM.sub==="slides")) renderTab(TAB);
 }
 if(!TOUR){
   setTimeout(()=>myaLoad(true), 1600);
@@ -12465,6 +12478,138 @@ function svyRemind(sid){
     '.svy-q .funnel{padding:6px 0}.svy-rate .fr{grid-template-columns:minmax(0,2.2fr) minmax(0,3fr) 80px}.svy-rate .fr>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.svy-dist{grid-column:1/-1;color:var(--ink-3);font-size:11.5px;margin-top:-4px}'+
     '.svy-txt{margin:0;padding:0 0 0 18px;max-height:320px;overflow:auto;display:grid;gap:6px;font-size:13.5px}.svy-txt small{color:var(--ink-3);font-size:11.5px;white-space:nowrap}'+
     '.svy-win{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border:2px solid var(--c3);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--surface)}.svy-win span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ink-3)}.svy-win b{font-size:17px}.svy-win small{color:var(--ink-3);font-size:12px}';
+  document.head.appendChild(st);
+})();
+
+/* ================= MyMISMO: Next Summit Announcement (CN-098, approved by Jonna Nov 28, 2026) =================
+   Announcing the next summit moved here from Summit HQ (CN-097), beside Summit Alerts. Jonna announces it during the
+   current summit's Tuesday General Sessions.
+   - The next summit, read only: upcoming {id, name, city, venue, dates, first, last, register} in the public website
+     agenda /summit-agenda/agenda.json (Summit HQ publishes it; read with Summit Alerts' agenda, MYA.agenda in app38.js).
+   - Announce Now, Announce At (the backup: a set time, so it happens exactly then even if nobody presses the button)
+     and Take Back. Saved in the collection nextsummit (marketing-hq-data data/nextsummit.json), one record per summit
+     id: {summit, name, announced (ISO|null), announcedBy, announceAt (ISO|null), announceAtBy, log:[{what, at, by,
+     announceAt?}]}. Take Back sets both to null and keeps the record and its log (archive, never delete).
+   - Until a record exists for that summit, the card shows what the agenda still carries from Summit HQ
+     (upcoming.announced/announceAt), and the Next summit workflow copies that too, so nothing flips at the hand-over.
+   - The Next summit workflow (.github/workflows/next-summit.yml, every 5 minutes, .github/next-summit.mjs) publishes
+     resources.mismo.org/media/next-summit.json {source:"MISMO Media", updated, summit:<upcoming.id>, announced,
+     announceAt}, changed only when the announcement does. MyMISMO reads it (CN-099).
+   - Write the MISMO News and Updates notification: fills Send an Update (app40.js) with a ready-made update about the
+     new summit; sending is still Send to MyMISMO and a yes. Never sent on its own.
+   Shown to whoever sees Summit Alerts (myaOn). Never in tour mode. Contract: Connections Map row "MISMO Media (Next
+   Summit announcement) → MyMISMO". dev/tests/nextsummit.js checks it. */
+const NXS={msg:null, busy:false};
+function nxsUp(){ const u=MYA.agenda && MYA.agenda.upcoming; return u && typeof u==="object" && typeof u.id==="string" && u.id.trim() ? u : null; }
+function nxsIso(v){ if(v==null || v==="") return null; const d=new Date(v); return isNaN(d) ? null : d.toISOString(); }
+/* where the announcement stands: MISMO Media's record, or (until there is one) what the agenda carries from Summit HQ */
+function nxsNow(up){
+  const r=(S.nextsummit||{})[up.id], src=r||up;
+  const announced=nxsIso(src.announced), announceAt=nxsIso(src.announceAt);
+  const live=!!announced || (!!announceAt && new Date(announceAt)<=new Date());
+  return {r, announced, announceAt, live, fromShq:!r && !!(announced||announceAt)};
+}
+const nxsLocal=v=>{ const t=new Date(v); if(isNaN(t)) return ""; const p=n=>String(n).padStart(2,"0"); return t.getFullYear()+"-"+p(t.getMonth()+1)+"-"+p(t.getDate())+"T"+p(t.getHours())+":"+p(t.getMinutes()); };
+function nxsHtml(){
+  const up=nxsUp();
+  if(!up) return '<div class="card"><div class="ch"><h2>Next Summit Announcement</h2></div><div class="cb"><div class="empty">'+
+    (!MYA.agendaAt?'Loading the next summit from the website agenda…'
+      :!MYA.agenda?'The website agenda didn\'t load, so the next summit can\'t be shown. Try again in a minute.'
+      :'The website agenda has no next summit yet. It shows here once Summit HQ has the next summit\'s dates and Registration Link filled in.')+'</div></div></div>';
+  const st=nxsNow(up), m=NXS.msg, b=NXS.busy, can=myaOn();
+  const reg=String(up.register||""), regOk=/^https:\/\//i.test(reg);
+  let status;
+  if(st.announced) status='<span class="nxs-st on">Announced</span> '+esc(mymWhen(st.announced))+(st.r&&st.r.announcedBy?' by '+esc(st.r.announcedBy):'');
+  else if(st.live) status='<span class="nxs-st on">Announced</span> at the set time, '+esc(mymWhen(st.announceAt));
+  else if(st.announceAt) status='<span class="nxs-st due">Set</span> to announce '+esc(mymWhen(st.announceAt))+(st.r&&st.r.announceAtBy?' (set by '+esc(st.r.announceAtBy)+')':'');
+  else status='<span class="nxs-st off">Not Announced</span> MyMISMO doesn\'t show it yet.';
+  const log=((st.r&&st.r.log)||[]).slice().sort((x,y)=>String(y.at).localeCompare(String(x.at))).slice(0,8);
+  return '<div class="card"><div class="ch"><h2>Next Summit Announcement</h2></div><div class="cb">'+
+    '<p class="mya-lede">The next summit as MyMISMO will show it, from the website agenda (Summit HQ keeps these details). The moment it\'s announced, MyMISMO shows a Next Summit card with Register Now; Jonna announces it during the current summit\'s Tuesday General Sessions.</p>'+
+    '<div class="nxs-grid"><div class="nxs-facts">'+
+      '<div><span>Summit</span><b>'+esc(up.name||up.id)+'</b></div>'+
+      '<div><span>Dates</span><b>'+esc(up.dates||[up.first,up.last].filter(Boolean).join(" to ")||"—")+'</b></div>'+
+      '<div><span>Venue</span><b>'+esc([up.venue, up.city].filter(Boolean).join(", ")||"—")+'</b></div>'+
+      '<div><span>Registration Link</span><b>'+(regOk?'<a href="'+esc(reg)+'" target="_blank" rel="noopener">'+esc(reg)+'</a>':esc(reg||"—"))+'</b></div>'+
+    '</div><div class="nxs-ctl">'+
+      '<p class="nxs-status" id="nxs-status">'+status+'</p>'+
+      (st.fromShq?'<p class="mya-note">This was set in Summit HQ before the announcement moved here. Anything you change here takes over.</p>':'')+
+      (can?
+        '<div class="mya-acts">'+(st.announced?'':'<button class="btn pri" type="button" id="nxs-now"'+(b?' disabled':'')+'>Announce Now</button>')+
+          ((st.announced||st.announceAt)?'<button class="btn" type="button" id="nxs-back"'+(b?' disabled':'')+'>Take Back</button>':'')+'</div>'+
+        '<label class="flabel" for="nxs-at">Announce At</label><p class="mya-note nxs-hint">The backup: MyMISMO shows it at exactly this time even if nobody presses Announce Now.</p>'+
+        '<div class="mya-acts"><input type="datetime-local" id="nxs-at" value="'+esc(st.announceAt?nxsLocal(st.announceAt):"")+'"><button class="btn" type="button" id="nxs-set"'+(b?' disabled':'')+'>Set the Time</button>'+
+          (st.announceAt&&!st.announced?'<button class="btn" type="button" id="nxs-clear"'+(b?' disabled':'')+'>Clear the Time</button>':'')+'</div>'
+        :'<p class="mya-note">Only people who can save in MISMO Media can announce it.</p>')+
+      '<div class="mya-msg'+(m&&m.bad?' bad':'')+'" id="nxs-msg" role="status" aria-live="polite">'+esc(m?m.t:"")+'</div>'+
+      (can?'<div class="nxs-upd"><button class="btn sm" type="button" id="nxs-news">Write the MISMO News and Updates Notification…</button><small>Fills in Send an Update about '+esc(up.name||"the new summit")+'. Nothing is sent until you press Send to MyMISMO.</small></div>':'')+
+    '</div></div>'+
+    '<p class="mym-foot">Times are your own time zone. MISMO Media publishes the announcement for MyMISMO within about 5 minutes of a change (next-summit.json), and open MyMISMO apps check every 2 minutes; a set time is exact because MyMISMO reads it itself.</p>'+
+    (log.length?'<h3 class="myu-h">History</h3><table class="t"><tbody>'+log.map(x=>'<tr><td>'+esc(mymWhen(x.at))+'</td><td>'+esc(x.what)+(x.announceAt?' · '+esc(mymWhen(x.announceAt)):'')+'</td><td><small class="t2">'+esc(x.by||"")+'</small></td></tr>').join("")+'</tbody></table>':'')+
+    '</div></div>';
+}
+function nxsWire(el){
+  const on=(id,f)=>{ const n=$("#"+id,el); if(n) n.onclick=f; };
+  on("nxs-now", ()=>nxsAct("now"));
+  on("nxs-back", ()=>nxsAct("back"));
+  on("nxs-clear", ()=>nxsAct("clear"));
+  on("nxs-set", ()=>nxsAct("at"));
+  on("nxs-news", ()=>nxsNews());
+}
+async function nxsAct(what){
+  const up=nxsUp(); if(!up || NXS.busy || !myaOn()) return;
+  const say=(t,bad)=>{ NXS.msg={t, bad:!!bad}; renderMyMISMO(); };
+  if(!LOADED.has("nextsummit")) return say("Saving isn't ready yet. Try again in a moment.", true);
+  const st=nxsNow(up), name=up.name||up.id, now=new Date().toISOString(), by=myaEmail()||WHO();
+  const cur=st.r||{}, next={summit:up.id, name, announced:st.announced, announcedBy:cur.announcedBy||"", announceAt:st.announceAt, announceAtBy:cur.announceAtBy||""};
+  let entry, done;
+  if(what==="now"){
+    if(!window.confirm("Announce "+name+" now?\n\nMyMISMO shows its Next Summit card with Register Now within a few minutes.")) return;
+    Object.assign(next, {announced:now, announcedBy:by}); entry={what:"Announced", at:now, by}; done=name+" is announced. MyMISMO shows it within a few minutes.";
+  } else if(what==="back"){
+    if(!window.confirm("Take back the announcement of "+name+"?\n\nMyMISMO stops showing the Next Summit card"+(st.announceAt?" and the set time is cleared":"")+".")) return;
+    Object.assign(next, {announced:null, announceAt:null}); entry={what:"Taken back", at:now, by}; done="Taken back. MyMISMO stops showing "+name+" within a few minutes.";
+  } else if(what==="clear"){
+    Object.assign(next, {announceAt:null}); entry={what:"Set time cleared", at:now, by}; done="The set time is cleared.";
+  } else {
+    const v=($("#nxs-at")||{}).value||"", t=new Date(v);
+    if(!v || isNaN(t)) return say("Pick the date and time to announce it.", true);
+    if(t<=new Date()) return say("That time has already passed. To announce it now, press Announce Now.", true);
+    Object.assign(next, {announceAt:t.toISOString(), announceAtBy:by}); entry={what:"Set to announce", at:now, by, announceAt:t.toISOString()};
+    done="Set. MyMISMO shows "+name+" at "+mymWhen(t.toISOString())+", even if nobody presses Announce Now.";
+  }
+  next.log=((cur.log)||[]).concat([entry]).slice(-100);
+  NXS.busy=true; say("Saving…");
+  try{
+    const ok=await put("nextsummit", up.id, Object.assign({}, cur, next));
+    NXS.busy=false;
+    if(ok===false) return say("That didn't save. Nothing changed; try again.", true);
+    say(done);
+  }catch(e){ NXS.busy=false; say("That didn't save ("+((e&&e.message)||"try again")+"). Nothing changed.", true); }
+}
+/* the ready-made MISMO News and Updates notification: only fills Send an Update's draft */
+function nxsNews(){
+  const up=nxsUp(); if(!up) return;
+  const d=myuDraft();
+  if((d.title.trim() || d.body.trim() || msgHas(d.msg)) && !window.confirm("Send an Update already has an update being written. Replace it with the next summit notification?")) return;
+  const name=String(up.name||"The Next MISMO Summit"), where=[up.venue, up.city].filter(Boolean).join(", "), reg=String(up.register||"");
+  const blocks=[{t:"h", text:name.slice(0,120)},
+    {t:"p", text:("Save the date: the "+name+(up.dates?" is "+up.dates:"")+(where?" at "+where:"")+". Registration is open now.").slice(0,2000)}];
+  if(/^https:\/\//i.test(reg)) blocks.push({t:"btn", label:"Register Now", url:reg});
+  MYU.draft={title:("Announcing the "+name).slice(0,MYA_MAXT), body:([up.dates, where].filter(Boolean).join(" · ")+(up.dates||where?". ":"")+"Registration is open.").slice(0,MYA_MAXB),
+    ref:("next-summit-"+up.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,80), refTyped:true, msg:{color:"navy", image:"", blocks}};
+  MYU.again=false; MYU.msg=null; delete MSGB.myu;
+  MYM.sub="update"; renderMyMISMO(); myaLoad(false);
+  toast("The next summit notification is filled in on Send an Update. Check it, then press Send to MyMISMO. Nothing has been sent.", 6000);
+}
+(function(){
+  const st=document.createElement("style");
+  st.textContent='.nxs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}@media(max-width:900px){.nxs-grid{grid-template-columns:1fr}}'+
+    '.nxs-facts{display:grid;gap:10px}.nxs-facts>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;font-size:13.5px}.nxs-facts span{color:var(--ink-3)}.nxs-facts b{font-weight:600;overflow-wrap:anywhere}'+
+    '.nxs-status{font-size:14px;margin:0 0 10px}.nxs-st{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;border-radius:4px;padding:2px 6px;margin-right:6px}'+
+    '.nxs-st.on{background:var(--good,#2e7d32);color:#fff}.nxs-st.due{background:var(--warn,#b26a00);color:#fff}.nxs-st.off{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--border)}'+
+    '.nxs-ctl label.flabel{display:block;margin:14px 0 5px}.nxs-hint{margin:0 0 8px}.nxs-ctl .btn{white-space:nowrap}'+
+    '.nxs-upd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}.nxs-upd small{font-size:12px;color:var(--ink-3)}';
   document.head.appendChild(st);
 })();
 
