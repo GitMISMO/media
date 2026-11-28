@@ -60,22 +60,24 @@ function wtChart(days, o){
   o=o||{}; const U=o.unit||"visits", Uc=U.charAt(0).toUpperCase()+U.slice(1);
   if(!days.length) return '';
   const W=760, H=210, L=48, R=12, Tp=14, B=28, n=days.length;
-  const top=Math.max(10, ...days.map(d=>Math.max(+d.views||0,+d.visits||0)));
+  const isBot=o.bot||(()=>""), out=d=>!!o.hideBot && !!isBot(d);
+  const top=Math.max(10, ...days.filter(d=>!out(d)).map(d=>Math.max(+d.views||0,+d.visits||0)));
   const step=Math.pow(10, Math.floor(Math.log10(top))), nice=Math.ceil(top/step)*step;
   const bw=(W-L-R)/n, X=i=>L+i*bw+bw/2, Y=v=>Tp+(1-v/nice)*(H-Tp-B);
   let g=''; for(let k=0;k<=4;k++){ const v=nice*k/4; g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="rs-grid"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" class="rs-ax" text-anchor="end">'+rsN(Math.round(v))+'</text>'; }
   const every=Math.max(1, Math.ceil(n/8));
   days.forEach((d,i)=>{ if(i%every===0 || i===n-1){ const dt=P(d.date); g+='<text x="'+X(i)+'" y="'+(H-8)+'" class="rs-ax" text-anchor="middle">'+MON[dt.getMonth()]+' '+dt.getDate()+'</text>'; } });
-  const isBot=o.bot||(()=>"");
-  const bars=days.map((d,i)=>{ const v=+d.visits||0, w=Math.max(2,Math.min(26,bw*0.62)), b=isBot(d); return '<rect class="wt-bar'+(d.partial?' wt-part':'')+(b?' wt-bot':'')+'" x="'+(X(i)-w/2)+'" y="'+Y(v)+'" width="'+w+'" height="'+Math.max(0,Y(0)-Y(v))+'" rx="2" data-tip="'+esc(fS(d.date)+(d.partial?" so far (as of "+wtTime(d.pulledAt)+")":"")+"\n"+rsN(v)+" "+U+" · "+rsN(d.views)+" page views"+(b?"\n"+wtBotTip(d,b):""))+'"/>'+
+  const bars=days.map((d,i)=>{ const v=+d.visits||0, w=Math.max(2,Math.min(26,bw*0.62)), b=isBot(d);
+    if(out(d)) return '<rect class="wt-out" x="'+(X(i)-w/2)+'" y="'+(Y(0)-3)+'" width="'+w+'" height="3" data-tip="'+esc(fS(d.date)+"\nBot Traffic day, left out ("+rsN(v)+" "+U+" counted)")+'"/><text class="rs-ax wt-botlbl" x="'+X(i)+'" y="'+(Y(0)-7)+'" text-anchor="middle">Bot</text>';
+    return '<rect class="wt-bar'+(d.partial?' wt-part':'')+(b?' wt-bot':'')+'" x="'+(X(i)-w/2)+'" y="'+Y(v)+'" width="'+w+'" height="'+Math.max(0,Y(0)-Y(v))+'" rx="2" data-tip="'+esc(fS(d.date)+(d.partial?" so far (as of "+wtTime(d.pulledAt)+")":"")+"\n"+rsN(v)+" "+U+" · "+rsN(d.views)+" page views"+(b?"\n"+wtBotTip(d,b):""))+'"/>'+
     (b?'<text class="rs-ax wt-botlbl" x="'+X(i)+'" y="'+Math.max(Tp+9,Y(v)-4)+'" text-anchor="middle">Bot</text>':''); }).join("");
   const anyBot=days.some(d=>isBot(d));
-  const line=n>1?'<polyline class="wt-line" points="'+days.map((d,i)=>X(i)+","+Y(+d.views||0)).join(" ")+'"/>':'';
-  const dots=days.map((d,i)=>'<circle class="wt-dot" cx="'+X(i)+'" cy="'+Y(+d.views||0)+'" r="'+(n>60?2:3.5)+'" data-tip="'+esc(fS(d.date)+"\n"+rsN(d.views)+" page views · "+rsN(d.visits)+" "+U)+'"/>').join("");
+  const line=n>1?'<polyline class="wt-line" points="'+days.map((d,i)=>out(d)?null:X(i)+","+Y(+d.views||0)).filter(Boolean).join(" ")+'"/>':'';
+  const dots=days.map((d,i)=>out(d)?'':'<circle class="wt-dot" cx="'+X(i)+'" cy="'+Y(+d.views||0)+'" r="'+(n>60?2:3.5)+'" data-tip="'+esc(fS(d.date)+"\n"+rsN(d.views)+" page views · "+rsN(d.visits)+" "+U)+'"/>').join("");
   /* a dashed line where something changed (the new site going live) */
   const mi=o.mark?days.findIndex(d=>d.date===o.mark.date):-1;
   const mark=mi>=0?'<line class="wt-mark" x1="'+(X(mi)-bw/2)+'" x2="'+(X(mi)-bw/2)+'" y1="'+Tp+'" y2="'+(H-B)+'" stroke="currentColor" stroke-dasharray="4 4" opacity=".55"/><text x="'+(X(mi)-bw/2+6)+'" y="'+(Tp+12)+'" class="rs-ax">'+esc(o.mark.label)+'</text>':'';
-  return '<div class="rs-chart"><div class="rs-legend"><span><i class="rs-k wt-kb"></i>'+Uc+'</span><span><i class="rs-k wt-kl"></i>Page views</span>'+(anyBot?'<span><i class="rs-k wt-kbot"></i>Bot Traffic</span>':'')+'</div>'+
+  return '<div class="rs-chart"><div class="rs-legend"><span><i class="rs-k wt-kb"></i>'+Uc+'</span><span><i class="rs-k wt-kl"></i>Page views</span>'+(anyBot?'<span><i class="rs-k wt-kbot"></i>'+(o.hideBot?'Bot Traffic, left out':'Bot Traffic')+'</span>':'')+'</div>'+
     '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.aria||"Visits and page views on www.mismo.org each day")+'">'+g+mark+bars+line+dots+'</svg></div>';
 }
 /* Before Cloudflare: Higher Logic's own count (Jonna, Nov 23, 2026: "why are the website stats from the 20th?").
@@ -108,16 +110,21 @@ function rsWebsiteHL(){
 }
 function rsWebsite(){
   const all=wtDays(), run=wtRun();
-  const head='<div class="ch"><h2>Website · www.mismo.org</h2><span class="note">'+(wtUpdated()?'<b>Updated '+esc(wtUpdated())+'</b> · ':'')+'counted by Cloudflare Web Analytics since Nov 20, 2026 · no cookies · site admins not counted · refreshed a few times a day</span></div>';
-  if(!all.length) return '<div class="card rs-sec" id="rs-web">'+head+'<div class="empty">'+(run&&!run.ok?'The pull from Cloudflare didn\'t work: '+esc(run.error||"no reason given")+'. System Health shows it too.':'The first pull from Cloudflare hasn\'t run yet. It runs every 3 hours and brings today so far; numbers start with Nov 20, 2026.')+
+  let btn='';
+  const head=()=>'<div class="ch"><h2>Website · www.mismo.org</h2>'+btn+'<span class="note">'+(wtUpdated()?'<b>Updated '+esc(wtUpdated())+'</b> · ':'')+'counted by Cloudflare Web Analytics since Nov 20, 2026 · no cookies · site admins not counted · refreshed a few times a day</span></div>';
+  if(!all.length) return '<div class="card rs-sec" id="rs-web">'+head()+'<div class="empty">'+(run&&!run.ok?'The pull from Cloudflare didn\'t work: '+esc(run.error||"no reason given")+'. System Health shows it too.':'The first pull from Cloudflare hasn\'t run yet. It runs every 3 hours and brings today so far; numbers start with Nov 20, 2026.')+
     (wtHL()?'':' For traffic before Nov 20, use Higher Logic\'s Site Traffic report.')+'</div>'+rsWebsiteHL()+'</div>';
   /* the days in the Results period */
   const days=all.filter(d=>typeof rsIn!=="function" || rsIn(d.date));
-  if(!days.length) return '<div class="card rs-sec" id="rs-web">'+head+'<div class="empty">No website counts '+esc(rsPerIn())+'. Cloudflare\'s count starts Nov 20, 2026.</div>'+rsWebsiteHL()+'</div>';
+  if(!days.length) return '<div class="card rs-sec" id="rs-web">'+head()+'<div class="empty">No website counts '+esc(rsPerIn())+'. Cloudflare\'s count starts Nov 20, 2026.</div>'+rsWebsiteHL()+'</div>';
   /* Bot Traffic (CN-084): raw counts stay in the totals; averages, the busiest day and the lists use people's days only */
   const sp=wtSplit(days), people=sp.real.length?sp.real:days, withLists=people.filter(d=>d.pages);
   const sumV=(L,k)=>L.reduce((n,d)=>n+(+d[k]||0),0);
-  const visits=sumV(days,"visits"), views=sumV(days,"views"), last=days[days.length-1], botV=sumV(sp.bot,"visits"), botPV=sumV(sp.bot,"views");
+  /* Show Without Bot Traffic (Jonna, Nov 28, 2026): bot days come out of everything on the card, totals and chart too */
+  if(sp.bot.length) btn=rsBotBtn();
+  const hide=!RSB.withBots && sp.bot.length>0, base=hide?sp.real:days;
+  if(hide && !sp.real.length) return '<div class="card rs-sec" id="rs-web">'+head()+'<div class="empty">Every day '+esc(rsPerIn())+' is a Bot Traffic day, so there\'s nothing to show without it. Show With Bot Traffic puts the raw counts back.</div>'+rsWebsiteHL()+'</div>';
+  const visits=sumV(base,"visits"), views=sumV(base,"views"), last=base[base.length-1], botV=sumV(sp.bot,"visits"), botPV=sumV(sp.bot,"views");
   const pv=sumV(people,"visits"), pp=sumV(people,"views");
   const full=sp.real.filter(d=>!d.partial), bestOf=full.length?full:people, best=bestOf.reduce((b,d)=>(+d.visits||0)>(+b.visits||0)?d:b, bestOf[0]);
   const lastBot=sp.isBot(last);
@@ -125,19 +132,20 @@ function rsWebsite(){
   const refsM={}; wtSum(withLists,"refs").forEach(x=>{ const k=wtRefName(x.k); const r=refsM[k]||(refsM[k]={l:k,v:0}); r.v+=x.visits||x.views; });
   const refs=Object.values(refsM).sort((a,b)=>b.v-a.v).slice(0,9).map(r=>Object.assign(r,{c:"--c4",tip:r.l+" · "+rsN(r.v)+" visits"}));
   const countries=wtSum(withLists,"countries").slice(0,8).map(x=>({l:x.k||"Not known",v:x.visits||x.views,c:"--c3",tip:(x.k||"Not known")+" · "+rsN(x.visits||x.views)+" visits"}));
-  const dev=wtSum(days,"devices"), devT=dev.reduce((n,x)=>n+(x.visits||x.views),0)||1, devC=["--c1","--c2","--c3","--c4","--c5"];
+  const dev=wtSum(base,"devices"), devT=dev.reduce((n,x)=>n+(x.visits||x.views),0)||1, devC=["--c1","--c2","--c3","--c4","--c5"];
   const devices=dev.length?'<div class="rs-stack">'+dev.map((x,i)=>'<i style="flex:'+(x.visits||x.views)+' 1 0;background:var('+devC[i%5]+')" data-tip="'+esc(wtDevice(x.k)+": "+rsN(x.visits||x.views)+" visits ("+pct((x.visits||x.views)/devT)+")")+'"></i>').join("")+'</div>'+
     '<div class="rs-legend col">'+dev.map((x,i)=>'<span><i class="rs-k" style="background:var('+devC[i%5]+')"></i>'+esc(wtDevice(x.k))+'<b>'+pct((x.visits||x.views)/devT)+'</b></span>').join("")+'</div>':'<div class="empty sm">No device counts yet.</div>';
   const span=typeof rsPerText==="function"?rsPerText():'since Nov 20';
-  return '<div class="card rs-sec" id="rs-web">'+head+
-    rsKpis([{v:rsN(visits),k:"Visits",s:botV?rsN(visits-botV)+" without bot days · "+rsN(botV)+" on bot days":span,tip:botV?"Includes "+rsN(botV)+" visits on Bot Traffic days ("+wtList(sp.bot.map(d=>d.date))+"), mostly an automated crawler. Without them: "+rsN(visits-botV)+".":""},
-      {v:rsN(views),k:"Page Views",s:span+(botPV?" · "+rsN(botPV)+" on bot days":"")},
+  return '<div class="card rs-sec" id="rs-web">'+head()+
+    rsKpis([hide?{v:rsN(visits),k:"Visits",s:"people only · "+rsN(botV)+" on bot days left out",tip:"Without the "+rsN(botV)+" visits on Bot Traffic days ("+wtList(sp.bot.map(d=>d.date))+"). With them: "+rsN(visits+botV)+"."}:{v:rsN(visits),k:"Visits",s:botV?rsN(visits-botV)+" without bot days · "+rsN(botV)+" on bot days":span,tip:botV?"Includes "+rsN(botV)+" visits on Bot Traffic days ("+wtList(sp.bot.map(d=>d.date))+"), mostly an automated crawler. Without them: "+rsN(visits-botV)+".":""},
+      {v:rsN(views),k:"Page Views",s:span+(botPV?" · "+rsN(botPV)+" on bot days"+(hide?" left out":""):"")},
       {v:pv?(pp/pv).toFixed(1):"—",k:"Pages per Visit",s:"page views ÷ visits"+(sp.bot.length&&sp.real.length?", bot days left out":"")},
       {v:full.length?rsN(Math.round(sumV(full,"visits")/full.length)):"—",k:"Visits a Day",s:full.length?"on average, whole days"+(sp.bot.length?", bot days left out":""):"after the first whole day"},
       last.partial?{v:rsN(last.visits),k:"Today So Far",s:"as of "+wtTime(last.pulledAt)+" · "+rsN(last.views)+" views"+(lastBot?" · Bot Traffic":"")}:{v:rsN(last.visits),k:"Latest Day",s:fS(last.date)+" · "+rsN(last.views)+" views"+(lastBot?" · Bot Traffic":"")},
       {v:rsN(best.visits),k:"Busiest Day",s:fS(best.date)+(sp.bot.length&&sp.real.length?", bot days left out":"")}])+
-    '<div class="rs-box"><h3>Visits and Page Views Each Day</h3>'+wtChart(days,{bot:sp.isBot})+
-    (sp.bot.length?'<p class="rs-note wt-botnote"><b>Bot Traffic:</b> '+esc(wtList(sp.bot.map(d=>d.date)))+(sp.bot.length===1?' is':' are')+' mostly an automated crawler, not people (about 98% US, 99% desktop, no referrer, 1 page per visit). The bars and totals keep the raw counts; the averages, busiest day, pages per visit and the lists below leave '+(sp.bot.length===1?'it':'them')+' out'+(sp.real.length?'':' (every day picked is a bot day, so the lists show them)')+'. It isn\'t a MISMO system, and since Nov 28, 2026 the website no longer counts browsers that say they are automated.</p>':'')+
+    '<div class="rs-box"><h3>Visits and Page Views Each Day</h3>'+wtChart(days,{bot:sp.isBot, hideBot:hide})+
+    (hide?'<p class="rs-note wt-botnote"><b>Without bot traffic:</b> '+esc(wtList(sp.bot.map(d=>d.date)))+(sp.bot.length===1?' is':' are')+' left out of everything on this card: the totals, the chart, the averages and the lists. <b>Show With Bot Traffic</b> puts the raw counts back.</p>':'')+
+    (sp.bot.length&&!hide?'<p class="rs-note wt-botnote"><b>Bot Traffic:</b> '+esc(wtList(sp.bot.map(d=>d.date)))+(sp.bot.length===1?' is':' are')+' mostly an automated crawler, not people (about 98% US, 99% desktop, no referrer, 1 page per visit). The bars and totals keep the raw counts; the averages, busiest day, pages per visit and the lists below leave '+(sp.bot.length===1?'it':'them')+' out'+(sp.real.length?'':' (every day picked is a bot day, so the lists show them)')+'. It isn\'t a MISMO system, and since Nov 28, 2026 the website no longer counts browsers that say they are automated.</p>':'')+
     '<p class="rs-note">Days run midnight to midnight Eastern time.'+(last.partial?' The lighter bar is today so far: Cloudflare\'s count as of '+esc(wtTime(last.pulledAt))+', refreshed every 3 hours.':'')+(wtHL()?' Days before Nov 20 are further down, from Higher Logic.':' For anything before Nov 20, 2026, use Higher Logic\'s Site Traffic report.')+'</p></div>'+
     '<div class="rs-g2"><div class="rs-box"><h3>Top Pages</h3>'+(pages.length?hbars(pages,v=>rsN(v)+" views"):'<div class="empty sm">No pages counted for these days.</div>')+'</div>'+
       '<div class="rs-box"><h3>Where Visitors Come From</h3>'+(refs.length?hbars(refs,v=>rsN(v)+" visits"):'<div class="empty sm">No referrers counted for these days.</div>')+'<p class="rs-note">"Direct or not shared" is people who typed the address, used a bookmark, or came from an app or email that doesn\'t say where they came from.</p></div></div>'+

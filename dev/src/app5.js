@@ -202,6 +202,17 @@ function hbars(items, fmt){
   return '<div class="funnel">'+items.map(i=>'<div class="fr" style="grid-template-columns:minmax(0,2.2fr) minmax(0,3fr) 80px"'+(i.tip?' data-tip="'+esc(i.tip)+'"':'')+'><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(i.l)+'">'+esc(i.l)+'</span><span class="bar"><i style="width:'+Math.max(1,i.v/max*100)+'%;background:var('+(i.c||"--c1")+')"></i></span><span class="fv">'+(fmt?fmt(i.v):i.v.toLocaleString())+'</span></div>').join("")+'</div>';
 }
 const RS = {mcAll:false, ed:"", msg:""};
+/* Show Without Bot Traffic (Jonna, Nov 28, 2026): one switch for every Results card that has bot traffic in it (the
+   website's Bot Traffic days and Mailchimp's bot opens and clicks). With bots is how the cards open; without bots shows
+   people only, everywhere on the card. Remembered for the browser session. */
+const RSB = {withBots:true};
+try{ RSB.withBots=sessionStorage.getItem("mm.rs.bots")!=="without"; }catch(e){}
+function rsBotBtn(){ return '<button class="btn sm rs-botbtn" type="button" data-rs-bots aria-pressed="'+(!RSB.withBots)+'">'+(RSB.withBots?'Show Without Bot Traffic':'Show With Bot Traffic')+'</button>'; }
+document.addEventListener("click", e=>{ const b=e.target && e.target.closest && e.target.closest("[data-rs-bots]"); if(!b) return; e.preventDefault();
+  RSB.withBots=!RSB.withBots; try{ sessionStorage.setItem("mm.rs.bots", RSB.withBots?"with":"without"); }catch(err){}
+  if(typeof renderResults==="function") renderResults(); });
+/* Mailchimp as the switch shows it: with bots, a send uses Mailchimp's own count (bots included) where it's in */
+function mcView(list){ return RSB.withBots ? list.map(m=>m.hasAll ? Object.assign({}, m, {o:m.oAll, c:m.cAll, or:m.dl?m.oAll/m.dl:0, cr:m.dl?m.cAll/m.dl:0, real:true, due:!m.real}) : Object.assign({}, m, {due:!m.real})) : list.map(m=>Object.assign({}, m, {due:!m.real})); }
 const rsN = v=>(+v||0).toLocaleString();
 /* "Label (address) — 35 people" or "Label — 35" → {l, v} */
 function rsLinkLines(text){
@@ -354,6 +365,10 @@ function rsCtx(){
   x.mcOpenAll=sum(x.mcB,"dl")?sum(x.mcB,"oAll")/sum(x.mcB,"dl"):0; x.mcClickAll=sum(x.mcB,"dl")?sum(x.mcB,"cAll")/sum(x.mcB,"dl"):0;
   x.mcOpenRealB=sum(x.mcB,"dl")?sum(x.mcB,"o")/sum(x.mcB,"dl"):0; x.mcClickRealB=sum(x.mcB,"dl")?sum(x.mcB,"c")/sum(x.mcB,"dl"):0;
   x.mcWait=x.mcY.filter(m=>!m.real);
+  /* what the cards show, by the With or Without Bot Traffic switch */
+  x.mcV=mcView(x.mcY); x.mcVO=x.mcV.filter(m=>!m.resend); x.mcVR=x.mcVO.filter(m=>m.real);
+  x.mcOpenV=sum(x.mcVR,"dl")?sum(x.mcVR,"o")/sum(x.mcVR,"dl"):0; x.mcClickV=sum(x.mcVR,"dl")?sum(x.mcVR,"c")/sum(x.mcVR,"dl"):0;
+  x.anyBots=x.mcY.some(m=>m.hasAll);
   x.li=vals("pieces").filter(p=>p.channel==="linkedin" && +p.impressions && !liIsDay(p) && rsIn(p.date));
   /* the page's daily totals from the export's daily sheet (every post together, one row a day) */
   x.liDays=vals("pieces").filter(p=>p.channel==="linkedin" && liIsDay(p) && p.date).sort((a,b)=>a.date.localeCompare(b.date));
@@ -382,6 +397,8 @@ function rsCtx(){
   /* website sign-ups: the old site's list (May 1 to Sept 8, 2026) plus everyone on the new form since Nov 19, 2026 */
   const sgE=new Set(vals("signups").map(g=>String(g.e||"").toLowerCase())); x.webNew=x.web.filter(p=>sgE.has(String(p.e).toLowerCase())).length; x.webOld=x.web.length-x.webNew; x.mcBig=Math.max(0,...x.mcY.map(m=>m.dl));
   x.wt=wtDays().filter(d=>rsIn(d.date)); x.wtVisits=x.wt.reduce((n,d)=>n+(+d.visits||0),0); x.wtViews=x.wt.reduce((n,d)=>n+(+d.views||0),0); x.wtSp=wtSplit(x.wt); x.wtBotV=x.wtSp.bot.reduce((n,d)=>n+(+d.visits||0),0); x.wtPeople=x.wtSp.real.length?x.wtSp.real:x.wt;
+  x.wtHide=!RSB.withBots && x.wtSp.bot.length>0; x.wtShown=x.wtHide?x.wtSp.real:x.wt; if(x.wtHide){ x.wtVisits-=x.wtBotV; x.wtViews-=x.wtSp.bot.reduce((n,d)=>n+(+d.views||0),0); }
+  x.anyBots=x.anyBots || x.wtSp.bot.length>0;
   x.fb=vals("aifeedback").filter(f=>f.at && f.comment && rsIn(f.at)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   x.pr=vals("websiteproblems").filter(f=>f.at && f.message && rsIn(f.at)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   return x;
@@ -453,7 +470,7 @@ function rsMcWhole(x){
     rows.map(r=>'<tr><td class="nw">'+esc(fS(r.d))+'</td><td>'+(r.k==="mm"?'<b>'+esc(r.l)+'</b> <span class="rs-tag">Higher Logic</span>':esc(r.l))+'</td><td class="n">'+rsN(r.r)+'</td><td class="n">'+pct(r.or)+'</td><td class="n">'+(r.all==null?'<span class="t2">—</span>':pct(r.all))+'</td><td class="n">'+pct(r.cr)+'</td></tr>').join("")+'</tbody></table></div></div>';
 }
 function rsDMC(x){
-  const {mc,mcY,mcO,yr,sum,mcOpen,mcClick}=x;
+  const {mc,mcO,yr,sum}=x, mcY=x.mcV, mcOpen=x.mcOpenV, mcClick=x.mcClickV, wb=RSB.withBots, bw=wb?"with bots":"real people";
   if(!mc.length) return '<div class="card rs-sec" id="rs-mc"><div class="ch"><h2>Mailchimp</h2></div><div class="empty">No Mailchimp sends logged yet. Drop the Mailchimp campaigns export in Bring In the Numbers.</div></div>';
   const topics={}; mcY.forEach(m=>{ const t=topics[m.topic]||(topics[m.topic]={n:0,re:0,dl:0,o:0,c:0,u:0}); if(m.resend) t.re++; else { t.n++; t.o+=m.o; t.c+=m.c; t.dlO=(t.dlO||0)+m.dl; } t.dl+=m.dl; t.u+=m.u; });
   const tRows=Object.entries(topics).sort((a,b)=>b[1].dl-a[1].dl).map(([k,t])=>'<tr><td>'+esc(k)+'</td><td class="n nw">'+t.n+(t.re?' <small class="t2">+'+t.re+'</small>':'')+'</td><td class="n">'+rsN(t.dl)+'</td><td class="n">'+(t.dlO?pct(t.o/t.dlO):"—")+'</td><td class="n">'+(t.dlO?pct(t.c/t.dlO):"—")+'</td></tr>').join("");
@@ -462,16 +479,18 @@ function rsDMC(x){
   if(!mcY.length) return '<div class="card rs-sec" id="rs-mc"><div class="ch"><h2>Mailchimp · '+esc(yr)+'</h2></div><div class="empty">No Mailchimp sends '+esc(rsPerIn())+'. The latest went out '+esc(rsDY(mc[0].date||T()))+'.</div></div>';
   const shown=RS.mcAll?mcY:mcY.slice(0,12);
   const bot=v=>v==null?'<span class="t2">—</span>':rsN(v);
-  const rows=shown.map(m=>'<tr><td class="nw">'+esc(fS(m.date))+'</td><td><b>'+esc(m.name.replace(/^Resend:\s*/i,""))+'</b>'+(m.resend?' <span class="rs-tag">Resend</span>':'')+(m.real?'':' <span class="rs-tag rs-wait" title="Bring in the bot-filtered opens and clicks from Mailchimp\'s report screen">Real Numbers Due</span>')+'<small class="t2 rs-subj">'+esc(m.subject)+'</small></td><td class="n">'+rsN(m.dl)+'</td><td class="n">'+(m.real?pct(m.or):'—')+'</td><td class="n">'+(m.real?pct(m.cr):'—')+'</td><td class="n">'+bot(m.oBot)+'</td><td class="n">'+bot(m.cBot)+'</td><td class="n">'+rsN(m.u)+'</td></tr>').join("");
-  return '<div class="card rs-sec" id="rs-mc"><div class="ch"><h2>Mailchimp · '+esc(yr)+'</h2><span class="note">'+mcO.length+' sends and '+(mcY.length-mcO.length)+' resends to people who didn\'t open the first time</span></div>'+
+  const rows=shown.map(m=>'<tr><td class="nw">'+esc(fS(m.date))+'</td><td><b>'+esc(m.name.replace(/^Resend:\s*/i,""))+'</b>'+(m.resend?' <span class="rs-tag">Resend</span>':'')+(m.due?' <span class="rs-tag rs-wait" title="Bring in the bot-filtered opens and clicks from Mailchimp\'s report screen">Real Numbers Due</span>':'')+'<small class="t2 rs-subj">'+esc(m.subject)+'</small></td><td class="n">'+rsN(m.dl)+'</td><td class="n">'+(m.real?pct(m.or):'—')+'</td><td class="n">'+(m.real?pct(m.cr):'—')+'</td><td class="n">'+bot(m.oBot)+'</td><td class="n">'+bot(m.cBot)+'</td><td class="n">'+rsN(m.u)+'</td></tr>').join("");
+  return '<div class="card rs-sec" id="rs-mc"><div class="ch"><h2>Mailchimp · '+esc(yr)+'</h2>'+(x.mcY.some(m=>m.hasAll)?rsBotBtn():'')+'<span class="note">'+mcO.length+' sends and '+(mcY.length-mcO.length)+' resends to people who didn\'t open the first time</span></div>'+
     rsKpis([{v:rsN(mcY.length),k:"Sends",s:mcO.length+" originals · "+(mcY.length-mcO.length)+" resends"},{v:rsN(sum(mcY,"dl")),k:"Delivered",s:pct(sum(mcY,"sent")?sum(mcY,"dl")/sum(mcY,"sent"):0)+" of sent"},
-      {v:pct(mcOpen),k:"Open Rate",s:"real people, first sends",tip:"Bot-filtered opens (Mailchimp's report screen) divided by deliveries across every original send "+rsPerIn()},{v:pct(mcClick),k:"Click Rate",s:"real people, first sends"},
+      {v:pct(mcOpen),k:"Open Rate",s:bw+", first sends",tip:wb?"Mailchimp's own count, bots and email scanners included, divided by deliveries across every original send "+rsPerIn()+". Real people: "+pct(x.mcOpen)+".":"Bot-filtered opens (Mailchimp's report screen) divided by deliveries across every original send "+rsPerIn()},{v:pct(mcClick),k:"Click Rate",s:bw+", first sends",tip:wb?"Real people: "+pct(x.mcClick)+".":""},
       {v:rsN(sum(mcY,"u")),k:"Unsubscribes",s:pct(sum(mcY,"dl")?sum(mcY,"u")/sum(mcY,"dl"):0)+" of delivered"},{v:pct(sum(mcY,"sent")?sum(mcY,"b")/sum(mcY,"sent"):0),k:"Bounce Rate",s:rsN(sum(mcY,"b"))+" bounced"}])+
+    (wb?'<p class="rs-note rs-botmode"><b>With bot traffic:</b> the open and click rates, the chart, the topics and Every Send use Mailchimp\'s own count, bots and email scanners included. <b>Show Without Bot Traffic</b> switches them to real people only.</p>'
+      :'<p class="rs-note rs-botmode"><b>Without bot traffic:</b> real people only (bot-filtered, as on Mailchimp\'s report screen). <b>Show With Bot Traffic</b> puts Mailchimp\'s own count back.</p>')+
     rsMcBots(x)+rsMcWhole(x)+
     '<div class="rs-box"><h3>Open Rate for Every Send</h3>'+mcChart(mcY.filter(m=>m.real))+'</div>'+
     '<div class="rs-g2"><div class="rs-box"><h3>By Topic</h3><div class="tw"><table class="t"><thead><tr><th>Topic</th><th class="n" title="original sends, plus resends to people who didn&rsquo;t open">Sends</th><th class="n">Delivered</th><th class="n">Open</th><th class="n">Click</th></tr></thead><tbody>'+tRows+'</tbody></table></div></div>'+
       '<div class="rs-box"><h3>Most-Clicked Links</h3>'+(topL.length?hbars(topL,v=>v+" clicks"):'<div class="empty sm">No link clicks logged.</div>')+'</div></div>'+
-    '<div class="rs-box rs-hist"><h3>Every Send</h3><div class="tw"><table class="t"><thead><tr><th>Sent</th><th>Campaign</th><th class="n">Delivered</th><th class="n" title="Real people: bot-filtered, as on Mailchimp\'s report screen">Open</th><th class="n" title="Real people: bot-filtered">Click</th><th class="n" title="Opens Mailchimp\'s count includes that came from bots and scanners">Bot Opens</th><th class="n" title="Clicks from bots and link scanners">Bot Clicks</th><th class="n">Unsubs</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="rs-box rs-hist"><h3>Every Send</h3><div class="tw"><table class="t"><thead><tr><th>Sent</th><th>Campaign</th><th class="n">Delivered</th><th class="n" title="'+(wb?'Mailchimp\'s own count, bots included':'Real people: bot-filtered, as on Mailchimp\'s report screen')+'">Open'+(wb?' <small>with bots</small>':'')+'</th><th class="n" title="'+(wb?'Mailchimp\'s own count, bots included':'Real people: bot-filtered')+'">Click'+(wb?' <small>with bots</small>':'')+'</th><th class="n" title="Opens Mailchimp\'s count includes that came from bots and scanners">Bot Opens</th><th class="n" title="Clicks from bots and link scanners">Bot Clicks</th><th class="n">Unsubs</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       (mcY.length>12?'<div class="rs-more"><button class="btn sm" type="button" id="rs-mcall">'+(RS.mcAll?"Show the Latest 12":"Show All "+mcY.length)+'</button></div>':'')+'</div>'+
   '</div>';
 }
@@ -610,18 +629,18 @@ function rsCards(x){
   const {c,ed,mcY,mcO,sum}=x;
   const drop=((S.websiteproblems||{})._dropped||{}).total||0;
   const wl=x.wtPeople.filter(d=>d.pages), top=wl.length?wtSum(wl,"pages")[0]:null;
-  const mcSpark=mcO.filter(m=>m.date && m.dl>=1000).sort((a,b)=>a.date.localeCompare(b.date)).map(m=>m.or*100);
+  const mcSpark=x.mcVO.filter(m=>m.date && m.dl>=1000 && m.real).sort((a,b)=>a.date.localeCompare(b.date)).map(m=>m.or*100);
   const newest=x.fb[0]||x.pr[0]||null;
   const cards=[
     rsCard("mm",{eye:ed?"MISMO Matters · "+monthName(ed.month):"MISMO Matters", color:"--c1", v:ed?pct(c.openRate):"—", vk:ed?"opened it":x.edsAll.length?((rsRange()[1]&&rsRange()[1]<rsMMStart())?"numbers start "+rsDY(rsMMStart()):"no edition "+rsPerIn()):"from November on",
       viz:ed?rsMini([{l:"Delivered",v:c.dl,c:"--c1"},{l:"Opened",v:c.o,c:"--c3"},{l:"Clicked",v:c.c,c:"--c2"}]):"", none:x.edsAll.length?"Pick another period to see an edition":"Record the November stats on the MISMO Matters page",
       rows:ed?[["Sent to",rsN(c.r)],["Click to open",pct(c.cto)],["Unsubscribes",rsN(c.u)]]:[], more:"Waves, delivery, links and every edition"}),
-    rsCard("mc",{eye:"Mailchimp · "+x.yr, color:"--c4", v:x.mcR.length?pct(x.mcOpen):"—", vk:"open rate, real people",
+    rsCard("mc",{eye:"Mailchimp · "+x.yr, color:"--c4", v:x.mcVR.length?pct(x.mcOpenV):"—", vk:RSB.withBots&&x.mcY.some(m=>m.hasAll)?"open rate, with bots":"open rate, real people",
       viz:rsSpark(mcSpark,"--c4"), none:mcY.length?"Open rate over time shows after two larger sends":x.mc.length?"No sends "+rsPerIn():"No sends logged yet",
-      rows:[["Sends",mcO.length+(mcY.length-mcO.length?' + '+(mcY.length-mcO.length)+' resends':'')],["Delivered",rsN(sum(mcY,"dl"))],x.mcB.length?["Bot opens left out",rsN(x.mcBotO)+' <small class="t2">'+pct(x.mcOpenAll)+' with bots</small>']:["Unsubscribes",rsN(sum(mcY,"u"))]], more:"Every send, real people and bots, top links"}),
-    rsCard("web",{eye:"Website · www.mismo.org", color:"--c1", v:x.wt.length?rsN(x.wtVisits):"—", vk:x.wt.length?"visits, "+x.pt.charAt(0).toLowerCase()+x.pt.slice(1):"counting from Nov 20, 2026",
-      viz:rsSpark(x.wt.map(d=>+d.visits||0),"--c1",true), none:x.wt.length?"A picture of each day shows from the second day":wtDays().length?"No counts "+rsPerIn()+" (Cloudflare starts Nov 20, 2026)":"The first nightly count arrives Nov 21",
-      rows:[(()=>{ const l=x.wt[x.wt.length-1]; return l&&l.partial?["Today so far",rsN(l.visits)+' <small class="t2">as of '+esc(wtTime(l.pulledAt))+'</small>']:["Page views",rsN(x.wtViews)]; })(),(()=>{ const P=x.wtPeople, v=P.reduce((n,d)=>n+(+d.visits||0),0), pv=P.reduce((n,d)=>n+(+d.views||0),0); return ["Pages per visit",v?(pv/v).toFixed(1):"—"]; })(),x.wtSp.bot.length?["Bot traffic",rsN(x.wtBotV)+' <small class="t2">'+x.wtSp.bot.length+' day'+(x.wtSp.bot.length===1?'':'s')+', left out of averages</small>']:null,["Top page",top?esc(top.k||"/"):"—"],["Updated",(typeof wtUpdated==="function"&&wtUpdated())?esc(wtUpdated()):"—"]], more:"Each day, top pages, sources and devices"}),
+      rows:[["Sends",mcO.length+(mcY.length-mcO.length?' + '+(mcY.length-mcO.length)+' resends':'')],["Delivered",rsN(sum(mcY,"dl"))],x.mcB.length?(RSB.withBots?["Bot opens included",rsN(x.mcBotO)+' <small class="t2">'+pct(x.mcOpenRealB)+' real people</small>']:["Bot opens left out",rsN(x.mcBotO)+' <small class="t2">'+pct(x.mcOpenAll)+' with bots</small>']):["Unsubscribes",rsN(sum(mcY,"u"))]], more:"Every send, real people and bots, top links"}),
+    rsCard("web",{eye:"Website · www.mismo.org", color:"--c1", v:x.wt.length?rsN(x.wtVisits):"—", vk:x.wt.length?"visits"+(x.wtHide?" without bot traffic":"")+", "+x.pt.charAt(0).toLowerCase()+x.pt.slice(1):"counting from Nov 20, 2026",
+      viz:rsSpark(x.wtShown.map(d=>+d.visits||0),"--c1",true), none:x.wt.length?"A picture of each day shows from the second day":wtDays().length?"No counts "+rsPerIn()+" (Cloudflare starts Nov 20, 2026)":"The first nightly count arrives Nov 21",
+      rows:[(()=>{ const l=x.wt[x.wt.length-1]; return l&&l.partial?["Today so far",rsN(l.visits)+' <small class="t2">as of '+esc(wtTime(l.pulledAt))+'</small>']:["Page views",rsN(x.wtViews)]; })(),(()=>{ const P=x.wtPeople, v=P.reduce((n,d)=>n+(+d.visits||0),0), pv=P.reduce((n,d)=>n+(+d.views||0),0); return ["Pages per visit",v?(pv/v).toFixed(1):"—"]; })(),x.wtSp.bot.length?["Bot traffic",rsN(x.wtBotV)+' <small class="t2">'+x.wtSp.bot.length+' day'+(x.wtSp.bot.length===1?'':'s')+(x.wtHide?', left out':', left out of averages')+'</small>']:null,["Top page",top?esc(top.k||"/"):"—"],["Updated",(typeof wtUpdated==="function"&&wtUpdated())?esc(wtUpdated()):"—"]], more:"Each day, top pages, sources and devices"}),
     rsCard("li",{eye:"LinkedIn", color:"--c3", v:rsN(x.liMo.length?x.liMoImp:x.liImp), vk:x.liMo.length?"page impressions, "+x.pn:"impressions, "+x.pn,
       viz:x.liAll.length?rsMini(x.liAll.slice(0,3).map(i=>({l:i.l,v:i.v,c:"--c3"}))):rsSpark(x.liMo.map(p=>+p.impressions||0),"--c3",true), none:"Drop the LinkedIn export in Bring In the Numbers",
       rows:[["Busiest day",x.liBest?esc(fS(x.liBest.date))+" · "+rsN(x.liBest.impressions):"—"],["Posts logged",x.liAll.length?rsN(x.liAll.length):'<span class="rs-due">none yet</span>'],(typeof liRun==="function" && liRun() && liRun().followers ? ["Followers",rsN(liRun().followers)] : ["Clicks",rsN(x.liMo.reduce((n,p)=>n+(+p.clicks||0),0)||x.li.reduce((n,p)=>n+(+p.clicks||0),0))])], more:x.liAll.length?"Every post and what reached the most people":"Each day, and how to bring in single posts"}),
@@ -675,10 +694,10 @@ function rsWireRail(b){
 }
 function renderResults(){
   const el=$("#page-results"), x=rsCtx();
-  const say = x.ed||x.mcY.length ? (x.ed?'MISMO Matters reached <em>'+rsN(x.c.dl)+'</em> inboxes in '+esc(monthName(x.ed.month))+' and '+rsN(x.c.o)+' people opened it. ':'')+'Mailchimp sent '+x.mcY.length+' email'+(x.mcY.length===1?'':'s')+' '+esc(rsPerIn())+(x.mcO.length?', opened by '+pct(x.mcOpen)+' of people on average':'')+'. All told, <em>'+rsN(x.emailsYr)+'</em> emails delivered '+esc(rsPerIn())+'.'
+  const say = x.ed||x.mcY.length ? (x.ed?'MISMO Matters reached <em>'+rsN(x.c.dl)+'</em> inboxes in '+esc(monthName(x.ed.month))+' and '+rsN(x.c.o)+' people opened it. ':'')+'Mailchimp sent '+x.mcY.length+' email'+(x.mcY.length===1?'':'s')+' '+esc(rsPerIn())+(x.mcO.length?', opened by '+pct(x.mcOpen)+' of people on average'+(RSB.withBots&&x.mcB.length?' ('+pct(x.mcOpenAll)+' counting bots)':''):'')+'. All told, <em>'+rsN(x.emailsYr)+'</em> emails delivered '+esc(rsPerIn())+'.'
     : (x.mc.length||x.li.length||x.yt.length ? 'Here is how each channel is doing from the numbers brought in so far.' : 'No results brought in yet. Bring In the Numbers has the tools.');
   el.innerHTML='<div class="phead rs-head"><div><div class="eyebrow">How Marketing Is Landing</div><h1>Results</h1></div>'+(x.due?'':rsMonthStrip())+'</div>'+
-    (x.due?mnCard():'')+'<div class="band rs-band"><div class="rs-bandtop"><div class="today">Results · '+esc(fS(T()))+'</div>'+rsPicker("rsp")+'</div><div class="say">'+say+'</div>'+rsSrcKey()+'<div class="rs-hint">Press any card for the full detail and where its numbers come from.</div></div>'+rsCards(x);
+    (x.due?mnCard():'')+'<div class="band rs-band"><div class="rs-bandtop"><div class="today">Results · '+esc(fS(T()))+'</div>'+(x.anyBots?rsBotBtn():'')+rsPicker("rsp")+'</div><div class="say">'+say+'</div>'+rsSrcKey()+'<div class="rs-hint">Press any card for the full detail and where its numbers come from.</div></div>'+rsCards(x);
   $$("[data-rs-open]",el).forEach(b=>b.onclick=()=>rsOpen(b.dataset.rsOpen));
   rsPerWire(el); mnWire(el); if(LOADED.has("monthly") || !LIVE) setTimeout(()=>{ if(TAB==="results") mnPopup("results"); },400);
   rsRefreshRail();
