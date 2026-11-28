@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-28 · MyMISMO moves up in the menu
+
+- Jonna asked to move MyMISMO up below Mailchimp in the menu. It is now under Channels, right below Mailchimp (it was under Events & Brand). Still shown only to the people it's for.
+
 ## 2026-11-28 · MyMISMO: Summit Survey results (CN-092 from MyMISMO)
 
 - Approved by Jonna Nov 28, 2026 (from MyMISMO). The summit surveys moved from SurveyMonkey into MyMISMO, and **MyMISMO › Summit Survey** shows the results for each summit as charts, the way the SurveyMonkey PDFs did: the General Sessions "Top 3" votes per session, expectations, actionable insights and panel ideas; how people attended, satisfaction, would recommend with the If not, why? answers, virtual pros and cons, the five component ratings with each one's average (N/A left out), the most relevant topic or workgroup and what to improve. **Download CSV** for each survey (answers only), **Draw a Winner** for the $50 gift card (one email at random, shown only to the person who pressed it, never saved), and **Send Survey Reminder…**, which fills in Summit Alerts with the survey alert and buttons that open each survey (sent only with Send to Phones). The response counts are on Results' MyMISMO card. It shows only for the people Jonna named in MyMISMO, once Perry puts relay request 21 live. Message buttons can now open either survey.
