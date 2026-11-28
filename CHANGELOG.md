@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-28 · Results opens without bot traffic
+
+- Jonna: "can it be default no bot traffic?" Results now opens on people only (website Bot Traffic days left out, Mailchimp's real opens and clicks); **Show With Bot Traffic** puts the bots back, and the choice holds until the tab closes.
+
 ## 2026-11-28 · Results: Show Without Bot Traffic
 
 - Jonna: "for anything that has bot traffic can i get a show without bot traffic button and it shows with and without it". When the period has bot traffic in it, **Show Without Bot Traffic** sits at the top of Results and on the Website and Mailchimp cards; one press switches them all to people only, and the button flips to **Show With Bot Traffic**. Results opens with bot traffic in and remembers the choice until the tab closes. Website without bots: Bot Traffic days come out of the totals, the chart (a small Bot mark stays), the averages and the lists. Mailchimp with bots: rates, the chart, topics and Every Send use Mailchimp's own count; without: real people only. Real People and Bots and Whole List Against Whole List always show both.
