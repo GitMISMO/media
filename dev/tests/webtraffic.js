@@ -5,6 +5,8 @@ const {chromium}=require('playwright');
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.cwd()+'/live.html#results');await p.waitForTimeout(2500);
 const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
+  /* these checks read the raw counts: bot traffic shown (Results opens without it since Nov 28, 2026) */
+  if(typeof RSB!=="undefined") RSB.withBots=true;
   const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
   /* nothing yet: the section says the first pull hasn't run, Health says so too */
   RSP.range="all"; go("results"); await wait(300); rsOpen("web"); await wait(250);

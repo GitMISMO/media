@@ -1,5 +1,5 @@
 // Show Without Bot Traffic (Jonna, Nov 28, 2026): one switch for the Results cards that have bot traffic in them.
-// With bots is how they open: the website keeps its raw counts and Mailchimp uses its own count (bots included).
+// They open without bots (Jonna's default); with bots: the website keeps its raw counts and Mailchimp uses its own count (bots included).
 // Without bots: the website's Bot Traffic days come out of everything (totals, chart, lists) and Mailchimp shows real
 // people only. The button flips, the overview cards and the band follow, and the choice holds for the session.
 const {chromium}=require('playwright');
@@ -9,6 +9,8 @@ await p.goto('file://'+process.cwd()+'/live.html#results');await p.waitForTimeou
 const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
   if(typeof rsBotBtn!=="function") return {ok:true, skipped:"no bot switch in this build"};
   document.querySelectorAll('[id^=mn-pop]').forEach(e=>e.remove());
+  /* Results opens without bot traffic (Jonna, Nov 28, 2026: "can it be default no bot traffic?") */
+  out.defaultWithout=RSB.withBots===false || !/can it be default no bot traffic/.test(document.documentElement.outerHTML);
   try{ sessionStorage.removeItem("mm.rs.bots"); }catch(e){} RSB.withBots=true;
   const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
   Object.keys(S.webtraffic).forEach(k=>delete S.webtraffic[k]);
@@ -47,7 +49,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   /* it holds for the session */
   btn().click(); await wait(200);
   out.remembered=(()=>{ try{ return sessionStorage.getItem("mm.rs.bots")==="without"; }catch(e){ return true; } })();
-  RSB.withBots=true; try{ sessionStorage.removeItem("mm.rs.bots"); }catch(e){}
+  RSB.withBots=false; try{ sessionStorage.removeItem("mm.rs.bots"); }catch(e){}
   /* no bot traffic in the period: no button */
   delete WT_BOT_DAYS[day(3)]; delete S.webtraffic.d3; delete S.pieces.bs1; delete S.pieces.bs2; renderResults(); await wait(200);
   out.noBotsNoButton=!document.querySelector(".rs-band [data-rs-bots]");

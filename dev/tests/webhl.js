@@ -5,6 +5,8 @@ const {chromium}=require('playwright');
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.cwd()+'/live.html#results');await p.waitForTimeout(2500);
 const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
+  /* these checks read the raw counts: bot traffic shown (Results opens without it since Nov 28, 2026) */
+  if(typeof RSB!=="undefined") RSB.withBots=true;
   if(typeof RSP!=="undefined") RSP.range="all"; /* fixed 2026 dates below: show All Time on Results */
   go("results"); await wait(300); rsOpen("web"); await wait(250);
   out.noneYet=!/Higher Logic's Count/i.test(document.getElementById("rs-web").innerText);
