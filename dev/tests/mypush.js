@@ -23,7 +23,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   btn.click(); await wait(100);
   const d=document.getElementById("myp-pop");
   out.filled=!!d && d.querySelector("#myp-t").value==="MISMO Matters: "+monthName(ed.month) && d.querySelector("#myp-b").value==="The Vieaux Point: Why Data Standards Matter";
-  out.preview=/MyMISMO/.test(d.querySelector(".myp-prev").innerText) && /turned on MISMO Matters and Mic'd Up notifications/.test(d.innerText) && /No sponsor ads/.test(d.innerText);
+  out.preview=/MyMISMO/.test(d.querySelector(".myp-prev").innerText) && /turned on MISMO News and Updates in MyMISMO/.test(d.innerText) && /No sponsor ads/.test(d.innerText);
   out.notSentYet=sent.length===0;
   d.querySelector("#myp-b").value="The Vieaux Point: Why Data Standards Matter (edited)"; d.querySelector("#myp-b").dispatchEvent(new Event("input"));
   d.querySelector("#myp-send").click(); await wait(300);

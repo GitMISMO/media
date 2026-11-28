@@ -81,10 +81,10 @@ document.addEventListener("click", e=>{ const b=e.target && e.target.closest && 
 /* ---- the MyMISMO page ---- */
 function renderMyMISMO(){
   const el=$("#page-mymismo");
-  const head='<div class="phead"><div><div class="eyebrow">MISMO\'s App</div><h1>MyMISMO</h1><div class="sub">Summit alerts, presentation slides, attendee reports and MISMO Trivia for MyMISMO. MyMISMO\'s numbers are on the Results page; Summit Photos are on Summits.</div></div></div>';
+  const head='<div class="phead"><div><div class="eyebrow">MISMO\'s App</div><h1>MyMISMO</h1><div class="sub">Summit alerts, year-round updates, presentation slides, attendee reports and MISMO Trivia for MyMISMO. MyMISMO\'s numbers are on the Results page; Summit Photos are on Summits.</div></div></div>';
   if(!mymShown()){ el.innerHTML=head+'<div class="card"><div class="empty">'+(MYM.busy||(!MYM.at&&mymTok()&&!TOUR)?'Checking MyMISMO…':'Nothing to show here. This page is for the people MyMISMO lets in, once its team routes are live.')+'</div></div>'; return; }
   /* a part that isn't available falls back to the first one that is */
-  const avail=[mymOn("rep")&&"reports", mymOn("tri")&&"trivia", myaOn()&&"alerts", myaOn()&&"slides"].filter(Boolean);
+  const avail=[mymOn("rep")&&"reports", mymOn("tri")&&"trivia", myaOn()&&"alerts", myaOn()&&"update", myaOn()&&"slides"].filter(Boolean);
   if(!avail.includes(MYM.sub)) MYM.sub=avail[0];
   const open=mymOpenCount();
   /* a redraw (records arriving) keeps the box being typed in, and where in it */
@@ -92,10 +92,10 @@ function renderMyMISMO(){
   const tabs='<div class="subtabs" role="group" aria-label="MyMISMO">'+
     (mymOn("rep")?'<button type="button" data-mym-sub="reports" aria-pressed="'+(MYM.sub==="reports")+'">Attendee Reports'+(open?' <span class="cnt">'+open+' open</span>':'')+'</button>':'')+
     (mymOn("tri")?'<button type="button" data-mym-sub="trivia" aria-pressed="'+(MYM.sub==="trivia")+'">MISMO Trivia</button>':'')+
-    (myaOn()?'<button type="button" data-mym-sub="alerts" aria-pressed="'+(MYM.sub==="alerts")+'">Summit Alerts</button><button type="button" data-mym-sub="slides" aria-pressed="'+(MYM.sub==="slides")+'">Slides</button>':'')+'</div>';
-  el.innerHTML=head+tabs+({reports:mymReportsHtml, trivia:mymTriviaHtml, alerts:myaAlertsHtml, slides:myaSlidesHtml})[MYM.sub]();
-  $$("[data-mym-sub]",el).forEach(b=>b.onclick=()=>{ MYM.sub=b.dataset.mymSub; MYM.msg=""; renderMyMISMO(); if(MYM.sub==="alerts"||MYM.sub==="slides") myaLoad(false); });
-  ({reports:mymWireReports, trivia:mymWireTrivia, alerts:myaWireAlerts, slides:myaWireSlides})[MYM.sub](el);
+    (myaOn()?'<button type="button" data-mym-sub="alerts" aria-pressed="'+(MYM.sub==="alerts")+'">Summit Alerts</button><button type="button" data-mym-sub="update" aria-pressed="'+(MYM.sub==="update")+'">Send an Update</button><button type="button" data-mym-sub="slides" aria-pressed="'+(MYM.sub==="slides")+'">Slides</button>':'')+'</div>';
+  el.innerHTML=head+tabs+({reports:mymReportsHtml, trivia:mymTriviaHtml, alerts:myaAlertsHtml, update:myuHtml, slides:myaSlidesHtml})[MYM.sub]();
+  $$("[data-mym-sub]",el).forEach(b=>b.onclick=()=>{ MYM.sub=b.dataset.mymSub; MYM.msg=""; renderMyMISMO(); if(MYM.sub==="alerts"||MYM.sub==="update"||MYM.sub==="slides") myaLoad(false); });
+  ({reports:mymWireReports, trivia:mymWireTrivia, alerts:myaWireAlerts, update:myuWire, slides:myaWireSlides})[MYM.sub](el);
   if(keep){ const n=document.getElementById(keep.id); if(n && n!==document.activeElement){ try{ n.focus(); if(keep.s!=null && n.setSelectionRange) n.setSelectionRange(keep.s, keep.e); }catch(e){} } }
 }
 
@@ -206,14 +206,14 @@ function mymCard(){
   const ph=(MYM.stats.data||{}).phones||{}, ss=mymStatSummits();
   return rsCard("mymismo",{eye:"MyMISMO", color:"--c5", v:rsN(mymSum("signedIn")), vk:"people signed in, every summit",
     viz:rsMini(ss.filter(s=>+s.signedIn).slice(0,3).map(s=>({l:mymSummit(s.summit), v:+s.signedIn, c:"--c5"}))), none:"Nobody has signed in yet",
-    rows:[["Phones with summit alerts on",rsN(ph.summitAlerts)],["MISMO Matters and Mic'd Up alerts on",rsN(ph.newsAlerts)],["Check-ins",rsN(mymSum("checkins"))],["Open reports",mymSum("reports.open")?'<span class="rs-due">'+rsN(mymSum("reports.open"))+'</span>':'0']],
+    rows:[["Phones with summit alerts on",rsN(ph.summitAlerts)],["MISMO News and Updates on",rsN(ph.newsAlerts)],["Check-ins",rsN(mymSum("checkins"))],["Open reports",mymSum("reports.open")?'<span class="rs-due">'+rsN(mymSum("reports.open"))+'</span>':'0']],
     more:"Each summit, and Trivia players by month"});
 }
 function mymRail(){
   const d=MYM.stats.data||{}, ph=d.phones||{}, ss=mymStatSummits();
   const boards=mymOn("tri") ? (MYM.tri.data.boards||[]).slice().sort((a,b)=>String(a.month).localeCompare(String(b.month))) : [];
   return '<div class="rs-sec"><p class="mym-foot">Counts from MyMISMO'+(d.at?' as of '+esc(mymWhen(d.at)):'')+'. No names, emails or messages come to MISMO Media.</p>'+
-    '<table class="t"><tbody><tr><td>Phones with summit alerts on</td><td class="num">'+rsN(ph.summitAlerts)+'</td></tr><tr><td>Phones with MISMO Matters and Mic\'d Up alerts on</td><td class="num">'+rsN(ph.newsAlerts)+'</td></tr></tbody></table>'+
+    '<table class="t"><tbody><tr><td>Phones with summit alerts on</td><td class="num">'+rsN(ph.summitAlerts)+'</td></tr><tr><td>Phones with MISMO News and Updates on</td><td class="num">'+rsN(ph.newsAlerts)+'</td></tr></tbody></table>'+
     (ss.length?'<h3>Each Summit</h3><div class="mym-scroll"><table class="t"><thead><tr><th></th>'+ss.map(s=>'<th class="num">'+esc(mymSummit(s.summit))+'</th>').join("")+'</tr></thead><tbody>'+
       MYM_ROWS.map(([k,l])=>'<tr><td>'+esc(l)+'</td>'+ss.map(s=>'<td class="num">'+rsN(mymV(s,k))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>':'<div class="empty">No summits in MyMISMO yet.</div>')+
     '<h3>MISMO Trivia Players by Month</h3>'+(boards.length?'<table class="t"><thead><tr><th>Month</th><th class="num">Players</th><th>Winner</th></tr></thead><tbody>'+boards.map(b=>'<tr><td>'+esc(mymMonth(b.month))+'</td><td class="num">'+rsN(b.players)+'</td><td>'+(b.month===MYM.tri.data.month?'<small class="t2">still being played</small>':esc(((b.top||[])[0]||{}).name||"—"))+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">'+(mymOn("tri")?'No Trivia months yet.':'Trivia numbers show once MyMISMO\'s Trivia route is live.')+'</div>')+

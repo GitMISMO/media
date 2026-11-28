@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-28 · MyMISMO messages and Send an Update (CN-086)
+
+- Approved by Jonna Nov 28, 2026 (from MyMISMO). A MyMISMO notification can now carry a **message**: a full, email-style page the app opens when the notification is tapped and keeps in its Notifications list. Build it from blocks (heading, paragraph with bold and links, picture with a description, button to a web page, button to a place in the app, bulleted list, pull quote, divider), pick a header color and an optional header picture; pictures come from MISMO's own sites, and the Image Library offers the ones already there. A live preview beside the builder shows the lock-screen notification and the message as MyMISMO shows it, in light and dark, as you type. Summit Alerts and Push to MyMISMO take an optional message; the new **MyMISMO › Send an Update** sends year-round news (kind update) to everyone who turned on **MISMO News and Updates** (MyMISMO's new name for MISMO Matters and Mic'd Up), listed under Updates Sent (new collection `mymismoupdates`). Problems show in red beside the block they name, MyMISMO's own included. Nothing is sent without Send and a yes. Until Perry puts relay request 19 live, a message or an update is refused and the page says so.
+
 ## 2026-11-28 · MyMISMO Summit Alerts, rebalanced
 
 - Jonna: "what is this IT and it feels crowded ... can you balance this out". The stray "IT" was the end of the Session label's hint wrapping beside the box. Send a Summit Alert now runs the full width with the phone preview beside a wider form, each label sits on its own line above its box, and Alerts Sent is a full-width card underneath.

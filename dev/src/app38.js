@@ -25,7 +25,7 @@ const MYA_RELAY = "https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1
 const MYA_SENDERS = ["jcritchley@mismo.org"];   /* the mymismo entry's alertSenders (the relay checks again); change both together */
 const MYA_MAXT=80, MYA_MAXB=300, MYA_MAXSIZE=25*1024*1024, MYA_CHUNK=800000, MYA_FEED="feed-mymismo-slides";
 const MYA_TYPES={pdf:"application/pdf", ppt:"application/vnd.ms-powerpoint", pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation"};
-const MYA={agenda:null, agendaAt:0, ready:null, readyAt:0, sid:"", draft:{title:"", body:"", session:""}, busy:"", msg:null, smsg:{}, prog:{}, synced:false};
+const MYA={agenda:null, agendaAt:0, ready:null, readyAt:0, sid:"", draft:{title:"", body:"", session:"", msg:null}, busy:"", msg:null, smsg:{}, prog:{}, synced:false};
 function myaEmail(){ try{ const s=window.ResourcesSession && window.ResourcesSession.current && window.ResourcesSession.current(); return String((s&&s.email)||"").toLowerCase(); }catch(e){ return ""; } }
 function myaSender(){ return MYA_SENDERS.includes(myaEmail()) || mymOn("rep") || mymOn("tri") || mymOn("stats"); }
 /* the page shows Summit Alerts and Slides to anyone who can save in MISMO Media and is signed in */
@@ -41,9 +41,11 @@ async function myaLoad(force){
     MYA.readyAt=Date.now();
     jobs.push(fetch(MYA_RELAY+"ready",{cache:"no-store"}).then(r=>{ MYA.ready=r.status===200; }).catch(()=>{ MYA.ready=false; }));
   }
+  const was=JSON.stringify([MYA.ready, MYA.agenda&&MYA.agenda.updated, MYA.agenda&&Object.keys(MYA.agenda.summits||{}).length]);
   await Promise.all(jobs);
+  const changed=force || was!==JSON.stringify([MYA.ready, MYA.agenda&&MYA.agenda.updated, MYA.agenda&&Object.keys(MYA.agenda.summits||{}).length]);
   if(!MYA.synced && CANWRITE && LIVE && LOADED.has("mymismoslides") && window.__hqFile){ MYA.synced=true; myaPublish(); }
-  if(TAB==="mymismo" && (MYM.sub==="alerts" || MYM.sub==="slides")) renderTab(TAB);
+  if(changed && TAB==="mymismo" && (MYM.sub==="alerts" || MYM.sub==="update" || MYM.sub==="slides")) renderTab(TAB);
 }
 if(!TOUR){
   setTimeout(()=>myaLoad(true), 1600);
@@ -80,7 +82,8 @@ function myaWirePicker(el){ const p=$("#mya-sid",el); if(p) p.onchange=()=>{ MYA
 function myaAlertsHtml(){
   const sid=myaSid();
   if(!sid) return '<div class="card"><div class="empty">'+(MYA.agendaAt&&!MYA.agenda?'The website agenda didn\'t load, so there\'s no summit to write for. Try again in a minute.':'Loading the summits from the website agenda…')+'</div></div>';
-  const d=MYA.draft, tl=d.title.length, bl=d.body.length, list=myaSessions(sid)||[], sTitle=myaSesTitle(sid,d.session), name=(myaSummits().find(s=>s.id===sid)||{}).name;
+  const d=MYA.draft; if(!d.msg) d.msg=msgNew();
+  const tl=d.title.length, bl=d.body.length, list=myaSessions(sid)||[], sTitle=myaSesTitle(sid,d.session), name=(myaSummits().find(s=>s.id===sid)||{}).name;
   const opts=['<option value="">Not about one session</option>'].concat(list.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===d.session?' selected':'')+'>'+esc(String(s.day||"").slice(0,3)+' '+myaT12(s.start)+' · '+s.title)+'</option>'));
   let act;
   if(MYA.ready===null) act='<span class="mya-note">Checking whether MyMISMO alerts are switched on…</span>';
@@ -94,29 +97,30 @@ function myaAlertsHtml(){
     '<div class="mya-row"><div class="mya-form">'+
     '<label class="flabel" for="mya-t">Title <small id="mya-tc" class="'+(tl>MYA_MAXT?'over':'')+'">'+tl+' of '+MYA_MAXT+'</small></label><input type="text" id="mya-t" maxlength="'+MYA_MAXT+'" value="'+esc(d.title)+'" placeholder="Room Change: Data Standards COP">'+
     '<label class="flabel" for="mya-b">Message <small id="mya-bc" class="'+(bl>MYA_MAXB?'over':'')+'">'+bl+' of '+MYA_MAXB+'</small></label><textarea id="mya-b" rows="4" maxlength="'+MYA_MAXB+'" placeholder="The Data Standards COP has moved to Napoleon Ballroom C.">'+esc(d.body)+'</textarea>'+
-    '<label class="flabel" for="mya-s">Session It\'s About <small>optional · tapping the alert opens that session</small></label><select id="mya-s">'+opts.join("")+'</select>'+
+    '<label class="flabel" for="mya-s">Session It\'s About <small>optional · tapping the alert opens that session (with a message, it opens the message)</small></label><select id="mya-s">'+opts.join("")+'</select>'+
+    '<h3 class="myu-h">Message <small class="mya-opt">optional · a full page MyMISMO opens when the alert is tapped and keeps in its Notifications list</small></h3><div id="mya-mb"></div>'+MSG_RULES+
     '<div class="mya-acts">'+act+'</div><div class="mya-msg'+(m&&m.bad?' bad':'')+'" id="mya-msg" role="status" aria-live="polite">'+esc(m?m.t:"")+'</div></div>'+
-    '<div class="mya-phone" aria-label="How it looks on a phone"><div class="mya-clock">9:41</div><div class="mya-pn"><div class="mya-app"><span>MyMISMO</span><span>now</span></div><b id="mya-pt">'+esc(d.title||"Your title")+'</b><p id="mya-pb">'+esc(d.body||"Your message shows here.")+'</p></div>'+
-    '<div class="mya-tap" id="mya-tap">'+(sTitle?'Tapping it opens '+esc(sTitle):'')+'</div></div></div></div></div>'+
+    msgPrevHtml("mya","mya")+'</div></div></div>'+
     '<div class="card"><div class="ch"><h2>Alerts Sent</h2><span class="cnt">'+sent.length+'</span></div><div class="cb">'+
-    (sent.length?'<table class="t"><thead><tr><th>Sent</th><th>Alert</th><th class="num">Phones</th></tr></thead><tbody>'+sent.map(a=>'<tr><td>'+esc(mymWhen(a.at))+'<br><small class="t2">'+esc(a.by||"")+'</small></td><td><b>'+esc(a.title)+'</b><br><small>'+esc(a.body)+'</small>'+(a.session?'<br><small class="t2">About: '+esc(a.sessionTitle||a.session)+'</small>':'')+'</td><td class="num">'+rsN(+a.sent||0)+(a.failed?'<br><small class="t2">'+rsN(a.failed)+' not reached</small>':'')+'</td></tr>').join("")+'</tbody></table>'
+    (sent.length?'<table class="t"><thead><tr><th>Sent</th><th>Alert</th><th class="num">Phones</th></tr></thead><tbody>'+sent.map(a=>'<tr><td>'+esc(mymWhen(a.at))+'<br><small class="t2">'+esc(a.by||"")+'</small></td><td><b>'+esc(a.title)+'</b><br><small>'+esc(a.body)+'</small>'+(a.msg&&a.msg.blocks?'<br><small class="t2">With a message ('+a.msg.blocks.length+' block'+(a.msg.blocks.length===1?'':'s')+')</small>':'')+(a.session?'<br><small class="t2">About: '+esc(a.sessionTitle||a.session)+'</small>':'')+'</td><td class="num">'+rsN(+a.sent||0)+(a.failed?'<br><small class="t2">'+rsN(a.failed)+' not reached</small>':'')+'</td></tr>').join("")+'</tbody></table>'
       :'<div class="empty">No alerts sent for this summit yet.</div>')+'</div></div></div>';
 }
-function myaSoft(){
+function myaSoft(keep){
   const d=MYA.draft, set=(id,t)=>{ const n=$("#"+id); if(n) n.textContent=t; };
-  set("mya-pt", d.title||"Your title"); set("mya-pb", d.body||"Your message shows here.");
+  msgPrevPaint("mya","mya",{kind:"alert", title:d.title.trim(), body:d.body.trim(), tap:(st=>st?"Tapping it opens "+st:"")(myaSesTitle(myaSid(), d.session))});
   const tc=$("#mya-tc"), bc=$("#mya-bc");
   if(tc){ tc.textContent=d.title.length+" of "+MYA_MAXT; tc.className=d.title.length>MYA_MAXT?"over":""; }
   if(bc){ bc.textContent=d.body.length+" of "+MYA_MAXB; bc.className=d.body.length>MYA_MAXB?"over":""; }
   const b=$("#mya-send"); if(b) b.disabled=!!MYA.busy||!d.title.trim()||!d.body.trim()||d.title.length>MYA_MAXT||d.body.length>MYA_MAXB;
-  if(MYA.msg && !MYA.busy){ MYA.msg=null; set("mya-msg",""); }
+  if(keep!==true && MYA.msg && !MYA.busy){ MYA.msg=null; set("mya-msg",""); }
 }
 function myaWireAlerts(el){
   myaWirePicker(el);
   const t=$("#mya-t",el), b=$("#mya-b",el), s=$("#mya-s",el);
   if(t) t.oninput=()=>{ MYA.draft.title=t.value; myaSoft(); };
   if(b) b.oninput=()=>{ MYA.draft.body=b.value; myaSoft(); };
-  if(s) s.onchange=()=>{ MYA.draft.session=s.value; const sid=myaSid(), st=myaSesTitle(sid,s.value), tap=$("#mya-tap"); if(tap) tap.textContent=st?"Tapping it opens "+st:""; };
+  if(s) s.onchange=()=>{ MYA.draft.session=s.value; myaSoft(); };
+  if($("#mya-mb",el)){ msgState("mya", MYA.draft.msg); msgMount($("#mya-mb",el), "mya", myaSoft); msgWirePrev(el, "mya", "mya", ()=>myaSoft(true)); myaSoft(true); }
   const go=$("#mya-send",el); if(go) go.onclick=()=>myaSend();
 }
 async function myaSend(){
@@ -125,17 +129,19 @@ async function myaSend(){
   if(!sid || !title || !body) return say("An alert needs a title and a message.", true);
   if(title.length>MYA_MAXT || body.length>MYA_MAXB) return say("The title can be up to "+MYA_MAXT+" characters and the message up to "+MYA_MAXB+".", true);
   if(MYA.busy || !myaSender() || !MYA.ready) return;
+  if(!msgReady($("#mya-mb"), "mya")){ MYA.msg={t:"Fix what's marked in the message first. Nothing was sent.", bad:true}; const n=$("#mya-msg"); if(n){ n.textContent=MYA.msg.t; n.className="mya-msg bad"; } return; }
   const tok=mymTok(); if(!tok) return say("Sign in to resources.mismo.org first. Nothing was sent.", true);
-  const name=(myaSummits().find(s=>s.id===sid)||{}).name||sid, sTitle=myaSesTitle(sid,session);
-  if(!window.confirm("Send this alert now to every phone with MyMISMO alerts on for "+name+"?\n\n"+title+"\n"+body+(sTitle?"\n\nAbout: "+sTitle:"")+"\n\nIt can't be taken back once sent.")) return;
+  const name=(myaSummits().find(s=>s.id===sid)||{}).name||sid, sTitle=myaSesTitle(sid,session), msg=msgOut(d.msg);
+  if(!window.confirm("Send this alert now to every phone with MyMISMO alerts on for "+name+"?\n\n"+title+"\n"+body+(sTitle?"\n\nAbout: "+sTitle:"")+(msg?"\n\nWith a message of "+msg.blocks.length+" block"+(msg.blocks.length===1?"":"s")+".":"")+"\n\nIt can't be taken back once sent.")) return;
+  const payload={summit:sid, title, body, session}; if(msg) payload.msg=msg;
   MYA.busy="send"; say("Sending…");
   let res=null, j={};
-  try{ res=await fetch(MYA_RELAY+"send",{method:"POST", cache:"no-store", headers:{"Authorization":"Bearer "+tok, "Content-Type":"application/json"}, body:JSON.stringify({summit:sid, title, body, session})}); j=await res.json().catch(()=>({})); }catch(e){ res=null; }
+  try{ res=await fetch(MYA_RELAY+"send",{method:"POST", cache:"no-store", headers:{"Authorization":"Bearer "+tok, "Content-Type":"application/json"}, body:JSON.stringify(payload)}); j=await res.json().catch(()=>({})); }catch(e){ res=null; }
   MYA.busy="";
   if(res && res.ok && j && j.ok!==false){
     const n=+j.sent||0, failed=+j.failed||0;
-    const entry={id:String(j.id||("A"+Date.now().toString(36))), title, body, session, sessionTitle:sTitle, at:new Date().toISOString(), by:myaEmail()||WHO(), sent:n, failed};
-    MYA.draft={title:"", body:"", session:""};
+    const entry=Object.assign({id:String(j.id||("A"+Date.now().toString(36))), title, body, session, sessionTitle:sTitle, at:new Date().toISOString(), by:myaEmail()||WHO(), sent:n, failed}, msg?{msg}:{});
+    MYA.draft={title:"", body:"", session:"", msg:null}; delete MSGB.mya;
     let note="Sent to "+n+" phone"+(n===1?"":"s")+(failed?" ("+failed+" couldn't be reached)":"")+".";
     try{ const cur=(S.mymismoalerts||{})[sid]; if(await put("mymismoalerts", sid, Object.assign({}, cur||{}, {summit:sid, list:((cur&&cur.list)||[]).concat([entry])}))===false) note+=" (It wasn't added to the list here.)"; }
     catch(e){ note+=" (It wasn't added to the list here: "+((e&&e.message)||"try again")+".)"; }
@@ -143,6 +149,8 @@ async function myaSend(){
   }
   const st=res?res.status:0;
   if(st===404) MYA.ready=false;
+  if(st===400){ const probs=(j&&j.problems)||[], r=msgShowRelay(null, "mya", probs);
+    return say((r.aboutMsg?"MyMISMO didn't accept the message; what to fix is marked beside the block. ":"")+(r.other.join(" ")||(r.aboutMsg?"":(msg?"MyMISMO may not take messages yet (relay request 19 isn't live).":"The relay didn't accept that alert.")))+" Nothing was sent.", true); }
   say(!res ? "Couldn't reach the save relay. Nothing was sent; try again."
     : st===403 ? ((j&&j.message)||"Only the people Jonna named can send summit alerts.")+" Nothing was sent."
     : st===401 ? "Your sign-in has run out. Sign in again and send it again. Nothing was sent."
@@ -264,7 +272,7 @@ function myaWireSlides(el){
   st.textContent='.mya-sum{display:flex;gap:10px;align-items:center;margin:0 0 14px}.mya-sum select{min-width:260px}'+
     /* the alert card full width with the phone beside the form, and Alerts Sent under it (Jonna, Nov 28, 2026: "it feels crowded") */
     '.mya-grid{display:flex;flex-direction:column;gap:22px}.mya-grid>.card{margin:0;width:100%;box-sizing:border-box}'+
-    '.mya-lede{font-size:13px;color:var(--ink-2);margin:0 0 16px;max-width:900px}.mya-row{display:grid;grid-template-columns:minmax(0,620px) 260px;gap:40px;align-items:start}@media(max-width:820px){.mya-row{grid-template-columns:1fr}}.mya-form{min-width:0}'+
+    '.mya-lede{font-size:13px;color:var(--ink-2);margin:0 0 16px;max-width:900px}.mya-row{display:grid;grid-template-columns:minmax(0,680px) 340px;gap:40px;align-items:start}.mya-opt{font-size:12px;font-weight:500;color:var(--ink-3)}@media(max-width:900px){.mya-row{grid-template-columns:1fr}}.mya-form{min-width:0}'+
     '.mya-form label.flabel{display:block;margin:12px 0 5px}.mya-form label.flabel:first-child{margin-top:0}.mya-form select{max-width:100%}'+
     '.mya-form input,.mya-form textarea,.mya-form select{width:100%;box-sizing:border-box;margin-bottom:8px}.mya-form small{font-weight:500;color:var(--ink-3);margin-left:6px}.mya-form small.over{color:var(--bad)}'+
     '.mya-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.mya-note{font-size:12.5px;color:var(--ink-3)}'+
