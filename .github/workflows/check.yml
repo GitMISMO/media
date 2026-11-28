@@ -60,6 +60,10 @@ jobs:
         run: |
           node .github/next-summit.test.mjs
           if [ -f next-summit.json ]; then node -e "const f=JSON.parse(require('fs').readFileSync('next-summit.json','utf8')); if(f.source!=='MISMO Media'||!f.summit||!('announced' in f)||!('announceAt' in f)) process.exit(1)"; fi
+      - name: The LinkedIn feed for MyMISMO (CN-105)
+        run: |
+          node .github/linkedin-feed.test.mjs
+          if [ -f linkedin.json ]; then node -e "const f=JSON.parse(require('fs').readFileSync('linkedin.json','utf8')); if(!f.updated||typeof f.followers!=='number'||!Array.isArray(f.posts)||f.posts.length>15||/impressions|clicks|engagement/.test(JSON.stringify(f))) process.exit(1)"; fi
       - name: Code check (common mistakes, not style)
         run: |
           python3 - <<'PY'
@@ -109,9 +113,10 @@ jobs:
       - name: Only the newest change publishes
         id: newest
         run: |
-          # Commits by the Announcements done workflow (CN-078) and the Next summit workflow (CN-098) touch only
-          # announcements-done.json or next-summit.json and start no run of their own, so they don't count as a newer change.
-          other=$(git diff --name-only "$GITHUB_SHA" HEAD | grep -vx -e 'announcements-done.json' -e 'next-summit.json' || true)
+          # Commits by the Announcements done workflow (CN-078), the Next summit workflow (CN-098) and the LinkedIn feed
+          # workflow (CN-105) touch only announcements-done.json, next-summit.json or linkedin.json and start no run of
+          # their own, so they don't count as a newer change.
+          other=$(git diff --name-only "$GITHUB_SHA" HEAD | grep -vx -e 'announcements-done.json' -e 'next-summit.json' -e 'linkedin.json' || true)
           if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ] && [ -n "$other" ]; then
             echo "main has moved on since this change was checked; the run for the newer change publishes instead."
             echo "go=no" >> "$GITHUB_OUTPUT"
