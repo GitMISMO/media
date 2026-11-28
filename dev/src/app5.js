@@ -381,7 +381,7 @@ function rsCtx(){
   x.listSize=x.edLast?statsCalc(edStats(x.edLast)).dl:x.grp.length;
   /* website sign-ups: the old site's list (May 1 to Sept 8, 2026) plus everyone on the new form since Nov 19, 2026 */
   const sgE=new Set(vals("signups").map(g=>String(g.e||"").toLowerCase())); x.webNew=x.web.filter(p=>sgE.has(String(p.e).toLowerCase())).length; x.webOld=x.web.length-x.webNew; x.mcBig=Math.max(0,...x.mcY.map(m=>m.dl));
-  x.wt=wtDays().filter(d=>rsIn(d.date)); x.wtVisits=x.wt.reduce((n,d)=>n+(+d.visits||0),0); x.wtViews=x.wt.reduce((n,d)=>n+(+d.views||0),0);
+  x.wt=wtDays().filter(d=>rsIn(d.date)); x.wtVisits=x.wt.reduce((n,d)=>n+(+d.visits||0),0); x.wtViews=x.wt.reduce((n,d)=>n+(+d.views||0),0); x.wtSp=wtSplit(x.wt); x.wtBotV=x.wtSp.bot.reduce((n,d)=>n+(+d.visits||0),0); x.wtPeople=x.wtSp.real.length?x.wtSp.real:x.wt;
   x.fb=vals("aifeedback").filter(f=>f.at && f.comment && rsIn(f.at)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   x.pr=vals("websiteproblems").filter(f=>f.at && f.message && rsIn(f.at)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   return x;
@@ -609,7 +609,7 @@ function rsCard(k, o){
 function rsCards(x){
   const {c,ed,mcY,mcO,sum}=x;
   const drop=((S.websiteproblems||{})._dropped||{}).total||0;
-  const wl=x.wt.filter(d=>d.pages), top=wl.length?wtSum(wl,"pages")[0]:null;
+  const wl=x.wtPeople.filter(d=>d.pages), top=wl.length?wtSum(wl,"pages")[0]:null;
   const mcSpark=mcO.filter(m=>m.date && m.dl>=1000).sort((a,b)=>a.date.localeCompare(b.date)).map(m=>m.or*100);
   const newest=x.fb[0]||x.pr[0]||null;
   const cards=[
@@ -621,7 +621,7 @@ function rsCards(x){
       rows:[["Sends",mcO.length+(mcY.length-mcO.length?' + '+(mcY.length-mcO.length)+' resends':'')],["Delivered",rsN(sum(mcY,"dl"))],x.mcB.length?["Bot opens left out",rsN(x.mcBotO)+' <small class="t2">'+pct(x.mcOpenAll)+' with bots</small>']:["Unsubscribes",rsN(sum(mcY,"u"))]], more:"Every send, real people and bots, top links"}),
     rsCard("web",{eye:"Website · www.mismo.org", color:"--c1", v:x.wt.length?rsN(x.wtVisits):"—", vk:x.wt.length?"visits, "+x.pt.charAt(0).toLowerCase()+x.pt.slice(1):"counting from Nov 20, 2026",
       viz:rsSpark(x.wt.map(d=>+d.visits||0),"--c1",true), none:x.wt.length?"A picture of each day shows from the second day":wtDays().length?"No counts "+rsPerIn()+" (Cloudflare starts Nov 20, 2026)":"The first nightly count arrives Nov 21",
-      rows:[(()=>{ const l=x.wt[x.wt.length-1]; return l&&l.partial?["Today so far",rsN(l.visits)+' <small class="t2">as of '+esc(wtTime(l.pulledAt))+'</small>']:["Page views",rsN(x.wtViews)]; })(),["Pages per visit",x.wtVisits?(x.wtViews/x.wtVisits).toFixed(1):"—"],["Top page",top?esc(top.k||"/"):"—"],["Updated",(typeof wtUpdated==="function"&&wtUpdated())?esc(wtUpdated()):"—"]], more:"Each day, top pages, sources and devices"}),
+      rows:[(()=>{ const l=x.wt[x.wt.length-1]; return l&&l.partial?["Today so far",rsN(l.visits)+' <small class="t2">as of '+esc(wtTime(l.pulledAt))+'</small>']:["Page views",rsN(x.wtViews)]; })(),(()=>{ const P=x.wtPeople, v=P.reduce((n,d)=>n+(+d.visits||0),0), pv=P.reduce((n,d)=>n+(+d.views||0),0); return ["Pages per visit",v?(pv/v).toFixed(1):"—"]; })(),x.wtSp.bot.length?["Bot traffic",rsN(x.wtBotV)+' <small class="t2">'+x.wtSp.bot.length+' day'+(x.wtSp.bot.length===1?'':'s')+', left out of averages</small>']:null,["Top page",top?esc(top.k||"/"):"—"],["Updated",(typeof wtUpdated==="function"&&wtUpdated())?esc(wtUpdated()):"—"]], more:"Each day, top pages, sources and devices"}),
     rsCard("li",{eye:"LinkedIn", color:"--c3", v:rsN(x.liMo.length?x.liMoImp:x.liImp), vk:x.liMo.length?"page impressions, "+x.pn:"impressions, "+x.pn,
       viz:x.liAll.length?rsMini(x.liAll.slice(0,3).map(i=>({l:i.l,v:i.v,c:"--c3"}))):rsSpark(x.liMo.map(p=>+p.impressions||0),"--c3",true), none:"Drop the LinkedIn export in Bring In the Numbers",
       rows:[["Busiest day",x.liBest?esc(fS(x.liBest.date))+" · "+rsN(x.liBest.impressions):"—"],["Posts logged",x.liAll.length?rsN(x.liAll.length):'<span class="rs-due">none yet</span>'],(typeof liRun==="function" && liRun() && liRun().followers ? ["Followers",rsN(liRun().followers)] : ["Clicks",rsN(x.liMo.reduce((n,p)=>n+(+p.clicks||0),0)||x.li.reduce((n,p)=>n+(+p.clicks||0),0))])], more:x.liAll.length?"Every post and what reached the most people":"Each day, and how to bring in single posts"}),

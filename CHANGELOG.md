@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-28 · Website: Bot Traffic days marked (CN-084)
+
+- Approved by Jonna Nov 28, 2026 (from the website's Claude). On Results › Website, Nov 20, Nov 21, Nov 27 and Nov 28, 2026 are marked **Bot Traffic**: mostly an automated crawler, not people (about 98% US, 99% desktop, no referrer, 1 page per visit). Their bars are grey and labelled Bot, with a note under the chart; the raw counts stay in the bars and totals (Visits shows how many were on bot days and how many without), and they're left out of Visits a Day, Pages per Visit, Busiest Day and the top pages, sources, devices and countries. The Results card shows a Bot traffic line. Any later day with the same signature (US and desktop 95%+, no referrer 95%+, 1.1 pages per visit or less, at least twice a normal day and over 1,650 visits) is marked the same way by itself. Nothing stored changes.
+
 ## 2026-11-28 · Mailchimp's unsubscribes join the one list
 
 - Jonna: "what about unsubscribes for mailchimp do we not get those?" ... "yes". The Mailchimp read now also brings everyone Mailchimp has as unsubscribed (661 on Nov 28, 2026), with the date and any reason. MISMO Media adds each to MISMO's one unsubscribe list as from Mailchimp, so they come off the subscriber list here and show under Copy for Higher Logic until they're opted out in Informz. Anyone already on the list, or who signed up again on MISMO's own form afterward, is skipped. Nothing changes in Mailchimp or Aptify. New Mailchimp unsubscribes follow by themselves.

@@ -41,6 +41,27 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   RSP.to=new Date().toISOString().slice(0,10); renderResults(); rsOpen("web"); await wait(250);
   const wt=document.getElementById("rs-web").innerText;
   out.today=document.querySelectorAll("#rs-web .wt-part").length===1 && /Today So Far/i.test(wt) && /today so far/i.test(wt) && /Today so far/.test(document.querySelector('[data-rs-open="web"]').innerText);
+  /* Bot Traffic (CN-084, Nov 28, 2026): Jonna's days are marked; a day with the same signature is flagged by itself;
+     raw counts stay in the totals, averages and busiest day leave them out */
+  delete S.webtraffic.d0;
+  const ds=["2026-11-20","2026-11-21","2026-11-22","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"];
+  Object.keys(S.webtraffic).filter(k=>k!=="_run").forEach(k=>delete S.webtraffic[k]);
+  const ppl=(dt,v)=>({id:"b"+dt, date:dt, visits:v, views:Math.round(v*1.6), pages:[["/",v,v]], refs:[["",Math.round(v*0.6),Math.round(v*0.6)],["www.google.com",Math.round(v*0.3),Math.round(v*0.3)]], countries:[["US",Math.round(v*0.8),Math.round(v*0.8)],["SG",50,50]], devices:[["desktop",Math.round(v*0.8),Math.round(v*0.8)],["mobile",Math.round(v*0.2),Math.round(v*0.2)]]});
+  const bot=(dt,v)=>({id:"b"+dt, date:dt, visits:v, views:Math.round(v*1.02), pages:[["/crawl-me",v,v]], refs:[["",Math.round(v*0.97),Math.round(v*0.97)]], countries:[["US",Math.round(v*0.98),Math.round(v*0.98)]], devices:[["desktop",Math.round(v*0.99),Math.round(v*0.99)]]});
+  ds.forEach(dt=>{ const b=["2026-11-20","2026-11-21","2026-11-27","2026-11-28","2026-12-01"].includes(dt); S.webtraffic["b"+dt]=(b?bot:ppl)(dt, b?(dt==="2026-11-20"?370:7000):800); });
+  /* a big but human day is not flagged */
+  S.webtraffic["b2026-11-30"]=ppl("2026-11-30",5000);
+  RSP.range="custom"; RSP.from="2026-11-20"; RSP.to="2026-12-01"; renderResults(); rsOpen("web"); await wait(250);
+  const bw=document.getElementById("rs-web"), bt=bw.innerText;
+  out.botBars=bw.querySelectorAll(".wt-bar.wt-bot").length===5 && bw.querySelectorAll(".wt-bar").length===12 && bw.querySelectorAll(".wt-botlbl").length===5;
+  out.botMarked=wtBot(S.webtraffic["b2026-11-20"])==="marked" && wtBot(S.webtraffic["b2026-12-01"])==="signature" && wtBot(S.webtraffic["b2026-11-30"])==="" && wtBot(S.webtraffic["b2026-11-29"])==="";
+  out.botNote=/Bot Traffic:/.test(bt) && /Nov 20/.test(bt) && /Dec 1/.test(bt) && /Bot Traffic/.test(bw.querySelector(".rs-legend").innerText);
+  const raw=370+7000*4+800*6+5000;
+  out.botRawTotal=bt.includes(raw.toLocaleString("en-US")) && /on bot days/.test(bt) && /without bot days/.test(bt);
+  out.botAvg=bt.includes(Math.round((800*6+5000)/7).toLocaleString("en-US"));   /* visits a day: people's days only */
+  out.botBusiest=/Busiest Day[\s\S]*Nov 30/.test(bt);
+  out.botLists=!/crawl-me/.test(bt);
+  out.botCard=/Bot traffic/.test(document.querySelector('[data-rs-open="web"]').innerText);
   /* Health */
   out.healthOk=(hhWebTraffic()||{}).level==="ok";
   S.webtraffic._run=Object.assign({}, S.webtraffic._run, {ok:false, error:"Cloudflare 401: Invalid token"});
