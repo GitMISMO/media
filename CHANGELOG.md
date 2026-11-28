@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-28 · Mailchimp's unsubscribes join the one list
+
+- Jonna: "what about unsubscribes for mailchimp do we not get those?" ... "yes". The Mailchimp read now also brings everyone Mailchimp has as unsubscribed (661 on Nov 28, 2026), with the date and any reason. MISMO Media adds each to MISMO's one unsubscribe list as from Mailchimp, so they come off the subscriber list here and show under Copy for Higher Logic until they're opted out in Informz. Anyone already on the list, or who signed up again on MISMO's own form afterward, is skipped. Nothing changes in Mailchimp or Aptify. New Mailchimp unsubscribes follow by themselves.
+
 ## 2026-11-28 · Bring In the Numbers, corrected
 
 - Jonna: "is bring in the numbers tile correct?" It wasn't: it counted Mailchimp as fully automatic, said YouTube comes in every morning and LinkedIn every 3 hours (GitHub runs the YouTube read once a day, usually in the afternoon, and the 3-hourly reads only two or three times a day), told people to drop exports that aren't needed any more, and was tagged By Hand.
