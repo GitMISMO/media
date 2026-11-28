@@ -64,4 +64,5 @@ out=$(node mymismo.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":tr
 out=$(node myslides.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node mymsg.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node mysurvey.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node nextsummit.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 exit $fail

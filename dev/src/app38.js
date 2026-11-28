@@ -45,7 +45,7 @@ async function myaLoad(force){
   await Promise.all(jobs);
   const changed=force || was!==JSON.stringify([MYA.ready, MYA.agenda&&MYA.agenda.updated, MYA.agenda&&Object.keys(MYA.agenda.summits||{}).length]);
   if(!MYA.synced && CANWRITE && LIVE && LOADED.has("mymismoslides") && window.__hqFile){ MYA.synced=true; myaPublish(); }
-  if(changed && TAB==="mymismo" && (MYM.sub==="alerts" || MYM.sub==="update" || MYM.sub==="slides")) renderTab(TAB);
+  if(changed && TAB==="mymismo" && (MYM.sub==="alerts" || MYM.sub==="next" || MYM.sub==="update" || MYM.sub==="slides")) renderTab(TAB);
 }
 if(!TOUR){
   setTimeout(()=>myaLoad(true), 1600);

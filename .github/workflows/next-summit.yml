@@ -1,0 +1,65 @@
+# CN-098 (approved by Jonna Nov 28, 2026): publishes resources.mismo.org/media/next-summit.json, whether and when the
+# next summit is announced, for MyMISMO (CN-099). Built by .github/next-summit.mjs from MISMO Media's records
+# (data/nextsummit.json in the private GitMISMO/marketing-hq-data, saved by MyMISMO › Next Summit), read with the
+# read-only secret MARKETING_HQ_DATA_TOKEN, and the public website agenda (upcoming.id). Without that secret, or if
+# either can't be read, the file stays exactly as it is. The file changes only when the announcement does. Run it by
+# hand from the Actions tab at any time.
+name: Next summit
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: next-summit
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Read the next summit records and the website agenda
+        id: read
+        env:
+          GH_TOKEN: ${{ secrets.MARKETING_HQ_DATA_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::The secret MARKETING_HQ_DATA_TOKEN (read-only access to GitMISMO/marketing-hq-data) isn't set, so next-summit.json can't be updated. It stays as it is."
+            echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if ! curl -fsS --max-time 30 "https://resources.mismo.org/summit-agenda/agenda.json?t=$(date +%s)" -o "$RUNNER_TEMP/agenda.json"; then
+            echo "::warning::The website agenda couldn't be read; next-summit.json stays as it is."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if gh api repos/GitMISMO/marketing-hq-data/contents/data/nextsummit.json -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/nextsummit.json" 2> "$RUNNER_TEMP/err.txt"; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          elif grep -q "HTTP 404" "$RUNNER_TEMP/err.txt"; then
+            # nothing has been saved on MyMISMO › Next Summit yet
+            echo '{"docs":{}}' > "$RUNNER_TEMP/nextsummit.json"; echo "go=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The next summit records couldn't be read; next-summit.json stays as it is."; echo "go=no" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the file
+        if: steps.read.outputs.go == 'yes'
+        run: |
+          node .github/next-summit.test.mjs
+          node .github/next-summit.mjs "$RUNNER_TEMP/nextsummit.json" "$RUNNER_TEMP/agenda.json" next-summit.json
+          rm -f "$RUNNER_TEMP/nextsummit.json" "$RUNNER_TEMP/agenda.json" "$RUNNER_TEMP/err.txt"
+      - name: Publish it
+        if: steps.read.outputs.go == 'yes'
+        run: |
+          [ -f next-summit.json ] || { echo "No next summit on the website agenda yet."; exit 0; }
+          git add next-summit.json
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Next summit: update the announcement for MyMISMO (CN-098)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then echo "Published."; exit 0; fi
+            sleep $((i*3))
+          done
+          exit 1

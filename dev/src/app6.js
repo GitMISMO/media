@@ -292,9 +292,9 @@ const HELP = [
    <li><b>Summit Photos</b> (from MyMISMO): attendees take selfies and photos with friends in the summit frame and send them to MISMO, ticking the box that says MISMO may use them and everyone in them is OK with it. Amy picks the ones she wants in MyMISMO and presses <b>Send to MISMO Media</b>. Each send shows here as a batch, newest first, with each photo's caption, who took it, the Photo Challenge, who's in it and Amy's note. MISMO Media keeps a copy of each photo in SharePoint (Image Library, Summits) and drafts one summit post per batch, set to Ready for Review for Amy, with the captions in the copy and the people to tag in the notes. <b>Nothing posts on its own</b>: Amy reads it, picks the photos and decides whether to post it. Photos without the consent box ticked never come over.</li>
    <li>Summit planning (the agenda, Run of Show, hotel) stays in Summit HQ. This page is only the marketing.</li>
   </ul>`},
- {id:"mymismo-team", t:"MyMISMO: Summit Alerts, Updates, Slides, Survey, Reports and Trivia", g:"Channels", b:`
-  <p>Everything the MISMO team does with MyMISMO, MISMO's app, is in MISMO Media (since Nov 27, 2026; it used to be on Team HQ). <b>MyMISMO</b> in the left menu, under Channels just below Mailchimp, has <b>Summit Alerts</b>, <b>Send an Update</b> (since Nov 28, 2026), <b>Slides</b> (Summit Alerts and Slides moved here from Summit HQ on Nov 27, 2026), <b>Summit Survey</b> (since Nov 28, 2026), <b>Attendee Reports</b> and <b>MISMO Trivia</b>. MyMISMO's numbers are on <b>Results</b>, Summit Photos are on <b>Summits</b>, and <b>Push to MyMISMO</b> is on each MISMO Matters edition and Mic'd Up episode. The agenda, the attendee list and the check-in sessions still come from Summit HQ.</p>
-  <p><b>Who sees it:</b> Summit Alerts, Send an Update and Slides show for everyone who can save in MISMO Media; only the people Jonna named in MyMISMO (the same people who can push notifications) get <b>Send to Phones</b> and <b>Send to MyMISMO</b>. Attendee Reports, MISMO Trivia and the Results card show only for those people, and only once MyMISMO's team routes are live. MISMO Media reads MyMISMO with your own sign-in when it opens and every 5 minutes while it's open, and keeps no copy.</p>
+ {id:"mymismo-team", t:"MyMISMO: Summit Alerts, Next Summit, Updates, Slides, Survey, Reports and Trivia", g:"Channels", b:`
+  <p>Everything the MISMO team does with MyMISMO, MISMO's app, is in MISMO Media (since Nov 27, 2026; it used to be on Team HQ). <b>MyMISMO</b> in the left menu, under Channels just below Mailchimp, has <b>Summit Alerts</b>, <b>Next Summit</b> (the next summit's announcement, since Nov 28, 2026; it moved here from Summit HQ), <b>Send an Update</b> (since Nov 28, 2026), <b>Slides</b> (Summit Alerts and Slides moved here from Summit HQ on Nov 27, 2026), <b>Summit Survey</b> (since Nov 28, 2026), <b>Attendee Reports</b> and <b>MISMO Trivia</b>. MyMISMO's numbers are on <b>Results</b>, Summit Photos are on <b>Summits</b>, and <b>Push to MyMISMO</b> is on each MISMO Matters edition and Mic'd Up episode. The agenda, the attendee list and the check-in sessions still come from Summit HQ.</p>
+  <p><b>Who sees it:</b> Summit Alerts, Next Summit, Send an Update and Slides show for everyone who can save in MISMO Media; only the people Jonna named in MyMISMO (the same people who can push notifications) get <b>Send to Phones</b> and <b>Send to MyMISMO</b>. Attendee Reports, MISMO Trivia and the Results card show only for those people, and only once MyMISMO's team routes are live. MISMO Media reads MyMISMO with your own sign-in when it opens and every 5 minutes while it's open, and keeps no copy.</p>
   <h3>Summit Alerts</h3>
   <p>For room changes and summit news, sent to every phone that turned on MyMISMO alerts for that summit. It also shows in the app's inbox.</p>
   <ol>
@@ -305,6 +305,17 @@ const HELP = [
    <li>It says how many phones it reached, and <b>Alerts Sent</b> keeps the list: when, by whom, the words, the session and the phones.</li>
   </ol>
   <p>Send to Phones shows only once MyMISMO's alerts are switched on (the save relay answers that it's ready). Until then you can write an alert, but not send it.</p>
+  <h3>Next Summit</h3>
+  <p>MISMO announces the next summit during the current summit's Tuesday General Sessions. The moment it's announced, MyMISMO shows a Next Summit card (city, summit name, dates, venue, days to go and Register Now). The announcement is made here; Summit HQ keeps the summit's details.</p>
+  <ol>
+   <li>Open <b>MyMISMO › Next Summit</b>. It shows the next summit as MyMISMO will show it: name, dates, venue and Registration Link. These come from the website agenda, where Summit HQ publishes the next summit once its dates and Registration Link are filled in; change them in Summit HQ, not here. If the agenda has no next summit yet, the card says so.</li>
+   <li><b>Announce Now</b> (and say yes) announces it straight away. Jonna presses it during the General Sessions.</li>
+   <li><b>Announce At</b> is the backup: pick a date and time and press <b>Set the Time</b>. MyMISMO shows the summit at exactly that time even if nobody presses Announce Now. <b>Clear the Time</b> removes it. The time must be in the future; times are your own time zone.</li>
+   <li><b>Take Back</b> (and say yes) undoes the announcement and clears the set time. MyMISMO stops showing the card.</li>
+   <li><b>History</b> lists each change, when and by whom. Nothing is ever deleted.</li>
+   <li><b>Write the MISMO News and Updates Notification…</b> fills in <b>Send an Update</b> with a ready-made notification about the new summit (with a Register Now button). Check it, then press <b>Send to MyMISMO</b>; nothing is sent until you do, and announcing never sends anything by itself.</li>
+  </ol>
+  <p>MISMO Media publishes the announcement for MyMISMO within about 5 minutes of a change (the public file next-summit.json: which summit, when it was announced and the set time), and open MyMISMO apps check every 2 minutes. A set time is exact, because MyMISMO reads the time itself. Anything set in Summit HQ before the move shows here (marked as from Summit HQ) until it's changed here.</p>
   <h3>Send an Update</h3>
   <p>Year-round news from the MISMO team (webinars, new standards, membership and other news), not just at summits. It goes to everyone who turned on <b>MISMO News and Updates</b> in MyMISMO, the same people who get MISMO Matters and Mic'd Up.</p>
   <ol>
@@ -365,6 +376,8 @@ const HELP = [
    <li><b>isn't a PDF or PowerPoint file</b> or <b>slides can be up to 25 MB:</b> save a PDF, or a smaller copy (File › Compress Pictures).</li>
    <li><b>MyMISMO's slides list didn't update:</b> the file is saved here; the list updates with the next change, or try again.</li>
    <li><b>Only the people Jonna named can…:</b> your sign-in isn't on MyMISMO's list.</li>
+   <li><b>The website agenda has no next summit yet</b> (Next Summit): Summit HQ hasn't filled in the next summit's dates and Registration Link. Nothing can be announced until it shows.</li>
+   <li><b>That time has already passed</b> (Announce At): pick a later time, or press Announce Now.</li>
    <li><b>Couldn't reach MyMISMO. Nothing changed:</b> check your connection and try again.</li>
   </ul>`},
  {id:"news", t:"In the News", g:"Library", b:`

@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-28 · MyMISMO: Next Summit announcement (CN-098)
+
+- Approved by Jonna Nov 28, 2026. Announcing the next summit moved here from Summit HQ. **MyMISMO › Next Summit** shows the next summit as MyMISMO will show it (name, dates, venue and Registration Link, read only, from the website agenda) with **Announce Now**, **Announce At** (a set time, the backup, so it happens exactly then even if nobody presses the button) and **Take Back**, plus a History of who did what and when. It's saved in a new collection, `nextsummit` (`data/nextsummit.json` in marketing-hq-data). Within about 5 minutes of a change, MISMO Media publishes it for MyMISMO at resources.mismo.org/media/next-summit.json (new **Next summit** workflow). **Write the MISMO News and Updates Notification…** fills in Send an Update with a ready-made notification about the new summit; it's sent only when someone presses Send to MyMISMO. Anything set in Summit HQ before the move carries over until it's changed here.
+
 ## 2026-11-28 · MyMISMO moves up in the menu
 
 - Jonna asked to move MyMISMO up below Mailchimp in the menu. It is now under Channels, right below Mailchimp (it was under Events & Brand). Still shown only to the people it's for.

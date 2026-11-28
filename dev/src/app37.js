@@ -3,7 +3,7 @@
    Everything the MISMO team does with MyMISMO lives here (it was on Team HQ, CN-041 and CN-043; Team HQ removes its copy
    in CN-062). Summit Photos (app35.js) and Push to MyMISMO (app34.js) were already here; Summit Alerts and Slides
    moved here from Summit HQ in CN-063 (app38.js).
-   - MyMISMO page (left menu, under Channels below Mailchimp since Nov 28, 2026; it was under Events & Brand): Attendee Reports, MISMO Trivia, Summit Alerts and Slides.
+   - MyMISMO page (left menu, under Channels below Mailchimp since Nov 28, 2026; it was under Events & Brand): Attendee Reports, MISMO Trivia, Summit Alerts, Next Summit (app42.js, CN-098) and Slides.
        GET  /mymismo/staff/reports  -> { reports: [{ summit, id, about, aboutName, byName, reason, note, at, status, action }], open }
        POST /mymismo/staff/reports  { summit, id, status: 'closed' | 'open', action }   (relay request 15)
        GET  /mymismo/staff/trivia   -> { month, quarter, boards: [{ month, players, top: [{ rank, name, score, right }] }],
@@ -83,10 +83,10 @@ document.addEventListener("click", e=>{ const b=e.target && e.target.closest && 
 /* ---- the MyMISMO page ---- */
 function renderMyMISMO(){
   const el=$("#page-mymismo");
-  const head='<div class="phead"><div><div class="eyebrow">MISMO\'s App</div><h1>MyMISMO</h1><div class="sub">Summit alerts, year-round updates, presentation slides, summit survey results, attendee reports and MISMO Trivia for MyMISMO. MyMISMO\'s numbers are on the Results page; Summit Photos are on Summits.</div></div></div>';
+  const head='<div class="phead"><div><div class="eyebrow">MISMO\'s App</div><h1>MyMISMO</h1><div class="sub">Summit alerts, the next summit\'s announcement, year-round updates, presentation slides, summit survey results, attendee reports and MISMO Trivia for MyMISMO. MyMISMO\'s numbers are on the Results page; Summit Photos are on Summits.</div></div></div>';
   if(!mymShown()){ el.innerHTML=head+'<div class="card"><div class="empty">'+(MYM.busy||(!MYM.at&&mymTok()&&!TOUR)?'Checking MyMISMO…':'Nothing to show here. This page is for the people MyMISMO lets in, once its team routes are live.')+'</div></div>'; return; }
   /* a part that isn't available falls back to the first one that is */
-  const avail=[mymOn("rep")&&"reports", mymOn("tri")&&"trivia", myaOn()&&"alerts", myaOn()&&"update", myaOn()&&"slides", svyOn()&&"survey"].filter(Boolean);
+  const avail=[mymOn("rep")&&"reports", mymOn("tri")&&"trivia", myaOn()&&"alerts", myaOn()&&"next", myaOn()&&"update", myaOn()&&"slides", svyOn()&&"survey"].filter(Boolean);
   if(!avail.includes(MYM.sub)) MYM.sub=avail[0];
   const open=mymOpenCount();
   /* a redraw (records arriving) keeps the box being typed in, and where in it */
@@ -94,11 +94,11 @@ function renderMyMISMO(){
   const tabs='<div class="subtabs" role="group" aria-label="MyMISMO">'+
     (mymOn("rep")?'<button type="button" data-mym-sub="reports" aria-pressed="'+(MYM.sub==="reports")+'">Attendee Reports'+(open?' <span class="cnt">'+open+' open</span>':'')+'</button>':'')+
     (mymOn("tri")?'<button type="button" data-mym-sub="trivia" aria-pressed="'+(MYM.sub==="trivia")+'">MISMO Trivia</button>':'')+
-    (myaOn()?'<button type="button" data-mym-sub="alerts" aria-pressed="'+(MYM.sub==="alerts")+'">Summit Alerts</button><button type="button" data-mym-sub="update" aria-pressed="'+(MYM.sub==="update")+'">Send an Update</button><button type="button" data-mym-sub="slides" aria-pressed="'+(MYM.sub==="slides")+'">Slides</button>':'')+
+    (myaOn()?'<button type="button" data-mym-sub="alerts" aria-pressed="'+(MYM.sub==="alerts")+'">Summit Alerts</button><button type="button" data-mym-sub="next" aria-pressed="'+(MYM.sub==="next")+'">Next Summit</button><button type="button" data-mym-sub="update" aria-pressed="'+(MYM.sub==="update")+'">Send an Update</button><button type="button" data-mym-sub="slides" aria-pressed="'+(MYM.sub==="slides")+'">Slides</button>':'')+
     (svyOn()?'<button type="button" data-mym-sub="survey" aria-pressed="'+(MYM.sub==="survey")+'">Summit Survey</button>':'')+'</div>';
-  el.innerHTML=head+tabs+({reports:mymReportsHtml, trivia:mymTriviaHtml, alerts:myaAlertsHtml, update:myuHtml, slides:myaSlidesHtml, survey:svyHtml})[MYM.sub]();
-  $$("[data-mym-sub]",el).forEach(b=>b.onclick=()=>{ MYM.sub=b.dataset.mymSub; MYM.msg=""; renderMyMISMO(); if(MYM.sub==="alerts"||MYM.sub==="update"||MYM.sub==="slides") myaLoad(false); if(MYM.sub==="survey") svyLoad(false); });
-  ({reports:mymWireReports, trivia:mymWireTrivia, alerts:myaWireAlerts, update:myuWire, slides:myaWireSlides, survey:svyWire})[MYM.sub](el);
+  el.innerHTML=head+tabs+({reports:mymReportsHtml, trivia:mymTriviaHtml, alerts:myaAlertsHtml, next:nxsHtml, update:myuHtml, slides:myaSlidesHtml, survey:svyHtml})[MYM.sub]();
+  $$("[data-mym-sub]",el).forEach(b=>b.onclick=()=>{ MYM.sub=b.dataset.mymSub; MYM.msg=""; renderMyMISMO(); if(MYM.sub==="alerts"||MYM.sub==="next"||MYM.sub==="update"||MYM.sub==="slides") myaLoad(false); if(MYM.sub==="survey") svyLoad(false); });
+  ({reports:mymWireReports, trivia:mymWireTrivia, alerts:myaWireAlerts, next:nxsWire, update:myuWire, slides:myaWireSlides, survey:svyWire})[MYM.sub](el);
   if(keep){ const n=document.getElementById(keep.id); if(n && n!==document.activeElement){ try{ n.focus(); if(keep.s!=null && n.setSelectionRange) n.setSelectionRange(keep.s, keep.e); }catch(e){} } }
 }
 
