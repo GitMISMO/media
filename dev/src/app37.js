@@ -3,7 +3,7 @@
    Everything the MISMO team does with MyMISMO lives here (it was on Team HQ, CN-041 and CN-043; Team HQ removes its copy
    in CN-062). Summit Photos (app35.js) and Push to MyMISMO (app34.js) were already here; Summit Alerts and Slides
    moved here from Summit HQ in CN-063 (app38.js).
-   - MyMISMO page (left menu, under Events & Brand): Attendee Reports, MISMO Trivia, Summit Alerts and Slides.
+   - MyMISMO page (left menu, under Channels below Mailchimp since Nov 28, 2026; it was under Events & Brand): Attendee Reports, MISMO Trivia, Summit Alerts and Slides.
        GET  /mymismo/staff/reports  -> { reports: [{ summit, id, about, aboutName, byName, reason, note, at, status, action }], open }
        POST /mymismo/staff/reports  { summit, id, status: 'closed' | 'open', action }   (relay request 15)
        GET  /mymismo/staff/trivia   -> { month, quarter, boards: [{ month, players, top: [{ rank, name, score, right }] }],
