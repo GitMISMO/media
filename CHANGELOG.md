@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-29 · In the News picks up MISMO's LinkedIn news posts
+
+- Jonna: "now that we can read LinkedIn ... add anything we don't have that's labeled in the news on our LinkedIn page to the In the News for our newsletter". MISMO's LinkedIn news posts start with 📰 (or 🧾, LISTEN, WATCH) rather than saying "In the News", so none were coming through. The morning In the News search in marketing-hq-data now also reads the posts the LinkedIn page workflow keeps, follows each one's lnkd.in link to the real article, and files any story not already logged (same link, same headline, or the same outlet within a week) in `newsweb`, with `li` (the LinkedIn post). They show on In the News as **From LinkedIn**, to check, and land in the In the News section of the edition their date falls in.
+
 ## 2026-11-28 · MISMO on LinkedIn for MyMISMO (CN-105 from MyMISMO)
 
 - Approved by Jonna Nov 28, 2026 (from MyMISMO). After each LinkedIn page read, MISMO Media publishes MISMO's newest 15 public LinkedIn posts at resources.mismo.org/media/linkedin.json (new **LinkedIn feed** workflow, every 15 minutes, only when something changed): link, date, the post's words (mentions as plain names, up to 700 characters), type, likes and comments, plus the follower count. Never impressions, clicks or other numbers that aren't public on LinkedIn. MyMISMO shows them on a MISMO on LinkedIn tile on its dashboard. If a read fails, the last good list stays. The LinkedIn read now also notes whether each post is public on the page, so sponsored "dark" posts are never listed.
