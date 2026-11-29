@@ -1,0 +1,60 @@
+# CN-114 (approved by Jonna Nov 29, 2026): publishes resources.mismo.org/media/inthenews.json, the stories MISMO Media
+# keeps on its In the News list, for the In the News section of MyMISMO's News window. Built by .github/inthenews.mjs
+# from the private GitMISMO/marketing-hq-data's data/news.json (the list the MISMO team keeps on the In the News page),
+# read here with the read-only secret MARKETING_HQ_DATA_TOKEN. Only stories a person kept: nothing hidden and nothing
+# still waiting for a look. Runs every 15 minutes; the file changes only when the list does. Without that secret, or if
+# the records can't be read, the file stays exactly as it is. Run it by hand from the Actions tab at any time.
+name: In the News feed
+on:
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: inthenews-feed
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Read the In the News records
+        id: read
+        env:
+          GH_TOKEN: ${{ secrets.MARKETING_HQ_DATA_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::The secret MARKETING_HQ_DATA_TOKEN (read-only access to GitMISMO/marketing-hq-data) isn't set, so inthenews.json can't be updated. It stays as it is."
+            echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if gh api repos/GitMISMO/marketing-hq-data/contents/data/news.json -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/news.json"; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The In the News records couldn't be read; inthenews.json stays as it is."; echo "go=no" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the file
+        if: steps.read.outputs.go == 'yes'
+        run: |
+          node .github/inthenews.test.mjs
+          node .github/inthenews.mjs "$RUNNER_TEMP/news.json" inthenews.json
+          rm -f "$RUNNER_TEMP/news.json"
+      - name: Publish it
+        if: steps.read.outputs.go == 'yes'
+        run: |
+          [ -f inthenews.json ] || { echo "No In the News story kept yet."; exit 0; }
+          git add inthenews.json
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "In the News feed: the stories MISMO keeps, for MyMISMO (CN-114)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then echo "Published."; exit 0; fi
+            sleep $((i*3))
+          done
+          exit 1

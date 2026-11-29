@@ -64,6 +64,10 @@ jobs:
         run: |
           node .github/linkedin-feed.test.mjs
           if [ -f linkedin.json ]; then node -e "const f=JSON.parse(require('fs').readFileSync('linkedin.json','utf8')); if(!f.updated||typeof f.followers!=='number'||!Array.isArray(f.posts)||f.posts.length>15||/impressions|clicks|engagement/.test(JSON.stringify(f))) process.exit(1)"; fi
+      - name: The In the News feed for MyMISMO (CN-114)
+        run: |
+          node .github/inthenews.test.mjs
+          if [ -f inthenews.json ]; then node -e "const f=JSON.parse(require('fs').readFileSync('inthenews.json','utf8')); if(!f.updated||!Array.isArray(f.items)||f.items.length>24||f.items.some(i=>Object.keys(i).join()!=='headline,outlet,url,date')) process.exit(1)"; fi
       - name: Code check (common mistakes, not style)
         run: |
           python3 - <<'PY'
