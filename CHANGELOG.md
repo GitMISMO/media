@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-29 · In the News for MyMISMO (CN-114)
+
+- Approved by Jonna Nov 29, 2026 (from MyMISMO). MISMO Media now publishes `inthenews.json` (resources.mismo.org/media/inthenews.json) for the In the News section of MyMISMO's News window: the newest 24 stories other outlets wrote about MISMO that the team has kept on the In the News page (headline, outlet, link, date). Press releases, removed stories and anything still marked "found automatically · needs a look" are left out, and nothing private goes in (no notes, summaries or who saved it). The new In the News feed workflow rebuilds it every 15 minutes and writes it only when the list changes.
+
 ## 2026-11-29 · In the News picks up MISMO's LinkedIn news posts
 
 - Jonna: "now that we can read LinkedIn ... add anything we don't have that's labeled in the news on our LinkedIn page to the In the News for our newsletter". MISMO's LinkedIn news posts start with 📰 (or 🧾, LISTEN, WATCH) rather than saying "In the News", so none were coming through. The morning In the News search in marketing-hq-data now also reads the posts the LinkedIn page workflow keeps, follows each one's lnkd.in link to the real article, and files any story not already logged (same link, same headline, or the same outlet within a week) in `newsweb`, with `li` (the LinkedIn post). They show on In the News as **From LinkedIn**, to check, and land in the In the News section of the edition their date falls in.
