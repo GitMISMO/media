@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-29 · YouTube: the channel's other videos, by themselves
+
+- Jonna: "on the youtube i think she also uploaded from a request loss mitigation should that be on there?" Yes: the YouTube page now has **Other Videos on the Channel**, every video on @MISMOStandards that isn't a Mic'd Up episode (the loss mitigation decision model, the MISMO Link how-tos, the AI Governance Crosswalk webinar and the like), newest first with views and likes. It fills itself from the daily YouTube read (the Results feed in marketing-hq-data now also keeps each video's publish date), so nothing is logged by hand. A video posted from a request shows **From a Request** with who asked, and its row opens the request (found by the video's link in the request's notes or reply).
+
 ## 2026-11-29 · LinkedIn and YouTube, trimmed to what's used
 
 - Jonna: "relook at the linkedin posts and the youtube thing, i feel like it's super complicated for no reason ... make all of your recommended changes make sure they're logical". Looked at which fields had ever been filled in since the app was built and took out what wasn't used. Nothing was deleted: saved values stay on the records.
