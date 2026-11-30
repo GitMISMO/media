@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-30 · Campaigns on the Schedule
+
+- Amy: "I would like a calendar where I can add campaigns ... these are mini campaigns so they don't need a full blown tab". **+ New Item** has **Campaign Item**: the campaign's name (pick one already started or type a new one), what it is, **Where It Goes** (Email, MISMO LinkedIn, Brian LinkedIn, Amy LinkedIn, Vieaux Point, Crisman, MISMO Connect Email or MISMO Matters), date, owner and status. Each shows on the calendar as *campaign · where · what*, and **Show** has Campaigns. Opening any item lists everything in its campaign by date, with **+ Add to This Campaign**. Saved as items (`pieces`, channel `campaign`, with `campaign` and `via`).
+
 ## 2026-11-30 · Background problems now show on System Health instead of pop-ups (CN-120)
 
 - Approved by Jonna Nov 30, 2026. Background problems now show on System Health instead of pop-ups. The red bar across the top of every page is gone. The MMS announcements feed and the CMS new-certifications feed no longer show "Can't read…" lines on Press Releases and MISMO Matters, Results no longer says a Cloudflare pull didn't work, and the Mic'd Up autopilot no longer pops up "Couldn't open the Drive folder" or "Couldn't write it" when nobody pressed anything. Each is a **Problem** or **Warning** line on System Health with what's wrong, since when and what fixes it. A feed or workflow that is overdue (the MMS feed, In the News web search, the Results feed, Cloudflare, LinkedIn, Mailchimp, Informz) is now a Problem, not a Warning. The coloured dot on the System Health button shows only for Jonna. A save that's retrying is still a short note at the bottom, now in calm words that don't name GitHub or the relay; the details are on System Health under Saving.
