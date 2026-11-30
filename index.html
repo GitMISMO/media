@@ -2926,7 +2926,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
       <a class="navlink" href="https://resources.mismo.org/forms/unsubscribe/" target="_blank" rel="noopener" title="Open the public Unsubscribe form (new tab)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/><path d="M15.5 2.5l5 5M20.5 2.5l-5 5" style="stroke-width:1.5"/></svg>
         <span>Unsubscribe Form</span><i class="ext" aria-hidden="true">↗</i></a>
-      <a class="navlink" href="https://resources.mismo.org/forms/micdup-guest/" target="_blank" rel="noopener" title="Open the Mic'd Up guest form (new tab)">
+      <a class="navlink" data-guestlink href="https://resources.mismo.org/forms/micdup-guest/" target="_blank" rel="noopener" title="Open the Mic'd Up guest form (new tab)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>
         <span>Guest Form</span><i class="ext" aria-hidden="true">↗</i></a>
       </div>
@@ -3329,9 +3329,9 @@ function newsAll(){
 function newsInWindow(ed){
   const logged=newsAll().filter(n=>{ const e=newsEdition(n); return e && e.id===ed.id; });
   // "In the News" posts on MISMO's LinkedIn page count too, unless the story is already logged on the In the News page
-  const seen=new Set(newsAll().map(n=>normUrl(n.url)).filter(Boolean));
+  const seen=new Set(newsAll().map(n=>normUrl(n.url)).concat(newsAll().map(n=>normUrl(n.li))).filter(Boolean));
   const fromLi=vals("pieces").filter(p=>p.channel==="linkedin" && p.kind==="In the News" && p.status!=="idea" && !/^news:/.test(String(p.notes||"")) && p.date && (p.link||p.postedUrl))
-    .filter(p=>{ const e=editionFor(p.date); return e && e.id===ed.id && !seen.has(normUrl(p.link||p.postedUrl)); })
+    .filter(p=>{ const e=editionFor(p.date); return e && e.id===ed.id && !seen.has(normUrl(p.link||p.postedUrl)) && !seen.has(normUrl(p.postedUrl)); })
     .map(p=>({id:"li-"+p.id, headline:String(p.title||""), outlet:"", date:p.date, url:p.link||p.postedUrl, kind:/press release/i.test((p.title||"")+" "+(p.copy||""))?"press":"mention", fromLinkedIn:true}));
   return logged.concat(fromLi).sort((x,y)=>(x.date||"")<(y.date||"")?1:-1);
 }
@@ -3499,8 +3499,10 @@ function applyPosted(){
 /* A tab left open across an update keeps running the old code, and its background work (folder checks, autopilot,
    Higher Logic uploads) can undo newer fixes. Every 10 minutes the page checks whether MISMO Media has been updated;
    once it has, this tab stops its background work and asks to be refreshed. */
-/* Mic'd Up steps on hold. Set one to false to bring it back everywhere (kit, Weekly Run, journey, results reminders). */
-const MU_PAUSED = {spotify:true, clips:true};
+/* Mic'd Up steps on hold. Set one to false to bring it back everywhere (kit, Weekly Run, journey, results reminders).
+   guest (Nov 29, 2026, Jonna: trim what isn't used): the guest form, Run of Show and the guest's share kit. No guest form
+   had come in and no Run of Show or guest email had been written, so they're off the episode, the kit and Home. */
+const MU_PAUSED = {spotify:true, clips:true, guest:true};
 const STALE={base:null, on:false};
 function pageSig(t){ let h=0; for(let i=0;i<t.length;i++){ h=(h*31+t.charCodeAt(i))|0; } return t.length+":"+h; }
 async function staleCheck(){
@@ -3562,7 +3564,7 @@ function evHtml(e){ return '<button type="button" class="ev k-'+e.k+(e.done?" do
    same eight, one for each kind of work in the menu. Setup tasks, orders, requests and the monthly numbers stay on
    their own pages. Earlier: a channel filter and "+ on a day" (Nov 24, 2026). */
 const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["events","Industry Events"]];
-const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["youtube","YouTube Video"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
+const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
 const calCat = e=>CAL_CHANS.some(c=>c[0]===e.k) ? e.k : "";
 /* the housekeeping steps that aren't work to plan around (Jonna: "remove stuff like stats recorded") */
 const AG_SKIP = {matters:["stats"]};
@@ -5184,7 +5186,6 @@ const HELP = [
   </ul>`},
  {id:"micdup", t:"The Weekly Mic'd Up Run", g:"Channels", b:`
   <div class="hflow">
-   <div><span>2–3 Weeks Ahead</span><b>Guest Form</b><small>The guest fills in bio, topics and questions</small></div>
    <div><span>1–2 Weeks Ahead</span><b>Recorded</b><small>Brian records with the guest in Riverside</small></div>
    <div><span>Same Day</span><b>Into SharePoint</b><small>Video, thumbnails and transcript in the episode folder</small></div>
    <div><span>Friday · 8:30 AM ET</span><b>Live</b><small>LinkedIn Live on Brian's profile</small></div>
@@ -5195,9 +5196,8 @@ const HELP = [
   <p><b>No episode on a MISMO holiday Friday</b> (the day after Thanksgiving, Winter Break). The Weekly Run and the Schedule show that Friday as <b>No Episode</b> and don't ask for one, and a new episode goes to the next open Friday. The holidays are on Help › Holidays and Key Dates.</p>
   <h3>Before Recording</h3>
   <ol>
-   <li><b>Add the episode</b> on The Weekly Run (or open Friday's row): guest, company, guest email.</li>
-   <li><b>Send the guest form.</b> In the episode, under <b>Guest and Run of Show</b>, press <b>Copy Guest Form Link</b> and send it to the guest. It asks for name pronunciation, title, bio, LinkedIn, topics, four questions they'd like, anything to avoid, and where to send their share kit. No sign-in. Answers show in the episode by themselves.</li>
-   <li><b>Draft the Run of Show</b> from the guest's answers, edit it, then <b>Email the Run of Show to Brian</b>.</li>
+   <li><b>Add the episode</b> on The Weekly Run (or open Friday's row): number, title, guest and company. A sponsor guest is picked under <b>Sponsor Guest</b> so the Sponsorship Portal counts it.</li>
+   <li>The guest form, Run of Show and the guest's share kit are switched off (Nov 29, 2026): none had been used. They can come back if Brian wants them.</li>
   </ol>
   <h3>The SharePoint Folder</h3>
   <p>Each Season 2 episode gets its own folder by itself, in Q Drive › MISMO › Active Documents › Marketing › MISMO Mic'd Up › Season 2, named like <i>S2 Ep 01 - Xactus</i>. <b>Open the Folder</b> in the episode or the kit goes straight there. Brian drops in the final video, the thumbnails and the transcript (.txt). Every ten minutes MISMO Media checks folders that are still missing something and pulls the files in: the largest video is the episode, other videos are clips, pictures go to the Image Library, and the Recorded On date fills itself in.</p>
@@ -5206,7 +5206,6 @@ const HELP = [
    <li><b>Friday afternoon:</b> work the YouTube Kit (below) and upload. Title: <i>MISMO Mic'd Up Season 2, Ep. N: Title</i>, the way the channel has always done it. Upload the proofed captions; never burn captions into the video.</li>
    <li><b>Tuesday:</b> MISMO's LinkedIn Live at 1:00 PM ET, once Amy approves.</li>
    <li><b>Clips:</b> on hold until Amy decides whether MISMO posts clips, so the clip steps are hidden for now.</li>
-   <li><b>Guest share kit:</b> <b>Email the Guest</b> opens an email to the guest with the links and a ready-made post; send it, then press <b>Mark as Sent</b>.</li>
    <li><b>The website</b> and <b>MISMO Matters</b> list the episode by themselves once it's on YouTube.</li>
    <li><b>Push to MyMISMO</b> (optional): once the episode is on YouTube, the YouTube Kit's Post on YouTube step has a <b>Push to MyMISMO</b> button. See <b>Push to MyMISMO</b>.</li>
   </ol>
@@ -5224,7 +5223,6 @@ const HELP = [
    <li><b>YouTube:</b> post it, then paste the link. The kit also notices it by itself once the channel lists it.</li>
    <li><b>MISMO LinkedIn Live, Tuesday 1:00 PM ET:</b> streamed from Riverside to MISMO's page. Press <b>Send to Amy for Approval</b>: Amy gets an email and just replies <b>Approved</b>, or replies with her edits. Her reply lands in the kit by itself. If she hasn't answered, <b>Resend to Amy</b> emails the same wording again. With edits, update the description and press <b>Edits Made: Ready to Set Up</b>. Once approved, the copy buttons and setup steps appear (cover image: the thumbnail from step 2). Paste the event link, and press <b>Mark as Streamed</b> after Tuesday.</li>
    <li><b>Clips:</b> on hold until Amy decides whether MISMO posts clips.</li>
-   <li><b>Guest share kit:</b> copy the guest's post, <b>Email the Guest</b>, then <b>Mark as Sent</b>.</li>
   </ol>
   <p><b>Seasons:</b> Season 2 starts over at Episode 1 on November 6, 2026. YouTube titles read "MISMO Mic'd Up Season 2, Ep. 1: …" and MISMO's LinkedIn Live events "MISMO Mic'd Up S2 Ep. 1: …". Older Season 1 episodes that came through Google Drive keep their Drive buttons.</p>
   <p>Teams messages are never kept in MISMO Media.</p>`},
@@ -5268,13 +5266,14 @@ const HELP = [
    <li><b>Ready to Reuse from MISMO Matters</b>: any section with LinkedIn ticked under "Also Use It In." <b>Make a Post</b> starts one with its headline and copy.</li>
    <li><b>News to Share</b>: articles from In the News not yet posted. <b>Make a Post</b> starts one with the link.</li>
    <li><b>Make a Post</b> starts a draft here in MISMO Media. It does not put anything on LinkedIn by itself.</li>
-   <li><b>Stage it</b> to have it go up automatically: give it a date and a post time, tick "Stage it," and save. It shows as <b>Staged to Post</b>. Once the posting flow is running (see <b>Posting and Scheduling</b>), it posts on the MISMO page at that time and marks itself posted with its link.</li>
-   <li>If you post it yourself, open it, set Status to <b>Posted / Sent</b>, paste the post's link and save. Impressions, clicks, reactions, comments and reposts can be typed in, or brought in from the LinkedIn export on Results.</li>
+   <li><b>No automatic posting</b> (Nov 29, 2026): posts go up in LinkedIn itself. The Post Time and "Stage it" boxes are gone; they had never been used.</li>
+   <li>Once it's up, the LinkedIn page read (a few times a day) finds it, marks it <b>Posted</b> with its link and fills in impressions, clicks, reactions, comments and reposts. Those numbers show on the post but aren't typed. A post that shares news coverage of MISMO (📰, 🧾, LISTEN, WATCH or "In the News") is set to Kind of Post <b>In the News</b>.</li>
+   <li><b>Kind of Post</b> is Mic'd Up, MISMO Matters, In the News (goes in the newsletter), Sponsor Highlight (counts for the sponsor in the Sponsorship Portal), Summit or Other. A post made from a MISMO Matters section keeps that section's name.</li>
   </ul>`},
  {id:"posting", t:"Posting and Scheduling", g:"Channels", b:`
   <p>Everything starts as a draft in MISMO Media. Here's what can go out on its own and what's still done in the platform.</p>
   <table class="t"><thead><tr><th>Where</th><th>Can MISMO Media Post It?</th><th>How</th></tr></thead><tbody>
-   <tr><td>LinkedIn, posts with a link</td><td>Yes, once the posting flow is set up</td><td>Stage the post with a date and time. A Power Automate flow checks every 15 minutes and posts it on the MISMO company page with "Post an article on company page," using the copy as the post text and the link as the article. The Tuesday Mic'd Up post links to YouTube, so it fits exactly.</td></tr>
+   <tr><td>LinkedIn, posts with a link</td><td>No (switched off Nov 29, 2026; never used)</td><td>Stage the post with a date and time. A Power Automate flow checks every 15 minutes and posts it on the MISMO company page with "Post an article on company page," using the copy as the post text and the link as the article. The Tuesday Mic'd Up post links to YouTube, so it fits exactly.</td></tr>
    <tr><td>LinkedIn, image, video or document posts</td><td>No</td><td>Power Automate's LinkedIn connector only posts link posts. Schedule these in LinkedIn itself (the clock icon next to Post on the MISMO page), then set the post's Status to Approved and note the time.</td></tr>
    <tr><td>YouTube uploads</td><td>No</td><td>Power Automate can't upload to YouTube. Upload in YouTube Studio and set Visibility to <b>Schedule</b> for the time you want; it goes public by itself. MISMO Media marks it on YouTube once it's up.</td></tr>
    <tr><td>MISMO Matters</td><td>No</td><td>Built and scheduled in Higher Logic from the HTML.</td></tr>
@@ -5286,14 +5285,14 @@ const HELP = [
    <li>Any whose date and time have arrived, and that haven't gone out, are posted on the MISMO page.</li>
    <li>It writes what it posted, with each post's link, to <code>data/posted.json</code>. Only the flow writes that file. MISMO Media reads it and marks each post as posted, the same way Member 360 reads what its email flow has sent.</li>
   </ol>
-  <p>To stop a staged post, untick "Stage it" before its time.</p>`},
+  <p>The posting flow above was never switched on, and the "Stage it" box is gone (Nov 29, 2026). Post in LinkedIn itself; the LinkedIn page read marks the post Posted by itself.</p>`},
  {id:"youtube", t:"YouTube", g:"Channels", b:`
   <ul>
    <li><b>The top panel</b> shows the next upload in a player, with a bar and checklist for what's done (video, thumbnail, transcript, title and description, uploaded, website). The play button opens the YouTube Kit.</li>
-   <li><b>Upload Queue</b>: episodes that have aired, or air this week, and aren't on YouTube yet.</li>
-   <li><b>Captions to Fix</b>: episodes on YouTube without proofed captions.</li>
-   <li><b>Every Upload</b> is the checklist: title format, Brian's description, captions, the Mic'd Up playlist, the website list and MISMO Matters.</li>
-   <li><b>Other Videos</b> logs FRAME videos, the MISMO Initiatives series, webinar recordings and special content.</li>
+   <li><b>Upload Queue</b>: episodes that have aired, or air this week, and aren't on YouTube yet, with the Captions tick.</li>
+   <li><b>Latest on YouTube</b>: the newest eight episodes with their views and likes (in once a day). The tiles show the next upload and the views for episodes aired in the last 30 days.</li>
+   <li>The upload steps (title, description, captions, the Mic'd Up playlist, the website list) are on the YouTube Kit's <b>Post on YouTube</b> step on the Mic'd Up page.</li>
+   <li>Trimmed Nov 29, 2026: <b>Other Videos</b> (nothing had been logged), <b>Captions to Fix</b> and the <b>Every Upload</b> card.</li>
   </ul>`},
  {id:"mailchimp", t:"Mailchimp", g:"Channels", b:`
   <p>Mailchimp is the stopgap while marketing email moves into Higher Logic. Log each campaign with its subject, audience (for example the compliance list or the tech list), send date and copy. Mailchimp's unsubscribes come into the one unsubscribe list by themselves (with the Mailchimp read), so they're left off MISMO Matters too. Results come from the Mailchimp export on Results, or the daily feed once it's set up.</p>`},
@@ -5399,7 +5398,7 @@ const HELP = [
    <li>Each item lands in the In the News section of the edition its date falls in. <b>In the News</b> posts on MISMO's LinkedIn page land there too (any post with Kind of Post set to In the News and a link), unless the same story is already logged here.</li>
    <li>If an older item was missed, set <b>Goes in MISMO Matters</b> to the edition it should run in.</li>
    <li><b>Coverage emails come in by themselves.</b> When Brittney Prophete (MBA communications) sends an "FYI: <i>headline</i> - <i>outlet</i>" note about MISMO in the media, the "MISMO Media - In the News Emails" flow picks it up and adds the story here and to the In the News section of the edition its date falls in: headline, outlet, the article link, the date it ran, Brittney's note and what the story says about MISMO. These show as <b>Found Automatically</b>; check each one, tidy the headline if you like, then untick "Found automatically · needs a look." <b>Remove</b> hides one for good.</li>
-   <li><b>MISMO LinkedIn posts labeled In the News</b> come in with the LinkedIn export on Results: any post whose text says "In the News" (or #InTheNews) is set to Kind of Post: In the News and lands in the same section, unless the story is already here.</li>
+   <li><b>News shared on MISMO's LinkedIn page comes in by itself</b> (since Nov 29, 2026). Every morning, any LinkedIn post that shares coverage of MISMO (it starts with 📰, 🧾, LISTEN or WATCH, says In the News or #InTheNews, or opens "In a new editorial") is added here unless the story is already logged: the article's own link (LinkedIn's short link followed to the real page), and its headline and outlet from the article when the site allows it, otherwise from the post. These show as <b>From LinkedIn</b>; check each one, and <b>Remove</b> hides one for good.</li>
    <li>Outlets to check: HousingWire, National Mortgage News, Mortgage News Daily and Chrisman Commentary, Inside Mortgage Finance, Scotsman Guide, National Mortgage Professional, The Mortgage Point, Commercial Observer and MBA NewsLink.</li>
   </ul>`},
  {id:"results", t:"Results and Stats", g:"Pages", b:`
@@ -5561,7 +5560,7 @@ const HELP = [
    <tr><td>AI answer feedback and website problems</td><td>As they happen, from the website through the Subscribe form's flow: "Not helpful" comments on Mimi and Ask MISMO answers, and problem reports from a page or through Mimi (spam is dropped first). Both show on Results, and Vanessa gets the day before's in a morning email, Jonna copied.</td><td>Nothing.</td></tr>
    <tr><td>Website subscribers</td><td>As they happen. MISMO's own Subscribe form sends each sign-up straight to Higher Logic and MISMO Media (see <b>The Subscribe Form</b>).</td><td>Nothing.</td></tr>
   </tbody></table>
-  <p>Staged LinkedIn posts go out through a second flow, described under <b>Posting and Scheduling</b>.</p>
+  <p>MISMO Media doesn't post to LinkedIn by itself; see <b>Posting and Scheduling</b>.</p>
   <h3>What the File Looks Like</h3>
 <pre class="hcode">{ "docs": {
   "feeds/youtube":   { "updated": "2026-11-03T11:00:00Z",
@@ -6704,13 +6703,14 @@ function kitCardHtml(){
         '<div class="kbtns">'+(hasTx?'<button class="btn sm" type="button" id="kit-writeall">Write Again</button>':'<button class="btn sm" type="button" id="kit-rewrite">Write Again</button>')+(hasTx?'<button class="btn sm" type="button" id="kit-article">'+(k.article?"Redraft":"Draft")+' Brian\'s Viewpoint Article</button>':'')+'<span class="hint">'+(k.brianPost?'MISMO\'s post retells Brian\'s LinkedIn post from MISMO\'s side'+(fromTx?'; the transcript fills in detail.':'.'):'Paste Brian\'s LinkedIn post above first: MISMO\'s post is written from his.')+'</span></div>'
       : (hasTx ? '<button class="btn sm pri" type="button" id="kit-writeall">Write Everything from the Transcript</button><span class="hint"> YouTube title and description, the long description, Brian\'s post, MISMO\'s LinkedIn Live wording, the MISMO Matters blurb'+(MU_PAUSED.clips?'':' and clip captions')+'.</span>'
         : (k.brianPost ? '<button class="btn sm" type="button" id="kit-rewrite">Write the Title and Description</button>' : '<div class="hint">Once the transcript is in the folder, it\'s all written from that. Or paste Brian\'s LinkedIn post:</div><textarea id="kit-post" rows="3" placeholder="Paste Brian\'s LinkedIn post"></textarea><div class="kbtns"><button class="btn sm" type="button" id="kit-postgo">Write It</button></div>')))+
-    step(++n,"Post on YouTube", !!e.youtubeDone, '<div class="kbtns"><a class="btn sm" href="https://studio.youtube.com/" target="_blank" rel="noopener">Open YouTube Studio ↗</a><input type="url" id="kit-yt" placeholder="Paste the YouTube link once it\'s up" value="'+esc(e.youtubeUrl||"")+'"><button class="btn sm" type="button" id="kit-ytsave">'+(e.youtubeDone?"On YouTube ✓":"Save Link")+'</button>'+(typeof myPushHtml==="function"?myPushHtml("micdup",e):'')+'</div>')+
+    step(++n,"Post on YouTube", !!e.youtubeDone, '<div class="kbtns"><a class="btn sm" href="https://studio.youtube.com/" target="_blank" rel="noopener">Open YouTube Studio ↗</a><input type="url" id="kit-yt" placeholder="Paste the YouTube link once it\'s up" value="'+esc(e.youtubeUrl||"")+'"><button class="btn sm" type="button" id="kit-ytsave">'+(e.youtubeDone?"On YouTube ✓":"Save Link")+'</button>'+(typeof myPushHtml==="function"?myPushHtml("micdup",e):'')+'</div>'+
+      '<div class="hint">Title and description from above. Upload the caption file and proof every name (MISMO spelled right, never burned into the video), add it to the Mic\'d Up playlist, then tick <b>Captions</b> and <b>On the website\'s Mic\'d Up list</b> on the episode.</div>')+
     (MU_PAUSED.spotify?'':step(++n,"On Spotify · Friday 6:30 AM", !!e.spotifyDone, '<div class="kbtns"><input type="url" id="kit-sp" placeholder="Paste the Spotify episode link" value="'+esc(e.spotifyUrl||"")+'"><button class="btn sm" type="button" id="kit-spsave">'+(e.spotifyDone?"On Spotify ✓":"Save Link")+'</button><span class="hint">Brian publishes it. Use the long description and the same thumbnail.</span></div>'))+
     step(++n,(e.liCanceled?"Canceled · ":"")+"MISMO LinkedIn Live · "+esc(fD(liDate(e)))+" at "+esc(e.linkedinTime||"1:00 PM ET"), liClosed(e), e.liCanceled ? cxBox("ep",e.id,"LinkedIn Post") : liLiveHtml(e,k,liText,thumbs)+cxBox("ep",e.id,"LinkedIn Post"))+
     (MU_PAUSED.clips?'':step(++n,"Clips for the Next Two Weeks", vals("pieces").some(p=>p.clipOf===e.id), ((k.clips||[]).length ? '<div class="kclips">'+(k.clips||[]).map((c,i)=>'<div class="kfile"><span class="kic">✂</span><div><b>'+esc(c.name)+'</b><small>'+esc(mb(c.size))+((w.clips||[])[i]?' · '+esc((w.clips||[])[i]):'')+'</small></div><a class="btn sm" href="'+esc(spFileUrl(c.path,true))+'" target="_blank" rel="noopener">Download ↓</a></div>').join("")+'</div>' : '<div class="hint">Riverside\'s Magic Clips go in the same folder. Short clips are the best way to keep an episode in front of people after Friday.</div>')+
       '<div class="kbtns"><button class="btn sm" type="button" id="kit-clips">'+(vals("pieces").some(p=>p.clipOf===e.id)?"Clip Posts Planned ✓":"Plan the Clip Posts")+'</button><span class="hint">Three or four posts on MISMO\'s LinkedIn page over the two weeks after the episode, each with its caption.</span></div>'))+
-    step(++n,"The Guest\'s Share Kit", !!e.guestKitSent, (g||e.guestEmail) ? (w.guest?copyBox("kit-guest","A Post for the Guest to Share",w.guest,3):'')+'<div class="kbtns"><a class="btn sm pri" id="kit-guestmail" href="'+esc(guestKitMail(e,k))+'">Email the Guest</a><button class="btn sm" type="button" id="kit-guestsent">'+(e.guestKitSent?"Sent ✓":"Mark as Sent")+'</button><span class="hint">Opens an email to '+esc((g&&(g.shareEmail||g.e))||e.guestEmail)+' with the links and a ready-made post. Send it once the episode is live.</span></div>'
-      : '<div class="hint">Send the guest the form when Brian books them (in the episode, under Guest and Run of Show). Their email lands here for the share kit.</div>');
+    (MU_PAUSED.guest?'':step(++n,"The Guest\'s Share Kit", !!e.guestKitSent, (g||e.guestEmail) ? (w.guest?copyBox("kit-guest","A Post for the Guest to Share",w.guest,3):'')+'<div class="kbtns"><a class="btn sm pri" id="kit-guestmail" href="'+esc(guestKitMail(e,k))+'">Email the Guest</a><button class="btn sm" type="button" id="kit-guestsent">'+(e.guestKitSent?"Sent ✓":"Mark as Sent")+'</button><span class="hint">Opens an email to '+esc((g&&(g.shareEmail||g.e))||e.guestEmail)+' with the links and a ready-made post. Send it once the episode is live.</span></div>'
+      : '<div class="hint">Send the guest the form when Brian books them (in the episode, under Guest and Run of Show). Their email lands here for the share kit.</div>'));
   return '<div class="card kitcard"><div class="ch"><h2>YouTube Kit</h2><select id="kit-ep" aria-label="Episode">'+eps.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===KIT.ep?" selected":"")+'>'+esc(epWord(x))+(x.airDate?' · '+esc(fS(x.airDate)):'')+'</option>').join("")+'</select><span class="note">'+esc(k.folderName||(e.spFolder||"").split("/").pop()||"")+'</span><div class="r">'+
     /* Brian still shares a Google Drive folder in the MISMO MIC'D UP chat: paste it here and the kit works from it.
        (Teams messages aren't read by MISMO Media, by Jonna's decision, so the link is pasted, not picked up.) */
@@ -6968,6 +6968,8 @@ const MU_LIB = "Active Documents/Marketing/MISMO Mic'd Up";      // inside the M
 const SP_SITE = "https://mortgagebankersassociation.sharepoint.com/sites/Q%20Drive";
 const SPX = ()=> (window.__hqImages && window.__hqImages.mkdir) ? window.__hqImages : null;
 const GUEST_FORM = "https://resources.mismo.org/forms/micdup-guest/";
+/* the guest form is switched off with the rest of the guest steps (MU_PAUSED.guest, Nov 29, 2026): no link to it in the menu */
+if(MU_PAUSED.guest) document.querySelectorAll("[data-guestlink]").forEach(a=>{ a.hidden=true; a.style.display="none"; });
 const BRIAN_EMAIL = "bvieaux@mba.org";
 const pad2 = n=>String(+n||0).padStart(2,"0");
 const spSafe = s=>String(s||"").replace(/[\\/:*?"<>|#%{}~&]+/g," ").replace(/\s+/g," ").trim().slice(0,80);
@@ -7388,7 +7390,7 @@ function hmNodes(){
   const ne=hmNextEp(), g=ne&&typeof guestFor==="function"?guestFor(ne):null;
   const guests=vals("episodes").filter(e=>e.airDate && e.airDate>=t && e.airDate<=add(t,28));
   const gIn=guests.filter(e=>typeof guestFor==="function" && guestFor(e)).length;
-  N.push({id:"guests", col:0, go:"micdup", k:"micdup", t:"Guests & Recordings", big:gIn+"/"+guests.length, unit:"guest forms in", next:ne?(ne.recordDate?"Next one recorded":"Next: record "+(ne.guests||ne.company||"the guest")):"No episode booked", st:ne && !ne.recordDate && dBetween(t,ne.airDate)<=7?"late":"ok"});
+  N.push({id:"guests", col:0, go:"micdup", k:"micdup", t:MU_PAUSED.guest?"Recordings":"Guests & Recordings", big:MU_PAUSED.guest?guests.filter(isRecorded).length+"/"+guests.length:gIn+"/"+guests.length, unit:MU_PAUSED.guest?"recorded, next four weeks":"guest forms in", next:ne?(isRecorded(ne)?"Next one recorded":"Next: record "+(ne.guests||ne.company||"the guest")):"No episode booked", st:ne && !isRecorded(ne) && dBetween(t,ne.airDate)<=7?"late":"ok"});
   const imgs=vals("images").filter(i=>!i.archived).length;
   N.push({id:"images", col:0, go:"images", k:"other", t:"Image Library", big:imgs, unit:"pictures", next:"Shared by every channel", st:"quiet"});
   /* we make */
@@ -7398,7 +7400,7 @@ function hmNodes(){
     N.push({id:"matters", col:1, go:"matters", k:"matters", t:"MISMO Matters", big:d==null?"—":d, unit:d===1?"day to send":"days to send", next:monthName(ed.month)+": "+ok+"/"+secs.length+" sections approved"+(rv?", "+rv+" with Amy":""), st:late("matters")?"late":d!=null&&d<=7&&ok<secs.length?"soon":"ok", pct:secs.length?ok/secs.length:0}); }
   else N.push({id:"matters", col:1, go:"matters", k:"matters", t:"MISMO Matters", big:"—", unit:"", next:"Start the next edition", st:"soon"});
   if(ne){ const k=typeof kitOf==="function"?kitOf(ne.id)||{}:{}, d=dBetween(t,ne.airDate);
-    const step=!ne.recordDate?"Waiting on the recording":!k.video?"Waiting on the files":!k.written?"Writing the copy":k.liStatus==="review"?"With Amy":k.liStatus==="approved"?"Ready to post":"Ready for the kit";
+    const step=!isRecorded(ne)&&!k.video?"Waiting on the recording":!k.video?"Waiting on the files":!k.written?"Writing the copy":k.liStatus==="review"?"With Amy":k.liStatus==="approved"?"Ready to post":"Ready for the kit";
     N.push({id:"micdup", col:1, go:"micdup", k:"micdup", t:"MISMO Mic'd Up", big:d===0?"Today":d, unit:d===0?"":d===1?"day to "+epTag(ne):"days to "+epTag(ne), next:step, st:late("micdup")?"late":kitsWithAmy().length?"soon":"ok"}); }
   else N.push({id:"micdup", col:1, go:"micdup", k:"micdup", t:"MISMO Mic'd Up", big:"—", unit:"", next:"Book the next episode", st:"late"});
   const sm=hmNextSummit(); if(sm){ const tasks=vals("pieces").filter(p=>p.channel==="summit" && p.summit===sm.id), done=tasks.filter(p=>p.status==="done").length, d=dBetween(t,sm.start);
@@ -7494,7 +7496,7 @@ function amyRemindBar(me){
 function hmEpJourney(e){
   const k=(typeof kitOf==="function"&&kitOf(e.id))||{}, g=typeof guestFor==="function"?guestFor(e):null;
   return [
-    ["Guest Form", !!g], ["Recorded", !!e.recordDate], ["Files In", !!k.video], ["Copy Written", !!k.written],
+    ...(MU_PAUSED.guest?[]:[["Guest Form", !!g]]), ["Recorded", isRecorded(e)||!!k.video], ["Files In", !!k.video], ["Copy Written", !!k.written],
     ["Amy Approved", k.liStatus==="approved"], ["Live Friday", e.airDate<=T()], ...(MU_PAUSED.spotify?[]:[["On Spotify", !!e.spotifyDone]]), ["On YouTube", !!e.youtubeDone],
     ["MISMO LinkedIn Live", liClosed(e)], ["In MISMO Matters", !!(e.youtubeDone && curEdition() && e.airDate<=(curEdition().dates||{}).publish)]
   ];
@@ -7589,7 +7591,7 @@ function hmStudio(){
   /* Mic'd Up: on air */
   const ne=hmNextEp(); let mic;
   if(ne){ const k=kitOf(ne.id)||{}, g=guestFor(ne), d=dBetween(t,ne.airDate), live=d===0;
-    const steps=[["Guest Form",!!g],["Recorded",!!ne.recordDate],["Files In",!!k.video],["Copy Written",!!k.written],["Amy Approved",k.liStatus==="approved"]];
+    const steps=[...(MU_PAUSED.guest?[]:[["Guest Form",!!g]]),["Recorded",isRecorded(ne)||!!k.video],["Files In",!!k.video],["Copy Written",!!k.written],["Amy Approved",k.liStatus==="approved"]];
     mic='<button type="button" class="st-tile st-mic k-micdup" data-hgo="ep:'+esc(ne.id)+'">'+
       '<div class="st-top"><span class="st-onair'+(live?" lit":"")+'">'+(live?"On Air":"Next on Air")+'</span><span class="st-lab">MISMO Mic\'d Up</span></div>'+
       '<div class="wave" aria-hidden="true">'+[...Array(64)].map((_,i)=>'<i style="--d:'+((i*37)%17)/10+'s;--h:'+(28+((i*53)%61))+'%"></i>').join("")+'</div>'+
@@ -8093,7 +8095,7 @@ function mnTasks(per){
   return [
     {k:"li", t:"LinkedIn", page:"linkedin", auto: typeof liApiCovers==="function" && liApiCovers(per),
       how:'On the MISMO LinkedIn page, open <b>Analytics › Content</b>, set the dates to <b>'+m+'</b>, and press <b>Export</b>. Drop the file into <b>LinkedIn Page Analytics Export</b> below.',
-      why:'Brings in impressions, clicks and reactions for every post and Mic\'d Up Live, and any post that says "In the News" goes into MISMO Matters.',
+      why:'Only needed if the automatic LinkedIn read stops: the numbers for every post and Mic\'d Up Live come in by themselves a few times a day, and this line ticks itself once they cover the month.',
       link:["Open LinkedIn Analytics","https://www.linkedin.com/company/mismo-mortgage-industry-standards-maintenance-organization/admin/analytics/updates/"], drop:"rs-lifile"},
     {k:"yt", t:"YouTube", feed:"youtube",
       how:'In <b>YouTube Studio › Analytics › Advanced mode › Content</b>, set the dates to <b>'+m+'</b>, then <b>Export › Comma-separated values</b>. Drop the file into <b>YouTube Studio Export</b> below.',
@@ -8670,7 +8672,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-11-28 18:52 ET · 6954657";
+const BUILD = "2026-11-29 19:18 ET · 8fcdf14";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -10280,6 +10282,10 @@ function liFindEpisode(x, taken){
   const m=String(x.text||"").match(/mic['’]?d up[\s\S]{0,40}?ep(?:isode)?\.?\s*(\d{1,3})/i) || (/mic['’]?d up/i.test(x.text||"") && String(x.text).match(/\bep(?:isode)?\.?\s*(\d{1,3})\b/i));
   return eps.find(e=>!e.liUrn && ((m && +e.num===+m[1] && e.airDate && liDays(e.airDate, x.date)<=14) || (e.linkedinCopy && liDate(e) && liDays(liDate(e), x.date)<=3 && liSim(e.linkedinCopy, x.text)>=0.6))) || null;
 }
+/* a post sharing news coverage of MISMO (Nov 29, 2026): it starts with 📰, 🧾, LISTEN or WATCH, says In the News or
+   #InTheNews, or opens "In a new editorial". The same test the morning In the News search uses (news-linkedin.mjs). */
+function liIsNews(t){ const s=String(t||"").trim(); return /^(📰|🧾|🎙️?\s*LISTEN\b|📺\s*WATCH\b)/u.test(s) || /\bin the news\b|#inthenews\b/i.test(s) ||
+  /^In an? (new|recent) (editorial|feature|article|interview)\b/i.test(s) || /coverage from @\[/i.test(s) || /^♨️?\s*Coming in hot with more .{0,40}coverage/iu.test(s); }
 const liSame=(rec, part)=>Object.keys(part).every(k=>String(rec[k]==null?"":rec[k])===String(part[k]==null?"":part[k]));
 function liSoon(){ clearTimeout(LI_API.timer); LI_API.timer=setTimeout(liSync, 3000); }
 async function liSync(){
@@ -10295,13 +10301,14 @@ async function liSync(){
       if(ep){ taken.add(ep.id); const part={liUrn:x.urn, linkedinDone:true, linkedinUrl:ep.linkedinUrl||x.url, liImpressions:nums.impressions, liClicks:nums.clicks, liReactions:nums.reactions};
         if(!liSame(ep, part)){ await patch("episodes", ep.id, part); n++; } continue; }
       const p=liFindPiece(x, taken);
-      if(p){ taken.add(p.id); const part=Object.assign({liUrn:x.urn, postedUrl:p.postedUrl||x.url, date:p.date||x.date}, nums, p.status==="done"?{}:{status:"done", autoPost:false, postedBy:"LinkedIn page (read automatically)", postedAt:x.at});
+      if(p){ taken.add(p.id); const part=Object.assign({liUrn:x.urn, postedUrl:p.postedUrl||x.url, date:p.date||x.date}, nums, p.status==="done"?{}:{status:"done", autoPost:false, postedBy:"LinkedIn page (read automatically)", postedAt:x.at},
+          p.source==="LinkedIn page (read automatically)" && p.kind==="Other" && liIsNews(x.text)?{kind:"In the News"}:{});
         if(!liSame(p, part)){ await patch("pieces", p.id, part); n++; } continue; }
       if(x.date < LI_API.from) continue;
       const nid="li-"+String(x.urn).split(":").pop(); if(S.pieces[nid]) continue;
       const text=String(x.text||""), first=text.split("\n").map(s=>s.trim()).find(Boolean)||"";
       await put("pieces", nid, Object.assign({channel:"linkedin", title:(first.length>90?first.slice(0,87)+"…":first)||("Post on "+fS(x.date)), copy:text, date:x.date, status:"done",
-        postedUrl:x.url, liUrn:x.urn, kind:/\bin the news\b|#inthenews\b/i.test(text)?"In the News":/mic['’]?d up/i.test(text)?"Mic'd Up":/sponsor/i.test(text)?"Sponsor Highlight":"Other", owner:"",
+        postedUrl:x.url, liUrn:x.urn, kind:liIsNews(text)?"In the News":/mic['’]?d up/i.test(text)?"Mic'd Up":/sponsor/i.test(text)?"Sponsor Highlight":"Other", owner:"",
         source:"LinkedIn page (read automatically)"}, nums)); n++;
     }
     /* the page's daily totals: the records Results charts, one a day */
@@ -12630,7 +12637,7 @@ function renderMicdup(){
     if(!e) return '<tr class="click slot" data-new="'+f+'"><td><b>'+esc(fD(f))+'</b></td><td colspan="2">'+(f<MICDUP_START?'Before the new routine':'<span style="color:'+(past?"var(--bad)":"var(--ink-3)")+'">No episode yet · press to add it</span>')+'</td><td></td><td></td><td></td><td></td><td></td><td></td>'+(MU_PAUSED.spotify?'':'<td></td>')+'</tr>';
     const ed=editionFor(f);
     return '<tr class="click'+(past&&e.youtubeDone&&liClosed(e)?" past":"")+'" data-ep="'+esc(e.id)+'"><td><b>'+esc(fD(f))+'</b></td><td><b>'+esc(epTag(e))+'</b> '+esc(e.title||"")+'</td><td>'+esc(e.guests||"")+(e.company?'<span class="t2">'+esc(e.company)+'</span>':'')+'</td>'+
-      '<td class="ck">'+tk(isRecorded(e), f<=add(t,7), e.recordDate?"Recorded "+fS(e.recordDate):"Not recorded yet")+'</td><td class="ck">'+tk(e.captions, past, "Captions proofed and uploaded")+'</td>'+(MU_PAUSED.spotify?'':'<td class="ck">'+tk(e.spotifyDone, past, "On Spotify Friday 6:30 AM")+'</td>')+'</td><td class="ck">'+tk(e.youtubeDone, past, "On YouTube Friday afternoon")+'</td><td class="ck">'+tk(e.linkedinDone, liDate(e)<t, "MISMO LinkedIn Live Tuesday "+fS(liDate(e)))+'</td><td class="ck">'+tk(e.websiteDone, false, "On the website's episode list")+'</td><td>'+(ed?esc(MONL[+ed.month.slice(5)-1]):"—")+'</td></tr>';
+      '<td class="ck">'+tk(isRecorded(e), f<=add(t,7), e.recordDate?"Recorded "+fS(e.recordDate):isRecorded(e)?"Recorded":"Not recorded yet")+'</td><td class="ck">'+tk(e.captions, past, "Captions proofed and uploaded")+'</td>'+(MU_PAUSED.spotify?'':'<td class="ck">'+tk(e.spotifyDone, past, "On Spotify Friday 6:30 AM")+'</td>')+'</td><td class="ck">'+tk(e.youtubeDone, past, "On YouTube Friday afternoon")+'</td><td class="ck">'+tk(e.linkedinDone, liDate(e)<t, "MISMO LinkedIn Live Tuesday "+fS(liDate(e)))+'</td><td class="ck">'+tk(e.websiteDone, false, "On the website's episode list")+'</td><td>'+(ed?esc(MONL[+ed.month.slice(5)-1]):"—")+'</td></tr>';
   }).join("");
   const all = eps.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td class="n"><b>'+esc(e.num||"")+'</b></td><td>'+esc(e.title||"(title needed)")+(e.notes?'<span class="t2">'+esc(mdPlain(e.notes))+'</span>':'')+'</td><td>'+esc(e.guests||"")+(e.company?'<span class="t2">'+esc(e.company)+'</span>':'')+'</td><td>'+esc(e.airDate?fS(e.airDate):"—")+'</td><td class="ck">'+tk(e.youtubeDone,false,"YouTube")+'</td><td class="ck">'+tk(e.linkedinDone,false,"LinkedIn")+'</td><td class="ck">'+tk(e.websiteDone,false,"Website")+'</td></tr>').join("");
   el.innerHTML='<div class="phead"><div><div class="eyebrow">Weekly Podcast</div><h1>MISMO Mic\'d Up</h1><div class="sub">Recorded in Riverside a week or two ahead. Live Friday at 8:30 AM ET on Brian\'s LinkedIn'+(MU_PAUSED.spotify?'':' and Spotify (6:30 AM)')+', on YouTube that afternoon, MISMO\'s LinkedIn Live Tuesday at 1:00 PM ET, then the next MISMO Matters.</div></div><div class="tools"><a class="btn" href="https://www.youtube.com/@MISMOStandards/videos" target="_blank" rel="noopener">Open the Channel →</a><button class="btn pri" type="button" id="mu-new">+ Add Episode</button></div></div>'+
@@ -12656,7 +12663,8 @@ function renderMicdup(){
   const tf=$('[data-tile="fri"]',el); if(tf) tf.onclick=()=>ep?openEpisode(ep.id):newEpisode(nextMicFri(fri));
   wireKit(el);
 }
-function isRecorded(e){ return !!(e.recordDate && e.recordDate<=T()); }
+/* recorded: the date it was recorded (filled in when the video lands in the folder), or the files are in, or it's up */
+function isRecorded(e){ return !!((e.recordDate && e.recordDate<=T()) || e.fileIn || e.youtubeDone); }
 function newEpisode(fri){
   const season = Math.max(1,...vals("episodes").map(e=>+e.season||1));
   const max = Math.max(0,...vals("episodes").filter(e=>(+e.season||1)===season).map(e=>+e.num||0));
@@ -12670,22 +12678,22 @@ function openEpisode(id, seed){
     {k:"num",label:"Episode Number",type:"number"},
     {k:"season",label:"Season",type:"select",opts:[["1","Season 1"],["2","Season 2"],["3","Season 3"]]},
     {k:"airDate",label:"Friday It Runs",type:"date"},
-    {k:"recordDate",label:"Recorded On",type:"date",hint:"In Riverside, a week or two before it runs"},
     {k:"title",label:"Title",wide:true,ph:"e.g. Beyond the Next Loan: Building Trust, Community, and Influence"},
     {k:"guests",label:"Guests",ph:"e.g. Steve Manente and Mike Hallman"},
     {k:"company",label:"Company",ph:"e.g. DocsDirect"},
     {sec:"Sponsor Guest"},
     {k:"_sponsor",type:"html",html:()=>sbPickerHtml(e,"micdup")},
-    {sec:"Guest and Run of Show"},
+    ...(MU_PAUSED.guest?[]:[{sec:"Guest and Run of Show"},
     {k:"guestEmail",label:"Guest's Email",ph:"For the guest form and the share kit"},
     {k:"_guest",type:"html",html:()=>guestPaneHtml(id?S.episodes[id]:e, id)},
-    {k:"runOfShow",label:"Run of Show",type:"rich",rows:9,ph:"Drafted from the guest's answers, for Brian to use as his guide"},
+    {k:"runOfShow",label:"Run of Show",type:"rich",rows:9,ph:"Drafted from the guest's answers, for Brian to use as his guide"}]),
     {k:"_folder",type:"html",html:()=>e.spFolder?'<div class="ro">Episode folder in SharePoint: <a href="'+esc(spFolderUrl(e.spFolder))+'" target="_blank" rel="noopener">'+esc(e.spFolder.split("/").pop())+' ↗</a></div>':'<div class="ro">The SharePoint folder is made automatically once the episode has a number.</div>'},
-    {sec:"From Brian (Older Episodes)"},
+    /* only on the older episodes that came from Brian's Google Drive (the kit does this now) */
+    ...(!(e.fileUrl||e.bvDescription)?[]:[{sec:"From Brian (Older Episodes)"},
     {k:"_paste",type:"html",html:()=>'<label class="flabel" for="ep-paste">Paste Brian\'s Message</label><textarea id="ep-paste" rows="3" placeholder="Paste the whole message from Teams. The Google Drive link and his description are pulled out for you."></textarea><span class="hint" id="ep-paste-msg"></span>'},
     {k:"fileUrl",label:"Episode File (Google Drive Link)",type:"url",ph:"https://drive.google.com/…",wide:true},
     {k:"fileIn",label:"File received from Brian",type:"cb"},
-    {k:"bvDescription",label:"Brian's Description",type:"textarea",rows:7,ph:"Paste Brian's description. It goes on YouTube as is, and the LinkedIn post is written from it."},
+    {k:"bvDescription",label:"Brian's Description",type:"textarea",rows:7,ph:"Paste Brian's description. It goes on YouTube as is, and the LinkedIn post is written from it."}]),
     ...(MU_PAUSED.spotify?[]:[{sec:"Spotify · Friday 6:30 AM"},
     {k:"spotifyDone",label:"On Spotify",type:"cb"},
     {k:"spotifyUrl",label:"Spotify Link",type:"url",ph:"https://open.spotify.com/episode/…"}]),
@@ -12696,15 +12704,16 @@ function openEpisode(id, seed){
     {sec:"MISMO LinkedIn Live · Tuesday 1:00 PM ET"},
     {k:"_cx",type:"html",html:()=>id?cxBox("ep",id,"LinkedIn Post"):""},
     {k:"linkedinDate",label:"LinkedIn Post Date",type:"date",hint:"The Tuesday after the episode"},
-    {k:"linkedinTime",label:"Post Time",ph:"e.g. 9:00 AM"},
-    {k:"linkedinAuto",label:"Stage it: post on the MISMO page automatically Tuesday (links to YouTube)",type:"cb",wide:true},
+    {k:"linkedinTime",label:"Time",ph:"e.g. 1:00 PM ET"},
     {k:"linkedinDone",label:"Posted on LinkedIn",type:"cb"},
-    {k:"linkedinUrl",label:"LinkedIn Post Link",type:"url"},
-    {k:"linkedinCopy",label:"LinkedIn Post",type:"textarea",rows:7,ph:"Written from Brian's description. Ends with the YouTube link."},
-    {k:"_draft",type:"html",html:()=>SAMPLE?'<button class="btn" type="button" id="ep-draft">Write the LinkedIn Post from Brian\'s Description</button> <span class="hint" id="ep-draft-msg"></span>':'<span class="hint">Claude can write this post from Brian\'s description when the page is open on claude.ai.</span>'},
+    {k:"linkedinUrl",label:"LinkedIn Link",type:"url",hint:"Filled in by itself once the LinkedIn page read finds it"},
+    {k:"_liwords",type:"html",html:()=>'<div class="ro">The LinkedIn Live wording is written, sent to Amy and approved in the YouTube Kit on this page.</div>'},
+    /* filled in by themselves: YouTube once a day, LinkedIn a few times a day (Nov 29, 2026: shown, not typed) */
     {sec:"Results"},
-    {k:"views",label:"YouTube Views",type:"number"},{k:"watchHours",label:"Watch Time (Hours)",type:"number"},{k:"likes",label:"YouTube Likes",type:"number"},
-    ...(MU_PAUSED.spotify?[]:[{k:"spotifyPlays",label:"Spotify Plays",type:"number"}]),{k:"liImpressions",label:"LinkedIn Impressions",type:"number"},{k:"liClicks",label:"LinkedIn Clicks",type:"number"},{k:"liReactions",label:"LinkedIn Reactions",type:"number"},
+    {k:"_ytv",label:"YouTube Views",type:"ro",get:d=>ytStat(d,"views")?rsN(ytStat(d,"views")):"—"},{k:"_ytl",label:"YouTube Likes",type:"ro",get:d=>ytStat(d,"likes")?rsN(ytStat(d,"likes")):"—"},
+    {k:"_ytw",label:"Watch Time (Hours)",type:"ro",get:d=>+d.watchHours?rsN(d.watchHours):"—"},
+    ...(MU_PAUSED.spotify?[]:[{k:"spotifyPlays",label:"Spotify Plays",type:"number"}]),
+    {k:"_lii",label:"LinkedIn Impressions",type:"ro",get:d=>+d.liImpressions?rsN(d.liImpressions):"—"},{k:"_lic",label:"LinkedIn Clicks",type:"ro",get:d=>+d.liClicks?rsN(d.liClicks):"—"},{k:"_lir",label:"LinkedIn Reactions",type:"ro",get:d=>+d.liReactions?rsN(d.liReactions):"—"},
     {sec:"Website and MISMO Matters"},
     {k:"websiteDone",label:"On the website's Mic'd Up list",type:"cb"},
     {k:"_ed",type:"html",html:()=>'<div class="ro">'+(ed?"Lands in the "+esc(monthName(ed.month))+" MISMO Matters (goes out "+esc(fS(ed.dates.publish))+")":"No MISMO Matters edition covers this date yet.")+'</div>'},
@@ -12714,7 +12723,7 @@ function openEpisode(id, seed){
   openPane({eye:"MISMO Mic'd Up", title: e.num?(epWord(e)+(e.title?": "+e.title:"")):"New Episode", fields, data:e,
     save:async v=>{ if(!v.linkedinDate && v.airDate) v.linkedinDate=add(v.airDate,4); const sp=sbRead($("#pane-body"), e); if(sp) Object.assign(v, sp); const r=Object.assign({},e,v); if(r.linkedinUrl && !r.linkedinDone && liDate(r) && liDate(r)<=T()) r.linkedinDone=true; await put("episodes",nid,r); sbSoon(); },
     del: id ? async()=>remove("episodes",id) : null,
-    after:b=>{ wireCx(b); wireGuestPane(b, id); sbWirePicker(b, e, ""); const d=$("#ep-draft",b); if(d) d.onclick=()=>draftLinkedIn(b);
+    after:b=>{ wireCx(b); if(!MU_PAUSED.guest) wireGuestPane(b, id); sbWirePicker(b, e, "");
       const pa=$("#ep-paste",b); if(pa) pa.addEventListener("input",()=>{ const txt=pa.value; const urls=txt.match(/https?:\/\/[^\s<>"')\]]+/g)||[]; const drive=urls.find(u=>/drive\.google|docs\.google|sharepoint|onedrive|1drv/.test(u))||urls[0];
         const msg=$("#ep-paste-msg",b); let said=[];
         if(drive){ $("#f-fileUrl",b).value=drive; $("#f-fileIn",b).checked=true; said.push("file link"); }
@@ -12743,29 +12752,35 @@ function pieceFields(ch){
     {k:"date",label:ch==="linkedin"?"Post Date":ch==="mailchimp"?"Send On":"Date",type:"date"},
     {k:"owner",label:"Owner",type:"select",opts:PEOPLE,blank:true},
     {k:"status",label:"Status",type:"select",opts:Object.entries(PSTAT).map(([v,[l]])=>[v,l])},
-    {k:"channel",label:"Channel",type:"select",opts:Object.entries(CH).filter(([k])=>!["micdup","news","orders"].includes(k) && (!["setup","community","request","other"].includes(k) || k===ch))}];
-  if(ch==="linkedin") base.push({k:"postTime",label:"Post Time",ph:"e.g. 9:00 AM"},{k:"autoPost",label:"Stage it: post on the MISMO page automatically at this date and time (link posts)",type:"cb",wide:true});
-  if(ch==="linkedin") base.push({k:"kind",label:"Kind of Post",type:"select",opts:["Mic'd Up","In the News","Summit","Member Highlight","Sponsor Highlight","Certification","Press Release","Workgroup","MISMO Matters","Other"]});
+    {k:"channel",label:"Channel",type:"select",opts:Object.entries(CH).filter(([k])=>!["micdup","news","orders"].includes(k) && (!["setup","community","request","other","youtube"].includes(k) || k===ch))}];
+  /* Nov 29, 2026 (Jonna: trim what isn't used): no Post Time or automatic posting (never used; posts go up by hand),
+     and the kinds that mean something here: Mic'd Up, MISMO Matters, In the News (goes in the newsletter), Sponsor
+     Highlight (counts for the sponsor), Summit, Other. A post that already has another kind keeps it (openPiece). */
+  if(ch==="linkedin") base.push({k:"kind",label:"Kind of Post",type:"select",opts:LI_KINDS});
   if(ch==="summit") base.push({k:"summit",label:"Summit",type:"select",opts:SUMMITS.map(s=>[s.id,s.name])},{k:"phase",label:"When",type:"select",opts:[["before","Before the Summit"],["at","At the Summit"],["after","After the Summit"]]},{k:"via",label:"Where It Goes",type:"select",opts:SUMMIT_VIA});
   if(ch==="mailchimp") base.push({k:"sendTime",label:"Send Time",ph:"e.g. 10:00 AM ET"},{k:"audience",label:"Audience",ph:"e.g. Compliance list, Tech list"});
   if(ch==="events") base.push({k:"eventName",label:"Event",ph:"e.g. MBA Annual Convention"},{k:"eventLink",label:"Event Link",type:"url",ph:"https://…"});
   if(ch==="matters") base.push({k:"edition",label:"Edition",type:"select",opts:editionsSorted().filter(e=>!e.archived).map(e=>[e.id,monthName(e.month)]),blank:true});
   if(ch==="youtube") base.push({k:"kind",label:"Kind of Video",type:"select",opts:["FRAME","MISMO Initiatives Series","Webinar Recording","Summit","Special Content","Other"]});
   if(ch!=="setup") base.push({sec:"Copy and Links"},{k:"copy",label:ch==="mailchimp"?"Email Copy":"Copy",type:(ch==="linkedin"||ch==="youtube")?"textarea":"rich",rows:7},(ch==="mailchimp"?{k:"reviewLink",label:"Review Link",type:"url",ph:"Paste the Mailchimp preview or share link",hint:"Where the reviewer can open the campaign and look it over before it sends. It shows as a Review button on the Mailchimp page."}:{k:"link",label:"Link It Points To",type:"url"}),{k:"postedUrl",label:ch==="linkedin"?"Link to the Live Post":ch==="mailchimp"?"Link to the Sent Campaign":"Link Once Live",type:"url"},{k:"imageNote",label:"Image",ph:"Where the image is, or reuse from a MISMO Matters section"});
-  if(ch==="linkedin") base.push({sec:"Results"},{k:"impressions",label:"Impressions",type:"number"},{k:"clicks",label:"Clicks",type:"number"},{k:"reactions",label:"Reactions",type:"number"},{k:"comments",label:"Comments",type:"number"},{k:"reposts",label:"Reposts",type:"number"});
+  /* LinkedIn's numbers come in by themselves from the LinkedIn page read (or the export, if it ever stops): shown, not typed */
+  if(ch==="linkedin") base.push({sec:"Results"},...[["impressions","Impressions"],["clicks","Clicks"],["reactions","Reactions"],["comments","Comments"],["reposts","Reposts"]].map(([k,l])=>({k:"_"+k,label:l,type:"ro",get:d=>d[k]!=null&&d[k]!==""?rsN(d[k]):"—"})));
   if(ch==="youtube") base.push({sec:"Results"},{k:"views",label:"Views",type:"number"},{k:"watchHours",label:"Watch Time (Hours)",type:"number"});
   if(ch==="community") base.push({sec:"Results"},{k:"views",label:"Views",type:"number"},{k:"replies",label:"Replies",type:"number"});
   if(ch==="mailchimp") base.push({sec:"Results"},{k:"sent",label:"Sent To",type:"number"},{k:"opens",label:"Unique Opens",type:"number",hint:"Real people: the opened count on Mailchimp's report screen, bot filtering on"},{k:"clicks",label:"Unique Clicks",type:"number",hint:"Real people: the clicked count, bot filtering on"},{k:"unsubs",label:"Unsubscribes",type:"number"},{k:"opensAll",label:"Opens Counting Bots",type:"number",hint:"Filled in from Mailchimp automatically"},{k:"clicksAll",label:"Clicks Counting Bots",type:"number",hint:"Filled in from Mailchimp automatically"});
-  base.push({sec:"Also Use It In"},{k:"touch",label:"Other places this goes",type:"checks",opts:[["matters","MISMO Matters"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["website","Website"]]});
+  if(ch!=="linkedin") base.push({sec:"Also Use It In"},{k:"touch",label:"Other places this goes",type:"checks",opts:[["matters","MISMO Matters"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["website","Website"]]});
   base.push({k:"notes",label:"Notes",type:"rich",rows:3});
   return base;
 }
+const LI_KINDS=["Mic'd Up","MISMO Matters","In the News","Sponsor Highlight","Summit","Other"];
 function newPiece(ch, seed){ openPiece(null, Object.assign({channel:ch, status:ch==="setup"?"draft":"idea", date:T()}, seed||{})); }
 function openPiece(id, seed){
   const p = id ? Object.assign({}, S.pieces[id]) : Object.assign({}, seed);
   const ch = p.channel||"other"; const nid=id||uid("p");
   const cxWhat = ch==="linkedin"?"This Post":ch==="mailchimp"?"This Campaign":"This Item";
   const fields = id ? [{k:"_cx",type:"html",html:()=>cxBox("piece",id,cxWhat)}].concat(pieceFields(ch)) : pieceFields(ch);
+  /* a post that already has a kind no longer in the list (from a MISMO Matters section, or an older choice) keeps it */
+  const kf=fields.find(f=>f.k==="kind" && f.type==="select"); if(kf && p.kind && !kf.opts.some(o=>(Array.isArray(o)?o[0]:o)===p.kind)) kf.opts=kf.opts.concat([p.kind]);
   /* the sponsor this post recognizes, for the Sponsorship Portal's benefits (Nov 21, 2026): Sponsor Highlight posts and
      the Summits sponsor thank-you post */
   const sbCan = ch==="linkedin" || (ch==="summit" && /sponsor/i.test(p.title||""));
@@ -12775,7 +12790,7 @@ function openPiece(id, seed){
     box.hidden=!on; const sec=box.closest(".field"); const head=sec && sec.parentElement && sec.parentElement.previousElementSibling; if(sec) sec.hidden=!on; if(head && head.classList.contains("fsec")) head.hidden=!on; };
   openPane({eye:CH[ch]||"Item", title:p.title||(id?"Untitled":"New "+((typeof CAL_ADD!=="undefined"&&(CAL_ADD.find(c=>c[0]===ch)||[])[1])||(CH[ch]&&ch!=="setup"?CH[ch]+" Item":"Setup Item"))), fields, data:p,
     after:b=>{ wireCx(b); if(sbCan){ sbShow(b); const k=$("#f-kind",b), via=$("#f-via",b); if(k) k.addEventListener("change",()=>sbShow(b)); if(via) via.addEventListener("change",()=>sbShow(b)); sbWirePicker(b, p, ch==="summit"?sbSummitName(p.summit):""); } },
-    save:async v=>{ if(ch==="linkedin"){ if(v.status==="canceled") v.autoPost=false; else if(v.autoPost && v.status!=="done") v.status="staged"; else if(!v.autoPost && v.status==="staged") v.status="ready"; }
+    save:async v=>{ if(ch==="linkedin"){ if(p.autoPost) v.autoPost=false; if(v.status==="staged") v.status="ready"; }
       if(sbCan){ const sp=sbRead($("#pane-body"), p); if(sp) Object.assign(v, sp); }
       if(v.status==="done" && p.status!=="done") v.postedBy=WHO();
       await put("pieces",nid,Object.assign({},p,v)); sbSoon(); },
@@ -12828,28 +12843,27 @@ function renderLinkedin(){
 }
 
 /* ================= YouTube ================= */
+/* Trimmed Nov 29, 2026 (Jonna: "super complicated for no reason"): the Other Videos list and + Other Video (nothing was
+   ever logged), the Captions to Fix count and the static Every Upload checklist (its reminders are on the YouTube Kit's
+   Post on YouTube step) are gone. Upload Queue sits beside the latest episodes on YouTube with their views. */
 function renderYoutube(){
   const el=$("#page-youtube"), t=T();
   const queue=vals("episodes").filter(e=>owes(e) && !e.youtubeDone && e.airDate && e.airDate<=add(t,7)).sort((a,b)=>a.airDate<b.airDate?-1:1);
-  const caps=vals("episodes").filter(e=>owes(e) && e.youtubeDone && !e.captions);
-  const vids=vals("pieces").filter(p=>p.channel==="youtube").sort((a,b)=>(a.date||"")<(b.date||"")?1:-1);
-  const onYT=vals("episodes").filter(e=>e.youtubeDone).length;
-  el.innerHTML='<div class="phead"><div><div class="eyebrow">@MISMOStandards</div><h1>YouTube</h1><div class="sub">Mic\'d Up goes up Friday afternoon with Brian\'s description. FRAME videos, the initiatives series and recordings live here too.</div></div><div class="tools"><a class="btn" href="https://www.youtube.com/@MISMOStandards/videos" target="_blank" rel="noopener">Open the Channel →</a><button class="btn pri" type="button" id="yt-new">+ Other Video</button></div></div>'+
-    '<div class="band">'+youtubeHero(queue)+'<div class="say">'+(queue.length?'<em>'+queue.length+' upload'+(queue.length>1?"s":"")+'</em> in the queue, next on '+esc(fD(queue[0].airDate))+'. ':'Nothing waiting to upload. ')+(caps.length?caps.length+' episode'+(caps.length>1?"s are":" is")+' up without proofed captions.':'')+'</div><div class="tiles">'+
+  const onYT=vals("episodes").filter(e=>e.youtubeDone && ytId(e.youtubeUrl)).sort((a,b)=>String(b.airDate||"").localeCompare(String(a.airDate||"")) || (+b.num||0)-(+a.num||0));
+  const latest=onYT.slice(0,8), v30=onYT.filter(e=>e.airDate && e.airDate>=add(t,-30)).reduce((n,e)=>n+ytStat(e,"views"),0), vAll=onYT.reduce((n,e)=>n+ytStat(e,"views"),0);
+  const next=vals("episodes").filter(e=>owes(e) && !e.youtubeDone && e.airDate).sort((a,b)=>a.airDate<b.airDate?-1:1)[0];
+  el.innerHTML='<div class="phead"><div><div class="eyebrow">@MISMOStandards</div><h1>YouTube</h1><div class="sub">Mic\'d Up goes up Friday afternoon. Its title, description and steps are in the YouTube Kit on the Mic\'d Up page.</div></div><div class="tools"><a class="btn" href="https://www.youtube.com/@MISMOStandards/videos" target="_blank" rel="noopener">Open the Channel →</a></div></div>'+
+    '<div class="band">'+youtubeHero(queue)+'<div class="say">'+(queue.length?'<em>'+queue.length+' upload'+(queue.length>1?"s":"")+'</em> in the queue, next on '+esc(fD(queue[0].airDate))+'.':'Nothing waiting to upload.')+'</div><div class="tiles">'+
       '<div class="tile"><div class="v'+(queue.filter(e=>e.airDate<=t).length?" hot":" sky")+'">'+queue.length+'</div><div class="k">Upload Queue</div><div class="s">aired or airing this week</div></div>'+
-      '<div class="tile"><div class="v'+(caps.length?" hot":"")+'">'+caps.length+'</div><div class="k">Captions to Fix</div><div class="s">on YouTube without proofed captions</div></div>'+
-      '<div class="tile"><div class="v">'+onYT+'</div><div class="k">Mic\'d Up on YouTube</div><div class="s">logged here</div></div>'+
-      '<div class="tile"><div class="v">'+vids.length+'</div><div class="k">Other Videos</div><div class="s">FRAME, series, recordings</div></div>'+
+      '<div class="tile"><div class="v'+(next&&next.airDate<t?" hot":"")+'">'+(next?esc(fS(next.airDate)):"—")+'</div><div class="k">Next Upload</div><div class="s">'+(next?esc(epWord(next)):"nothing booked")+'</div></div>'+
+      '<div class="tile"><div class="v">'+rsN(v30)+'</div><div class="k">Views, Last 30 Days</div><div class="s">episodes aired then · '+rsN(vAll)+' in all</div></div>'+
+      '<div class="tile"><div class="v">'+onYT.length+'</div><div class="k">Mic\'d Up on YouTube</div><div class="s">episodes up</div></div>'+
     '</div></div>'+
-    '<div class="grid2"><div class="card"><div class="ch"><h2>Upload Queue</h2><span class="cnt">'+queue.length+'</span></div>'+(queue.length?'<div class="tw"><table class="t"><thead><tr><th>Friday</th><th>Episode</th><th class="ck">Description</th><th class="ck">Captions</th></tr></thead><tbody>'+queue.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td><b>'+esc(fD(e.airDate))+'</b></td><td>Ep '+esc(e.num||"?")+' '+esc(e.title||"")+'</td><td class="ck">'+tk(!!e.bvDescription, e.airDate<=t, "Brian's description")+'</td><td class="ck">'+tk(e.captions, e.airDate<=t, "Captions")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nothing to upload.</div>')+'</div>'+
-    '<div class="card"><div class="ch"><h2>Every Upload</h2></div><div class="checks">'+
-      [["Title","MISMO Mic'd Up Episode NN: Title with Guest, Company"],["Description","Brian's description, as he wrote it"],["Captions","Upload the caption file and proof every name. MISMO spelled right. Never burned into the video."],["Playlist","Add to the Mic'd Up playlist"],["Website","Add to the Mic'd Up list on the website home page"],["MISMO Matters","Lists itself in the next edition once marked on YouTube"]].map(([a,b])=>'<div class="chk"><span class="ct"><b>'+esc(a)+'</b><small>'+esc(b)+'</small></span></div>').join("")+
-    '</div></div></div>'+
-    '<div class="card" style="margin-top:22px"><div class="ch"><h2>Other Videos</h2><span class="cnt">'+vids.length+'</span></div>'+(vids.length?'<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Video</th><th>Kind</th><th>Owner</th><th>Status</th></tr></thead><tbody>'+pieceRows(vids,["kind"])+'</tbody></table></div>':'<div class="empty">FRAME videos, the 18 MISMO Initiatives series and webinar recordings can be logged here.</div>')+'</div>';
-  $("#yt-new",el).onclick=()=>newPiece("youtube");
+    '<div class="card"><div class="ch"><h2>Upload Queue</h2><span class="cnt">'+queue.length+'</span></div>'+(queue.length?'<div class="tw"><table class="t"><thead><tr><th>Friday</th><th>Episode</th><th class="ck">Captions</th></tr></thead><tbody>'+queue.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td><b>'+esc(fD(e.airDate))+'</b></td><td>'+esc(epWord(e))+' '+esc(e.title||"")+'</td><td class="ck">'+tk(e.captions, e.airDate<=t, "Captions")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nothing to upload. The next episode shows here the week it airs.</div>')+'</div>'+
+    '<div class="card" style="margin-top:22px"><div class="ch"><h2>Latest on YouTube</h2><span class="cnt">'+onYT.length+'</span><span class="note">views come in once a day</span></div>'+(latest.length?'<div class="tw"><table class="t"><thead><tr><th>Aired</th><th>Episode</th><th class="n">Views</th><th class="n">Likes</th></tr></thead><tbody>'+latest.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td class="nw">'+esc(e.airDate?fS(e.airDate):"—")+'</td><td><a href="'+esc(e.youtubeUrl)+'" target="_blank" rel="noopener" data-stop="1">'+esc(epWord(e))+'</a> '+esc(e.title||"")+'</td><td class="n">'+(ytStat(e,"views")?rsN(ytStat(e,"views")):"—")+'</td><td class="n">'+(ytStat(e,"likes")?rsN(ytStat(e,"likes")):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No episodes on YouTube yet.</div>')+'</div>';
   wireYoutubeHero(el);
+  $$("a[data-stop]",el).forEach(a=>a.addEventListener("click",ev=>ev.stopPropagation()));
   $$("[data-ep]",el).forEach(r=>r.onclick=()=>openEpisode(r.dataset.ep));
-  wirePieceRows(el);
 }
 
 /* ================= Mailchimp ================= */
@@ -12920,7 +12934,7 @@ function renderNews(){
   const byMo={}; list.forEach(n=>{ const mo=(n.date||"").slice(0,7)||"undated"; (byMo[mo]=byMo[mo]||[]).push(n); });
   const months=Object.keys(byMo).sort().reverse(), live=months.filter(m=>m==="undated"||!isArch(m)), arch=months.filter(m=>m!=="undated"&&isArch(m));
   const moName=mo=>mo==="undated"?"No Date":monthName(mo);
-  const row=n=>{ const e=newsEdition(n); return '<tr class="click" data-nw="'+esc(n.id)+'"><td><b>'+esc(fS(n.date))+'</b></td><td>'+esc(n.headline||"")+(n.auto?' <span class="chip review" title="'+(n.viaWeb?"Found by the daily web search ("+esc(n.found||"news search")+"). Check it; press Remove in its panel if it isn’t about MISMO.":"Came in by email. Check it, then untick the box.")+'">'+(n.viaWeb?"Found on the Web":"Found Automatically")+'</span>':'')+'</td><td>'+esc(n.outlet||"")+'</td><td>'+(n.kind==="press"?'<span class="chip in">Press Release</span>':'<span class="chip">In the News</span>')+'</td><td>'+(n.linkedinDone?'<span class="chip done">Shared</span>':(n.kind==="press"?'':'<span class="chip waiting">Not Yet</span>'))+'</td><td>'+(e?esc(monthName(e.month)):'<span class="t2">no edition</span>')+'</td></tr>'; };
+  const row=n=>{ const e=newsEdition(n); return '<tr class="click" data-nw="'+esc(n.id)+'"><td><b>'+esc(fS(n.date))+'</b></td><td>'+esc(n.headline||"")+(n.auto?' <span class="chip review" title="'+(n.viaWeb&&n.li?"Shared on MISMO’s LinkedIn page. Check it; press Remove in its panel if it isn’t right.":n.viaWeb?"Found by the daily web search ("+esc(n.found||"news search")+"). Check it; press Remove in its panel if it isn’t about MISMO.":"Came in by email. Check it, then untick the box.")+'">'+(n.viaWeb&&n.li?"From LinkedIn":n.viaWeb?"Found on the Web":"Found Automatically")+'</span>':'')+'</td><td>'+esc(n.outlet||"")+'</td><td>'+(n.kind==="press"?'<span class="chip in">Press Release</span>':'<span class="chip">In the News</span>')+'</td><td>'+(n.linkedinDone?'<span class="chip done">Shared</span>':(n.kind==="press"?'':'<span class="chip waiting">Not Yet</span>'))+'</td><td>'+(e?esc(monthName(e.month)):'<span class="t2">no edition</span>')+'</td></tr>'; };
   const table=items=>'<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Headline</th><th>Outlet</th><th>Kind</th><th>LinkedIn</th><th>MISMO Matters</th></tr></thead><tbody>'+items.map(row).join("")+'</tbody></table></div>';
   el.innerHTML='<div class="phead"><div><div class="eyebrow">Source for MISMO Matters and LinkedIn</div><h1>In the News</h1><div class="sub">Press releases and articles that mention MISMO, a month at a time. Each one feeds the In the News section of that month’s MISMO Matters and the LinkedIn queue.</div></div><div class="tools"><button class="btn pri" type="button" id="nw-new">+ Add an Article</button></div></div>'+
     '<div class="band"><div class="today">In the News</div><div class="say">'+(ed?'<em>'+forEd.length+'</em> item'+(forEd.length===1?"":"s")+' headed to the '+esc(monthName(ed.month))+' MISMO Matters so far. ':'')+'MISMO Media searches Google News and Bing News for MISMO every morning'+(run&&run.at?' (last search '+esc(fS(localDay(run.at)))+')':'')+', and Brittney’s FYI emails come in by themselves. Check anything marked <b>Found on the Web</b>; Remove what isn’t about MISMO.</div><div class="tiles">'+
@@ -12940,7 +12954,8 @@ function renderNews(){
 function openNews(id){
   const src=id?newsGet(id):null, viaEmail=!!(id && !S.news[id] && (S.newsin[id] || S.newsweb[id]));
   const n=id?Object.assign({},src, viaEmail?{auto:true}:{}):{date:T(),kind:"mention"}; const nid=id||uid("n");
-  const fromWeb = src && S.newsweb[id] ? '<div class="ro nw-mail"><b>Found by the daily web search ('+esc(src.found||"news search")+(src.foundAt?', '+esc(fS(localDay(src.foundAt))):'')+')</b><div>Open the link to check it\'s about MISMO. If it isn\'t, press Remove and it won\'t come back.</div></div>' : '';
+  const fromWeb = src && S.newsweb[id] && src.li ? '<div class="ro nw-mail"><b>Shared on MISMO\'s LinkedIn page'+(src.foundAt?' (added '+esc(fS(localDay(src.foundAt)))+')':'')+'</b><div>Picked up because the post shares news coverage of MISMO (📰, LISTEN, WATCH or In the News). <a href="'+esc(src.li)+'" target="_blank" rel="noopener">Open the LinkedIn post</a>. Check the headline, outlet and link; if it isn\'t right, press Remove and it won\'t come back.</div></div>'
+    : src && S.newsweb[id] ? '<div class="ro nw-mail"><b>Found by the daily web search ('+esc(src.found||"news search")+(src.foundAt?', '+esc(fS(localDay(src.foundAt))):'')+')</b><div>Open the link to check it\'s about MISMO. If it isn\'t, press Remove and it won\'t come back.</div></div>' : '';
   const fromMail = src && (src.summary||src.note||src.from) ? '<div class="ro nw-mail"><b>Came in by email'+(src.from?' from '+esc(src.from):'')+(src.at?' · '+esc(fS(String(src.at).slice(0,10))):'')+'</b>'+(src.note?'<div>'+esc(src.note)+'</div>':'')+(src.summary?'<div class="nw-sum">'+esc(src.summary)+'</div>':'')+'</div>' : '';
   openPane({eye:"In the News", title:n.headline||"New Article", data:n, fields:[
     {sec:"The Article"},{k:"_mail",type:"html",html:()=>fromMail+fromWeb},{k:"headline",label:"Headline",wide:true},{k:"outlet",label:"Outlet",ph:"e.g. HousingWire"},{k:"date",label:"Date",type:"date"},
