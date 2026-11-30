@@ -381,7 +381,7 @@ function allEvents(){
     const l=liDate(ep); if(l && (!old || liDone(ep))) ev.push({date:l, k:"linkedin", label:(ep.liCanceled?"Canceled · ":"")+"LinkedIn · Mic'd Up "+epTag(ep), done:liClosed(ep), x:!!ep.liCanceled, who:"Vanessa", go:()=>openEpisode(ep.id)});
   });
   fridays(MICDUP_START, Math.ceil((Date.parse(add(T(),130))-Date.parse(MICDUP_START))/(7*864e5))+1).forEach(f=>{ if(!epOn(f) && !micOff(f) && f>=T() && f<=add(T(),120)) ev.push({date:f, k:"micdup", label:"Mic'd Up · Episode Needed", done:false, slot:true, who:"Brian", go:()=>newEpisode(f)}); });
-  vals("pieces").forEach(p=>{ if(p.date) ev.push({date:p.date, k:p.channel||"other", label:(p.status==="canceled"?"Canceled · ":"")+(p.channel==="campaign"?(p.campaign||"Campaign")+" · "+(p.via?p.via+" · ":""):p.channel==="setup"?"Setup · ":CH[p.channel]?CH[p.channel]+" · ":"")+(p.title||"Untitled"), x:p.status==="canceled", done:pClosed(p)||!!p.done, who:p.owner||"", go:()=>openPiece(p.id)}); });
+  vals("pieces").forEach(p=>{ if(p.date) ev.push({date:p.date, k:p.channel||"other", camp:!!String(p.campaign||"").trim(), label:(p.status==="canceled"?"Canceled · ":"")+(String(p.campaign||"").trim()?String(p.campaign).trim()+" · ":"")+(p.channel==="campaign"?(p.via?p.via+" · ":""):p.channel==="setup"?"Setup · ":CH[p.channel]?CH[p.channel]+" · ":"")+(p.title||"Untitled"), x:p.status==="canceled", done:pClosed(p)||!!p.done, who:p.owner||"", go:()=>openPiece(p.id)}); });
   vals("orders").filter(o=>!o.archived && o.status!=="cancelled").forEach(o=>{
     const pre=["toorder","quote"].includes(o.status||"toorder");
     if(o.orderBy && (pre || o.orderedOn)) ev.push({date:o.orderBy, k:"orders", label:"Order By · "+(o.name||"Order"), done:!pre, who:o.owner||"", go:()=>{ go("orders"); openOrder(o.id); }});
@@ -588,29 +588,35 @@ function evHtml(e){ return '<button type="button" class="ev k-'+e.k+(e.done?" do
    same eight, one for each kind of work in the menu. Setup tasks, orders, requests and the monthly numbers stay on
    their own pages. Earlier: a channel filter and "+ on a day" (Nov 24, 2026). */
 const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["events","Industry Events"],["campaign","Campaigns"]];
-const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"],["campaign","Campaign Item"]];
+/* + New Item picks what it is and starts it straight away (Jonna, Nov 30, 2026: "you select new item then she can select
+   what type of item and begin working it"). "c:<where>" starts an item for one of Amy's other channels (CAMP_VIA). */
+const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","MISMO LinkedIn Post"],["c:Brian LinkedIn","Brian LinkedIn Post"],["c:Amy LinkedIn","Amy LinkedIn Post"],["c:Vieaux Point","Vieaux Point"],["c:Crisman","Crisman"],["c:Email","Email"],["c:MISMO Connect Email","MISMO Connect Email"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
+/* Industry Events stay on the calendar (under All) but not in Show (Jonna, Nov 30, 2026) */
+const CAL_FIL = ()=>CAL_CHANS.filter(c=>c[0]!=="events");
+const calDot = k=>String(k).indexOf("c:")===0 ? "campaign" : k;
 const calCat = e=>CAL_CHANS.some(c=>c[0]===e.k) ? e.k : "";
 /* the housekeeping steps that aren't work to plan around (Jonna: "remove stuff like stats recorded") */
 const AG_SKIP = {matters:["stats"]};
 try{ const v=JSON.parse(localStorage.getItem("mm.cal.chans")||"[]"); if(Array.isArray(v)) OV.chans=v; }catch(e){}
 /* a new item of one kind: a Mic'd Up episode on the Friday of that week (or the next open Friday), anything else a
    Schedule item on that day (or today) */
-function newItem(k, date){
+function newItem(k, date, extra){
   if(k==="micdup"){ const t=T(); let f=date ? nextDow(date,5) : nextDow(t,5); if(!date) f=nextMicFri(f); else while(micOff(f)) f=add(f,7); newEpisode(f); return; }
-  newPiece(k, date?{date}:{});
+  if(String(k).indexOf("c:")===0){ newPiece("campaign", Object.assign({via:k.slice(2)}, date?{date}:{}, extra||{})); return; }
+  newPiece(k, Object.assign(date?{date}:{}, extra||{}));
 }
-function calAdd(btn, date){
-  const one=date && (OV.chans||[]).length===1 && CAL_ADD.some(c=>c[0]===OV.chans[0]) ? OV.chans[0] : "";
+function calAdd(btn, date, extra){
+  const one=date && !extra && (OV.chans||[]).length===1 && CAL_ADD.some(c=>c[0]===OV.chans[0]) ? OV.chans[0] : "";
   if(one){ newItem(one, date); return; }
   document.querySelectorAll(".calmenu").forEach(m=>m.remove());
   const m=document.createElement("div"); m.className="calmenu"; m.setAttribute("role","menu");
-  m.innerHTML='<small>'+(date?'Add on '+esc(fD(date)):'Add a New Item')+'</small>'+CAL_ADD.map(([k,l])=>'<button type="button" role="menuitem" data-k="'+k+'"><i class="dot k-'+k+'"></i>'+esc(l)+'</button>').join("");
+  m.innerHTML='<small>'+(extra&&extra.campaign?'Add to '+esc(extra.campaign):date?'Add on '+esc(fD(date)):'Add a New Item')+'</small>'+CAL_ADD.map(([k,l])=>'<button type="button" role="menuitem" data-k="'+esc(k)+'"><i class="dot k-'+calDot(k)+'"></i>'+esc(l)+'</button>').join("");
   document.body.appendChild(m);
   const r=btn.getBoundingClientRect(); m.style.top=Math.round(r.bottom+window.scrollY+4)+"px"; m.style.left=Math.round(Math.max(window.scrollX+8, Math.min(r.left+window.scrollX, window.scrollX+document.documentElement.clientWidth-m.offsetWidth-12)))+"px";
   const close=()=>{ m.remove(); document.removeEventListener("click", away, true); document.removeEventListener("keydown", esc_); };
   const away=e=>{ if(!m.contains(e.target)) close(); }, esc_=e=>{ if(e.key==="Escape"){ close(); btn.focus(); } };
   setTimeout(()=>{ document.addEventListener("click", away, true); document.addEventListener("keydown", esc_); },0);
-  m.querySelectorAll("button").forEach(b=>b.onclick=()=>{ close(); newItem(b.dataset.k, date); });
+  m.querySelectorAll("button").forEach(b=>b.onclick=()=>{ close(); newItem(b.dataset.k, date, extra); });
   const f=m.querySelector("button"); if(f) f.focus();
 }
 /* the list behind a Schedule tile number: one item opens straight away, more show a menu to pick from */
@@ -660,8 +666,9 @@ function renderOverview(){
   const [yy,mm]=OV.month.split("-").map(Number);
   const first=new Date(yy,mm-1,1); const startOff=(first.getDay()+6)%7; let d=new Date(yy,mm-1,1-startOff);
   /* the calendar's channel filter (Nov 24, 2026): pick one or more channels; none picked shows everything */
-  OV.chans=(OV.chans||[]).filter(k=>CAL_CHANS.some(c=>c[0]===k));
-  const calOn=e=>{ const c=calCat(e); return !!c && (!OV.chans.length || OV.chans.includes(c)); };
+  OV.chans=(OV.chans||[]).filter(k=>CAL_FIL().some(c=>c[0]===k));
+  /* Campaigns also shows anything that's part of a campaign, whatever kind it is */
+  const calOn=e=>{ const c=calCat(e); return !!c && (!OV.chans.length || OV.chans.includes(c) || (!!e.camp && OV.chans.includes("campaign"))); };
   const byDate={}; ev.filter(calOn).forEach(e=>{ (byDate[e.date]=byDate[e.date]||[]).push(e); });
   let cal='<div class="cal">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>'<div class="dh">'+x+'</div>').join("");
   for(let i=0;i<42;i++){
@@ -703,7 +710,7 @@ function renderOverview(){
     '</div>'+(typeof amyRemindBar==="function"?amyRemindBar(String(window.__hqWho||"").split(" ")[0]):'')+'</div>'+
     '<div class="card"><div class="ch"><h2>Calendar</h2><div class="r calnav"><button class="btn sm" type="button" id="cal-prev" aria-label="Previous month">←</button><span class="m">'+esc(MONL[mm-1]+" "+yy)+'</span><button class="btn sm" type="button" id="cal-next" aria-label="Next month">→</button><button class="btn sm" type="button" id="cal-today">Today</button></div></div>'+
       '<div class="calfil" role="group" aria-label="Show on the calendar"><span>Show</span><button type="button" data-calch="" aria-pressed="'+!OV.chans.length+'">All</button>'+
-        CAL_CHANS.map(([k,l])=>'<button type="button" data-calch="'+k+'" aria-pressed="'+OV.chans.includes(k)+'"><i class="dot k-'+k+'"></i>'+esc(l)+'</button>').join("")+'</div>'+
+        CAL_FIL().map(([k,l])=>'<button type="button" data-calch="'+k+'" aria-pressed="'+OV.chans.includes(k)+'"><i class="dot k-'+k+'"></i>'+esc(l)+'</button>').join("")+'</div>'+
       '<div class="cb flush">'+cal+'</div>'+
       '<div class="legend">'+CAL_CHANS.map(([k,l])=>'<span><i class="dot k-'+k+'"></i>'+esc(l)+'</span>').join("")+'<span><i class="dot" style="background:transparent;border:1px dashed var(--ink-3)"></i>Open Mic\'d Up slot</span></div></div>'+
     '<div class="card agcard" style="margin-top:22px"><div class="ch"><h2>Next Two Weeks</h2><span class="cnt">'+ag.length+'</span><span class="note">'+(OV.chans.length?'only '+esc(OV.chans.map(k=>(CAL_CHANS.find(c=>c[0]===k)||[k,k])[1]).join(", "))+', like the calendar':'the same as the calendar shows')+'</span></div><div class="agenda">'+(agh||'<div class="empty">Nothing due in the next two weeks'+(OV.chans.length?' for what the calendar is showing':'')+'.</div>')+'</div></div>';
