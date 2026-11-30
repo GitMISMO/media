@@ -127,14 +127,17 @@ async function draftLinkedIn(b){
 /* ================= generic items (LinkedIn, YouTube, Mailchimp, Summit, Setup) ================= */
 function pieceFields(ch){
   const base=[{sec:"The Item"},
-    {k:"title",label:ch==="mailchimp"?"Campaign / Subject Line":ch==="setup"?"What Needs Doing":"Title",wide:true},
+    ...(ch==="campaign"?[{k:"campaign",label:"Campaign",wide:true,ph:"e.g. FRAME V2.0 Announcement",list:campNames(),hint:"Pick one already started, or type a new name. Items with the same name list together."}]:[]),
+    {k:"title",label:ch==="mailchimp"?"Campaign / Subject Line":ch==="setup"?"What Needs Doing":ch==="campaign"?"What It Is":"Title",wide:true},
+    ...(ch==="campaign"?[{k:"via",label:"Where It Goes",type:"select",opts:CAMP_VIA,blank:true}]:[]),
     {k:"date",label:ch==="linkedin"?"Post Date":ch==="mailchimp"?"Send On":"Date",type:"date"},
     {k:"owner",label:"Owner",type:"select",opts:PEOPLE,blank:true},
     {k:"status",label:"Status",type:"select",opts:Object.entries(PSTAT).map(([v,[l]])=>[v,l])},
-    {k:"channel",label:"Channel",type:"select",opts:Object.entries(CH).filter(([k])=>!["micdup","news","orders"].includes(k) && (!["setup","community","request","other","youtube"].includes(k) || k===ch))}];
+    {k:"channel",label:"Channel",type:"select",opts:Object.entries(CH).filter(([k])=>!["micdup","news","orders"].includes(k) && (!["setup","community","request","other","youtube","campaign"].includes(k) || k===ch))}];
   /* Nov 29, 2026 (Jonna: trim what isn't used): no Post Time or automatic posting (never used; posts go up by hand),
      and the kinds that mean something here: Mic'd Up, MISMO Matters, In the News (goes in the newsletter), Sponsor
      Highlight (counts for the sponsor), Summit, Other. A post that already has another kind keeps it (openPiece). */
+  if(ch==="campaign") base.splice(base.findIndex(f=>f.k==="channel"),1);   /* Where It Goes is its channel; no half-empty row */
   if(ch==="linkedin") base.push({k:"kind",label:"Kind of Post",type:"select",opts:LI_KINDS});
   if(ch==="summit") base.push({k:"summit",label:"Summit",type:"select",opts:SUMMITS.map(s=>[s.id,s.name])},{k:"phase",label:"When",type:"select",opts:[["before","Before the Summit"],["at","At the Summit"],["after","After the Summit"]]},{k:"via",label:"Where It Goes",type:"select",opts:SUMMIT_VIA});
   if(ch==="mailchimp") base.push({k:"sendTime",label:"Send Time",ph:"e.g. 10:00 AM ET"},{k:"audience",label:"Audience",ph:"e.g. Compliance list, Tech list"});
@@ -147,17 +150,30 @@ function pieceFields(ch){
   if(ch==="youtube") base.push({sec:"Results"},{k:"views",label:"Views",type:"number"},{k:"watchHours",label:"Watch Time (Hours)",type:"number"});
   if(ch==="community") base.push({sec:"Results"},{k:"views",label:"Views",type:"number"},{k:"replies",label:"Replies",type:"number"});
   if(ch==="mailchimp") base.push({sec:"Results"},{k:"sent",label:"Sent To",type:"number"},{k:"opens",label:"Unique Opens",type:"number",hint:"Real people: the opened count on Mailchimp's report screen, bot filtering on"},{k:"clicks",label:"Unique Clicks",type:"number",hint:"Real people: the clicked count, bot filtering on"},{k:"unsubs",label:"Unsubscribes",type:"number"},{k:"opensAll",label:"Opens Counting Bots",type:"number",hint:"Filled in from Mailchimp automatically"},{k:"clicksAll",label:"Clicks Counting Bots",type:"number",hint:"Filled in from Mailchimp automatically"});
-  if(ch!=="linkedin") base.push({sec:"Also Use It In"},{k:"touch",label:"Other places this goes",type:"checks",opts:[["matters","MISMO Matters"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["website","Website"]]});
+  if(ch!=="linkedin" && ch!=="campaign") base.push({sec:"Also Use It In"},{k:"touch",label:"Other places this goes",type:"checks",opts:[["matters","MISMO Matters"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["website","Website"]]});
   base.push({k:"notes",label:"Notes",type:"rich",rows:3});
   return base;
 }
 const LI_KINDS=["Mic'd Up","MISMO Matters","In the News","Sponsor Highlight","Summit","Other"];
+/* Campaigns (Amy, Nov 30, 2026: "indicate if it's email, MISMO LI, Brian LI, Amy LI, Vieaux Point, Crisman, MISMO Connect
+   email, MISMO Matters") */
+const CAMP_VIA=["Email","MISMO LinkedIn","Brian LinkedIn","Amy LinkedIn","Vieaux Point","Crisman","MISMO Connect Email","MISMO Matters"];
+const campKey=n=>String(n||"").trim().toLowerCase();
+/* campaign names in use, the most recent first */
+function campNames(){ const seen={}; vals("pieces").filter(p=>p.channel==="campaign" && String(p.campaign||"").trim()).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).forEach(p=>{ const k=campKey(p.campaign); if(!seen[k]) seen[k]=String(p.campaign).trim(); }); return Object.values(seen); }
+/* everything in one campaign, by date, shown at the top of each of its items */
+function campBox(p){
+  if(!p.id || !String(p.campaign||"").trim()) return '';
+  const all=vals("pieces").filter(x=>x.channel==="campaign" && campKey(x.campaign)===campKey(p.campaign)).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+  return '<div class="campbox"><div class="cb-h"><b>Everything in '+esc(String(p.campaign).trim())+'</b><span>'+all.length+' item'+(all.length===1?'':'s')+'</span><button class="btn sm" type="button" data-campadd="1">+ Add to This Campaign</button></div>'+
+    '<div class="cb-l">'+all.map(x=>'<button type="button" class="cb-r'+(x.id===p.id?' on':'')+(pClosed(x)?' past':'')+'" data-campgo="'+esc(x.id)+'"><span>'+esc(fS(x.date)||"No date")+'</span><span>'+esc(x.via||"")+'</span><span>'+esc(x.title||"Untitled")+'</span><span>'+chip(PSTAT,x.status||"idea")+'</span></button>').join("")+'</div></div>';
+}
 function newPiece(ch, seed){ openPiece(null, Object.assign({channel:ch, status:ch==="setup"?"draft":"idea", date:T()}, seed||{})); }
 function openPiece(id, seed){
   const p = id ? Object.assign({}, S.pieces[id]) : Object.assign({}, seed);
   const ch = p.channel||"other"; const nid=id||uid("p");
   const cxWhat = ch==="linkedin"?"This Post":ch==="mailchimp"?"This Campaign":"This Item";
-  const fields = id ? [{k:"_cx",type:"html",html:()=>cxBox("piece",id,cxWhat)}].concat(pieceFields(ch)) : pieceFields(ch);
+  const fields = (id ? [{k:"_cx",type:"html",html:()=>cxBox("piece",id,cxWhat)}] : []).concat(ch==="campaign"&&id ? [{k:"_camp",type:"html",html:()=>campBox(Object.assign({id},p))}] : []).concat(pieceFields(ch));
   /* a post that already has a kind no longer in the list (from a MISMO Matters section, or an older choice) keeps it */
   const kf=fields.find(f=>f.k==="kind" && f.type==="select"); if(kf && p.kind && !kf.opts.some(o=>(Array.isArray(o)?o[0]:o)===p.kind)) kf.opts=kf.opts.concat([p.kind]);
   /* the sponsor this post recognizes, for the Sponsorship Portal's benefits (Nov 21, 2026): Sponsor Highlight posts and
@@ -168,7 +184,10 @@ function openPiece(id, seed){
     const on = ch==="linkedin" ? (k && k.value==="Sponsor Highlight") : (!via || via.value==="LinkedIn");
     box.hidden=!on; const sec=box.closest(".field"); const head=sec && sec.parentElement && sec.parentElement.previousElementSibling; if(sec) sec.hidden=!on; if(head && head.classList.contains("fsec")) head.hidden=!on; };
   openPane({eye:CH[ch]||"Item", title:p.title||(id?"Untitled":"New "+((typeof CAL_ADD!=="undefined"&&(CAL_ADD.find(c=>c[0]===ch)||[])[1])||(CH[ch]&&ch!=="setup"?CH[ch]+" Item":"Setup Item"))), fields, data:p,
-    after:b=>{ wireCx(b); if(sbCan){ sbShow(b); const k=$("#f-kind",b), via=$("#f-via",b); if(k) k.addEventListener("change",()=>sbShow(b)); if(via) via.addEventListener("change",()=>sbShow(b)); sbWirePicker(b, p, ch==="summit"?sbSummitName(p.summit):""); } },
+    after:b=>{ wireCx(b);
+      if(ch==="campaign"){ $$("[data-campgo]",b).forEach(x=>x.onclick=()=>{ if(x.dataset.campgo!==id) openPiece(x.dataset.campgo); });
+        const ca=$("[data-campadd]",b); if(ca) ca.onclick=()=>newPiece("campaign",{campaign:String(p.campaign||"").trim(), owner:p.owner||""}); }
+      if(sbCan){ sbShow(b); const k=$("#f-kind",b), via=$("#f-via",b); if(k) k.addEventListener("change",()=>sbShow(b)); if(via) via.addEventListener("change",()=>sbShow(b)); sbWirePicker(b, p, ch==="summit"?sbSummitName(p.summit):""); } },
     save:async v=>{ if(ch==="linkedin"){ if(p.autoPost) v.autoPost=false; if(v.status==="staged") v.status="ready"; }
       if(sbCan){ const sp=sbRead($("#pane-body"), p); if(sp) Object.assign(v, sp); }
       if(v.status==="done" && p.status!=="done") v.postedBy=WHO();

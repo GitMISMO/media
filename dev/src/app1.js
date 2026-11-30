@@ -22,7 +22,7 @@ const SEC = Object.fromEntries(SECTIONS.map(s=>[s.key,s]));
 const PEOPLE = ["Jonna","Vanessa","Kelly","Amy","Brian","Jonathan","Perry","Kathryn"];
 const SSTAT = {waiting:["Waiting on Content","wait"], in:["Content In","in"], review:["With Amy for Review","review"], changes:["Changes Requested","changes"], approved:["Approved","ok"]};
 const PSTAT = {idea:["Idea","wait"], draft:["Drafting","in"], review:["Ready for Review","review"], ready:["Approved","ok"], staged:["Staged to Post","in"], done:["Posted / Sent","ok"], canceled:["Canceled","changes"]};
-const CH = {events:"Industry Events", matters:"MISMO Matters", micdup:"Mic'd Up", linkedin:"LinkedIn", youtube:"YouTube", mailchimp:"Mailchimp", summit:"Summits", orders:"Orders", community:"Community Posts", news:"In the News", setup:"Setup", request:"Requests", press:"Press Releases", other:"Other"};
+const CH = {events:"Industry Events", matters:"MISMO Matters", micdup:"Mic'd Up", linkedin:"LinkedIn", youtube:"YouTube", mailchimp:"Mailchimp", summit:"Summits", orders:"Orders", community:"Community Posts", news:"In the News", setup:"Setup", request:"Requests", press:"Press Releases", campaign:"Campaigns", other:"Other"};
 const REUSE = [["linkedin","LinkedIn","LI"],["mailchimp","Mailchimp","MC"],["website","Website","WB"],["youtube","YouTube","YT"],["summit","Summit","SU"]];
 const MILES = [
   ["content","Content Due","Contributors to Kelly"],
@@ -381,7 +381,7 @@ function allEvents(){
     const l=liDate(ep); if(l && (!old || liDone(ep))) ev.push({date:l, k:"linkedin", label:(ep.liCanceled?"Canceled · ":"")+"LinkedIn · Mic'd Up "+epTag(ep), done:liClosed(ep), x:!!ep.liCanceled, who:"Vanessa", go:()=>openEpisode(ep.id)});
   });
   fridays(MICDUP_START, Math.ceil((Date.parse(add(T(),130))-Date.parse(MICDUP_START))/(7*864e5))+1).forEach(f=>{ if(!epOn(f) && !micOff(f) && f>=T() && f<=add(T(),120)) ev.push({date:f, k:"micdup", label:"Mic'd Up · Episode Needed", done:false, slot:true, who:"Brian", go:()=>newEpisode(f)}); });
-  vals("pieces").forEach(p=>{ if(p.date) ev.push({date:p.date, k:p.channel||"other", label:(p.status==="canceled"?"Canceled · ":"")+(p.channel==="setup"?"Setup · ":CH[p.channel]?CH[p.channel]+" · ":"")+(p.title||"Untitled"), x:p.status==="canceled", done:pClosed(p)||!!p.done, who:p.owner||"", go:()=>openPiece(p.id)}); });
+  vals("pieces").forEach(p=>{ if(p.date) ev.push({date:p.date, k:p.channel||"other", label:(p.status==="canceled"?"Canceled · ":"")+(p.channel==="campaign"?(p.campaign||"Campaign")+" · "+(p.via?p.via+" · ":""):p.channel==="setup"?"Setup · ":CH[p.channel]?CH[p.channel]+" · ":"")+(p.title||"Untitled"), x:p.status==="canceled", done:pClosed(p)||!!p.done, who:p.owner||"", go:()=>openPiece(p.id)}); });
   vals("orders").filter(o=>!o.archived && o.status!=="cancelled").forEach(o=>{
     const pre=["toorder","quote"].includes(o.status||"toorder");
     if(o.orderBy && (pre || o.orderedOn)) ev.push({date:o.orderBy, k:"orders", label:"Order By · "+(o.name||"Order"), done:!pre, who:o.owner||"", go:()=>{ go("orders"); openOrder(o.id); }});
@@ -465,7 +465,7 @@ function buildFields(fields, d){
     else if(f.type==="cb") h+='<div class="cbs"><label><input type="checkbox" id="'+id+'"'+(v?" checked":"")+'> '+esc(f.label)+'</label></div>';
     else if(f.type==="ro") h+='<div class="ro" id="'+id+'">'+esc(v||"—")+'</div>';
     else if(f.type==="html") h+='<div id="'+id+'">'+(f.html? f.html(d):"")+'</div>';
-    else h+='<input type="'+(f.type==="number"?"number":f.type==="url"?"url":"text")+'" id="'+id+'" value="'+esc(v==null?"":v)+'" placeholder="'+esc(f.ph||"")+'" autocomplete="off">';
+    else h+='<input type="'+(f.type==="number"?"number":f.type==="url"?"url":"text")+'" id="'+id+'" value="'+esc(v==null?"":v)+'" placeholder="'+esc(f.ph||"")+'" autocomplete="off"'+(f.list?' list="'+id+'-dl"':'')+'>'+(f.list?'<datalist id="'+id+'-dl">'+f.list.map(o=>'<option value="'+esc(o)+'">').join("")+'</datalist>':'');
     if(f.hint) h+='<span class="hint">'+esc(f.hint)+'</span>';
     h+='</div>';
   });
@@ -581,11 +581,14 @@ function badges(){
 /* ================= Schedule (overview) ================= */
 const OV = {month:null};
 function evHtml(e){ return '<button type="button" class="ev k-'+e.k+(e.done?" done":"")+(e.x?" x":"")+(e.big?" big":"")+'" title="'+esc(e.label)+'"'+(e.slot?' style="border-style:dashed"':'')+'><i class="dot"></i><span>'+esc(e.label)+'</span></button>'; }
+/* Campaigns (Amy, Nov 30, 2026): small campaigns (FRAME V2.0, the elections, summit comms) are items on the Schedule, not a
+   page of their own. Each item names its campaign and where it goes (CAMP_VIA); items with the same campaign name list
+   together in the panel. */
 /* The Schedule's categories (Jonna, Nov 27, 2026): the calendar, its filter, Next Two Weeks and + New Item all use the
    same eight, one for each kind of work in the menu. Setup tasks, orders, requests and the monthly numbers stay on
    their own pages. Earlier: a channel filter and "+ on a day" (Nov 24, 2026). */
-const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["events","Industry Events"]];
-const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
+const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["events","Industry Events"],["campaign","Campaigns"]];
+const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"],["campaign","Campaign Item"]];
 const calCat = e=>CAL_CHANS.some(c=>c[0]===e.k) ? e.k : "";
 /* the housekeeping steps that aren't work to plan around (Jonna: "remove stuff like stats recorded") */
 const AG_SKIP = {matters:["stats"]};

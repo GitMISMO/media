@@ -370,7 +370,18 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 :root[data-theme="dark"] .chip.in{color:var(--sky)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.in{color:var(--sky)}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:2px;flex:0 0 auto}
-.k-matters{--k:var(--c1)} .k-micdup{--k:var(--c2)} .k-linkedin{--k:var(--c3)} .k-youtube{--k:var(--c5)} .k-mailchimp{--k:var(--c4)} .k-summit{--k:var(--c6)} .k-orders{--k:var(--warn)} .k-news{--k:var(--ink-3)} .k-setup{--k:var(--navy-mid)} .k-community{--k:#8a6bd1} .k-other{--k:var(--ink-3)} .k-request{--k:#c0582b} .k-press{--k:#7b8fa6} .k-events{--k:#8a6bd1}
+.k-matters{--k:var(--c1)} .k-micdup{--k:var(--c2)} .k-linkedin{--k:var(--c3)} .k-youtube{--k:var(--c5)} .k-mailchimp{--k:var(--c4)} .k-summit{--k:var(--c6)} .k-orders{--k:var(--warn)} .k-news{--k:var(--ink-3)} .k-setup{--k:var(--navy-mid)} .k-community{--k:#8a6bd1} .k-other{--k:var(--ink-3)} .k-request{--k:#c0582b} .k-press{--k:#7b8fa6} .k-events{--k:#8a6bd1} .k-campaign{--k:#0f8f8a}
+/* a campaign's items, at the top of each one (Amy, Nov 30, 2026) */
+.campbox{border:1px solid var(--border);border-radius:6px;background:var(--surface-2);padding:10px 12px}
+.campbox .cb-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.campbox .cb-h span{color:var(--ink-3);font-size:12px}
+.campbox .cb-h .btn{margin-left:auto}
+.campbox .cb-l{display:flex;flex-direction:column}
+.campbox .cb-r{display:grid;grid-template-columns:70px 130px 1fr auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:6px 2px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.campbox .cb-r:hover{background:var(--surface-3)}
+.campbox .cb-r.on{font-weight:600;cursor:default}
+.campbox .cb-r.past{color:var(--ink-3)}
+@media (max-width:560px){.campbox .cb-r{grid-template-columns:60px 1fr auto}.campbox .cb-r span:nth-child(2){display:none}}
 .dot{background:var(--k,var(--ink-3))}
 .ticks{display:inline-flex;gap:3px;align-items:center}
 .tk{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid var(--border-strong);color:var(--ink-3)}
