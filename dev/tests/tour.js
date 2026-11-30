@@ -60,9 +60,18 @@ out.seedRecords=await f.evaluate(()=>Object.keys(S.releases).length===2 && /Prac
 out.practiceNote=/Practice Mode/.test(await f.textContent('#rail-save'));
 out.views=JSON.stringify(st.views)===JSON.stringify(["overview","requests","press","results","matters","micdup","linkedin","youtube","mailchimp","summits","branding","orders","people","lists","news","images","qr","help"]);
 // load as Perry on another day, with the held release open
+// CN-116: the top bar shows the tour's person, not Sign in, and stays so if Sign in is drawn over it
+out.topBarSeedMe=await f.evaluate(()=>{ const a=document.getElementById('rs-account'); return !a || (/Vanessa/.test(a.textContent) && !a.querySelector('.rs-signin')); });
 st=await f.evaluate(m=>window.__mmTour.load({mem:m, me:{name:'Perry Williams', email:'pwilliams@mismo.org'}, today:'2027-03-12', view:'press', open:'pr-wr2027-07-a'}), MEM);
 out.loadShows=st.view==='press' && st.open==='pr-wr2027-07-a' && st.today==='2027-03-12' && st.me.name==='Perry Williams';
 const det=await f.textContent('#pr-detail').catch(()=>'');
+out.topBarMe=await f.evaluate(async()=>{ const a=document.getElementById('rs-account'); if(!a) return true;
+  const me=/Perry/.test(a.textContent) && /PW/.test(a.querySelector('.rs-av').textContent) && !a.querySelector('.rs-signin');
+  a.innerHTML='<span class="rs-wrap"><button type="button" class="rs-signin">Sign in</button></span>'; await new Promise(r=>setTimeout(r,50));
+  return me && /Perry/.test(a.textContent) && !a.querySelector('.rs-signin'); });
+// CN-116: a feed read refused by practice mode is no problem on System Health (no red bar about it)
+out.noPracticeErrors=await f.evaluate(async()=>{ if(typeof hhRun!=='function') return true; if(typeof cnSync==='function'){ try{ await cnSync(true); }catch(e){} }
+  const h=hhRun(); return !h.rows.some(r=>r && r.level!=='off' && /Practice mode/.test(r.line+' '+(r.list||[]).join(' '))) && !(HH.bar && !HH.bar.hidden && /Practice mode/.test(HH.bar.textContent)) && !(typeof CN!=='undefined' && CN.err); });
 out.releaseOpen=/MISMO Announces the Practice Standard/.test(det) && /Draft Now/.test(det) && /Out for Comment/.test(det);
 out.goRequests=await f.evaluate(()=>window.__mmTour.go('requests'))==='requests' && await f.evaluate(()=>!document.querySelector('#page-requests').hidden);
 out.openFinal=await f.evaluate(()=>window.__mmTour.open('pr-wr2027-07-b')) && /Ready to Post/.test(await f.textContent('#pr-detail').catch(()=>''));
