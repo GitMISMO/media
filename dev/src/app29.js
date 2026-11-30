@@ -80,6 +80,7 @@ async function cnSync(force){
   if(CN.busy || STALE.on || !CANWRITE || !LOADED.has("certnews") || !LOADED.has("editions") || !LOADED.has("sections")) return;
   if(!force && Date.now()-CN.at < 30*60000) return;
   if(location.protocol==="file:" && /\[native code\]/.test(String(window.fetch))) return;   /* a saved copy opened from disk has no feed to read */
+  if(TOUR){ CN.err=""; return; }   /* practice mode reads no feeds (CN-116) */
   CN.busy=true; CN.at=Date.now();
   try{
     const r=await fetch(CN_FEED, {cache:"no-store"}); if(!r.ok) throw new Error("the CMS feed answered "+r.status);
@@ -115,7 +116,7 @@ async function cnSync(force){
       const cov=cnCoveredBy(x.feed||x), want=cov?"covered":"draft";
       if(want!==x.status || (cov||"")!==(x.coveredBy||"")) await put("certnews", x.id, Object.assign({}, x, {status:want, coveredBy:cov, edition:cov?"":(x.edition||ed)}));
     }
-  }catch(e){ CN.err=(e&&e.message)||"couldn't read the CMS feed"; }
+  }catch(e){ CN.err=(e&&e.code==="TOUR")?"":(e&&e.message)||"couldn't read the CMS feed"; }
   finally{ CN.busy=false; }
 }
 setInterval(()=>{ if(document.visibilityState!=="hidden") cnSync(); }, 10*60000);
