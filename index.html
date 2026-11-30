@@ -900,24 +900,20 @@
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = text;
-    toastEl.style.background = tone === 'bad' ? '#b3372c' : '#0d314c';
+    toastEl.style.background = '#0d314c';
     toastEl.style.color = '#fff'; toastEl.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, tone === 'bad' ? 9000 : 4000);
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 6000);
   }
   var troubled = false;
+  /* CN-120 (Nov 30, 2026): only about the person's own change, in calm words that never name GitHub, the relay, a
+     flow or a job. Why it happened is kept in status.problems and shown on System Health (Saving). */
   function problem(e, lost) {
     status.lastError = (e && (e.code || e.message)) || 'error';
-    if (lost) {
-      var why = (e && (WHY[e.code] || e.message)) || 'relay error';
-      if (e && e.code === 'GITHUB') why = e.gh === 404
-        ? 'GitHub says the save relay\u2019s key can\u2019t see the marketing-hq-data repository. It needs adding to the key\u2019s repository list'
-        : 'GitHub refused the save' + (e.gh ? ': ' + e.gh + (e.message ? ' ' + e.message : '') : (e.message ? ': ' + e.message : ''));
-      toast('A change didn\u2019t save (' + why + '). It has been taken back.', 'bad'); return;
-    }
+    if (lost) { toast('Your change couldn\u2019t be saved, so it has been put back. Please make it again.'); return; }
     troubled = true;
     toast(e && (e.status === 401 || e.code === 'SIGNED_OUT') ? 'Sign in again to finish saving \u2014 nothing is lost.'
-      : isRateLimit(e) ? 'GitHub is busy right now. Your change is kept and saves by itself in a few minutes. Keep this tab open.'
-      : 'Not saved yet \u2014 trying again. Keep this tab open.', 'bad');
+      : isRateLimit(e) ? 'Your change is kept and will save by itself in a few minutes. Keep this tab open.'
+      : 'Not saved yet \u2014 trying again. Keep this tab open.');
   }
   function saved() { if (troubled && !anyPending()) { troubled = false; toast('All changes saved.'); } }
 
@@ -2444,11 +2440,7 @@ tr.click:focus-visible{outline:2px solid var(--sky,#74bfeb);outline-offset:-2px}
 #hh-btn .hh-dot{position:absolute;left:21px;top:6px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 2px var(--navy,#0d314c)}
 #hh-btn .hh-dot.ok{background:#72C08E}#hh-btn .hh-dot.warn{background:#E0A83C}#hh-btn .hh-dot.bad{background:#F08579}
 body.railmini #hh-btn .hh-dot{left:24px;top:7px}
-#hh-bar{position:fixed;top:calc(var(--hq-h,68px) + 10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:140;display:flex;align-items:center;gap:12px;max-width:min(760px,calc(100vw - 32px));
-  background:#FBE8E6;color:#7A1913;border:1px solid #A32219;border-radius:8px;padding:9px 10px 9px 14px;font:500 13px/1.4 var(--display,inherit);box-shadow:0 6px 20px rgba(13,49,76,.16)}
-#hh-bar[hidden]{display:none}#hh-bar b{font-weight:700}
-#hh-bar .hh-go{flex:0 0 auto;background:#A32219;color:#fff;border:0;border-radius:5px;padding:6px 11px;font:inherit;font-weight:600;cursor:pointer}
-#hh-bar .hh-x{flex:0 0 auto;background:none;border:0;color:inherit;font-size:20px;line-height:1;padding:0 4px;cursor:pointer;opacity:.7}
+#hh-btn .hh-dot.none{display:none}
 .hh-modal{position:fixed;inset:0;z-index:150;background:rgba(6,32,47,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,4vh) 12px;overflow:auto}
 .hh-box{width:min(860px,96vw);background:var(--surface);color:var(--ink);border-radius:10px;box-shadow:0 18px 50px rgba(6,32,47,.35);display:flex;flex-direction:column;max-height:92vh}
 .hh-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--rule)}
@@ -2468,6 +2460,9 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .hh-row.bad{border-color:var(--bad);background:var(--bad-soft,#FBE8E6)}
 .hh-row.warn{border-color:var(--warn);background:var(--warn-soft,#FBF0DC)}
 .hh-row .hh-t{font-weight:700;font-size:13px}
+.hh-row .hh-lv{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-right:4px;vertical-align:1px;background:var(--rule)}
+.hh-row.bad .hh-lv{background:#fbe3e0;color:#8a2219}.hh-row.warn .hh-lv{background:#fbefd6;color:#7a5410}
+.hh-row .hh-since{color:var(--ink-2)}
 .hh-row .hh-l{font-size:12.5px;color:var(--ink-2);margin-top:2px}
 .hh-row ul{margin:5px 0 0;padding-left:16px;font-size:12px;color:var(--ink-2)}
 .hh-bars{margin-top:5px;display:flex;flex-direction:column;gap:4px}
@@ -4620,7 +4615,7 @@ function rsSrc(k){
     mm:{a:"hand", t:"Typed in from Higher Logic's mailing report (Record Stats). Higher Logic has no way for MISMO Media to read it by itself.", w:ed&&edStats(ed).asOf?"numbers as of "+String(edStats(ed).asOf).split(",")[0]:""},
     mc:(typeof mcLive==="function" && mcLive())?{a:"mix", t:"Sends, deliveries, bounces, unsubscribes and the counts with bots are read from Mailchimp a few times a day; the real (bot-filtered) opens and clicks come from Mailchimp's report screen"+(mcNeedsReal().length?" ("+mcNeedsReal().length+" send"+(mcNeedsReal().length===1?"":"s")+" waiting)":"")+".", w:ago(mcRun().lastOk)}:{a:"hand", t:"From the Mailchimp campaigns export, dropped into Bring In the Numbers"+((typeof mcRun==="function" && mcRun() && mcRun().waiting)?" (the automatic read starts once the Mailchimp API key is saved).":"."), w:mcL?"latest send logged "+fS(mcL):""},
     web:{a:"auto", t:"Counted by Cloudflare every night, plus today so far.", w:typeof wtUpdated==="function"&&wtUpdated()?"last "+wtUpdated():""},
-    li:li?{a:"auto", t:"Read from MISMO's LinkedIn page a few times a day.", w:lr?ago(lr.lastOk):""}:{a:"hand", t:"From the LinkedIn page analytics export (the automatic read isn't running).", w:lr&&lr.lastOk?"last read "+wtStamp(lr.lastOk):""},
+    li:li?{a:"auto", t:"Read from MISMO's LinkedIn page a few times a day.", w:lr?ago(lr.lastOk):""}:{a:"hand", t:"From the LinkedIn page analytics export.", w:lr&&lr.lastOk?"last read "+wtStamp(lr.lastOk):""},
     mu:MU_PAUSED.spotify?{a:"auto", t:"YouTube views once a day; MISMO's LinkedIn Live numbers a few times a day.", w:yt&&yt.updated?ago(yt.updated):""}:{a:"mix", t:"YouTube views once a day and LinkedIn a few times a day by themselves; Spotify plays are typed in.", w:yt&&yt.updated?ago(yt.updated):""},
     voices:{a:"auto", t:"Arrives from the website's AI answer feedback and problem form as people send them.", w:""},
     lists:{a:"mix", t:"Sign-ups, unsubscribes and downloaders come in by themselves; the MISMO Matters list size comes from its Higher Logic stats, typed in.", w:""},
@@ -5563,7 +5558,8 @@ const HELP = [
    <li><b>Two people at once:</b> if someone saved the same part a moment before you, your change is laid on top of theirs and saved again, so nobody's work is lost. Other people's changes show up within about a minute.</li>
    <li><b>Access</b> is set per person in People &amp; Access: <b>Admin</b> and <b>Staff</b> can change anything; <b>View</b> can look but not save, and the page says so at the top.</li>
    <li><b>Preview:</b> while the page says "Preview," nothing saves and the team keeps working in the Claude version.</li>
-   <li><b>If a save fails</b>, a red line at the bottom says why. "Not saved yet, trying again" means keep the tab open; nothing is lost.</li>
+   <li><b>If your save doesn't go through</b>, a short note at the bottom says so. "Not saved yet, trying again" means keep the tab open; nothing is lost.</li>
+   <li><b>Problems in the background</b> (a feed or another system's file that can't be read or is overdue, a flow or GitHub job that stopped, storage filling up) never pop up on the pages you work in. They are listed on <b>System Health</b> (bottom of the left menu) as a Problem or Warning, with what's wrong, since when and what fixes it. Only Jonna sees the coloured dot on the System Health button; she also gets an email when a GitHub job or Power Automate run fails.</li>
    <li>Uploading images and "Write the LinkedIn Post" work in the Claude version today and will come to resources.mismo.org when the relay supports them.</li>
   </ul>`},
  {id:"automation", t:"Daily Stats from Power Automate", g:"Behind the Scenes", b:`
@@ -6324,7 +6320,7 @@ function openRequest(id){
    episode. When Brian's LinkedIn post is pasted into the kit, the "Mic'd Up Writer" prompt
    rewrites it in MISMO's voice: the YouTube title and description and MISMO's LinkedIn post.
    The kit for each episode lives in the "kits" collection under the episode's id. */
-const KIT = {ep:"", busy:{}, tx:{}, txIssues:{}, tried:{}, skipped:{}};
+const KIT = {ep:"", busy:{}, tx:{}, txIssues:{}, tried:{}, skipped:{}, bgErr:{}};
 const DRIVE = ()=> (window.__hqImages && window.__hqImages.drive) || null;
 const FOLDER_RX = /drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/;
 /* Teams sometimes repeated a link in lower case (Nov 11, 2026); Drive ids are case-sensitive, so that copy is left out */
@@ -6360,14 +6356,17 @@ const driveFolderUrl = id=>"https://drive.google.com/drive/folders/"+id;
 function mb(n){ n=+n||0; return n>=1073741824?(n/1073741824).toFixed(2)+" GB":n>=1048576?Math.round(n/1048576)+" MB":Math.max(1,Math.round(n/1024))+" KB"; }
 
 /* ---------- pulling a folder in ---------- */
-async function kitPullFolder(epId, folderId, chatId){
-  const dr=DRIVE(); if(!dr){ toast("Brian's Drive folders open on resources.mismo.org."); return; }
+/* quiet (the autopilot, kitSync): nobody pressed anything, so no pop-ups; a problem is kept in KIT.bgErr and shown
+   on System Health (hhChatLinks, CN-120, Nov 30, 2026). The "kit is ready" note still shows. */
+async function kitPullFolder(epId, folderId, chatId, quiet){
+  const say=(m,ms)=>{ if(!quiet) toast(m,ms); }, bad=(m,ms)=>{ if(quiet) KIT.bgErr["p"+epId]={at:new Date().toISOString(), why:"Episode "+((S.episodes[epId]||{}).num||"")+": "+m}; else toast(m,ms); };
+  const dr=DRIVE(); if(!dr){ say("Brian's Drive folders open on resources.mismo.org."); return; }
   if(KIT.busy[epId]) return; KIT.busy[epId]=true;
   try{
-    toast("Opening Brian's Drive folder…", 60000);
+    say("Opening Brian's Drive folder…", 60000);
     const got=await dr.list(folderId);
     const files=got.files.filter(f=>!f.folder);
-    if(!files.length && !got.name){ toast("Google says that folder isn't there. Brian needs to share it (or his whole Mic'd Up folder) with jycritchley@gmail.com, the Google account MISMO Media reads Drive with.", 9000); return; }
+    if(!files.length && !got.name){ bad("Google says that folder isn't there. Brian needs to share it (or his whole Mic'd Up folder) with jycritchley@gmail.com, the Google account MISMO Media reads Drive with.", 9000); return; }
     const info=parseFolder(got.name);
     const video=kitVideo(files), tf=kitTranscriptFile(files), thumbs=kitThumbFiles(files);
     const old=kitOf(epId)||{};
@@ -6379,7 +6378,7 @@ async function kitPullFolder(epId, folderId, chatId){
     for(const f of thumbs){
       const prev=have.find(t=>t.driveId===f.id && S.images[t.img]);
       if(prev){ out.push(prev); continue; }
-      toast("Bringing in the thumbnail "+f.name+"…", 60000);
+      say("Bringing in the thumbnail "+f.name+"…", 60000);
       const blob=await dr.get(f.id);
       const ext=(f.name.match(/\.([a-z0-9]+)$/i)||["","png"])[1].toLowerCase();
       const file=new File([blob], "Micd-Up-Ep-"+(info.num||"")+"-"+f.name.replace(/[()\s]+/g,"-").replace(/-+/g,"-"), {type:/^image\//.test(blob.type)?blob.type:(ext==="jpg"?"image/jpeg":"image/"+ext)});
@@ -6395,16 +6394,18 @@ async function kitPullFolder(epId, folderId, chatId){
     if(!e.fileIn && video) part.fileIn=true;
     if(!e.guests && info.guests) part.guests=info.guests;
     if(Object.keys(part).length) await patch("episodes", epId, part);
+    delete KIT.bgErr["p"+epId];
     toast("Episode "+(info.num||"")+" kit is ready: "+(video?"video, ":"")+out.length+" thumbnail"+(out.length===1?"":"s")+(tf?", transcript":""), 5000);
-  }catch(e){ toast("Couldn't open the Drive folder: "+(e.message||e.code||"try again"), 6000); }
+  }catch(e){ bad("Couldn't open the Drive folder: "+(e.message||e.code||"try again"), 6000); }
   finally{ KIT.busy[epId]=false; }
 }
-async function kitWrite(epId, force){
+async function kitWrite(epId, force, quiet){
+  const say=(m,ms)=>{ if(!quiet) toast(m,ms); }, bad=(m,ms)=>{ if(quiet) KIT.bgErr["w"+epId]={at:new Date().toISOString(), why:"Episode "+((S.episodes[epId]||{}).num||"")+": "+m}; else toast(m,ms); };
   const dr=DRIVE(); const k=kitOf(epId); if(!dr||!k||!k.brianPost) return;
   if(k.written && !force) return;
   if(KIT.busy["w"+epId]) return; KIT.busy["w"+epId]=true;
   try{
-    toast("Writing the YouTube title, description and MISMO's LinkedIn post…", 60000);
+    say("Writing the YouTube title, description and MISMO's LinkedIn post…", 60000);
     const o=await dr.write(k.folderName||("Ep. "+((S.episodes[epId]||{}).num||"")), k.brianPost);
     const epx=S.episodes[epId]||{};
     const written={title:String(o.youtubeTitle||"").trim().replace(/^MISMO Mic'?d Up Episode\s*(\d+)/i, (m0,n)=>"MISMO Mic'd Up "+((+epx.season||1)>1?"Season "+epx.season+", ":"")+"Episode "+n), desc:String(o.youtubeDescription||o.text||"").trim(), li:String(o.linkedinPost||"").trim()};
@@ -6417,8 +6418,9 @@ async function kitWrite(epId, force){
     if(written.title && !e.ytTitle) part.ytTitle=written.title;
     if(written.title && !e.title){ const t=written.title.replace(/^MISMO Mic'?d Up Episode\s*\d+\s*:\s*/i,"").replace(/\s+with\s+.*$/i,"").trim(); if(t) part.title=t; }
     if(Object.keys(part).length) await patch("episodes", epId, part);
+    delete KIT.bgErr["w"+epId];
     toast("Written. Read it over in the YouTube Kit.", 4000);
-  }catch(e){ toast("Couldn't write it: "+(e.message||e.code||"try again"), 6000); }
+  }catch(e){ bad("Couldn't write it: "+(e.message||e.code||"try again"), 6000); }
   finally{ KIT.busy["w"+epId]=false; }
 }
 /* match chat messages to episodes and fill in whatever's new. Runs for anyone who can edit, on resources.mismo.org. */
@@ -6441,7 +6443,7 @@ async function kitSync(){
       let ep=epForFolder(pf, localDay(m.at)||T());
       if(!ep){ const id=epIdForFolder(pf); await put("episodes", id, {num:n, season:pf.season?String(pf.season):epNewSeason(), airDate:"", title:"", guests:"", company:""}); ep=S.episodes[id]; }
       delete KIT.skipped[fid];
-      await kitPullFolder(ep.id, fid, m.id);
+      await kitPullFolder(ep.id, fid, m.id, true);
     }
     // Amy's email replies to "approval needed" (data/approvals.json, filed by the workflow)
     if(LOADED.has("approvals")) for(const a of vals("approvals").sort((x,y)=>String(x.at).localeCompare(String(y.at)))){
@@ -6466,7 +6468,7 @@ async function kitSync(){
       const li=(m.links||[]).find(u=>/linkedin\.com/i.test(u))||"";
       const post=String(m.text||"").replace(li,"").trim();
       await put("kits", target, Object.assign({}, kitOf(target), {brianPost:post, brianPostUrl:li, postChatId:m.id, written:null}));
-      await kitWrite(target, true);
+      await kitWrite(target, true, true);
     }
     // once the episode is on YouTube, put the real link in MISMO's LinkedIn post
   }finally{ KIT_SYNCING=false; }
@@ -8690,7 +8692,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-11-29 21:55 ET · d88a53d";
+const BUILD = "2026-11-30 12:46 ET · 6a788f2";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -8811,12 +8813,30 @@ function trashLabel(col, r){ return r.name||r.title||r.headline||(r.num?"Episode
 HELP.push({id:"dates", t:"Holidays and Key Dates", g:"Setup", b:""});
 
 /* ==================== System Health (Nov 7, 2026) ====================
-   Built the way Summit HQ's is (Jonna liked it): a System Health button in the top bar with a dot
-   (green, amber, red), a panel of checks, a red bar across the top when something needs attention,
-   and a team error log so a problem on anyone's screen reaches one place. Checks every 5 minutes
+   Built the way Summit HQ's is (Jonna liked it): a System Health button in the left menu, a panel of checks,
+   and a team error log so a problem on anyone's screen reaches one place.
+   CN-120 (approved by Jonna Nov 30, 2026): background problems (a feed, a flow, a GitHub job, storage, the
+   relay) never pop up or sit in a bar on the screens people work in. They are Problem or Warning lines here,
+   each with what's wrong, since when (HH_SINCE) and what fixes it. The coloured dot on the button shows only
+   for Jonna (hhJonna); everyone else sees a plain button. Only messages about a person's own action stay as
+   short notes, in calm words that never name flows, jobs or feeds. Checks every 5 minutes
    while MISMO Media is open. Nothing here changes data except the log (healthlog/log). */
 const HH = {last:null, running:null, modal:null, btn:null, dot:null, bar:null, started:false, shippedUpTo:0, shipT:null};
 const HH_LOG="log", HH_KEEP=30, HH_MAX=150;
+const HH_JONNA={"jcritchley@mismo.org":1,"jcritchley@mba.org":1};
+function hhJonna(){ try{ const s=window.ResourcesSession && window.ResourcesSession.current && window.ResourcesSession.current(); return !!HH_JONNA[String((s&&s.email)||"").toLowerCase()]; }catch(e){ return false; } }
+/* when each Problem or Warning was first seen in this browser (key -> {level, at}), kept across reloads */
+const HH_SINCE=(()=>{ try{ return JSON.parse(localStorage.getItem("mm:health-since")||"{}")||{}; }catch(e){ return {}; } })();
+function hhSince(rows){
+  const seen={};
+  rows.forEach(r=>{ if(r.level!=="bad" && r.level!=="warn") return; seen[r.key]=1;
+    const was=HH_SINCE[r.key]; if(!was || was.level!==r.level) HH_SINCE[r.key]={level:r.level, at:new Date().toISOString()};
+    r.since=HH_SINCE[r.key].at; });
+  Object.keys(HH_SINCE).forEach(k=>{ if(!seen[k]) delete HH_SINCE[k]; });
+  try{ localStorage.setItem("mm:health-since", JSON.stringify(HH_SINCE)); }catch(e){}
+  return rows;
+}
+const hhLevelName=l=>l==="bad"?"Problem":l==="warn"?"Warning":"";
 const hhWhen=ts=>{ const d=new Date(ts); if(isNaN(d)) return ""; const t=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}); return new Date().toDateString()===d.toDateString()? t : d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" at "+t; };
 /* in practice mode (?tour=1) nothing is read, so a read refused by practice mode is not a problem (CN-116) */
 const hhRow=(key,title,level,line,list,extra)=>(TOUR && level!=="ok" && /Practice mode: nothing is read/.test(String(line)+" "+(list||[]).join(" ")))
@@ -8871,13 +8891,15 @@ function hhPress(){
   if(PR.feedErr) return hhRow("press","MMS Announcements Feed","bad","Can't read resources.mismo.org/mms/announcements.json ("+PR.feedErr+"). New press releases won't start until it's back; the MMS Robot rebuilds it every 30 minutes.");
   if(!PR.feed) return hhRow("press","MMS Announcements Feed","off","Read when Press Releases opens, and every few minutes while MISMO Media is open.");
   const u=PR.feed.updated, hrs=u?(Date.now()-Date.parse(u))/36e5:99, n=PR.feed.list.length, bad=prAll().filter(r=>r.draftErrAt && !(r.draft&&r.draft.body));
-  if(hrs>3) return hhRow("press","MMS Announcements Feed","warn","The feed was last rebuilt "+(u?hhWhen(u):"never")+". The MMS Robot normally rebuilds it every 30 minutes, so it may be stopped.");
+  if(hrs>3) return hhRow("press","MMS Announcements Feed","bad","The feed was last rebuilt "+(u?hhWhen(u):"never")+". The MMS Robot normally rebuilds it every 30 minutes, so it may be stopped.");
   if(bad.length) return hhRow("press","MMS Announcements Feed","warn",bad.length+" release"+(bad.length>1?"s":"")+" couldn't get a first draft. Open Press Releases and press Write It Again.", bad.map(r=>prTitle(r)+": "+(r.draftErr||"")));
   return hhRow("press","MMS Announcements Feed","ok","Rebuilt "+hhWhen(u)+", "+n+" entr"+(n===1?"y":"ies")+". Each new one starts a press release with a first draft.");
 }
 function hhChatLinks(){
   if(!LOADED.has("chat")) return null;
   const L=vals("chat").map(m=>m.at).filter(Boolean).sort(), sk=Object.entries((typeof KIT!=="undefined"&&KIT.skipped)||{});
+  const be=Object.values((typeof KIT!=="undefined"&&KIT.bgErr)||{});
+  if(be.length) return hhRow("chat","Brian's Teams Folder Links","bad","The Mic'd Up autopilot couldn't finish "+be.length+" kit"+(be.length>1?"s":"")+" by itself. Open the episode's YouTube Kit and press Pull Again or Write Again; if it's a sharing problem, Brian shares the folder with jycritchley@gmail.com.", be.map(x=>hhWhen(x.at)+": "+x.why));
   if(!L.length) return hhRow("chat","Brian's Teams Folder Links","off","None yet. They arrive when Brian posts a Google Drive folder link in the MISMO MIC'D UP chat.");
   if(sk.length) return hhRow("chat","Brian's Teams Folder Links","warn",sk.length+" folder link"+(sk.length>1?"s":"")+" from the chat couldn't be pulled in.", sk.map(([id,x])=>hhWhen(x.at)+": "+x.why));
   return hhRow("chat","Brian's Teams Folder Links","ok","Last link arrived "+hhWhen(L[L.length-1])+". Pulled into the YouTube Kit while MISMO Media is open.");
@@ -8889,13 +8911,13 @@ function hhNews(){
 function hhWebNews(){
   const r=newsWebRun(); if(!r || !r.at) return LOADED.has("newsweb")? hhRow("webnews","In the News Web Search","off","Hasn't run yet. It runs every morning; the first run starts it.") : null;
   const hrs=(Date.now()-Date.parse(r.at))/36e5, mo=T().slice(0,7), n=vals("newsweb").filter(x=>x.id!=="_run" && x.month===mo).length;
-  if(hrs>36) return hhRow("webnews","In the News Web Search","warn","Last searched "+hhWhen(r.at)+", more than a day ago. The \"In the News web search\" workflow in marketing-hq-data may be paused; GitHub pauses scheduled runs after 60 days without changes.");
+  if(hrs>36) return hhRow("webnews","In the News Web Search","bad","Last searched "+hhWhen(r.at)+", more than a day ago. The \"In the News web search\" workflow in marketing-hq-data may be paused; GitHub pauses scheduled runs after 60 days without changes.");
   return hhRow("webnews","In the News Web Search","ok","Last searched "+hhWhen(r.at)+". "+n+" stor"+(n===1?"y":"ies")+" found this month.");
 }
 function hhResults(){
   const f=feed("youtube"); if(!f || !f.updated) return LOADED.has("feeds")? hhRow("feed","Results Feed","off","Hasn't run yet. It runs once a day; the first run starts it.") : null;
   const hrs=(Date.now()-Date.parse(f.updated))/36e5, n=Object.keys(f.videos||{}).length;
-  if(hrs>36) return hhRow("feed","Results Feed","warn","YouTube numbers last came in "+hhWhen(f.updated)+", more than a day ago. The \"Results feed\" workflow in marketing-hq-data may be paused.");
+  if(hrs>36) return hhRow("feed","Results Feed","bad","YouTube numbers last came in "+hhWhen(f.updated)+", more than a day ago. The \"Results feed\" workflow in marketing-hq-data may be paused.");
   return hhRow("feed","Results Feed","ok","YouTube views for "+n+" video"+(n===1?"":"s")+", updated "+hhWhen(f.updated)+".");
 }
 function hhDates(){
@@ -8911,14 +8933,14 @@ function hhErrors(){
 }
 function hhRun(){
   const rows=[hhSaving(), hhStorage(), hhJobs(), hhSignups(), hhDownloads(), hhPress(), hhChatLinks(), hhNews(), hhWebNews(), hhResults(), (typeof hhWebTraffic==="function"?hhWebTraffic():null), (typeof hhSponsorFeed==="function"?hhSponsorFeed():null), (typeof hhLinkedIn==="function"?hhLinkedIn():null), (typeof hhMailchimp==="function"?hhMailchimp():null), (typeof hhCertNews==="function"?hhCertNews():null), (typeof hhInformz==="function"?hhInformz():null), (typeof hhTeamEvents==="function"?hhTeamEvents():null), (typeof hhSummitPhotos==="function"?hhSummitPhotos():null), (typeof hhMyMISMO==="function"?hhMyMISMO():null), (typeof hhSpelling==="function"?hhSpelling():null), hhDates(), hhErrors(), hhVersion()].filter(Boolean);
-  HH.last={at:new Date().toISOString(), rows}; hhPaint(); return HH.last;
+  HH.last={at:new Date().toISOString(), rows:hhSince(rows)}; hhPaint(); return HH.last;
 }
 /* at the bottom of the left menu, above Dark Mode, as in Summit HQ (Jonna, Nov 7, 2026) */
 function hhPlace(){
   const foot=document.querySelector(".hq .mast-right"); if(!foot) return;
   if(!HH.btn){
     const b=document.createElement("button"); b.type="button"; b.id="hh-btn"; b.className="theme-btn"; b.title="System Health";
-    b.innerHTML='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><i class="hh-dot" aria-hidden="true"></i><span>System Health</span>';
+    b.innerHTML='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><i class="hh-dot none" aria-hidden="true"></i><span>System Health</span>';
     b.addEventListener("click", hhOpen); HH.btn=b; HH.dot=b.querySelector(".hh-dot");
   }
   const before=document.getElementById("theme-btn");
@@ -8927,25 +8949,15 @@ function hhPlace(){
 }
 function hhPaint(){
   hhPlace(); if(!HH.last) return;
-  const w=hhWorst(HH.last.rows);
-  if(HH.dot) HH.dot.className="hh-dot "+w;
-  if(HH.btn) HH.btn.setAttribute("aria-label","System Health: "+(w==="bad"?"needs attention":w==="warn"?"a warning":"all working"));
-  const bad=HH.last.rows.filter(r=>r.level==="bad"), sig=bad.map(r=>r.key+":"+r.line).join("|");
-  let gone=""; try{ gone=sessionStorage.getItem("mm:health-dismissed")||""; }catch(e){}
-  if(!HH.bar){ HH.bar=document.createElement("div"); HH.bar.id="hh-bar"; HH.bar.setAttribute("role","alert"); HH.bar.hidden=true; document.body.appendChild(HH.bar); }
-  if(!bad.length || sig===gone) HH.bar.hidden=true;
-  else {
-    HH.bar.innerHTML='<span><b>'+esc(bad[0].title)+':</b> '+esc(bad[0].line)+(bad.length>1?" (and "+(bad.length-1)+" more)":"")+'</span><button type="button" class="hh-go">Details</button><button type="button" class="hh-x" aria-label="Hide until something else changes">&times;</button>';
-    HH.bar.querySelector(".hh-go").onclick=hhOpen;
-    HH.bar.querySelector(".hh-x").onclick=()=>{ try{ sessionStorage.setItem("mm:health-dismissed",sig); }catch(e){} HH.bar.hidden=true; };
-    HH.bar.hidden=false;
-  }
+  const w=hhWorst(HH.last.rows), me=hhJonna();
+  if(HH.dot) HH.dot.className="hh-dot "+(me?w:"none");
+  if(HH.btn) HH.btn.setAttribute("aria-label", me ? "System Health: "+(w==="bad"?"needs attention":w==="warn"?"a warning":"all working") : "System Health");
   if(HH.modal) hhDraw();
 }
 function hhReport(){
   if(!HH.last) return "";
   return ["MISMO Media System Health, "+new Date(HH.last.at).toLocaleString("en-US"),""]
-    .concat(HH.last.rows.map(r=>(r.level==="ok"?"OK":r.level==="warn"?"WARNING":r.level==="bad"?"PROBLEM":"NOT CHECKED")+" | "+r.title+": "+r.line+(r.list.length?"\n - "+r.list.join("\n - "):"")))
+    .concat(HH.last.rows.map(r=>(r.level==="ok"?"OK":r.level==="warn"?"WARNING":r.level==="bad"?"PROBLEM":"NOT CHECKED")+" | "+r.title+": "+r.line+(r.since?" (since "+hhWhen(r.since)+")":"")+(r.list.length?"\n - "+r.list.join("\n - "):"")))
     .concat(["","Errors on this page:"].concat((window.__mmErrs||[]).slice(-15).map(e=>" "+e.at+" "+e.kind+" x"+e.n+" "+e.msg+(e.src?" ["+e.src+"]":"")))).join("\n");
 }
 async function hhTeamLog(){ if(!DB) return null; try{ const s=await DB.collection("healthlog").doc(HH_LOG).get(); const d=s&&s.exists?s.data():null; return (d&&Array.isArray(d.entries))?d.entries:[]; }catch(e){ return null; } }
@@ -8954,7 +8966,7 @@ async function hhDraw(){
   if(!HH.modal || !HH.last) return;
   const body=HH.modal.querySelector(".hh-body"), w=hhWorst(HH.last.rows), trash=hhTrash();
   body.innerHTML='<div class="hh-sum"><i class="hh-big '+w+'"></i><span><b>'+(w==="bad"?"Something Needs Attention":w==="warn"?"Working, With a Warning":"Everything Is Working")+'</b>. Checked '+hhWhen(HH.last.at)+'; it checks again every 5 minutes while MISMO Media is open.</span></div>'+
-    '<div class="hh-grid">'+HH.last.rows.map(r=>'<div class="hh-row '+r.level+'"><div class="hh-t">'+esc(r.title)+'</div><div class="hh-l">'+esc(r.line)+'</div>'+(r.list.length?'<ul>'+r.list.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+r.extra+'</div>').join("")+'</div>'+
+    '<div class="hh-grid">'+HH.last.rows.map(r=>'<div class="hh-row '+r.level+'"><div class="hh-t">'+(hhLevelName(r.level)?'<span class="hh-lv">'+hhLevelName(r.level)+'</span> ':'')+esc(r.title)+'</div><div class="hh-l">'+esc(r.line)+(r.since?' <span class="hh-since">Since '+esc(hhWhen(r.since))+'.</span>':'')+'</div>'+(r.list.length?'<ul>'+r.list.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+r.extra+'</div>').join("")+'</div>'+
     '<p class="hh-quiet">Not watched from here (their work never shows in MISMO Media until it lands, so a stop can\'t be seen): the Images flow, Amy\'s Replies, the Teams chat links and posting. Power Automate emails a flow\'s owner when it keeps failing.</p>'+
     '<h4>Team Error Log (Last 7 Days)</h4><div class="hh-log"><p class="hh-quiet">Loading&hellip;</p></div>'+
     '<h4>Recently Deleted</h4>'+(trash.length?'<table class="tbl hh-tbl"><tbody>'+trash.slice(0,20).map((x,i)=>'<tr><td><b>'+esc(trashLabel(x.c,x.r))+'</b> <span class="t2">'+esc(TRASH_NAMES[x.c]||x.c)+'</span></td><td>'+esc(hhWhen(x.r._deletedAt))+(x.r._deletedBy?' · '+esc(x.r._deletedBy):'')+'</td><td><button class="btn sm" type="button" data-restore="'+i+'">Bring Back</button></td></tr>').join("")+'</tbody></table>':'<p class="hh-quiet">Nothing deleted. Delete puts things aside here instead of erasing them.</p>')+
@@ -8994,7 +9006,7 @@ async function hhShip(){
     HH.shippedUpTo=Math.max.apply(null, fresh.map(e=>Date.parse(e.at)));
   }catch(e){}
 }
-window.addEventListener("mm:err", ()=>{ clearTimeout(HH.shipT); HH.shipT=setTimeout(hhShip, 60000); if(HH.last){ HH.last.rows=HH.last.rows.map(r=>r.key==="err"?hhErrors():r); hhPaint(); } });
+window.addEventListener("mm:err", ()=>{ clearTimeout(HH.shipT); HH.shipT=setTimeout(hhShip, 60000); if(HH.last){ HH.last.rows=hhSince(HH.last.rows.map(r=>r.key==="err"?hhErrors():r)); hhPaint(); } });
 function hhStart(){
   if(HH.started) return; HH.started=true; hhPlace();
   setTimeout(hhRun, 20000); setInterval(()=>{ if(!document.hidden) hhRun(); }, 5*60000); setInterval(hhPlace, 4000);
@@ -9487,8 +9499,8 @@ function renderPress(){
   const dnAll=all.filter(prHeld), rpAll=all.filter(r=>prToPost(r) && !prPosted(r));
   const inView=r=>PR.view==="draftnow"?prHeld(r):PR.view==="ready"?(prToPost(r) && !prPosted(r)):(PR.showDone || r.status!=="final" || r.id===PR.sel || (prToPost(r) && !prPosted(r)));
   const q=PR.q.trim().toLowerCase(), list=all.filter(r=>inView(r) && (!q || [prTitle(r), r.ann&&r.ann.workgroup, r.ann&&r.ann.name].join(" ").toLowerCase().includes(q)));
-  const feedLine = PR.feedErr ? '<span class="pr-bad">Can\'t read the MMS announcements feed right now ('+esc(PR.feedErr)+').</span>' :
-    feed ? 'MMS announcements feed: '+feed.list.length+' entr'+(feed.list.length===1?'y':'ies')+(feed.updated?', updated '+esc(hhWhen?hhWhen(feed.updated):feed.updated):'')+'. New entries start a release with a first draft.' : 'Reading the MMS announcements feed…';
+  /* CN-120: a feed that can't be read is a Problem on System Health (hhPress), never a line here */
+  const feedLine = feed && (feed.list.length || feed.updated) ? 'MMS announcements feed: '+feed.list.length+' entr'+(feed.list.length===1?'y':'ies')+(feed.updated?', updated '+esc(hhWhen?hhWhen(feed.updated):feed.updated):'')+'. New entries start a release with a first draft.' : PR.feedErr ? 'New announcements from the MMS start a release with a first draft.' : 'Reading the MMS announcements feed…';
   el.innerHTML='<div class="phead"><div><div class="eyebrow">Perry Williams &middot; Quote Sources Approved by Amy Moses</div><h1>Press Releases</h1><div class="sub">Every release announcement from the MMS gets a first draft here. Perry edits it, Amy approves who is quoted, the quote request goes out as Perry, and the final release goes to MISMO Connect, the MBA newsroom, MISMO Matters and LinkedIn. <b>Draft Now</b> releases are finished and held while the work is still on its way; they go out once the MMS marks them <b>Ready to Post</b>. Comment periods get no release.</div></div>'+
       '<div class="tools"><button class="btn" type="button" id="pr-feed">Check the Feed Now</button><button class="btn" type="button" id="pr-mba">MBA Newsroom Contact</button></div></div>'+
     '<div class="band"><div class="tiles">'+
@@ -9505,7 +9517,7 @@ function renderPress(){
         list.map(r=>'<tr class="click'+(r.id===PR.sel?" sel":"")+'" data-pr="'+esc(r.id)+'"><td><b>'+esc(prTitle(r))+'</b>'+(prTags(r)?'<span class="pr-tags">'+prTags(r)+'</span>':'')+(r.annChangedAt&&r.status!=="final"?'<span class="t2">The MMS updated the facts '+esc(fS(localDay(r.annChangedAt)))+'</span>':'')+'</td><td>'+esc(PR_TYPE[r.type]||"Release")+'</td><td>'+esc((r.ann&&r.ann.workgroup)||"")+'</td><td>'+esc(fS(localDay(r.createdAt)))+'</td><td>'+prChip(r)+'</td></tr>').join("")+'</tbody></table></div>'
         :'<div class="empty"><b>No releases yet.</b> When the MMS adds an announcement to its feed (it checks every 30 minutes), a release starts here with Claude\'s first draft.</div>')+'</div>'+
     (PR.sel?prDetail(prGet(PR.sel)):'');
-  $("#pr-feed",el).onclick=async()=>{ toast("Checking the MMS feed…", 20000); await prLoadFeed(true); if(LEADER) await prSync(); toast("Checked.", 2000); renderPress(); };
+  $("#pr-feed",el).onclick=async()=>{ toast("Checking for new announcements…", 20000); await prLoadFeed(true); if(LEADER) await prSync(); toast("Checked.", 2000); renderPress(); };
   $("#pr-mba",el).onclick=prOpenSettings;
   $("#pr-done",el).onclick=()=>{ PR.showDone=!PR.showDone; renderPress(); };
   $$("[data-prv]",el).forEach(b=>b.onclick=()=>{ PR.view=PR.view===b.dataset.prv?"":b.dataset.prv; renderPress(); });
@@ -10065,7 +10077,7 @@ function rsWebsite(){
   const all=wtDays(), run=wtRun();
   let btn='';
   const head=()=>'<div class="ch"><h2>Website · www.mismo.org</h2>'+btn+'<span class="note">'+(wtUpdated()?'<b>Updated '+esc(wtUpdated())+'</b> · ':'')+'counted by Cloudflare Web Analytics since Nov 20, 2026 · no cookies · site admins not counted · refreshed a few times a day</span></div>';
-  if(!all.length) return '<div class="card rs-sec" id="rs-web">'+head()+'<div class="empty">'+(run&&!run.ok?'The pull from Cloudflare didn\'t work: '+esc(run.error||"no reason given")+'. System Health shows it too.':'The first pull from Cloudflare hasn\'t run yet. It runs every 3 hours and brings today so far; numbers start with Nov 20, 2026.')+
+  if(!all.length) return '<div class="card rs-sec" id="rs-web">'+head()+'<div class="empty">'+'No website numbers yet. They arrive every few hours, with today so far; numbers start with Nov 20, 2026.'+
     (wtHL()?'':' For traffic before Nov 20, use Higher Logic\'s Site Traffic report.')+'</div>'+rsWebsiteHL()+'</div>';
   /* the days in the Results period */
   const days=all.filter(d=>typeof rsIn!=="function" || rsIn(d.date));
@@ -10137,7 +10149,7 @@ function hhWebTraffic(){
   if(!r.ok) return hhRow("cfwa","Cloudflare Web Analytics","bad","The nightly pull failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good pull "+hhWhen(r.lastOk)+".":"No good pull yet.")+tok);
   if(left<=30) return hhRow("cfwa","Cloudflare Web Analytics","warn",tok.trim());
   const hrs=(Date.now()-Date.parse(r.at))/36e5;
-  if(hrs>16) return hhRow("cfwa","Cloudflare Web Analytics","warn","Last pulled "+hhWhen(r.at)+", more than 16 hours ago (it's set for every 3 hours, and GitHub usually runs it two or three times a day). The \"Web traffic\" workflow in marketing-hq-data may be paused; GitHub pauses scheduled runs after 60 days without changes.");
+  if(hrs>16) return hhRow("cfwa","Cloudflare Web Analytics","bad","Last pulled "+hhWhen(r.at)+", more than 16 hours ago (it's set for every 3 hours, and GitHub usually runs it two or three times a day). The \"Web traffic\" workflow in marketing-hq-data may be paused; GitHub pauses scheduled runs after 60 days without changes.");
   const d=wtDays(), last=d[d.length-1];
   return hhRow("cfwa","Cloudflare Web Analytics","ok","Pulled "+hhWhen(r.at)+"."+(last?" "+fS(last.date)+": "+rsN(last.visits)+" visits, "+rsN(last.views)+" page views.":""));
 }
@@ -10353,7 +10365,7 @@ function hhLinkedIn(){
   const tok=left!=null && left<=10 ? " The LinkedIn token "+(left<=0?"ran out":"runs out")+" "+fS(r.tokenExpires)+": a page admin makes a new one in LinkedIn's token generator and saves it as the LINKEDIN_TOKEN secret on marketing-hq-data (and the new date in LINKEDIN_TOKEN_EXPIRES)." : "";
   if(!r.ok) return hhRow("liapi","LinkedIn Page","bad","The read failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good read "+hhWhen(r.lastOk)+".":"No good read yet.")+tok);
   if(left!=null && left<=10) return hhRow("liapi","LinkedIn Page","warn",tok.trim());
-  if((Date.now()-Date.parse(r.at))/36e5>16) return hhRow("liapi","LinkedIn Page","warn","Last read "+hhWhen(r.at)+", more than 16 hours ago (it's set for every 3 hours, and GitHub usually runs it two or three times a day). The \"LinkedIn page\" workflow in marketing-hq-data may be paused.");
+  if((Date.now()-Date.parse(r.at))/36e5>16) return hhRow("liapi","LinkedIn Page","bad","Last read "+hhWhen(r.at)+", more than 16 hours ago (it's set for every 3 hours, and GitHub usually runs it two or three times a day). The \"LinkedIn page\" workflow in marketing-hq-data may be paused.");
   return hhRow("liapi","LinkedIn Page","ok","Read "+hhWhen(r.at)+": "+rsN(r.posts)+" posts"+(r.followers?", "+rsN(r.followers)+" followers":"")+"."+(LI_API.err?" Matching them here hit a problem: "+LI_API.err:""));
 }
 /* ================= New certifications from the CMS, for MISMO Matters (Nov 21, 2026) =================
@@ -10509,7 +10521,7 @@ function cnCard(ed){
   const all=vals("certnews").filter(x=>x.first && x.newProvider!==false), wait=all.filter(x=>x.status==="draft").sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)));
   const shown=CN.all ? all.slice().sort((a,b)=>String(b.certifiedOn).localeCompare(String(a.certifiedOn))) : wait;
   const me=!!cnMe(), inEd=cnFor(ed).length;
-  if(!all.length && !CN.err) return '';
+  if(!all.length) return '';
   const st=x=>x.status==="draft"?'<span class="chip review">Waiting for Jonna</span>':x.status==="approved"?'<span class="chip ok">In '+esc(monthName((S.editions[x.edition]||{}).month||""))+'</span>':x.status==="covered"?'<span class="chip wait" title="'+esc(x.coveredBy||"")+'">Covered</span>':'<span class="chip changes">Skipped</span>';
   const row=x=>'<tr class="click" data-cn="'+esc(x.id)+'"><td>'+(x.first?'<span class="cn-first">First</span>':'<span class="cn-ren">'+esc(x.type||"Renewal")+'</span>')+'</td>'+
     '<td><b>'+esc(x.org)+'</b><span class="t2">'+esc(x.text)+'</span></td><td class="nw">'+esc(cnProg(x.program).label)+'</td><td class="nw">'+esc(fS(x.certifiedOn))+'</td><td class="nw">'+st(x)+'</td>'+
@@ -10518,7 +10530,7 @@ function cnCard(ed){
     '<span class="note">'+(wait.length?wait.length+' new provider'+(wait.length===1?'':'s')+' drafted for the Certifications section, waiting for Jonna':'nothing waiting')+' · renewals and companies already certified aren\'t included'+(inEd?' · '+inEd+' approved for '+esc(monthName(ed.month)):'')+'</span><span class="sp"></span>'+
     '<button class="btn sm" type="button" id="cn-all">'+(CN.all?'Show Only Waiting':'Show All '+all.length)+'</button>'+
     (me && wait.length>1?'<button class="btn sm" type="button" id="cn-firsts">Approve All '+wait.length+'</button>':'')+'</div>'+
-    (CN.err?'<div class="hint pad">Couldn\'t read the CMS feed: '+esc(CN.err)+'. Questions about it go to certifications@mismo.org.</div>':'')+
+    /* CN-120: a CMS feed that can't be read is a Problem on System Health (hhCertNews), never a line here */
     (shown.length?'<div class="tw"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
       :'<div class="empty sm">Every certification from the CMS is approved, skipped or already covered. New ones arrive as drafts by themselves.</div>')+
     '<p class="rs-note pad">Only new providers are drafted: a company\'s first MISMO certification. Renewals, and a company that already holds another MISMO certification, are left out. Approved lines appear in the edition\'s Certifications section. Nothing is sent or posted from here. Click a line to edit the words or move it to another edition.</p></div>';
@@ -10600,7 +10612,7 @@ function hhInformz(){
   if(!r) return LOADED.has("informz") ? hhRow("informz","MISMO Matters Email Numbers","off","Not connected yet. Once Higher Logic sets up an API user and its details are saved on marketing-hq-data, each edition's numbers fill in by themselves every 6 hours.") : null;
   if(r.waiting) return hhRow("informz","MISMO Matters Email Numbers","off",r.error||"Not connected yet.");
   if(!r.ok) return hhRow("informz","MISMO Matters Email Numbers","bad","The read from Higher Logic failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good read "+hhWhen(r.lastOk)+".":"No good read yet.")+" The numbers can still be typed in on the MISMO Matters page.");
-  if((Date.now()-Date.parse(r.at))/36e5>14) return hhRow("informz","MISMO Matters Email Numbers","warn","Last read "+hhWhen(r.at)+", more than 14 hours ago (it runs every 6). The \"MISMO Matters email numbers (Informz)\" workflow in marketing-hq-data may be paused.");
+  if((Date.now()-Date.parse(r.at))/36e5>14) return hhRow("informz","MISMO Matters Email Numbers","bad","Last read "+hhWhen(r.at)+", more than 14 hours ago (it runs every 6). The \"MISMO Matters email numbers (Informz)\" workflow in marketing-hq-data may be paused.");
   const mm=izSends().filter(izIsMM).length;
   return hhRow("informz","MISMO Matters Email Numbers","ok","Read from Higher Logic "+hhWhen(r.at)+": "+rsN(r.sends)+" sends, "+rsN(mm)+" of them MISMO Matters.");
 }
@@ -11976,7 +11988,7 @@ function hhMailchimp(){
   if(!r) return LOADED.has("mailchimp") ? hhRow("mcapi","Mailchimp Reports","off","Not connected yet. Once a Mailchimp API key is saved as the MAILCHIMP_API_KEY secret on marketing-hq-data, every campaign's numbers come in by themselves a few times a day.") : null;
   if(r.waiting) return hhRow("mcapi","Mailchimp Reports","off",(r.error||"Not connected yet.")+" Until then, drop the Mailchimp campaigns export on Results.");
   if(!r.ok) return hhRow("mcapi","Mailchimp Reports","bad","The read failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good read "+hhWhen(r.lastOk)+".":"No good read yet.")+" The export can still be dropped on Results.");
-  if((Date.now()-Date.parse(r.at))/36e5>20) return hhRow("mcapi","Mailchimp Reports","warn","Last read "+hhWhen(r.at)+", more than 20 hours ago (it's set for every 6 hours, and GitHub often runs it less often). The \"Mailchimp reports\" workflow in marketing-hq-data may be paused.");
+  if((Date.now()-Date.parse(r.at))/36e5>20) return hhRow("mcapi","Mailchimp Reports","bad","Last read "+hhWhen(r.at)+", more than 20 hours ago (it's set for every 6 hours, and GitHub often runs it less often). The \"Mailchimp reports\" workflow in marketing-hq-data may be paused.");
   return hhRow("mcapi","Mailchimp Reports","ok","Read "+hhWhen(r.at)+": "+rsN(r.campaigns)+" campaigns from the last 120 days"+(r.unsubs!=null?" and "+rsN(r.unsubs)+" unsubscribes":"")+"."+(r.unsubsError?" The unsubscribes couldn't be read: "+r.unsubsError+".":"")+(MC_API.err?" Matching them here hit a problem: "+MC_API.err:""));
 }
 /* the Mailchimp sends still missing their real (bot-filtered) opens and clicks, newest first */
