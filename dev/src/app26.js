@@ -112,7 +112,7 @@ function rsWebsite(){
   const all=wtDays(), run=wtRun();
   let btn='';
   const head=()=>'<div class="ch"><h2>Website · www.mismo.org</h2>'+btn+'<span class="note">'+(wtUpdated()?'<b>Updated '+esc(wtUpdated())+'</b> · ':'')+'counted by Cloudflare Web Analytics since Nov 20, 2026 · no cookies · site admins not counted · refreshed a few times a day</span></div>';
-  if(!all.length) return '<div class="card rs-sec" id="rs-web">'+head()+'<div class="empty">'+(run&&!run.ok?'The pull from Cloudflare didn\'t work: '+esc(run.error||"no reason given")+'. System Health shows it too.':'The first pull from Cloudflare hasn\'t run yet. It runs every 3 hours and brings today so far; numbers start with Nov 20, 2026.')+
+  if(!all.length) return '<div class="card rs-sec" id="rs-web">'+head()+'<div class="empty">'+'No website numbers yet. They arrive every few hours, with today so far; numbers start with Nov 20, 2026.'+
     (wtHL()?'':' For traffic before Nov 20, use Higher Logic\'s Site Traffic report.')+'</div>'+rsWebsiteHL()+'</div>';
   /* the days in the Results period */
   const days=all.filter(d=>typeof rsIn!=="function" || rsIn(d.date));
@@ -184,7 +184,7 @@ function hhWebTraffic(){
   if(!r.ok) return hhRow("cfwa","Cloudflare Web Analytics","bad","The nightly pull failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good pull "+hhWhen(r.lastOk)+".":"No good pull yet.")+tok);
   if(left<=30) return hhRow("cfwa","Cloudflare Web Analytics","warn",tok.trim());
   const hrs=(Date.now()-Date.parse(r.at))/36e5;
-  if(hrs>16) return hhRow("cfwa","Cloudflare Web Analytics","warn","Last pulled "+hhWhen(r.at)+", more than 16 hours ago (it's set for every 3 hours, and GitHub usually runs it two or three times a day). The \"Web traffic\" workflow in marketing-hq-data may be paused; GitHub pauses scheduled runs after 60 days without changes.");
+  if(hrs>16) return hhRow("cfwa","Cloudflare Web Analytics","bad","Last pulled "+hhWhen(r.at)+", more than 16 hours ago (it's set for every 3 hours, and GitHub usually runs it two or three times a day). The \"Web traffic\" workflow in marketing-hq-data may be paused; GitHub pauses scheduled runs after 60 days without changes.");
   const d=wtDays(), last=d[d.length-1];
   return hhRow("cfwa","Cloudflare Web Analytics","ok","Pulled "+hhWhen(r.at)+"."+(last?" "+fS(last.date)+": "+rsN(last.visits)+" visits, "+rsN(last.views)+" page views.":""));
 }

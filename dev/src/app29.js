@@ -151,7 +151,7 @@ function cnCard(ed){
   const all=vals("certnews").filter(x=>x.first && x.newProvider!==false), wait=all.filter(x=>x.status==="draft").sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)));
   const shown=CN.all ? all.slice().sort((a,b)=>String(b.certifiedOn).localeCompare(String(a.certifiedOn))) : wait;
   const me=!!cnMe(), inEd=cnFor(ed).length;
-  if(!all.length && !CN.err) return '';
+  if(!all.length) return '';
   const st=x=>x.status==="draft"?'<span class="chip review">Waiting for Jonna</span>':x.status==="approved"?'<span class="chip ok">In '+esc(monthName((S.editions[x.edition]||{}).month||""))+'</span>':x.status==="covered"?'<span class="chip wait" title="'+esc(x.coveredBy||"")+'">Covered</span>':'<span class="chip changes">Skipped</span>';
   const row=x=>'<tr class="click" data-cn="'+esc(x.id)+'"><td>'+(x.first?'<span class="cn-first">First</span>':'<span class="cn-ren">'+esc(x.type||"Renewal")+'</span>')+'</td>'+
     '<td><b>'+esc(x.org)+'</b><span class="t2">'+esc(x.text)+'</span></td><td class="nw">'+esc(cnProg(x.program).label)+'</td><td class="nw">'+esc(fS(x.certifiedOn))+'</td><td class="nw">'+st(x)+'</td>'+
@@ -160,7 +160,7 @@ function cnCard(ed){
     '<span class="note">'+(wait.length?wait.length+' new provider'+(wait.length===1?'':'s')+' drafted for the Certifications section, waiting for Jonna':'nothing waiting')+' · renewals and companies already certified aren\'t included'+(inEd?' · '+inEd+' approved for '+esc(monthName(ed.month)):'')+'</span><span class="sp"></span>'+
     '<button class="btn sm" type="button" id="cn-all">'+(CN.all?'Show Only Waiting':'Show All '+all.length)+'</button>'+
     (me && wait.length>1?'<button class="btn sm" type="button" id="cn-firsts">Approve All '+wait.length+'</button>':'')+'</div>'+
-    (CN.err?'<div class="hint pad">Couldn\'t read the CMS feed: '+esc(CN.err)+'. Questions about it go to certifications@mismo.org.</div>':'')+
+    /* CN-120: a CMS feed that can't be read is a Problem on System Health (hhCertNews), never a line here */
     (shown.length?'<div class="tw"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
       :'<div class="empty sm">Every certification from the CMS is approved, skipped or already covered. New ones arrive as drafts by themselves.</div>')+
     '<p class="rs-note pad">Only new providers are drafted: a company\'s first MISMO certification. Renewals, and a company that already holds another MISMO certification, are left out. Approved lines appear in the edition\'s Certifications section. Nothing is sent or posted from here. Click a line to edit the words or move it to another edition.</p></div>';

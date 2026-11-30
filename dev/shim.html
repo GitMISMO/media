@@ -861,24 +861,20 @@
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = text;
-    toastEl.style.background = tone === 'bad' ? '#b3372c' : '#0d314c';
+    toastEl.style.background = '#0d314c';
     toastEl.style.color = '#fff'; toastEl.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, tone === 'bad' ? 9000 : 4000);
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 6000);
   }
   var troubled = false;
+  /* CN-120 (Nov 30, 2026): only about the person's own change, in calm words that never name GitHub, the relay, a
+     flow or a job. Why it happened is kept in status.problems and shown on System Health (Saving). */
   function problem(e, lost) {
     status.lastError = (e && (e.code || e.message)) || 'error';
-    if (lost) {
-      var why = (e && (WHY[e.code] || e.message)) || 'relay error';
-      if (e && e.code === 'GITHUB') why = e.gh === 404
-        ? 'GitHub says the save relay\u2019s key can\u2019t see the marketing-hq-data repository. It needs adding to the key\u2019s repository list'
-        : 'GitHub refused the save' + (e.gh ? ': ' + e.gh + (e.message ? ' ' + e.message : '') : (e.message ? ': ' + e.message : ''));
-      toast('A change didn\u2019t save (' + why + '). It has been taken back.', 'bad'); return;
-    }
+    if (lost) { toast('Your change couldn\u2019t be saved, so it has been put back. Please make it again.'); return; }
     troubled = true;
     toast(e && (e.status === 401 || e.code === 'SIGNED_OUT') ? 'Sign in again to finish saving \u2014 nothing is lost.'
-      : isRateLimit(e) ? 'GitHub is busy right now. Your change is kept and saves by itself in a few minutes. Keep this tab open.'
-      : 'Not saved yet \u2014 trying again. Keep this tab open.', 'bad');
+      : isRateLimit(e) ? 'Your change is kept and will save by itself in a few minutes. Keep this tab open.'
+      : 'Not saved yet \u2014 trying again. Keep this tab open.');
   }
   function saved() { if (troubled && !anyPending()) { troubled = false; toast('All changes saved.'); } }
 

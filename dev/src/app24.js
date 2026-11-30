@@ -432,8 +432,8 @@ function renderPress(){
   const dnAll=all.filter(prHeld), rpAll=all.filter(r=>prToPost(r) && !prPosted(r));
   const inView=r=>PR.view==="draftnow"?prHeld(r):PR.view==="ready"?(prToPost(r) && !prPosted(r)):(PR.showDone || r.status!=="final" || r.id===PR.sel || (prToPost(r) && !prPosted(r)));
   const q=PR.q.trim().toLowerCase(), list=all.filter(r=>inView(r) && (!q || [prTitle(r), r.ann&&r.ann.workgroup, r.ann&&r.ann.name].join(" ").toLowerCase().includes(q)));
-  const feedLine = PR.feedErr ? '<span class="pr-bad">Can\'t read the MMS announcements feed right now ('+esc(PR.feedErr)+').</span>' :
-    feed ? 'MMS announcements feed: '+feed.list.length+' entr'+(feed.list.length===1?'y':'ies')+(feed.updated?', updated '+esc(hhWhen?hhWhen(feed.updated):feed.updated):'')+'. New entries start a release with a first draft.' : 'Reading the MMS announcements feed…';
+  /* CN-120: a feed that can't be read is a Problem on System Health (hhPress), never a line here */
+  const feedLine = feed && (feed.list.length || feed.updated) ? 'MMS announcements feed: '+feed.list.length+' entr'+(feed.list.length===1?'y':'ies')+(feed.updated?', updated '+esc(hhWhen?hhWhen(feed.updated):feed.updated):'')+'. New entries start a release with a first draft.' : PR.feedErr ? 'New announcements from the MMS start a release with a first draft.' : 'Reading the MMS announcements feed…';
   el.innerHTML='<div class="phead"><div><div class="eyebrow">Perry Williams &middot; Quote Sources Approved by Amy Moses</div><h1>Press Releases</h1><div class="sub">Every release announcement from the MMS gets a first draft here. Perry edits it, Amy approves who is quoted, the quote request goes out as Perry, and the final release goes to MISMO Connect, the MBA newsroom, MISMO Matters and LinkedIn. <b>Draft Now</b> releases are finished and held while the work is still on its way; they go out once the MMS marks them <b>Ready to Post</b>. Comment periods get no release.</div></div>'+
       '<div class="tools"><button class="btn" type="button" id="pr-feed">Check the Feed Now</button><button class="btn" type="button" id="pr-mba">MBA Newsroom Contact</button></div></div>'+
     '<div class="band"><div class="tiles">'+
@@ -450,7 +450,7 @@ function renderPress(){
         list.map(r=>'<tr class="click'+(r.id===PR.sel?" sel":"")+'" data-pr="'+esc(r.id)+'"><td><b>'+esc(prTitle(r))+'</b>'+(prTags(r)?'<span class="pr-tags">'+prTags(r)+'</span>':'')+(r.annChangedAt&&r.status!=="final"?'<span class="t2">The MMS updated the facts '+esc(fS(localDay(r.annChangedAt)))+'</span>':'')+'</td><td>'+esc(PR_TYPE[r.type]||"Release")+'</td><td>'+esc((r.ann&&r.ann.workgroup)||"")+'</td><td>'+esc(fS(localDay(r.createdAt)))+'</td><td>'+prChip(r)+'</td></tr>').join("")+'</tbody></table></div>'
         :'<div class="empty"><b>No releases yet.</b> When the MMS adds an announcement to its feed (it checks every 30 minutes), a release starts here with Claude\'s first draft.</div>')+'</div>'+
     (PR.sel?prDetail(prGet(PR.sel)):'');
-  $("#pr-feed",el).onclick=async()=>{ toast("Checking the MMS feed…", 20000); await prLoadFeed(true); if(LEADER) await prSync(); toast("Checked.", 2000); renderPress(); };
+  $("#pr-feed",el).onclick=async()=>{ toast("Checking for new announcements…", 20000); await prLoadFeed(true); if(LEADER) await prSync(); toast("Checked.", 2000); renderPress(); };
   $("#pr-mba",el).onclick=prOpenSettings;
   $("#pr-done",el).onclick=()=>{ PR.showDone=!PR.showDone; renderPress(); };
   $$("[data-prv]",el).forEach(b=>b.onclick=()=>{ PR.view=PR.view===b.dataset.prv?"":b.dataset.prv; renderPress(); });

@@ -125,12 +125,30 @@ function trashLabel(col, r){ return r.name||r.title||r.headline||(r.num?"Episode
 HELP.push({id:"dates", t:"Holidays and Key Dates", g:"Setup", b:""});
 
 /* ==================== System Health (Nov 7, 2026) ====================
-   Built the way Summit HQ's is (Jonna liked it): a System Health button in the top bar with a dot
-   (green, amber, red), a panel of checks, a red bar across the top when something needs attention,
-   and a team error log so a problem on anyone's screen reaches one place. Checks every 5 minutes
+   Built the way Summit HQ's is (Jonna liked it): a System Health button in the left menu, a panel of checks,
+   and a team error log so a problem on anyone's screen reaches one place.
+   CN-120 (approved by Jonna Nov 30, 2026): background problems (a feed, a flow, a GitHub job, storage, the
+   relay) never pop up or sit in a bar on the screens people work in. They are Problem or Warning lines here,
+   each with what's wrong, since when (HH_SINCE) and what fixes it. The coloured dot on the button shows only
+   for Jonna (hhJonna); everyone else sees a plain button. Only messages about a person's own action stay as
+   short notes, in calm words that never name flows, jobs or feeds. Checks every 5 minutes
    while MISMO Media is open. Nothing here changes data except the log (healthlog/log). */
 const HH = {last:null, running:null, modal:null, btn:null, dot:null, bar:null, started:false, shippedUpTo:0, shipT:null};
 const HH_LOG="log", HH_KEEP=30, HH_MAX=150;
+const HH_JONNA={"jcritchley@mismo.org":1,"jcritchley@mba.org":1};
+function hhJonna(){ try{ const s=window.ResourcesSession && window.ResourcesSession.current && window.ResourcesSession.current(); return !!HH_JONNA[String((s&&s.email)||"").toLowerCase()]; }catch(e){ return false; } }
+/* when each Problem or Warning was first seen in this browser (key -> {level, at}), kept across reloads */
+const HH_SINCE=(()=>{ try{ return JSON.parse(localStorage.getItem("mm:health-since")||"{}")||{}; }catch(e){ return {}; } })();
+function hhSince(rows){
+  const seen={};
+  rows.forEach(r=>{ if(r.level!=="bad" && r.level!=="warn") return; seen[r.key]=1;
+    const was=HH_SINCE[r.key]; if(!was || was.level!==r.level) HH_SINCE[r.key]={level:r.level, at:new Date().toISOString()};
+    r.since=HH_SINCE[r.key].at; });
+  Object.keys(HH_SINCE).forEach(k=>{ if(!seen[k]) delete HH_SINCE[k]; });
+  try{ localStorage.setItem("mm:health-since", JSON.stringify(HH_SINCE)); }catch(e){}
+  return rows;
+}
+const hhLevelName=l=>l==="bad"?"Problem":l==="warn"?"Warning":"";
 const hhWhen=ts=>{ const d=new Date(ts); if(isNaN(d)) return ""; const t=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}); return new Date().toDateString()===d.toDateString()? t : d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" at "+t; };
 /* in practice mode (?tour=1) nothing is read, so a read refused by practice mode is not a problem (CN-116) */
 const hhRow=(key,title,level,line,list,extra)=>(TOUR && level!=="ok" && /Practice mode: nothing is read/.test(String(line)+" "+(list||[]).join(" ")))
@@ -185,13 +203,15 @@ function hhPress(){
   if(PR.feedErr) return hhRow("press","MMS Announcements Feed","bad","Can't read resources.mismo.org/mms/announcements.json ("+PR.feedErr+"). New press releases won't start until it's back; the MMS Robot rebuilds it every 30 minutes.");
   if(!PR.feed) return hhRow("press","MMS Announcements Feed","off","Read when Press Releases opens, and every few minutes while MISMO Media is open.");
   const u=PR.feed.updated, hrs=u?(Date.now()-Date.parse(u))/36e5:99, n=PR.feed.list.length, bad=prAll().filter(r=>r.draftErrAt && !(r.draft&&r.draft.body));
-  if(hrs>3) return hhRow("press","MMS Announcements Feed","warn","The feed was last rebuilt "+(u?hhWhen(u):"never")+". The MMS Robot normally rebuilds it every 30 minutes, so it may be stopped.");
+  if(hrs>3) return hhRow("press","MMS Announcements Feed","bad","The feed was last rebuilt "+(u?hhWhen(u):"never")+". The MMS Robot normally rebuilds it every 30 minutes, so it may be stopped.");
   if(bad.length) return hhRow("press","MMS Announcements Feed","warn",bad.length+" release"+(bad.length>1?"s":"")+" couldn't get a first draft. Open Press Releases and press Write It Again.", bad.map(r=>prTitle(r)+": "+(r.draftErr||"")));
   return hhRow("press","MMS Announcements Feed","ok","Rebuilt "+hhWhen(u)+", "+n+" entr"+(n===1?"y":"ies")+". Each new one starts a press release with a first draft.");
 }
 function hhChatLinks(){
   if(!LOADED.has("chat")) return null;
   const L=vals("chat").map(m=>m.at).filter(Boolean).sort(), sk=Object.entries((typeof KIT!=="undefined"&&KIT.skipped)||{});
+  const be=Object.values((typeof KIT!=="undefined"&&KIT.bgErr)||{});
+  if(be.length) return hhRow("chat","Brian's Teams Folder Links","bad","The Mic'd Up autopilot couldn't finish "+be.length+" kit"+(be.length>1?"s":"")+" by itself. Open the episode's YouTube Kit and press Pull Again or Write Again; if it's a sharing problem, Brian shares the folder with jycritchley@gmail.com.", be.map(x=>hhWhen(x.at)+": "+x.why));
   if(!L.length) return hhRow("chat","Brian's Teams Folder Links","off","None yet. They arrive when Brian posts a Google Drive folder link in the MISMO MIC'D UP chat.");
   if(sk.length) return hhRow("chat","Brian's Teams Folder Links","warn",sk.length+" folder link"+(sk.length>1?"s":"")+" from the chat couldn't be pulled in.", sk.map(([id,x])=>hhWhen(x.at)+": "+x.why));
   return hhRow("chat","Brian's Teams Folder Links","ok","Last link arrived "+hhWhen(L[L.length-1])+". Pulled into the YouTube Kit while MISMO Media is open.");
@@ -203,13 +223,13 @@ function hhNews(){
 function hhWebNews(){
   const r=newsWebRun(); if(!r || !r.at) return LOADED.has("newsweb")? hhRow("webnews","In the News Web Search","off","Hasn't run yet. It runs every morning; the first run starts it.") : null;
   const hrs=(Date.now()-Date.parse(r.at))/36e5, mo=T().slice(0,7), n=vals("newsweb").filter(x=>x.id!=="_run" && x.month===mo).length;
-  if(hrs>36) return hhRow("webnews","In the News Web Search","warn","Last searched "+hhWhen(r.at)+", more than a day ago. The \"In the News web search\" workflow in marketing-hq-data may be paused; GitHub pauses scheduled runs after 60 days without changes.");
+  if(hrs>36) return hhRow("webnews","In the News Web Search","bad","Last searched "+hhWhen(r.at)+", more than a day ago. The \"In the News web search\" workflow in marketing-hq-data may be paused; GitHub pauses scheduled runs after 60 days without changes.");
   return hhRow("webnews","In the News Web Search","ok","Last searched "+hhWhen(r.at)+". "+n+" stor"+(n===1?"y":"ies")+" found this month.");
 }
 function hhResults(){
   const f=feed("youtube"); if(!f || !f.updated) return LOADED.has("feeds")? hhRow("feed","Results Feed","off","Hasn't run yet. It runs once a day; the first run starts it.") : null;
   const hrs=(Date.now()-Date.parse(f.updated))/36e5, n=Object.keys(f.videos||{}).length;
-  if(hrs>36) return hhRow("feed","Results Feed","warn","YouTube numbers last came in "+hhWhen(f.updated)+", more than a day ago. The \"Results feed\" workflow in marketing-hq-data may be paused.");
+  if(hrs>36) return hhRow("feed","Results Feed","bad","YouTube numbers last came in "+hhWhen(f.updated)+", more than a day ago. The \"Results feed\" workflow in marketing-hq-data may be paused.");
   return hhRow("feed","Results Feed","ok","YouTube views for "+n+" video"+(n===1?"":"s")+", updated "+hhWhen(f.updated)+".");
 }
 function hhDates(){
@@ -225,14 +245,14 @@ function hhErrors(){
 }
 function hhRun(){
   const rows=[hhSaving(), hhStorage(), hhJobs(), hhSignups(), hhDownloads(), hhPress(), hhChatLinks(), hhNews(), hhWebNews(), hhResults(), (typeof hhWebTraffic==="function"?hhWebTraffic():null), (typeof hhSponsorFeed==="function"?hhSponsorFeed():null), (typeof hhLinkedIn==="function"?hhLinkedIn():null), (typeof hhMailchimp==="function"?hhMailchimp():null), (typeof hhCertNews==="function"?hhCertNews():null), (typeof hhInformz==="function"?hhInformz():null), (typeof hhTeamEvents==="function"?hhTeamEvents():null), (typeof hhSummitPhotos==="function"?hhSummitPhotos():null), (typeof hhMyMISMO==="function"?hhMyMISMO():null), (typeof hhSpelling==="function"?hhSpelling():null), hhDates(), hhErrors(), hhVersion()].filter(Boolean);
-  HH.last={at:new Date().toISOString(), rows}; hhPaint(); return HH.last;
+  HH.last={at:new Date().toISOString(), rows:hhSince(rows)}; hhPaint(); return HH.last;
 }
 /* at the bottom of the left menu, above Dark Mode, as in Summit HQ (Jonna, Nov 7, 2026) */
 function hhPlace(){
   const foot=document.querySelector(".hq .mast-right"); if(!foot) return;
   if(!HH.btn){
     const b=document.createElement("button"); b.type="button"; b.id="hh-btn"; b.className="theme-btn"; b.title="System Health";
-    b.innerHTML='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><i class="hh-dot" aria-hidden="true"></i><span>System Health</span>';
+    b.innerHTML='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><i class="hh-dot none" aria-hidden="true"></i><span>System Health</span>';
     b.addEventListener("click", hhOpen); HH.btn=b; HH.dot=b.querySelector(".hh-dot");
   }
   const before=document.getElementById("theme-btn");
@@ -241,25 +261,15 @@ function hhPlace(){
 }
 function hhPaint(){
   hhPlace(); if(!HH.last) return;
-  const w=hhWorst(HH.last.rows);
-  if(HH.dot) HH.dot.className="hh-dot "+w;
-  if(HH.btn) HH.btn.setAttribute("aria-label","System Health: "+(w==="bad"?"needs attention":w==="warn"?"a warning":"all working"));
-  const bad=HH.last.rows.filter(r=>r.level==="bad"), sig=bad.map(r=>r.key+":"+r.line).join("|");
-  let gone=""; try{ gone=sessionStorage.getItem("mm:health-dismissed")||""; }catch(e){}
-  if(!HH.bar){ HH.bar=document.createElement("div"); HH.bar.id="hh-bar"; HH.bar.setAttribute("role","alert"); HH.bar.hidden=true; document.body.appendChild(HH.bar); }
-  if(!bad.length || sig===gone) HH.bar.hidden=true;
-  else {
-    HH.bar.innerHTML='<span><b>'+esc(bad[0].title)+':</b> '+esc(bad[0].line)+(bad.length>1?" (and "+(bad.length-1)+" more)":"")+'</span><button type="button" class="hh-go">Details</button><button type="button" class="hh-x" aria-label="Hide until something else changes">&times;</button>';
-    HH.bar.querySelector(".hh-go").onclick=hhOpen;
-    HH.bar.querySelector(".hh-x").onclick=()=>{ try{ sessionStorage.setItem("mm:health-dismissed",sig); }catch(e){} HH.bar.hidden=true; };
-    HH.bar.hidden=false;
-  }
+  const w=hhWorst(HH.last.rows), me=hhJonna();
+  if(HH.dot) HH.dot.className="hh-dot "+(me?w:"none");
+  if(HH.btn) HH.btn.setAttribute("aria-label", me ? "System Health: "+(w==="bad"?"needs attention":w==="warn"?"a warning":"all working") : "System Health");
   if(HH.modal) hhDraw();
 }
 function hhReport(){
   if(!HH.last) return "";
   return ["MISMO Media System Health, "+new Date(HH.last.at).toLocaleString("en-US"),""]
-    .concat(HH.last.rows.map(r=>(r.level==="ok"?"OK":r.level==="warn"?"WARNING":r.level==="bad"?"PROBLEM":"NOT CHECKED")+" | "+r.title+": "+r.line+(r.list.length?"\n - "+r.list.join("\n - "):"")))
+    .concat(HH.last.rows.map(r=>(r.level==="ok"?"OK":r.level==="warn"?"WARNING":r.level==="bad"?"PROBLEM":"NOT CHECKED")+" | "+r.title+": "+r.line+(r.since?" (since "+hhWhen(r.since)+")":"")+(r.list.length?"\n - "+r.list.join("\n - "):"")))
     .concat(["","Errors on this page:"].concat((window.__mmErrs||[]).slice(-15).map(e=>" "+e.at+" "+e.kind+" x"+e.n+" "+e.msg+(e.src?" ["+e.src+"]":"")))).join("\n");
 }
 async function hhTeamLog(){ if(!DB) return null; try{ const s=await DB.collection("healthlog").doc(HH_LOG).get(); const d=s&&s.exists?s.data():null; return (d&&Array.isArray(d.entries))?d.entries:[]; }catch(e){ return null; } }
@@ -268,7 +278,7 @@ async function hhDraw(){
   if(!HH.modal || !HH.last) return;
   const body=HH.modal.querySelector(".hh-body"), w=hhWorst(HH.last.rows), trash=hhTrash();
   body.innerHTML='<div class="hh-sum"><i class="hh-big '+w+'"></i><span><b>'+(w==="bad"?"Something Needs Attention":w==="warn"?"Working, With a Warning":"Everything Is Working")+'</b>. Checked '+hhWhen(HH.last.at)+'; it checks again every 5 minutes while MISMO Media is open.</span></div>'+
-    '<div class="hh-grid">'+HH.last.rows.map(r=>'<div class="hh-row '+r.level+'"><div class="hh-t">'+esc(r.title)+'</div><div class="hh-l">'+esc(r.line)+'</div>'+(r.list.length?'<ul>'+r.list.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+r.extra+'</div>').join("")+'</div>'+
+    '<div class="hh-grid">'+HH.last.rows.map(r=>'<div class="hh-row '+r.level+'"><div class="hh-t">'+(hhLevelName(r.level)?'<span class="hh-lv">'+hhLevelName(r.level)+'</span> ':'')+esc(r.title)+'</div><div class="hh-l">'+esc(r.line)+(r.since?' <span class="hh-since">Since '+esc(hhWhen(r.since))+'.</span>':'')+'</div>'+(r.list.length?'<ul>'+r.list.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+r.extra+'</div>').join("")+'</div>'+
     '<p class="hh-quiet">Not watched from here (their work never shows in MISMO Media until it lands, so a stop can\'t be seen): the Images flow, Amy\'s Replies, the Teams chat links and posting. Power Automate emails a flow\'s owner when it keeps failing.</p>'+
     '<h4>Team Error Log (Last 7 Days)</h4><div class="hh-log"><p class="hh-quiet">Loading&hellip;</p></div>'+
     '<h4>Recently Deleted</h4>'+(trash.length?'<table class="tbl hh-tbl"><tbody>'+trash.slice(0,20).map((x,i)=>'<tr><td><b>'+esc(trashLabel(x.c,x.r))+'</b> <span class="t2">'+esc(TRASH_NAMES[x.c]||x.c)+'</span></td><td>'+esc(hhWhen(x.r._deletedAt))+(x.r._deletedBy?' · '+esc(x.r._deletedBy):'')+'</td><td><button class="btn sm" type="button" data-restore="'+i+'">Bring Back</button></td></tr>').join("")+'</tbody></table>':'<p class="hh-quiet">Nothing deleted. Delete puts things aside here instead of erasing them.</p>')+
@@ -308,7 +318,7 @@ async function hhShip(){
     HH.shippedUpTo=Math.max.apply(null, fresh.map(e=>Date.parse(e.at)));
   }catch(e){}
 }
-window.addEventListener("mm:err", ()=>{ clearTimeout(HH.shipT); HH.shipT=setTimeout(hhShip, 60000); if(HH.last){ HH.last.rows=HH.last.rows.map(r=>r.key==="err"?hhErrors():r); hhPaint(); } });
+window.addEventListener("mm:err", ()=>{ clearTimeout(HH.shipT); HH.shipT=setTimeout(hhShip, 60000); if(HH.last){ HH.last.rows=hhSince(HH.last.rows.map(r=>r.key==="err"?hhErrors():r)); hhPaint(); } });
 function hhStart(){
   if(HH.started) return; HH.started=true; hhPlace();
   setTimeout(hhRun, 20000); setInterval(()=>{ if(!document.hidden) hhRun(); }, 5*60000); setInterval(hhPlace, 4000);

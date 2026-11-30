@@ -531,7 +531,8 @@ const HELP = [
    <li><b>Two people at once:</b> if someone saved the same part a moment before you, your change is laid on top of theirs and saved again, so nobody's work is lost. Other people's changes show up within about a minute.</li>
    <li><b>Access</b> is set per person in People &amp; Access: <b>Admin</b> and <b>Staff</b> can change anything; <b>View</b> can look but not save, and the page says so at the top.</li>
    <li><b>Preview:</b> while the page says "Preview," nothing saves and the team keeps working in the Claude version.</li>
-   <li><b>If a save fails</b>, a red line at the bottom says why. "Not saved yet, trying again" means keep the tab open; nothing is lost.</li>
+   <li><b>If your save doesn't go through</b>, a short note at the bottom says so. "Not saved yet, trying again" means keep the tab open; nothing is lost.</li>
+   <li><b>Problems in the background</b> (a feed or another system's file that can't be read or is overdue, a flow or GitHub job that stopped, storage filling up) never pop up on the pages you work in. They are listed on <b>System Health</b> (bottom of the left menu) as a Problem or Warning, with what's wrong, since when and what fixes it. Only Jonna sees the coloured dot on the System Health button; she also gets an email when a GitHub job or Power Automate run fails.</li>
    <li>Uploading images and "Write the LinkedIn Post" work in the Claude version today and will come to resources.mismo.org when the relay supports them.</li>
   </ul>`},
  {id:"automation", t:"Daily Stats from Power Automate", g:"Behind the Scenes", b:`

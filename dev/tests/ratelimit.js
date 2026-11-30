@@ -23,7 +23,7 @@ await p.evaluate(async()=>{ const db=await window.claude.use("db"); window.__sav
   db.collection("editions").onSnapshot(()=>{}); db.collection("editions").doc("2026-12").set({month:"2026-12"}).then(()=>{ window.__saved="saved"; },e=>{ window.__saved="taken back: "+e.message; }); });
 await p.clock.runFor(3000);
 r.firstTry=await p.evaluate(()=>__NET.puts===1 && __saved==="waiting");
-r.toast=await p.evaluate(()=>/GitHub is busy right now/.test((document.getElementById("hq-savestate")||{}).textContent||""));
+r.toast=await p.evaluate(()=>/Your change is kept and will save by itself/.test((document.getElementById("hq-savestate")||{}).textContent||""));
 const g0=await p.evaluate(()=>__NET.gets);
 await p.clock.runFor(4*60000);
 r.waits=await p.evaluate(()=>__NET.puts===1 && __saved==="waiting");

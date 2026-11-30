@@ -41,7 +41,7 @@ function hhInformz(){
   if(!r) return LOADED.has("informz") ? hhRow("informz","MISMO Matters Email Numbers","off","Not connected yet. Once Higher Logic sets up an API user and its details are saved on marketing-hq-data, each edition's numbers fill in by themselves every 6 hours.") : null;
   if(r.waiting) return hhRow("informz","MISMO Matters Email Numbers","off",r.error||"Not connected yet.");
   if(!r.ok) return hhRow("informz","MISMO Matters Email Numbers","bad","The read from Higher Logic failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good read "+hhWhen(r.lastOk)+".":"No good read yet.")+" The numbers can still be typed in on the MISMO Matters page.");
-  if((Date.now()-Date.parse(r.at))/36e5>14) return hhRow("informz","MISMO Matters Email Numbers","warn","Last read "+hhWhen(r.at)+", more than 14 hours ago (it runs every 6). The \"MISMO Matters email numbers (Informz)\" workflow in marketing-hq-data may be paused.");
+  if((Date.now()-Date.parse(r.at))/36e5>14) return hhRow("informz","MISMO Matters Email Numbers","bad","Last read "+hhWhen(r.at)+", more than 14 hours ago (it runs every 6). The \"MISMO Matters email numbers (Informz)\" workflow in marketing-hq-data may be paused.");
   const mm=izSends().filter(izIsMM).length;
   return hhRow("informz","MISMO Matters Email Numbers","ok","Read from Higher Logic "+hhWhen(r.at)+": "+rsN(r.sends)+" sends, "+rsN(mm)+" of them MISMO Matters.");
 }

@@ -7,7 +7,7 @@
    episode. When Brian's LinkedIn post is pasted into the kit, the "Mic'd Up Writer" prompt
    rewrites it in MISMO's voice: the YouTube title and description and MISMO's LinkedIn post.
    The kit for each episode lives in the "kits" collection under the episode's id. */
-const KIT = {ep:"", busy:{}, tx:{}, txIssues:{}, tried:{}, skipped:{}};
+const KIT = {ep:"", busy:{}, tx:{}, txIssues:{}, tried:{}, skipped:{}, bgErr:{}};
 const DRIVE = ()=> (window.__hqImages && window.__hqImages.drive) || null;
 const FOLDER_RX = /drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/;
 /* Teams sometimes repeated a link in lower case (Nov 11, 2026); Drive ids are case-sensitive, so that copy is left out */
@@ -43,14 +43,17 @@ const driveFolderUrl = id=>"https://drive.google.com/drive/folders/"+id;
 function mb(n){ n=+n||0; return n>=1073741824?(n/1073741824).toFixed(2)+" GB":n>=1048576?Math.round(n/1048576)+" MB":Math.max(1,Math.round(n/1024))+" KB"; }
 
 /* ---------- pulling a folder in ---------- */
-async function kitPullFolder(epId, folderId, chatId){
-  const dr=DRIVE(); if(!dr){ toast("Brian's Drive folders open on resources.mismo.org."); return; }
+/* quiet (the autopilot, kitSync): nobody pressed anything, so no pop-ups; a problem is kept in KIT.bgErr and shown
+   on System Health (hhChatLinks, CN-120, Nov 30, 2026). The "kit is ready" note still shows. */
+async function kitPullFolder(epId, folderId, chatId, quiet){
+  const say=(m,ms)=>{ if(!quiet) toast(m,ms); }, bad=(m,ms)=>{ if(quiet) KIT.bgErr["p"+epId]={at:new Date().toISOString(), why:"Episode "+((S.episodes[epId]||{}).num||"")+": "+m}; else toast(m,ms); };
+  const dr=DRIVE(); if(!dr){ say("Brian's Drive folders open on resources.mismo.org."); return; }
   if(KIT.busy[epId]) return; KIT.busy[epId]=true;
   try{
-    toast("Opening Brian's Drive folder…", 60000);
+    say("Opening Brian's Drive folder…", 60000);
     const got=await dr.list(folderId);
     const files=got.files.filter(f=>!f.folder);
-    if(!files.length && !got.name){ toast("Google says that folder isn't there. Brian needs to share it (or his whole Mic'd Up folder) with jycritchley@gmail.com, the Google account MISMO Media reads Drive with.", 9000); return; }
+    if(!files.length && !got.name){ bad("Google says that folder isn't there. Brian needs to share it (or his whole Mic'd Up folder) with jycritchley@gmail.com, the Google account MISMO Media reads Drive with.", 9000); return; }
     const info=parseFolder(got.name);
     const video=kitVideo(files), tf=kitTranscriptFile(files), thumbs=kitThumbFiles(files);
     const old=kitOf(epId)||{};
@@ -62,7 +65,7 @@ async function kitPullFolder(epId, folderId, chatId){
     for(const f of thumbs){
       const prev=have.find(t=>t.driveId===f.id && S.images[t.img]);
       if(prev){ out.push(prev); continue; }
-      toast("Bringing in the thumbnail "+f.name+"…", 60000);
+      say("Bringing in the thumbnail "+f.name+"…", 60000);
       const blob=await dr.get(f.id);
       const ext=(f.name.match(/\.([a-z0-9]+)$/i)||["","png"])[1].toLowerCase();
       const file=new File([blob], "Micd-Up-Ep-"+(info.num||"")+"-"+f.name.replace(/[()\s]+/g,"-").replace(/-+/g,"-"), {type:/^image\//.test(blob.type)?blob.type:(ext==="jpg"?"image/jpeg":"image/"+ext)});
@@ -78,16 +81,18 @@ async function kitPullFolder(epId, folderId, chatId){
     if(!e.fileIn && video) part.fileIn=true;
     if(!e.guests && info.guests) part.guests=info.guests;
     if(Object.keys(part).length) await patch("episodes", epId, part);
+    delete KIT.bgErr["p"+epId];
     toast("Episode "+(info.num||"")+" kit is ready: "+(video?"video, ":"")+out.length+" thumbnail"+(out.length===1?"":"s")+(tf?", transcript":""), 5000);
-  }catch(e){ toast("Couldn't open the Drive folder: "+(e.message||e.code||"try again"), 6000); }
+  }catch(e){ bad("Couldn't open the Drive folder: "+(e.message||e.code||"try again"), 6000); }
   finally{ KIT.busy[epId]=false; }
 }
-async function kitWrite(epId, force){
+async function kitWrite(epId, force, quiet){
+  const say=(m,ms)=>{ if(!quiet) toast(m,ms); }, bad=(m,ms)=>{ if(quiet) KIT.bgErr["w"+epId]={at:new Date().toISOString(), why:"Episode "+((S.episodes[epId]||{}).num||"")+": "+m}; else toast(m,ms); };
   const dr=DRIVE(); const k=kitOf(epId); if(!dr||!k||!k.brianPost) return;
   if(k.written && !force) return;
   if(KIT.busy["w"+epId]) return; KIT.busy["w"+epId]=true;
   try{
-    toast("Writing the YouTube title, description and MISMO's LinkedIn post…", 60000);
+    say("Writing the YouTube title, description and MISMO's LinkedIn post…", 60000);
     const o=await dr.write(k.folderName||("Ep. "+((S.episodes[epId]||{}).num||"")), k.brianPost);
     const epx=S.episodes[epId]||{};
     const written={title:String(o.youtubeTitle||"").trim().replace(/^MISMO Mic'?d Up Episode\s*(\d+)/i, (m0,n)=>"MISMO Mic'd Up "+((+epx.season||1)>1?"Season "+epx.season+", ":"")+"Episode "+n), desc:String(o.youtubeDescription||o.text||"").trim(), li:String(o.linkedinPost||"").trim()};
@@ -100,8 +105,9 @@ async function kitWrite(epId, force){
     if(written.title && !e.ytTitle) part.ytTitle=written.title;
     if(written.title && !e.title){ const t=written.title.replace(/^MISMO Mic'?d Up Episode\s*\d+\s*:\s*/i,"").replace(/\s+with\s+.*$/i,"").trim(); if(t) part.title=t; }
     if(Object.keys(part).length) await patch("episodes", epId, part);
+    delete KIT.bgErr["w"+epId];
     toast("Written. Read it over in the YouTube Kit.", 4000);
-  }catch(e){ toast("Couldn't write it: "+(e.message||e.code||"try again"), 6000); }
+  }catch(e){ bad("Couldn't write it: "+(e.message||e.code||"try again"), 6000); }
   finally{ KIT.busy["w"+epId]=false; }
 }
 /* match chat messages to episodes and fill in whatever's new. Runs for anyone who can edit, on resources.mismo.org. */
@@ -124,7 +130,7 @@ async function kitSync(){
       let ep=epForFolder(pf, localDay(m.at)||T());
       if(!ep){ const id=epIdForFolder(pf); await put("episodes", id, {num:n, season:pf.season?String(pf.season):epNewSeason(), airDate:"", title:"", guests:"", company:""}); ep=S.episodes[id]; }
       delete KIT.skipped[fid];
-      await kitPullFolder(ep.id, fid, m.id);
+      await kitPullFolder(ep.id, fid, m.id, true);
     }
     // Amy's email replies to "approval needed" (data/approvals.json, filed by the workflow)
     if(LOADED.has("approvals")) for(const a of vals("approvals").sort((x,y)=>String(x.at).localeCompare(String(y.at)))){
@@ -149,7 +155,7 @@ async function kitSync(){
       const li=(m.links||[]).find(u=>/linkedin\.com/i.test(u))||"";
       const post=String(m.text||"").replace(li,"").trim();
       await put("kits", target, Object.assign({}, kitOf(target), {brianPost:post, brianPostUrl:li, postChatId:m.id, written:null}));
-      await kitWrite(target, true);
+      await kitWrite(target, true, true);
     }
     // once the episode is on YouTube, put the real link in MISMO's LinkedIn post
   }finally{ KIT_SYNCING=false; }

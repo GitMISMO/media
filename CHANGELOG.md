@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-30 · Background problems now show on System Health instead of pop-ups (CN-120)
+
+- Approved by Jonna Nov 30, 2026. Background problems now show on System Health instead of pop-ups. The red bar across the top of every page is gone. The MMS announcements feed and the CMS new-certifications feed no longer show "Can't read…" lines on Press Releases and MISMO Matters, Results no longer says a Cloudflare pull didn't work, and the Mic'd Up autopilot no longer pops up "Couldn't open the Drive folder" or "Couldn't write it" when nobody pressed anything. Each is a **Problem** or **Warning** line on System Health with what's wrong, since when and what fixes it. A feed or workflow that is overdue (the MMS feed, In the News web search, the Results feed, Cloudflare, LinkedIn, Mailchimp, Informz) is now a Problem, not a Warning. The coloured dot on the System Health button shows only for Jonna. A save that's retrying is still a short note at the bottom, now in calm words that don't name GitHub or the relay; the details are on System Health under Saving.
+
 ## 2026-11-29 · Practice mode: no feed errors, and the tour's person in the top bar (CN-116)
 
 - From the MMS (CN-116). In practice mode (`?tour=1`, the Work Request Journey) MISMO Media no longer tries to read the CMS feed, and System Health treats any read that practice mode refuses as "Not read in practice mode" rather than a problem, so the red bar no longer shows. The top bar shows the tour's person (for example Perry Williams) instead of Sign in, and keeps showing them if the sign-in bubble redraws. Nothing changes outside practice mode.
