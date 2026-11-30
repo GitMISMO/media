@@ -2,6 +2,14 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-29 · LinkedIn and YouTube, trimmed to what's used
+
+- Jonna: "relook at the linkedin posts and the youtube thing, i feel like it's super complicated for no reason ... make all of your recommended changes make sure they're logical". Looked at which fields had ever been filled in since the app was built and took out what wasn't used. Nothing was deleted: saved values stay on the records.
+- **Mic'd Up episode:** Recorded On is gone (it's filled in when the video lands; Recorded now also counts once the files are in or it's on YouTube). The guest form, Run of Show and the guest's share kit are switched off everywhere (the episode, the YouTube Kit, Home and the menu's Guest Form link; `MU_PAUSED.guest`), since no guest form had come in. Brian's older-episode section shows only on episodes that have something from Brian. The LinkedIn part is the date, time, Posted and the link (filled in by the LinkedIn read); the LinkedIn Live wording stays in the YouTube Kit, and "Stage it" is gone. Results (YouTube views and likes, LinkedIn numbers) are shown, not typed. Sponsor Guest stays: it's a sponsorship benefit the Sponsorship Portal counts.
+- **LinkedIn post:** no Post Time or "Stage it" (never used; posts go up in LinkedIn itself), no "Also Use It In," and the numbers are shown, not typed. Kind of Post is Mic'd Up, MISMO Matters, In the News, Sponsor Highlight, Summit or Other; a post that already has another kind keeps it. Posts the LinkedIn read finds that share news coverage (📰, 🧾, LISTEN, WATCH) are set to In the News, and the newsletter doesn't list one twice when the morning search already filed the story.
+- **YouTube page:** Other Videos and + Other Video (nothing logged), Captions to Fix and the Every Upload card are gone; its reminders are on the YouTube Kit's Post on YouTube step. Upload Queue sits above Latest on YouTube (views and likes), with tiles for the next upload and the last 30 days' views. YouTube Video is off the Schedule's Add menu.
+- The LinkedIn monthly reminder now says it's only needed if the automatic read stops (it already ticks itself).
+
 ## 2026-11-29 · In the News for MyMISMO (CN-114)
 
 - Approved by Jonna Nov 29, 2026 (from MyMISMO). MISMO Media now publishes `inthenews.json` (resources.mismo.org/media/inthenews.json) for the In the News section of MyMISMO's News window: the newest 24 stories other outlets wrote about MISMO that the team has kept on the In the News page (headline, outlet, link, date). Press releases, removed stories and anything still marked "found automatically · needs a look" are left out, and nothing private goes in (no notes, summaries or who saved it). The new In the News feed workflow rebuilds it every 15 minutes and writes it only when the list changes.
