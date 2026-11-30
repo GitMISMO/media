@@ -24,7 +24,7 @@ function hmNodes(){
   const ne=hmNextEp(), g=ne&&typeof guestFor==="function"?guestFor(ne):null;
   const guests=vals("episodes").filter(e=>e.airDate && e.airDate>=t && e.airDate<=add(t,28));
   const gIn=guests.filter(e=>typeof guestFor==="function" && guestFor(e)).length;
-  N.push({id:"guests", col:0, go:"micdup", k:"micdup", t:"Guests & Recordings", big:gIn+"/"+guests.length, unit:"guest forms in", next:ne?(ne.recordDate?"Next one recorded":"Next: record "+(ne.guests||ne.company||"the guest")):"No episode booked", st:ne && !ne.recordDate && dBetween(t,ne.airDate)<=7?"late":"ok"});
+  N.push({id:"guests", col:0, go:"micdup", k:"micdup", t:MU_PAUSED.guest?"Recordings":"Guests & Recordings", big:MU_PAUSED.guest?guests.filter(isRecorded).length+"/"+guests.length:gIn+"/"+guests.length, unit:MU_PAUSED.guest?"recorded, next four weeks":"guest forms in", next:ne?(isRecorded(ne)?"Next one recorded":"Next: record "+(ne.guests||ne.company||"the guest")):"No episode booked", st:ne && !isRecorded(ne) && dBetween(t,ne.airDate)<=7?"late":"ok"});
   const imgs=vals("images").filter(i=>!i.archived).length;
   N.push({id:"images", col:0, go:"images", k:"other", t:"Image Library", big:imgs, unit:"pictures", next:"Shared by every channel", st:"quiet"});
   /* we make */
@@ -34,7 +34,7 @@ function hmNodes(){
     N.push({id:"matters", col:1, go:"matters", k:"matters", t:"MISMO Matters", big:d==null?"—":d, unit:d===1?"day to send":"days to send", next:monthName(ed.month)+": "+ok+"/"+secs.length+" sections approved"+(rv?", "+rv+" with Amy":""), st:late("matters")?"late":d!=null&&d<=7&&ok<secs.length?"soon":"ok", pct:secs.length?ok/secs.length:0}); }
   else N.push({id:"matters", col:1, go:"matters", k:"matters", t:"MISMO Matters", big:"—", unit:"", next:"Start the next edition", st:"soon"});
   if(ne){ const k=typeof kitOf==="function"?kitOf(ne.id)||{}:{}, d=dBetween(t,ne.airDate);
-    const step=!ne.recordDate?"Waiting on the recording":!k.video?"Waiting on the files":!k.written?"Writing the copy":k.liStatus==="review"?"With Amy":k.liStatus==="approved"?"Ready to post":"Ready for the kit";
+    const step=!isRecorded(ne)&&!k.video?"Waiting on the recording":!k.video?"Waiting on the files":!k.written?"Writing the copy":k.liStatus==="review"?"With Amy":k.liStatus==="approved"?"Ready to post":"Ready for the kit";
     N.push({id:"micdup", col:1, go:"micdup", k:"micdup", t:"MISMO Mic'd Up", big:d===0?"Today":d, unit:d===0?"":d===1?"day to "+epTag(ne):"days to "+epTag(ne), next:step, st:late("micdup")?"late":kitsWithAmy().length?"soon":"ok"}); }
   else N.push({id:"micdup", col:1, go:"micdup", k:"micdup", t:"MISMO Mic'd Up", big:"—", unit:"", next:"Book the next episode", st:"late"});
   const sm=hmNextSummit(); if(sm){ const tasks=vals("pieces").filter(p=>p.channel==="summit" && p.summit===sm.id), done=tasks.filter(p=>p.status==="done").length, d=dBetween(t,sm.start);
@@ -130,7 +130,7 @@ function amyRemindBar(me){
 function hmEpJourney(e){
   const k=(typeof kitOf==="function"&&kitOf(e.id))||{}, g=typeof guestFor==="function"?guestFor(e):null;
   return [
-    ["Guest Form", !!g], ["Recorded", !!e.recordDate], ["Files In", !!k.video], ["Copy Written", !!k.written],
+    ...(MU_PAUSED.guest?[]:[["Guest Form", !!g]]), ["Recorded", isRecorded(e)||!!k.video], ["Files In", !!k.video], ["Copy Written", !!k.written],
     ["Amy Approved", k.liStatus==="approved"], ["Live Friday", e.airDate<=T()], ...(MU_PAUSED.spotify?[]:[["On Spotify", !!e.spotifyDone]]), ["On YouTube", !!e.youtubeDone],
     ["MISMO LinkedIn Live", liClosed(e)], ["In MISMO Matters", !!(e.youtubeDone && curEdition() && e.airDate<=(curEdition().dates||{}).publish)]
   ];
@@ -225,7 +225,7 @@ function hmStudio(){
   /* Mic'd Up: on air */
   const ne=hmNextEp(); let mic;
   if(ne){ const k=kitOf(ne.id)||{}, g=guestFor(ne), d=dBetween(t,ne.airDate), live=d===0;
-    const steps=[["Guest Form",!!g],["Recorded",!!ne.recordDate],["Files In",!!k.video],["Copy Written",!!k.written],["Amy Approved",k.liStatus==="approved"]];
+    const steps=[...(MU_PAUSED.guest?[]:[["Guest Form",!!g]]),["Recorded",isRecorded(ne)||!!k.video],["Files In",!!k.video],["Copy Written",!!k.written],["Amy Approved",k.liStatus==="approved"]];
     mic='<button type="button" class="st-tile st-mic k-micdup" data-hgo="ep:'+esc(ne.id)+'">'+
       '<div class="st-top"><span class="st-onair'+(live?" lit":"")+'">'+(live?"On Air":"Next on Air")+'</span><span class="st-lab">MISMO Mic\'d Up</span></div>'+
       '<div class="wave" aria-hidden="true">'+[...Array(64)].map((_,i)=>'<i style="--d:'+((i*37)%17)/10+'s;--h:'+(28+((i*53)%61))+'%"></i>').join("")+'</div>'+

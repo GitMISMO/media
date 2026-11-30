@@ -350,9 +350,9 @@ function newsAll(){
 function newsInWindow(ed){
   const logged=newsAll().filter(n=>{ const e=newsEdition(n); return e && e.id===ed.id; });
   // "In the News" posts on MISMO's LinkedIn page count too, unless the story is already logged on the In the News page
-  const seen=new Set(newsAll().map(n=>normUrl(n.url)).filter(Boolean));
+  const seen=new Set(newsAll().map(n=>normUrl(n.url)).concat(newsAll().map(n=>normUrl(n.li))).filter(Boolean));
   const fromLi=vals("pieces").filter(p=>p.channel==="linkedin" && p.kind==="In the News" && p.status!=="idea" && !/^news:/.test(String(p.notes||"")) && p.date && (p.link||p.postedUrl))
-    .filter(p=>{ const e=editionFor(p.date); return e && e.id===ed.id && !seen.has(normUrl(p.link||p.postedUrl)); })
+    .filter(p=>{ const e=editionFor(p.date); return e && e.id===ed.id && !seen.has(normUrl(p.link||p.postedUrl)) && !seen.has(normUrl(p.postedUrl)); })
     .map(p=>({id:"li-"+p.id, headline:String(p.title||""), outlet:"", date:p.date, url:p.link||p.postedUrl, kind:/press release/i.test((p.title||"")+" "+(p.copy||""))?"press":"mention", fromLinkedIn:true}));
   return logged.concat(fromLi).sort((x,y)=>(x.date||"")<(y.date||"")?1:-1);
 }
@@ -520,8 +520,10 @@ function applyPosted(){
 /* A tab left open across an update keeps running the old code, and its background work (folder checks, autopilot,
    Higher Logic uploads) can undo newer fixes. Every 10 minutes the page checks whether MISMO Media has been updated;
    once it has, this tab stops its background work and asks to be refreshed. */
-/* Mic'd Up steps on hold. Set one to false to bring it back everywhere (kit, Weekly Run, journey, results reminders). */
-const MU_PAUSED = {spotify:true, clips:true};
+/* Mic'd Up steps on hold. Set one to false to bring it back everywhere (kit, Weekly Run, journey, results reminders).
+   guest (Nov 29, 2026, Jonna: trim what isn't used): the guest form, Run of Show and the guest's share kit. No guest form
+   had come in and no Run of Show or guest email had been written, so they're off the episode, the kit and Home. */
+const MU_PAUSED = {spotify:true, clips:true, guest:true};
 const STALE={base:null, on:false};
 function pageSig(t){ let h=0; for(let i=0;i<t.length;i++){ h=(h*31+t.charCodeAt(i))|0; } return t.length+":"+h; }
 async function staleCheck(){
@@ -583,7 +585,7 @@ function evHtml(e){ return '<button type="button" class="ev k-'+e.k+(e.done?" do
    same eight, one for each kind of work in the menu. Setup tasks, orders, requests and the monthly numbers stay on
    their own pages. Earlier: a channel filter and "+ on a day" (Nov 24, 2026). */
 const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["events","Industry Events"]];
-const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["youtube","YouTube Video"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
+const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
 const calCat = e=>CAL_CHANS.some(c=>c[0]===e.k) ? e.k : "";
 /* the housekeeping steps that aren't work to plan around (Jonna: "remove stuff like stats recorded") */
 const AG_SKIP = {matters:["stats"]};

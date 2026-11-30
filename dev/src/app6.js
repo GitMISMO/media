@@ -171,7 +171,6 @@ const HELP = [
   </ul>`},
  {id:"micdup", t:"The Weekly Mic'd Up Run", g:"Channels", b:`
   <div class="hflow">
-   <div><span>2–3 Weeks Ahead</span><b>Guest Form</b><small>The guest fills in bio, topics and questions</small></div>
    <div><span>1–2 Weeks Ahead</span><b>Recorded</b><small>Brian records with the guest in Riverside</small></div>
    <div><span>Same Day</span><b>Into SharePoint</b><small>Video, thumbnails and transcript in the episode folder</small></div>
    <div><span>Friday · 8:30 AM ET</span><b>Live</b><small>LinkedIn Live on Brian's profile</small></div>
@@ -182,9 +181,8 @@ const HELP = [
   <p><b>No episode on a MISMO holiday Friday</b> (the day after Thanksgiving, Winter Break). The Weekly Run and the Schedule show that Friday as <b>No Episode</b> and don't ask for one, and a new episode goes to the next open Friday. The holidays are on Help › Holidays and Key Dates.</p>
   <h3>Before Recording</h3>
   <ol>
-   <li><b>Add the episode</b> on The Weekly Run (or open Friday's row): guest, company, guest email.</li>
-   <li><b>Send the guest form.</b> In the episode, under <b>Guest and Run of Show</b>, press <b>Copy Guest Form Link</b> and send it to the guest. It asks for name pronunciation, title, bio, LinkedIn, topics, four questions they'd like, anything to avoid, and where to send their share kit. No sign-in. Answers show in the episode by themselves.</li>
-   <li><b>Draft the Run of Show</b> from the guest's answers, edit it, then <b>Email the Run of Show to Brian</b>.</li>
+   <li><b>Add the episode</b> on The Weekly Run (or open Friday's row): number, title, guest and company. A sponsor guest is picked under <b>Sponsor Guest</b> so the Sponsorship Portal counts it.</li>
+   <li>The guest form, Run of Show and the guest's share kit are switched off (Nov 29, 2026): none had been used. They can come back if Brian wants them.</li>
   </ol>
   <h3>The SharePoint Folder</h3>
   <p>Each Season 2 episode gets its own folder by itself, in Q Drive › MISMO › Active Documents › Marketing › MISMO Mic'd Up › Season 2, named like <i>S2 Ep 01 - Xactus</i>. <b>Open the Folder</b> in the episode or the kit goes straight there. Brian drops in the final video, the thumbnails and the transcript (.txt). Every ten minutes MISMO Media checks folders that are still missing something and pulls the files in: the largest video is the episode, other videos are clips, pictures go to the Image Library, and the Recorded On date fills itself in.</p>
@@ -193,7 +191,6 @@ const HELP = [
    <li><b>Friday afternoon:</b> work the YouTube Kit (below) and upload. Title: <i>MISMO Mic'd Up Season 2, Ep. N: Title</i>, the way the channel has always done it. Upload the proofed captions; never burn captions into the video.</li>
    <li><b>Tuesday:</b> MISMO's LinkedIn Live at 1:00 PM ET, once Amy approves.</li>
    <li><b>Clips:</b> on hold until Amy decides whether MISMO posts clips, so the clip steps are hidden for now.</li>
-   <li><b>Guest share kit:</b> <b>Email the Guest</b> opens an email to the guest with the links and a ready-made post; send it, then press <b>Mark as Sent</b>.</li>
    <li><b>The website</b> and <b>MISMO Matters</b> list the episode by themselves once it's on YouTube.</li>
    <li><b>Push to MyMISMO</b> (optional): once the episode is on YouTube, the YouTube Kit's Post on YouTube step has a <b>Push to MyMISMO</b> button. See <b>Push to MyMISMO</b>.</li>
   </ol>
@@ -211,7 +208,6 @@ const HELP = [
    <li><b>YouTube:</b> post it, then paste the link. The kit also notices it by itself once the channel lists it.</li>
    <li><b>MISMO LinkedIn Live, Tuesday 1:00 PM ET:</b> streamed from Riverside to MISMO's page. Press <b>Send to Amy for Approval</b>: Amy gets an email and just replies <b>Approved</b>, or replies with her edits. Her reply lands in the kit by itself. If she hasn't answered, <b>Resend to Amy</b> emails the same wording again. With edits, update the description and press <b>Edits Made: Ready to Set Up</b>. Once approved, the copy buttons and setup steps appear (cover image: the thumbnail from step 2). Paste the event link, and press <b>Mark as Streamed</b> after Tuesday.</li>
    <li><b>Clips:</b> on hold until Amy decides whether MISMO posts clips.</li>
-   <li><b>Guest share kit:</b> copy the guest's post, <b>Email the Guest</b>, then <b>Mark as Sent</b>.</li>
   </ol>
   <p><b>Seasons:</b> Season 2 starts over at Episode 1 on November 6, 2026. YouTube titles read "MISMO Mic'd Up Season 2, Ep. 1: …" and MISMO's LinkedIn Live events "MISMO Mic'd Up S2 Ep. 1: …". Older Season 1 episodes that came through Google Drive keep their Drive buttons.</p>
   <p>Teams messages are never kept in MISMO Media.</p>`},
@@ -255,13 +251,14 @@ const HELP = [
    <li><b>Ready to Reuse from MISMO Matters</b>: any section with LinkedIn ticked under "Also Use It In." <b>Make a Post</b> starts one with its headline and copy.</li>
    <li><b>News to Share</b>: articles from In the News not yet posted. <b>Make a Post</b> starts one with the link.</li>
    <li><b>Make a Post</b> starts a draft here in MISMO Media. It does not put anything on LinkedIn by itself.</li>
-   <li><b>Stage it</b> to have it go up automatically: give it a date and a post time, tick "Stage it," and save. It shows as <b>Staged to Post</b>. Once the posting flow is running (see <b>Posting and Scheduling</b>), it posts on the MISMO page at that time and marks itself posted with its link.</li>
-   <li>If you post it yourself, open it, set Status to <b>Posted / Sent</b>, paste the post's link and save. Impressions, clicks, reactions, comments and reposts can be typed in, or brought in from the LinkedIn export on Results.</li>
+   <li><b>No automatic posting</b> (Nov 29, 2026): posts go up in LinkedIn itself. The Post Time and "Stage it" boxes are gone; they had never been used.</li>
+   <li>Once it's up, the LinkedIn page read (a few times a day) finds it, marks it <b>Posted</b> with its link and fills in impressions, clicks, reactions, comments and reposts. Those numbers show on the post but aren't typed. A post that shares news coverage of MISMO (📰, 🧾, LISTEN, WATCH or "In the News") is set to Kind of Post <b>In the News</b>.</li>
+   <li><b>Kind of Post</b> is Mic'd Up, MISMO Matters, In the News (goes in the newsletter), Sponsor Highlight (counts for the sponsor in the Sponsorship Portal), Summit or Other. A post made from a MISMO Matters section keeps that section's name.</li>
   </ul>`},
  {id:"posting", t:"Posting and Scheduling", g:"Channels", b:`
   <p>Everything starts as a draft in MISMO Media. Here's what can go out on its own and what's still done in the platform.</p>
   <table class="t"><thead><tr><th>Where</th><th>Can MISMO Media Post It?</th><th>How</th></tr></thead><tbody>
-   <tr><td>LinkedIn, posts with a link</td><td>Yes, once the posting flow is set up</td><td>Stage the post with a date and time. A Power Automate flow checks every 15 minutes and posts it on the MISMO company page with "Post an article on company page," using the copy as the post text and the link as the article. The Tuesday Mic'd Up post links to YouTube, so it fits exactly.</td></tr>
+   <tr><td>LinkedIn, posts with a link</td><td>No (switched off Nov 29, 2026; never used)</td><td>Stage the post with a date and time. A Power Automate flow checks every 15 minutes and posts it on the MISMO company page with "Post an article on company page," using the copy as the post text and the link as the article. The Tuesday Mic'd Up post links to YouTube, so it fits exactly.</td></tr>
    <tr><td>LinkedIn, image, video or document posts</td><td>No</td><td>Power Automate's LinkedIn connector only posts link posts. Schedule these in LinkedIn itself (the clock icon next to Post on the MISMO page), then set the post's Status to Approved and note the time.</td></tr>
    <tr><td>YouTube uploads</td><td>No</td><td>Power Automate can't upload to YouTube. Upload in YouTube Studio and set Visibility to <b>Schedule</b> for the time you want; it goes public by itself. MISMO Media marks it on YouTube once it's up.</td></tr>
    <tr><td>MISMO Matters</td><td>No</td><td>Built and scheduled in Higher Logic from the HTML.</td></tr>
@@ -273,14 +270,14 @@ const HELP = [
    <li>Any whose date and time have arrived, and that haven't gone out, are posted on the MISMO page.</li>
    <li>It writes what it posted, with each post's link, to <code>data/posted.json</code>. Only the flow writes that file. MISMO Media reads it and marks each post as posted, the same way Member 360 reads what its email flow has sent.</li>
   </ol>
-  <p>To stop a staged post, untick "Stage it" before its time.</p>`},
+  <p>The posting flow above was never switched on, and the "Stage it" box is gone (Nov 29, 2026). Post in LinkedIn itself; the LinkedIn page read marks the post Posted by itself.</p>`},
  {id:"youtube", t:"YouTube", g:"Channels", b:`
   <ul>
    <li><b>The top panel</b> shows the next upload in a player, with a bar and checklist for what's done (video, thumbnail, transcript, title and description, uploaded, website). The play button opens the YouTube Kit.</li>
-   <li><b>Upload Queue</b>: episodes that have aired, or air this week, and aren't on YouTube yet.</li>
-   <li><b>Captions to Fix</b>: episodes on YouTube without proofed captions.</li>
-   <li><b>Every Upload</b> is the checklist: title format, Brian's description, captions, the Mic'd Up playlist, the website list and MISMO Matters.</li>
-   <li><b>Other Videos</b> logs FRAME videos, the MISMO Initiatives series, webinar recordings and special content.</li>
+   <li><b>Upload Queue</b>: episodes that have aired, or air this week, and aren't on YouTube yet, with the Captions tick.</li>
+   <li><b>Latest on YouTube</b>: the newest eight episodes with their views and likes (in once a day). The tiles show the next upload and the views for episodes aired in the last 30 days.</li>
+   <li>The upload steps (title, description, captions, the Mic'd Up playlist, the website list) are on the YouTube Kit's <b>Post on YouTube</b> step on the Mic'd Up page.</li>
+   <li>Trimmed Nov 29, 2026: <b>Other Videos</b> (nothing had been logged), <b>Captions to Fix</b> and the <b>Every Upload</b> card.</li>
   </ul>`},
  {id:"mailchimp", t:"Mailchimp", g:"Channels", b:`
   <p>Mailchimp is the stopgap while marketing email moves into Higher Logic. Log each campaign with its subject, audience (for example the compliance list or the tech list), send date and copy. Mailchimp's unsubscribes come into the one unsubscribe list by themselves (with the Mailchimp read), so they're left off MISMO Matters too. Results come from the Mailchimp export on Results, or the daily feed once it's set up.</p>`},
@@ -548,7 +545,7 @@ const HELP = [
    <tr><td>AI answer feedback and website problems</td><td>As they happen, from the website through the Subscribe form's flow: "Not helpful" comments on Mimi and Ask MISMO answers, and problem reports from a page or through Mimi (spam is dropped first). Both show on Results, and Vanessa gets the day before's in a morning email, Jonna copied.</td><td>Nothing.</td></tr>
    <tr><td>Website subscribers</td><td>As they happen. MISMO's own Subscribe form sends each sign-up straight to Higher Logic and MISMO Media (see <b>The Subscribe Form</b>).</td><td>Nothing.</td></tr>
   </tbody></table>
-  <p>Staged LinkedIn posts go out through a second flow, described under <b>Posting and Scheduling</b>.</p>
+  <p>MISMO Media doesn't post to LinkedIn by itself; see <b>Posting and Scheduling</b>.</p>
   <h3>What the File Looks Like</h3>
 <pre class="hcode">{ "docs": {
   "feeds/youtube":   { "updated": "2026-11-03T11:00:00Z",

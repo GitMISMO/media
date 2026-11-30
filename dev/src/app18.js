@@ -16,7 +16,7 @@ function mnTasks(per){
   return [
     {k:"li", t:"LinkedIn", page:"linkedin", auto: typeof liApiCovers==="function" && liApiCovers(per),
       how:'On the MISMO LinkedIn page, open <b>Analytics › Content</b>, set the dates to <b>'+m+'</b>, and press <b>Export</b>. Drop the file into <b>LinkedIn Page Analytics Export</b> below.',
-      why:'Brings in impressions, clicks and reactions for every post and Mic\'d Up Live, and any post that says "In the News" goes into MISMO Matters.',
+      why:'Only needed if the automatic LinkedIn read stops: the numbers for every post and Mic\'d Up Live come in by themselves a few times a day, and this line ticks itself once they cover the month.',
       link:["Open LinkedIn Analytics","https://www.linkedin.com/company/mismo-mortgage-industry-standards-maintenance-organization/admin/analytics/updates/"], drop:"rs-lifile"},
     {k:"yt", t:"YouTube", feed:"youtube",
       how:'In <b>YouTube Studio › Analytics › Advanced mode › Content</b>, set the dates to <b>'+m+'</b>, then <b>Export › Comma-separated values</b>. Drop the file into <b>YouTube Studio Export</b> below.',

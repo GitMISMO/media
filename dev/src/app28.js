@@ -37,6 +37,10 @@ function liFindEpisode(x, taken){
   const m=String(x.text||"").match(/mic['’]?d up[\s\S]{0,40}?ep(?:isode)?\.?\s*(\d{1,3})/i) || (/mic['’]?d up/i.test(x.text||"") && String(x.text).match(/\bep(?:isode)?\.?\s*(\d{1,3})\b/i));
   return eps.find(e=>!e.liUrn && ((m && +e.num===+m[1] && e.airDate && liDays(e.airDate, x.date)<=14) || (e.linkedinCopy && liDate(e) && liDays(liDate(e), x.date)<=3 && liSim(e.linkedinCopy, x.text)>=0.6))) || null;
 }
+/* a post sharing news coverage of MISMO (Nov 29, 2026): it starts with 📰, 🧾, LISTEN or WATCH, says In the News or
+   #InTheNews, or opens "In a new editorial". The same test the morning In the News search uses (news-linkedin.mjs). */
+function liIsNews(t){ const s=String(t||"").trim(); return /^(📰|🧾|🎙️?\s*LISTEN\b|📺\s*WATCH\b)/u.test(s) || /\bin the news\b|#inthenews\b/i.test(s) ||
+  /^In an? (new|recent) (editorial|feature|article|interview)\b/i.test(s) || /coverage from @\[/i.test(s) || /^♨️?\s*Coming in hot with more .{0,40}coverage/iu.test(s); }
 const liSame=(rec, part)=>Object.keys(part).every(k=>String(rec[k]==null?"":rec[k])===String(part[k]==null?"":part[k]));
 function liSoon(){ clearTimeout(LI_API.timer); LI_API.timer=setTimeout(liSync, 3000); }
 async function liSync(){
@@ -52,13 +56,14 @@ async function liSync(){
       if(ep){ taken.add(ep.id); const part={liUrn:x.urn, linkedinDone:true, linkedinUrl:ep.linkedinUrl||x.url, liImpressions:nums.impressions, liClicks:nums.clicks, liReactions:nums.reactions};
         if(!liSame(ep, part)){ await patch("episodes", ep.id, part); n++; } continue; }
       const p=liFindPiece(x, taken);
-      if(p){ taken.add(p.id); const part=Object.assign({liUrn:x.urn, postedUrl:p.postedUrl||x.url, date:p.date||x.date}, nums, p.status==="done"?{}:{status:"done", autoPost:false, postedBy:"LinkedIn page (read automatically)", postedAt:x.at});
+      if(p){ taken.add(p.id); const part=Object.assign({liUrn:x.urn, postedUrl:p.postedUrl||x.url, date:p.date||x.date}, nums, p.status==="done"?{}:{status:"done", autoPost:false, postedBy:"LinkedIn page (read automatically)", postedAt:x.at},
+          p.source==="LinkedIn page (read automatically)" && p.kind==="Other" && liIsNews(x.text)?{kind:"In the News"}:{});
         if(!liSame(p, part)){ await patch("pieces", p.id, part); n++; } continue; }
       if(x.date < LI_API.from) continue;
       const nid="li-"+String(x.urn).split(":").pop(); if(S.pieces[nid]) continue;
       const text=String(x.text||""), first=text.split("\n").map(s=>s.trim()).find(Boolean)||"";
       await put("pieces", nid, Object.assign({channel:"linkedin", title:(first.length>90?first.slice(0,87)+"…":first)||("Post on "+fS(x.date)), copy:text, date:x.date, status:"done",
-        postedUrl:x.url, liUrn:x.urn, kind:/\bin the news\b|#inthenews\b/i.test(text)?"In the News":/mic['’]?d up/i.test(text)?"Mic'd Up":/sponsor/i.test(text)?"Sponsor Highlight":"Other", owner:"",
+        postedUrl:x.url, liUrn:x.urn, kind:liIsNews(text)?"In the News":/mic['’]?d up/i.test(text)?"Mic'd Up":/sponsor/i.test(text)?"Sponsor Highlight":"Other", owner:"",
         source:"LinkedIn page (read automatically)"}, nums)); n++;
     }
     /* the page's daily totals: the records Results charts, one a day */

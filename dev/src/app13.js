@@ -8,6 +8,8 @@ const MU_LIB = "Active Documents/Marketing/MISMO Mic'd Up";      // inside the M
 const SP_SITE = "https://mortgagebankersassociation.sharepoint.com/sites/Q%20Drive";
 const SPX = ()=> (window.__hqImages && window.__hqImages.mkdir) ? window.__hqImages : null;
 const GUEST_FORM = "https://resources.mismo.org/forms/micdup-guest/";
+/* the guest form is switched off with the rest of the guest steps (MU_PAUSED.guest, Nov 29, 2026): no link to it in the menu */
+if(MU_PAUSED.guest) document.querySelectorAll("[data-guestlink]").forEach(a=>{ a.hidden=true; a.style.display="none"; });
 const BRIAN_EMAIL = "bvieaux@mba.org";
 const pad2 = n=>String(+n||0).padStart(2,"0");
 const spSafe = s=>String(s||"").replace(/[\\/:*?"<>|#%{}~&]+/g," ").replace(/\s+/g," ").trim().slice(0,80);
