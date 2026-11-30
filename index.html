@@ -373,7 +373,24 @@
       if (!m) return;
       if (typeof m === 'string') m = /@/.test(m) ? { email: m } : { name: m };
       person = { name: String(m.name || m.email || 'Practice Person'), email: String(m.email || '').toLowerCase() };
+      drawMe();
     }
+    /* the top bar shows the tour's person, not Sign in (CN-116, Nov 29, 2026). session.js draws the real account
+       bubble into #rs-account and redraws it when the real sign-in changes; in a tour it is the practice person
+       instead, with nothing to open, and it is put back if anything draws Sign in over it. */
+    function drawMe() {
+      var el = document.getElementById('rs-account'); if (!el) return;
+      el.removeAttribute('data-rs-mount');
+      var n = person.name || 'Practice Person';
+      if (el.getAttribute('data-tour-me') === n && el.querySelector('.rs-who') && !el.querySelector('.rs-signin')) return;
+      var h = function (x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      var w = n.trim().split(/\s+/), ini = ((w[0] || '')[0] || '') + (w.length > 1 ? (w[w.length - 1][0] || '') : '');
+      el.setAttribute('data-tour-me', n);
+      el.innerHTML = '<span class="rs-wrap"><span class="rs-who" style="cursor:default" title="' + h(n) + ' (practice mode)">' +
+        '<span class="rs-av">' + h(ini.toUpperCase()) + '</span><span class="rs-first">' + h(w[0] || n) + '</span></span></span>';
+      if (!el.__tourWatch && window.MutationObserver) { el.__tourWatch = new MutationObserver(function () { drawMe(); }); el.__tourWatch.observe(el, { childList: true, subtree: true }); }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', drawMe); else drawMe();
     var realRS = window.ResourcesSession || {};
     var tourRS = Object.create(realRS);
     tourRS.current = function () { return { name: person.name, email: person.email, token: 'tour-practice', expiresAt: new RealDate(realNow() + 864e5).toISOString() }; };
@@ -8673,7 +8690,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-11-29 19:36 ET · cf10b2b";
+const BUILD = "2026-11-29 21:55 ET · d88a53d";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -8801,7 +8818,10 @@ HELP.push({id:"dates", t:"Holidays and Key Dates", g:"Setup", b:""});
 const HH = {last:null, running:null, modal:null, btn:null, dot:null, bar:null, started:false, shippedUpTo:0, shipT:null};
 const HH_LOG="log", HH_KEEP=30, HH_MAX=150;
 const hhWhen=ts=>{ const d=new Date(ts); if(isNaN(d)) return ""; const t=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}); return new Date().toDateString()===d.toDateString()? t : d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" at "+t; };
-const hhRow=(key,title,level,line,list,extra)=>({key,title,level,line,list:list||[],extra:extra||""});
+/* in practice mode (?tour=1) nothing is read, so a read refused by practice mode is not a problem (CN-116) */
+const hhRow=(key,title,level,line,list,extra)=>(TOUR && level!=="ok" && /Practice mode: nothing is read/.test(String(line)+" "+(list||[]).join(" ")))
+  ? {key,title,level:"off",line:"Not read in practice mode.",list:[],extra:""}
+  : ({key,title,level,line,list:list||[],extra:extra||""});
 const hhWorst=rows=>rows.some(r=>r.level==="bad")?"bad":rows.some(r=>r.level==="warn")?"warn":"ok";
 const HH_NICE={releases:"Press Releases",sections:"Newsletter Sections",editions:"Editions",episodes:"Mic'd Up Episodes",kits:"Episode Kits",pieces:"Posts",images:"Image Library",news:"In the News",newsin:"In the News (Emails)",newsweb:"In the News (Web Search)",requests:"Requests",inbox:"Request Inbox",feeds:"Feeds",signups:"Sign-Ups",unsubs:"Unsubscribes",lists:"Lists",orders:"Orders",branding:"Rebranding",guests:"Guests",chat:"Chat Links",approvals:"Approvals",monthly:"Monthly Results",settings:"Settings",healthlog:"Team Error Log",wpdl:"Work Product Downloads"};
 const hhNice=n=>HH_NICE[n]||String(n).replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
@@ -10418,6 +10438,7 @@ async function cnSync(force){
   if(CN.busy || STALE.on || !CANWRITE || !LOADED.has("certnews") || !LOADED.has("editions") || !LOADED.has("sections")) return;
   if(!force && Date.now()-CN.at < 30*60000) return;
   if(location.protocol==="file:" && /\[native code\]/.test(String(window.fetch))) return;   /* a saved copy opened from disk has no feed to read */
+  if(TOUR){ CN.err=""; return; }   /* practice mode reads no feeds (CN-116) */
   CN.busy=true; CN.at=Date.now();
   try{
     const r=await fetch(CN_FEED, {cache:"no-store"}); if(!r.ok) throw new Error("the CMS feed answered "+r.status);
@@ -10453,7 +10474,7 @@ async function cnSync(force){
       const cov=cnCoveredBy(x.feed||x), want=cov?"covered":"draft";
       if(want!==x.status || (cov||"")!==(x.coveredBy||"")) await put("certnews", x.id, Object.assign({}, x, {status:want, coveredBy:cov, edition:cov?"":(x.edition||ed)}));
     }
-  }catch(e){ CN.err=(e&&e.message)||"couldn't read the CMS feed"; }
+  }catch(e){ CN.err=(e&&e.code==="TOUR")?"":(e&&e.message)||"couldn't read the CMS feed"; }
   finally{ CN.busy=false; }
 }
 setInterval(()=>{ if(document.visibilityState!=="hidden") cnSync(); }, 10*60000);
