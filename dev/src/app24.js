@@ -44,7 +44,25 @@ function prTags(r){ const a=(r&&r.ann)||{}; let h="";
   else if(prToPost(r)) h+='<span class="pr-tag rp" title="The work has reached Release'+(a.readyAt?' ('+esc(fS(a.readyAt))+')':'')+'. The finished release can go out.">Ready to Post</span>';
   if(a.inComment===true) h+='<span class="pr-tag oc" title="The work is still out for public comment in the MMS. The release must not say so.">Out for Comment'+(a.commentCloses?' · closes '+esc(fS(a.commentCloses)):'')+'</span>';
   return h; }
-function prHoldStop(r){ if(r && prHeld(r)){ toast("This release is held: it goes out once the MMS marks it Ready to Post.", 5000); return true; } return false; }
+/* CN-127 (Nov 30, 2026): a press release can be canceled when none is wanted.
+     In the MMS (the facilitator's No Press Release Needed that Perry approves, or Perry himself): the feed keeps the
+       entry for 90 days with status "Canceled" and canceled (YYYY-MM-DD). The release gets mmsCanceled (that date):
+       it is closed, never posted, and its facts are left as they were. When the same id comes back with any other
+       status, mmsCanceled (and a cancel made here) is cleared and the release picks up where it was.
+     In MISMO Media (Perry only, Cancel This Press Release): canceled {at, by, day, reason}. The Announcements done
+       workflow lists it in announcements-done.json as {id, type:"release", status:"canceled", canceled} so the MMS
+       closes the request; Bring It Back clears it (and the entry comes off that list).
+   A canceled release leaves the lists, counts and Schedule, shows under Canceled, and every send button is off. */
+const prFeedCanceled = a=>!!a && String(a.status||"").trim().toLowerCase()==="canceled";
+function prCanceled(r){ return !!(r && (r.mmsCanceled || (r.canceled && r.canceled.at))); }
+function prCanceledAll(){ return vals("releases").filter(r=>!r.archived && !prIsCommentRel(r) && prCanceled(r)); }
+function prCancelLine(r){ if(!prCanceled(r)) return "";
+  const c=r.canceled||{};
+  return r.mmsCanceled ? "Canceled in the MMS"+(r.mmsCanceled?" on "+fS(r.mmsCanceled):"")+": no press release is wanted. It won't be posted. If the MMS brings it back, it picks up here again."
+    : "Canceled by "+(c.by||"Perry")+(c.day?" on "+fS(c.day):"")+(c.reason?" ("+c.reason+")":"")+". It won't be posted, and the MMS closes the request within about 10 minutes."; }
+function prCxStop(r){ if(r && prCanceled(r)){ toast("This press release is canceled, so nothing is sent or posted for it.", 5000); return true; } return false; }
+function prHoldStop(r){ if(prCxStop(r)) return true;
+  if(r && prHeld(r)){ toast("This release is held: it goes out once the MMS marks it Ready to Post.", 5000); return true; } return false; }
 
 /* CN-013 (approved by Jonna Nov 23, 2026): MISMO makes no comment-period releases, and none is kept. A release that
    announces a comment period (started for a comment entry, or for an entry the MMS now marks as no release) is
@@ -53,7 +71,7 @@ function prHoldStop(r){ if(r && prHeld(r)){ toast("This release is held: it goes
 const PR_SEEKS = /\b(?:seek(?:s|ing)?|invit(?:es|ing)|request(?:s|ing)?|open(?:s|ed)?)\s+(?:for\s+)?(?:public\s+)?comments?\b|\bpublic comment\b|\bcomment period\b/i;
 function prIsCommentRel(r){ return !!r && (r.type==="comment" || prNoRelease(r.ann)); }
 function prSeeksHeadline(r){ return !!(r && r.draft && PR_SEEKS.test(r.draft.headline||"")); }
-function prAll(){ return vals("releases").filter(r=>!r.archived && !prIsCommentRel(r)); }
+function prAll(){ return vals("releases").filter(r=>!r.archived && !prIsCommentRel(r) && !prCanceled(r)); }
 function prGet(id){ return (S.releases||{})[id]||null; }
 function prMe(){ const s=window.ResourcesSession && window.ResourcesSession.current && window.ResourcesSession.current(); return {name:(s&&s.name)||window.__hqWho||"", email:String((s&&s.email)||"").toLowerCase()}; }
 function prIsPerry(){ return prMe().email===PR_OWNER.email; }
@@ -108,11 +126,20 @@ async function prSync(){
     if(!a || !a.id) continue;
     const id=prIdFor(a.id), cur=prGet(id);
     if(prNoRelease(a)) continue;   /* CN-010/CN-013: no release for a comment period, ever (the facts refresh never brings one back) */
+    /* CN-127: canceled in the MMS: close the release (facts left as they were), never start one */
+    if(prFeedCanceled(a)){
+      if(cur && !cur.mmsCanceled) await prSave(id, {mmsCanceled:/^\d{4}-\d{2}-\d{2}$/.test(String(a.canceled||""))?a.canceled:T()}, "Canceled in the MMS: no press release is wanted. Closed, and it won't be posted");
+      continue;
+    }
+    if(cur && cur.mmsCanceled){
+      /* CN-127: the MMS brought it back (same id, its usual status): pick it up again, facts refreshed below */
+      await prSave(id, {mmsCanceled:null, canceled:null}, "The MMS brought it back: picked up again");
+    }
     if(!cur){
       await put("releases", id, {annId:a.id, ann:a, cat:prCatFor(a,cat), type:a.type||"release", status:"draft", createdAt:new Date().toISOString(),
         log:[{at:new Date().toISOString(), by:"MISMO Media", what:"Started from the MMS announcement"}]});
       await prWrite(id, true);
-    } else if(!cur.archived && JSON.stringify(cur.ann)!==JSON.stringify(a)){
+    } else if(!cur.archived && JSON.stringify(prGet(id).ann)!==JSON.stringify(a)){
       /* the MMS adds fields over time (never renames): keep the latest facts, say so on the release. The draft-ahead
          fields (Draft Now, Ready to Post, Out for Comment) follow the feed even after final approval. */
       const part={ann:a}, said=[], was=cur.ann||{};
@@ -120,7 +147,7 @@ async function prSync(){
       if(a.inComment!==true && was.inComment===true) said.push("No longer out for comment in the MMS");
       if(prFactsSig(was)!==prFactsSig(a)){ part.cat=prCatFor(a,cat)||cur.cat||null; if(cur.status!=="final") part.annChangedAt=new Date().toISOString(); said.push(cur.status==="final"?"The MMS updated the facts after final approval":"The MMS updated the facts"); }
       await prSave(id, part, said.join(". "));
-    } else if(cur && !cur.archived && !(cur.draft&&cur.draft.body) && !PR.writing[id] && !cur.draftErrAt) await prWrite(id, true);
+    } else if(cur && !cur.archived && !prCanceled(prGet(id)) && !(cur.draft&&cur.draft.body) && !PR.writing[id] && !cur.draftErrAt) await prWrite(id, true);
   }
   /* CN-013: comment-period releases are erased (not archived), archived ones included */
   for(const r of vals("releases")) if(prIsCommentRel(r)) await remove("releases", r.id, true);
@@ -291,7 +318,7 @@ function prAmyEmail(r){
     '</table></td></tr></table>';
 }
 async function prSendAmy(id){
-  const r=prGet(id); if(!r || !r.source || !r.source.name) { toast("Pick who to quote first.", 4000); return; }
+  const r=prGet(id); if(prCxStop(r)) return; if(!r || !r.source || !r.source.name) { toast("Pick who to quote first.", 4000); return; }
   if(!prIsPerry()){ toast("Perry sends this from his own MISMO Media sign-in.", 5000); return; }
   const n=window.__hqImages && window.__hqImages.notify; if(!n){ toast("Sending works on resources.mismo.org.", 5000); return; }
   try{ toast("Sending to Amy…", 20000); await n(PR_AMY.email, prAmySubject(r), prAmyEmail(r));
@@ -333,7 +360,7 @@ function prRequestHtml(r){
     '<div style="margin:24px 0 0;border-top:2px solid #74bfeb;padding-top:16px"><div style="'+F+'font-size:11px;letter-spacing:1.5px;font-weight:bold;color:#56718a;margin:0 0 10px">DRAFT PRESS RELEASE (NOT FOR DISTRIBUTION)</div>'+prHtml(r)+'</div>');
 }
 async function prSendRequest(id){
-  const r=prGet(id), q=(r&&r.request)||{};
+  const r=prGet(id), q=(r&&r.request)||{}; if(prCxStop(r)) return;
   if(!r || !q.to || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(q.to)) { toast("Add their email address first.", 4000); return; }
   if(!q.body){ toast("Write the email first.", 4000); return; }
   try{ toast("Sending as Perry…", 30000);
@@ -421,7 +448,7 @@ function prEvents(){
 
 /* ---------- the page ---------- */
 const PR_STAT = {draft:["Perry's Review","review"], source:["With Amy","wait"], request:["Quote Request","in"], quote:["Ready for Final","in"], final:["Approved","ok"]};
-function prChip(r){ if(PR.writing[r.id]) return '<span class="chip wait">Writing…</span>'; if(prLate(r)) return '<span class="chip changes">Follow Up</span>'; if(r.status==="source" && r.amy && r.amy.decision==="edits") return '<span class="chip changes">Amy Asked for Changes</span>'; if(r.status==="final" && prHeld(r)) return '<span class="chip wait">Finished, Held</span>'; return chip(PR_STAT, r.status||"draft"); }
+function prChip(r){ if(prCanceled(r)) return '<span class="chip changes">Canceled</span>'; if(PR.writing[r.id]) return '<span class="chip wait">Writing…</span>'; if(prLate(r)) return '<span class="chip changes">Follow Up</span>'; if(r.status==="source" && r.amy && r.amy.decision==="edits") return '<span class="chip changes">Amy Asked for Changes</span>'; if(r.status==="final" && prHeld(r)) return '<span class="chip wait">Finished, Held</span>'; return chip(PR_STAT, r.status||"draft"); }
 function renderPress(){
   const el=$("#page-press"); if(!el) return;
   const all=prAll().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))), feed=PR.feed;
@@ -430,11 +457,14 @@ function renderPress(){
   if(PR.sel && !prGet(PR.sel)) PR.sel=null;
   /* CN-010: Draft Now (drafted ahead, held) and Ready to Post (the work reached Release, not posted yet) */
   const dnAll=all.filter(prHeld), rpAll=all.filter(r=>prToPost(r) && !prPosted(r));
-  const inView=r=>PR.view==="draftnow"?prHeld(r):PR.view==="ready"?(prToPost(r) && !prPosted(r)):(PR.showDone || r.status!=="final" || r.id===PR.sel || (prToPost(r) && !prPosted(r)));
-  const q=PR.q.trim().toLowerCase(), list=all.filter(r=>inView(r) && (!q || [prTitle(r), r.ann&&r.ann.workgroup, r.ann&&r.ann.name].join(" ").toLowerCase().includes(q)));
+  /* CN-127: canceled releases (in the MMS or by Perry) are only in the Canceled view */
+  const cxAll=prCanceledAll().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+  if(PR.view==="canceled" && !cxAll.length) PR.view="";
+  const inView=r=>PR.view==="canceled"?true:PR.view==="draftnow"?prHeld(r):PR.view==="ready"?(prToPost(r) && !prPosted(r)):(PR.showDone || r.status!=="final" || r.id===PR.sel || (prToPost(r) && !prPosted(r)));
+  const q=PR.q.trim().toLowerCase(), list=(PR.view==="canceled"?cxAll:all).filter(r=>inView(r) && (!q || [prTitle(r), r.ann&&r.ann.workgroup, r.ann&&r.ann.name].join(" ").toLowerCase().includes(q)));
   /* CN-120: a feed that can't be read is a Problem on System Health (hhPress), never a line here */
   const feedLine = feed && (feed.list.length || feed.updated) ? 'MMS announcements feed: '+feed.list.length+' entr'+(feed.list.length===1?'y':'ies')+(feed.updated?', updated '+esc(hhWhen?hhWhen(feed.updated):feed.updated):'')+'. New entries start a release with a first draft.' : PR.feedErr ? 'New announcements from the MMS start a release with a first draft.' : 'Reading the MMS announcements feed…';
-  el.innerHTML='<div class="phead"><div><div class="eyebrow">Perry Williams &middot; Quote Sources Approved by Amy Moses</div><h1>Press Releases</h1><div class="sub">Every release announcement from the MMS gets a first draft here. Perry edits it, Amy approves who is quoted, the quote request goes out as Perry, and the final release goes to MISMO Connect, the MBA newsroom, MISMO Matters and LinkedIn. <b>Draft Now</b> releases are finished and held while the work is still on its way; they go out once the MMS marks them <b>Ready to Post</b>. Comment periods get no release.</div></div>'+
+  el.innerHTML='<div class="phead"><div><div class="eyebrow">Perry Williams &middot; Quote Sources Approved by Amy Moses</div><h1>Press Releases</h1><div class="sub">Every release announcement from the MMS gets a first draft here. Perry edits it, Amy approves who is quoted, the quote request goes out as Perry, and the final release goes to MISMO Connect, the MBA newsroom, MISMO Matters and LinkedIn. <b>Draft Now</b> releases are finished and held while the work is still on its way; they go out once the MMS marks them <b>Ready to Post</b>. Comment periods get no release, and a release canceled in the MMS (or by Perry here) is closed and never posted.</div></div>'+
       '<div class="tools"><button class="btn" type="button" id="pr-feed">Check the Feed Now</button><button class="btn" type="button" id="pr-mba">MBA Newsroom Contact</button></div></div>'+
     '<div class="band"><div class="tiles">'+
       '<button type="button" class="tile pr-vt'+(PR.view==="draftnow"?" on":"")+'" data-prv="draftnow" aria-pressed="'+(PR.view==="draftnow")+'"><div class="v sky">'+dnAll.length+'</div><div class="k">Draft Now</div><div class="s">finish and hold'+(dnAll.filter(r=>r.status==="final").length?' · '+dnAll.filter(r=>r.status==="final").length+' held':'')+'</div></button>'+
@@ -444,10 +474,11 @@ function renderPress(){
       '<div class="tile"><div class="v'+(late?" hot":"")+'">'+n("request")+'</div><div class="k">Waiting on a Quote</div><div class="s">'+(late?late+" past 3 business days":"quote requests out")+'</div></div>'+
       '<div class="tile"><div class="v sky">'+n("quote")+'</div><div class="k">Ready for Final</div><div class="s">quote in, approval kept</div></div>'+
       '<div class="tile"><div class="v">'+outMo+'</div><div class="k">Approved This Month</div><div class="s">'+esc(MONL[+mo.slice(5)-1])+'</div></div>'+
+      (cxAll.length?'<button type="button" class="tile pr-vt'+(PR.view==="canceled"?" on":"")+'" data-prv="canceled" aria-pressed="'+(PR.view==="canceled")+'"><div class="v">'+cxAll.length+'</div><div class="k">Canceled</div><div class="s">no press release wanted</div></button>':'')+
     '</div><div class="pr-feedline">'+feedLine+'</div></div>'+
-    '<div class="card"><div class="ch"><h2>'+(PR.view==="draftnow"?"Draft Now":PR.view==="ready"?"Ready to Post":"Releases")+'</h2><span class="cnt">'+list.length+'</span>'+(PR.view?'<button class="btn sm" type="button" id="pr-all">Show All Releases</button>':'')+'<div class="r" style="align-items:center"><input type="search" class="plain" id="pr-q" placeholder="Search releases" value="'+esc(PR.q)+'" style="width:200px"><button class="btn sm" type="button" id="pr-done" aria-pressed="'+PR.showDone+'">'+(PR.showDone?"Hide":"Show")+' Approved</button></div></div>'+
+    '<div class="card"><div class="ch"><h2>'+(PR.view==="draftnow"?"Draft Now":PR.view==="ready"?"Ready to Post":PR.view==="canceled"?"Canceled":"Releases")+'</h2><span class="cnt">'+list.length+'</span>'+(PR.view?'<button class="btn sm" type="button" id="pr-all">Show All Releases</button>':'')+'<div class="r" style="align-items:center"><input type="search" class="plain" id="pr-q" placeholder="Search releases" value="'+esc(PR.q)+'" style="width:200px"><button class="btn sm" type="button" id="pr-done" aria-pressed="'+PR.showDone+'">'+(PR.showDone?"Hide":"Show")+' Approved</button></div></div>'+
       (list.length?'<div class="tw"><table class="t"><thead><tr><th>Release</th><th>Type</th><th>Workgroup</th><th>Started</th><th>Status</th></tr></thead><tbody>'+
-        list.map(r=>'<tr class="click'+(r.id===PR.sel?" sel":"")+'" data-pr="'+esc(r.id)+'"><td><b>'+esc(prTitle(r))+'</b>'+(prTags(r)?'<span class="pr-tags">'+prTags(r)+'</span>':'')+(r.annChangedAt&&r.status!=="final"?'<span class="t2">The MMS updated the facts '+esc(fS(localDay(r.annChangedAt)))+'</span>':'')+'</td><td>'+esc(PR_TYPE[r.type]||"Release")+'</td><td>'+esc((r.ann&&r.ann.workgroup)||"")+'</td><td>'+esc(fS(localDay(r.createdAt)))+'</td><td>'+prChip(r)+'</td></tr>').join("")+'</tbody></table></div>'
+        list.map(r=>'<tr class="click'+(r.id===PR.sel?" sel":"")+'" data-pr="'+esc(r.id)+'"><td><b>'+esc(prTitle(r))+'</b>'+(prTags(r)?'<span class="pr-tags">'+prTags(r)+'</span>':'')+(prCanceled(r)?'<span class="t2">'+esc(prCancelLine(r))+'</span>':r.annChangedAt&&r.status!=="final"?'<span class="t2">The MMS updated the facts '+esc(fS(localDay(r.annChangedAt)))+'</span>':'')+'</td><td>'+esc(PR_TYPE[r.type]||"Release")+'</td><td>'+esc((r.ann&&r.ann.workgroup)||"")+'</td><td>'+esc(fS(localDay(r.createdAt)))+'</td><td>'+prChip(r)+'</td></tr>').join("")+'</tbody></table></div>'
         :'<div class="empty"><b>No releases yet.</b> When the MMS adds an announcement to its feed (it checks every 30 minutes), a release starts here with Claude\'s first draft.</div>')+'</div>'+
     (PR.sel?prDetail(prGet(PR.sel)):'');
   $("#pr-feed",el).onclick=async()=>{ toast("Checking for new announcements…", 20000); await prLoadFeed(true); if(LEADER) await prSync(); toast("Checked.", 2000); renderPress(); };
@@ -470,17 +501,19 @@ function prOpenSettings(){
 function prSec(n, title, state, inner){ return '<div class="pr-sec '+state+'"><div class="pr-sh"><span class="pr-n">'+n+'</span><h3>'+esc(title)+'</h3></div><div class="pr-sb">'+inner+'</div></div>'; }
 function prDetail(r){
   if(!r) return "";
-  const a=r.ann||{}, step=prStepOf(r), si=PR_STEPS.findIndex(s=>s[0]===step), perry=prIsPerry();
+  const a=r.ann||{}, step=prStepOf(r), si=PR_STEPS.findIndex(s=>s[0]===step); let perry=prIsPerry(); const isPerry=perry;
   const st=k=>{ const i=PR_STEPS.findIndex(s=>s[0]===k); return i<si?"done":i===si?"now":"later"; };
-  const onlyPerry=perry?'':'<div class="pr-note">Perry does this step from his own sign-in.</div>';
+  const onlyPerry=prCanceled(r)?'<div class="pr-note">Canceled: nothing is sent for this release.</div>':perry?'':'<div class="pr-note">Perry does this step from his own sign-in.</div>';
   const checks=prChecks(r);
   const facts=[["Type",PR_TYPE[r.type]||"Release"],["Work product",prName(a)],["Workgroup",[a.workgroup,a.groupType].filter(Boolean).join(" · ")],["Classification",a.classification],["Release status",a.releaseStatus],["MMS step",a.stage],["Ready to post",a.readyToPost===true?(a.readyAt?fS(a.readyAt):"Yes"):a.draftNow===true?"Not yet: Draft Now (finish and hold)":""],["Version",a.version],
     ["Comment period",(a.commentOpens||a.commentCloses)?(fS(a.commentOpens)+" – "+fS(a.commentCloses)):""],["License",a.license],["Available to",a.availableTo],["Members",a.memberUrl],["Non-members",a.nonMemberUrl],["Facilitator",a.facilitator],["Summary",a.summary]].filter(x=>x[1]);
   const leaders=(a.leaders||[]).map(l=>'<li><b>'+esc(l.name)+'</b>'+(l.position?', '+esc(l.position):'')+(l.company?', '+esc(l.company):'')+'</li>').join("");
   const d=r.draft||{}, s=r.source||{}, q=r.request||{}, qt=r.quote||{}, o=r.out||{};
-  const held=prHeld(r), go=!!r.final && !held;   /* CN-010: a Draft Now release is finished and held */
+  const cx=prCanceled(r), held=prHeld(r), go=!!r.final && !held && !cx;   /* CN-010: a Draft Now release is finished and held; CN-127: a canceled one never goes */
+  if(cx) perry=false;   /* CN-127: nothing is sent for a canceled release, so Perry's send buttons are off too */
   const sug=(r.suggestions||[]);
   const html='<div class="card pr-detail" id="pr-detail"><div class="ch"><h2>'+esc(prTitle(r))+'</h2>'+prChip(r)+prTags(r)+'<div class="r"><button class="btn sm" type="button" id="pr-close">Close</button></div></div>'+
+    (cx?'<div class="pr-note bad pr-cxnote"><b>Canceled.</b> '+esc(prCancelLine(r))+'</div>':'')+
     '<ol class="pr-steps">'+PR_STEPS.map(([k,l],i)=>'<li class="'+st(k)+'"><span>'+(i+1)+'</span>'+esc(l)+'</li>').join("")+'</ol>'+
     '<div class="pr-grid">'+
     '<div class="pr-main">'+
@@ -538,8 +571,28 @@ function prDetail(r){
         (r.cat?'<h4>Work-Product Catalog</h4><div class="pr-cat">'+esc(r.cat.title)+(r.cat.summary?'<div>'+esc(r.cat.summary)+'</div>':'')+(r.cat.libraryUrl?'<a href="'+esc(r.cat.libraryUrl)+'" target="_blank" rel="noopener">Resource Library ↗</a>':'')+'</div>':'')+'</div>'+
       '<div class="pr-box"><h4>History</h4><ul class="pr-log">'+(r.log||[]).slice().reverse().slice(0,14).map(l=>'<li><b>'+esc(fS(localDay(l.at)))+'</b> '+esc(l.what)+(l.by?' <span>· '+esc(l.by)+'</span>':'')+'</li>').join("")+'</ul>'+
         '<button class="btn sm danger" type="button" id="pr-arch">Archive This Release</button></div>'+
+      prCancelBox(r, isPerry)+
     '</div></div></div>';
   return html;
+}
+/* CN-127: Perry cancels a press release here when none is wanted (the MMS closes the request), or brings it back */
+function prCancelBox(r, perry){
+  const c=r.canceled||{}, who=perry?'':' disabled title="Perry does this from his own sign-in"';
+  if(r.mmsCanceled) return '<div class="pr-box pr-cx"><h4>Canceled in the MMS</h4><div class="pr-mini">'+esc(prCancelLine(r))+' To bring it back, Perry reopens it in the MMS.</div></div>';
+  if(c.at) return '<div class="pr-box pr-cx"><h4>Canceled</h4><div class="pr-mini">'+esc(prCancelLine(r))+'</div><button class="btn sm" type="button" id="pr-uncx"'+who+'>Bring It Back</button><div class="pr-mini">If the MMS has already closed the request, reopen it in the MMS too.</div></div>';
+  if(prPosted(r)) return '';
+  return '<div class="pr-box pr-cx"><h4>No Press Release Needed?</h4><div class="pr-mini">Cancel it: it is closed here, never posted, and the MMS closes the request within about 10 minutes. You can bring it back.</div>'+
+    '<label class="pr-l">Why (optional, kept here)<input type="text" id="pr-cxr" maxlength="200"'+(perry?'':' disabled')+'></label>'+
+    '<button class="btn sm danger" type="button" id="pr-cx"'+who+'>Cancel This Press Release</button>'+(perry?'':'<div class="pr-note">Perry does this from his own sign-in.</div>')+'</div>';
+}
+async function prCancel(id, reason){
+  const r=prGet(id); if(!r || !prIsPerry() || prCanceled(r) || prPosted(r)) return;
+  const at=new Date().toISOString();
+  await prSave(id, {canceled:{at, by:prWho(), day:T(), reason:String(reason||"").trim().slice(0,200)}}, "Perry canceled the press release"+(reason&&reason.trim()?" ("+reason.trim().slice(0,200)+")":"")+": the MMS closes the request");
+}
+async function prUncancel(id){
+  const r=prGet(id); if(!r || !prIsPerry() || !(r.canceled&&r.canceled.at) || r.mmsCanceled) return;
+  await prSave(id, {canceled:null}, "Brought back");
 }
 function prDist(t, s, at, btns){ return '<div class="pr-dr"><div><b>'+esc(t)+'</b>'+(at?' <span class="chip ok">Done '+esc(fS(localDay(at)))+'</span>':'')+'<div class="pr-mini">'+esc(s)+'</div></div><div class="pr-btns">'+btns+'</div></div>'; }
 function prReady(r){
@@ -578,5 +631,7 @@ function prWire(el, r){
   $("#pr-brit",el).onclick=()=>prSendBrittney(id);
   $("#pr-mat",el).onclick=()=>prOfferMatters(id);
   $("#pr-li",el).onclick=()=>prAskLinkedin(id);
+  const cxb=$("#pr-cx",el); if(cxb) cxb.onclick=async()=>{ if(!cxb.dataset.sure){ cxb.dataset.sure="1"; cxb.textContent="Press Again to Cancel It"; return; } await prCancel(id, v("#pr-cxr")); toast("Canceled. It won't be posted, and the MMS closes the request.", 5000); renderPress(); };
+  const ucx=$("#pr-uncx",el); if(ucx) ucx.onclick=async()=>{ await prUncancel(id); toast("Brought back.", 3000); renderPress(); };
   const ar=$("#pr-arch",el); ar.onclick=async()=>{ if(ar.dataset.sure){ await prSave(id, {archived:true, archivedAt:new Date().toISOString()}, "Archived"); PR.sel=null; toast("Archived"); renderPress(); } else { ar.dataset.sure="1"; ar.textContent="Press Again to Archive"; } };
 }

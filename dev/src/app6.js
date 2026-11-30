@@ -97,9 +97,14 @@ const HELP = [
     </ul></li>
    <li><b>Telling the MMS.</b> Paste the link to the published release (or call for participation) under Distribution. Once it has gone out to MISMO Connect or the MBA newsroom (or has final approval) and the link is there, MISMO Media adds it to <b>resources.mismo.org/media/announcements-done.json</b> within about 5 minutes, and the MMS marks the request Done with that link and date on its next pass. Nobody needs to record it in the MMS by hand (doing it by hand still works; whichever comes first counts). Only published releases are listed, and once listed one stays listed.</li>
   </ol>
+  <h3>When No Press Release Is Wanted</h3>
+  <ul>
+   <li><b>Canceled in the MMS.</b> When the facilitator clicks No Press Release Needed and Perry approves it (or Perry cancels it in the MMS), the release is closed here by itself within a few minutes: it leaves the list and the Schedule, shows under the <b>Canceled</b> tile with the date, and nothing can be sent or posted for it. Its draft and history are kept. If Perry brings it back in the MMS, the same release picks up again where it was.</li>
+   <li><b>Canceled here.</b> Perry, signed in as himself, can press <b>Cancel This Press Release</b> on any release that hasn't gone out (press it twice; a reason is optional and stays here). MISMO Media lists it as canceled in <b>resources.mismo.org/media/announcements-done.json</b> within about 5 minutes, and the MMS closes the request on its next pass. <b>Bring It Back</b> undoes it here and takes it off that list; if the MMS has already closed the request, reopen it in the MMS too.</li>
+  </ul>
   <h3>Who Can Do What</h3>
   <ul>
-   <li><b>Perry</b>, signed in as himself, is the only one who can send to Amy, send as Perry, and give final approval. Those buttons are greyed out for everyone else, Jonna included.</li>
+   <li><b>Perry</b>, signed in as himself, is the only one who can send to Amy, send as Perry, give final approval, and cancel a release or bring it back. Those buttons are greyed out for everyone else, Jonna included.</li>
    <li><b>Anyone with Staff or Admin access</b> can read every release and help with the wording; every change is saved with who made it.</li>
    <li><b>Amy</b> only needs her email: she approves by replying.</li>
   </ul>

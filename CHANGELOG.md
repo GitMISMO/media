@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-30 · Press releases can be canceled when none is wanted (CN-127)
+
+- From the MMS (CN-127). When a press release is canceled in the MMS (the facilitator's No Press Release Needed, approved by Perry, or Perry himself), MISMO Media closes it by itself: it leaves the list, the counts and the Schedule, shows under a new **Canceled** tile, and nothing can be sent or posted for it. Its draft and history are kept, and if the MMS brings it back the same release picks up again. Perry can also press **Cancel This Press Release** here (with an optional reason) on a release that hasn't gone out: it's listed as canceled in announcements-done.json and the MMS closes the request. **Bring It Back** undoes it. Saved on the release as `mmsCanceled` (the MMS's date) or `canceled` {at, by, day, reason}.
+
 ## 2026-11-30 · Background problems now show on System Health instead of pop-ups (CN-120)
 
 - Approved by Jonna Nov 30, 2026. Background problems now show on System Health instead of pop-ups. The red bar across the top of every page is gone. The MMS announcements feed and the CMS new-certifications feed no longer show "Can't read…" lines on Press Releases and MISMO Matters, Results no longer says a Cloudflare pull didn't work, and the Mic'd Up autopilot no longer pops up "Couldn't open the Drive folder" or "Couldn't write it" when nobody pressed anything. Each is a **Problem** or **Warning** line on System Health with what's wrong, since when and what fixes it. A feed or workflow that is overdue (the MMS feed, In the News web search, the Results feed, Cloudflare, LinkedIn, Mailchimp, Informz) is now a Problem, not a Warning. The coloured dot on the System Health button shows only for Jonna. A save that's retrying is still a short note at the bottom, now in calm words that don't name GitHub or the relay; the details are on System Health under Saving.
