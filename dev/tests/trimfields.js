@@ -33,7 +33,15 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   /* the YouTube page */
   go("youtube"); renderYoutube(); await wait(150);
   const yt=document.getElementById("page-youtube").innerText;
-  out.ytPage=!/Other Videos|Captions to Fix|Every Upload/i.test(yt) && /Latest on YouTube/i.test(yt) && /Next Upload/i.test(yt) && /Views, Last 30 Days/i.test(yt) && !has("yt-new") && /321/.test(yt);
+  out.ytPage=!/Captions to Fix|Every Upload/i.test(yt) && /Latest on YouTube/i.test(yt) && /Next Upload/i.test(yt) && /Views, Last 30 Days/i.test(yt) && !has("yt-new") && /321/.test(yt);
+  /* other videos on the channel, by themselves from the daily YouTube read; the request that asked for one is linked */
+  S.feeds.youtube={id:"youtube", updated:new Date().toISOString(), videos:{abcdefghijk:{views:321,likes:7,title:"MISMO Mic'd Up Ep 99"}, lossmit00001:{views:3,likes:0,title:"New MISMO Decision Model: Evaluate Loss Mitigation Waterfall",published:"2026-11-19"}, older0000001:{views:40,likes:2,title:"FRAME Overview",published:"2026-10-02"}}};
+  S.inbox.tfr={id:"tfr", n:"Perry Williams", type:"video", title:"YouTube: Loss Mitigation Waterfall", at:new Date().toISOString()};
+  S.requests.tfr={id:"tfr", status:"done", notes:"https://youtu.be/lossmit00001", doneOn:"2026-11-19"};
+  renderYoutube(); await wait(100);
+  const oc=[...document.querySelectorAll("#page-youtube .card")].find(c=>/Other Videos on the Channel/i.test(c.innerText));
+  const rows=oc?[...oc.querySelectorAll("tbody tr")].map(r=>r.innerText):[];
+  out.otherVideos=rows.length===2 && /Loss Mitigation/.test(rows[0]) && /From a Request · Perry Williams/i.test(rows[0]) && /FRAME Overview/.test(rows[1]) && !oc.innerText.includes("Mic'd Up Ep 99") && !!oc.querySelector('[data-yrq="tfr"]');
   /* no guest steps */
   out.noGuest=MU_PAUSED.guest===true && !hmEpJourney(S.episodes.tf1).some(x=>/Guest/.test(x[0]));
   /* LinkedIn news posts */
