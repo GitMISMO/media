@@ -225,12 +225,25 @@ function renderLinkedin(){
 /* Trimmed Nov 29, 2026 (Jonna: "super complicated for no reason"): the Other Videos list and + Other Video (nothing was
    ever logged), the Captions to Fix count and the static Every Upload checklist (its reminders are on the YouTube Kit's
    Post on YouTube step) are gone. Upload Queue sits beside the latest episodes on YouTube with their views. */
+/* the channel's other videos (not Mic'd Up), from the daily YouTube read (Jonna, Nov 29, 2026: the loss mitigation video
+   Vanessa posted from Perry's request should be on here). The request that asked for one is linked when its notes or
+   reply hold the video's link. */
+const YT={all:false};
+function ytOthers(){
+  const f=feed("youtube"), v=(f&&f.videos)||{}, mine=new Set(vals("episodes").map(e=>ytId(e.youtubeUrl)).filter(Boolean));
+  const reqs=typeof requests==="function"?requests().filter(r=>r.type==="video"):[];
+  return Object.entries(v).filter(([id,x])=>x && !mine.has(id) && !/mic['’]?d up/i.test(x.title||"")).map(([id,x])=>{
+    const rq=reqs.find(r=>[r.notes,r.reply,r.links,r.details].join(" ").indexOf(id)>=0)||null;
+    return {id, title:String(x.title||"").trim()||"Untitled video", views:+x.views||0, likes:+x.likes||0, date:String(x.published||(rq&&rq.doneOn)||"").slice(0,10), rq};
+  }).sort((a,b)=>String(b.date).localeCompare(String(a.date)) || b.views-a.views);
+}
 function renderYoutube(){
   const el=$("#page-youtube"), t=T();
   const queue=vals("episodes").filter(e=>owes(e) && !e.youtubeDone && e.airDate && e.airDate<=add(t,7)).sort((a,b)=>a.airDate<b.airDate?-1:1);
   const onYT=vals("episodes").filter(e=>e.youtubeDone && ytId(e.youtubeUrl)).sort((a,b)=>String(b.airDate||"").localeCompare(String(a.airDate||"")) || (+b.num||0)-(+a.num||0));
   const latest=onYT.slice(0,8), v30=onYT.filter(e=>e.airDate && e.airDate>=add(t,-30)).reduce((n,e)=>n+ytStat(e,"views"),0), vAll=onYT.reduce((n,e)=>n+ytStat(e,"views"),0);
   const next=vals("episodes").filter(e=>owes(e) && !e.youtubeDone && e.airDate).sort((a,b)=>a.airDate<b.airDate?-1:1)[0];
+  const others=ytOthers(), oShown=YT.all?others:others.slice(0,8);
   el.innerHTML='<div class="phead"><div><div class="eyebrow">@MISMOStandards</div><h1>YouTube</h1><div class="sub">Mic\'d Up goes up Friday afternoon. Its title, description and steps are in the YouTube Kit on the Mic\'d Up page.</div></div><div class="tools"><a class="btn" href="https://www.youtube.com/@MISMOStandards/videos" target="_blank" rel="noopener">Open the Channel →</a></div></div>'+
     '<div class="band">'+youtubeHero(queue)+'<div class="say">'+(queue.length?'<em>'+queue.length+' upload'+(queue.length>1?"s":"")+'</em> in the queue, next on '+esc(fD(queue[0].airDate))+'.':'Nothing waiting to upload.')+'</div><div class="tiles">'+
       '<div class="tile"><div class="v'+(queue.filter(e=>e.airDate<=t).length?" hot":" sky")+'">'+queue.length+'</div><div class="k">Upload Queue</div><div class="s">aired or airing this week</div></div>'+
@@ -239,10 +252,16 @@ function renderYoutube(){
       '<div class="tile"><div class="v">'+onYT.length+'</div><div class="k">Mic\'d Up on YouTube</div><div class="s">episodes up</div></div>'+
     '</div></div>'+
     '<div class="card"><div class="ch"><h2>Upload Queue</h2><span class="cnt">'+queue.length+'</span></div>'+(queue.length?'<div class="tw"><table class="t"><thead><tr><th>Friday</th><th>Episode</th><th class="ck">Captions</th></tr></thead><tbody>'+queue.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td><b>'+esc(fD(e.airDate))+'</b></td><td>'+esc(epWord(e))+' '+esc(e.title||"")+'</td><td class="ck">'+tk(e.captions, e.airDate<=t, "Captions")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nothing to upload. The next episode shows here the week it airs.</div>')+'</div>'+
-    '<div class="card" style="margin-top:22px"><div class="ch"><h2>Latest on YouTube</h2><span class="cnt">'+onYT.length+'</span><span class="note">views come in once a day</span></div>'+(latest.length?'<div class="tw"><table class="t"><thead><tr><th>Aired</th><th>Episode</th><th class="n">Views</th><th class="n">Likes</th></tr></thead><tbody>'+latest.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td class="nw">'+esc(e.airDate?fS(e.airDate):"—")+'</td><td><a href="'+esc(e.youtubeUrl)+'" target="_blank" rel="noopener" data-stop="1">'+esc(epWord(e))+'</a> '+esc(e.title||"")+'</td><td class="n">'+(ytStat(e,"views")?rsN(ytStat(e,"views")):"—")+'</td><td class="n">'+(ytStat(e,"likes")?rsN(ytStat(e,"likes")):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No episodes on YouTube yet.</div>')+'</div>';
+    '<div class="card" style="margin-top:22px"><div class="ch"><h2>Latest on YouTube</h2><span class="cnt">'+onYT.length+'</span><span class="note">views come in once a day</span></div>'+(latest.length?'<div class="tw"><table class="t"><thead><tr><th>Aired</th><th>Episode</th><th class="n">Views</th><th class="n">Likes</th></tr></thead><tbody>'+latest.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td class="nw">'+esc(e.airDate?fS(e.airDate):"—")+'</td><td><a href="'+esc(e.youtubeUrl)+'" target="_blank" rel="noopener" data-stop="1">'+esc(epWord(e))+'</a> '+esc(e.title||"")+'</td><td class="n">'+(ytStat(e,"views")?rsN(ytStat(e,"views")):"—")+'</td><td class="n">'+(ytStat(e,"likes")?rsN(ytStat(e,"likes")):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No episodes on YouTube yet.</div>')+'</div>'+
+    '<div class="card" style="margin-top:22px"><div class="ch"><h2>Other Videos on the Channel</h2><span class="cnt">'+others.length+'</span><span class="note">read from YouTube once a day · posted from a request shows the request</span></div>'+
+      (others.length?'<div class="tw"><table class="t"><thead><tr><th>Posted</th><th>Video</th><th class="n">Views</th><th class="n">Likes</th></tr></thead><tbody>'+oShown.map(o=>'<tr'+(o.rq?' class="click" data-yrq="'+esc(o.rq.id)+'"':'')+'><td class="nw">'+esc(o.date?fS(o.date):"—")+'</td><td><a href="https://www.youtube.com/watch?v='+esc(o.id)+'" target="_blank" rel="noopener" data-stop="1">'+esc(o.title)+'</a>'+(o.rq?' <span class="rs-tag" title="'+esc(o.rq.title||"")+'">From a Request · '+esc(o.rq.n||"")+'</span>':'')+'</td><td class="n">'+rsN(o.views)+'</td><td class="n">'+rsN(o.likes)+'</td></tr>').join("")+'</tbody></table></div>'+
+        (others.length>8?'<div class="rs-more"><button class="btn sm" type="button" id="yt-oall">'+(YT.all?"Show the Latest 8":"Show All "+others.length)+'</button></div>':'')
+      :'<div class="empty">No other videos read from the channel yet. The daily YouTube read lists them here by themselves.</div>')+'</div>';
   wireYoutubeHero(el);
   $$("a[data-stop]",el).forEach(a=>a.addEventListener("click",ev=>ev.stopPropagation()));
   $$("[data-ep]",el).forEach(r=>r.onclick=()=>openEpisode(r.dataset.ep));
+  $$("[data-yrq]",el).forEach(r=>r.onclick=()=>openRequest(r.dataset.yrq));
+  const oa=$("#yt-oall",el); if(oa) oa.onclick=()=>{ YT.all=!YT.all; renderYoutube(); };
 }
 
 /* ================= Mailchimp ================= */

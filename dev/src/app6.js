@@ -277,7 +277,8 @@ const HELP = [
    <li><b>Upload Queue</b>: episodes that have aired, or air this week, and aren't on YouTube yet, with the Captions tick.</li>
    <li><b>Latest on YouTube</b>: the newest eight episodes with their views and likes (in once a day). The tiles show the next upload and the views for episodes aired in the last 30 days.</li>
    <li>The upload steps (title, description, captions, the Mic'd Up playlist, the website list) are on the YouTube Kit's <b>Post on YouTube</b> step on the Mic'd Up page.</li>
-   <li>Trimmed Nov 29, 2026: <b>Other Videos</b> (nothing had been logged), <b>Captions to Fix</b> and the <b>Every Upload</b> card.</li>
+   <li><b>Other Videos on the Channel</b> lists by itself every video on @MISMOStandards that isn't a Mic'd Up episode (FRAME, decision models, shorts and the like), newest first, with views and likes, read from YouTube once a day. One posted from a request shows <b>From a Request</b> with who asked; click the row to open the request. It finds the request when the video's link is in the request's notes or reply.</li>
+   <li>Trimmed Nov 29, 2026: the hand-kept Other Videos log, <b>Captions to Fix</b> and the <b>Every Upload</b> card.</li>
   </ul>`},
  {id:"mailchimp", t:"Mailchimp", g:"Channels", b:`
   <p>Mailchimp is the stopgap while marketing email moves into Higher Logic. Log each campaign with its subject, audience (for example the compliance list or the tech list), send date and copy. Mailchimp's unsubscribes come into the one unsubscribe list by themselves (with the Mailchimp read), so they're left off MISMO Matters too. Results come from the Mailchimp export on Results, or the daily feed once it's set up.</p>`},
