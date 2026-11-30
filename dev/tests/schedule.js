@@ -35,7 +35,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   let seen=[]; const kp=window.newPiece, ke=window.newEpisode; window.newPiece=(ch,seed)=>seen.push(["piece",ch,seed]); window.newEpisode=f=>seen.push(["ep",f]);
   pg().querySelector("#ov-newpiece").click(); await wait(80);
   const menu=document.querySelector(".calmenu"); const kinds=menu?[...menu.querySelectorAll("[data-k]")].map(b=>b.textContent.trim()).join("|"):"";
-  out.menu=kinds==="Press Release|MISMO Matters|Mic'd Up Episode|LinkedIn Post|YouTube Video|Mailchimp Send|Summit|Industry Event";
+  /* YouTube Video left the menu Nov 29, 2026 (no other videos were ever logged) */
+  out.menu=/^Press Release\|MISMO Matters\|Mic'd Up Episode\|LinkedIn Post\|(YouTube Video\|)?Mailchimp Send\|Summit\|Industry Event$/.test(kinds);
   menu.querySelector('[data-k="press"]').click(); await wait(50);
   out.press=seen[0] && seen[0][0]==="piece" && seen[0][1]==="press";
   pg().querySelector("#ov-newpiece").click(); await wait(80); document.querySelector('.calmenu [data-k="micdup"]').click(); await wait(50);

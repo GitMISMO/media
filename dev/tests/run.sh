@@ -57,6 +57,7 @@ out=$(node tilelinks.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":
 out=$(node rssrc.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node mcapi.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node botswitch.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node trimfields.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node tabicon.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node backbtn.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node tour.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
