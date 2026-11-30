@@ -77,6 +77,7 @@ function cnNewProvider(c, list){
   return true;
 }
 async function cnSync(force){
+  if(TOUR) return;   /* tour mode (CN-116): the CMS feed is never read, so there is no error to show */
   if(CN.busy || STALE.on || !CANWRITE || !LOADED.has("certnews") || !LOADED.has("editions") || !LOADED.has("sections")) return;
   if(!force && Date.now()-CN.at < 30*60000) return;
   if(location.protocol==="file:" && /\[native code\]/.test(String(window.fetch))) return;   /* a saved copy opened from disk has no feed to read */
@@ -194,6 +195,7 @@ function cnOpen(id){
 function hhCertNews(){
   if(!LOADED.has("certnews")) return null;
   const wait=vals("certnews").filter(x=>x.first && x.newProvider!==false && x.status==="draft").length;
+  if(TOUR) return hhRow("cnfeed","CMS New Certifications","off","Not read in practice mode.");
   if(CN.err) return hhRow("cnfeed","CMS New Certifications","bad","Couldn't read the CMS feed: "+CN.err+". Questions go to certifications@mismo.org.");
   if(!CN.at) return hhRow("cnfeed","CMS New Certifications","off","Reads the CMS's new certifications when MISMO Media opens.");
   return hhRow("cnfeed","CMS New Certifications","ok","Read "+hhWhen(CN.at)+(CN.feedAt?" (the CMS updated it "+fS(CN.feedAt)+")":"")+": "+CN.n+" certifications in the last 180 days ("+vals("certnews").filter(x=>x.first && x.newProvider!==false).length+" new providers; renewals and companies already certified left out), "+wait+" waiting for Jonna.");

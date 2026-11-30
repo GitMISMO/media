@@ -334,7 +334,27 @@
       if (!m) return;
       if (typeof m === 'string') m = /@/.test(m) ? { email: m } : { name: m };
       person = { name: String(m.name || m.email || 'Practice Person'), email: String(m.email || '').toLowerCase() };
+      paintMe();
     }
+    /* the top bar's account chip (CN-116): the shared session.js would draw Sign in (or the viewer's own sign-in),
+       so in a tour it shows the tour's person instead. It is taken out of session.js's hands (no data-rs-mount)
+       and drawn again if anything else writes into it. */
+    var meObs = null;
+    function paintMe() {
+      var el = document.getElementById('rs-account'); if (!el) return;
+      el.removeAttribute('data-rs-mount');
+      var n = person.name || 'Practice Person', w = n.trim().split(/\s+/).filter(Boolean);
+      var ini = w.length ? (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase() : '?';
+      var h = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      el.setAttribute('data-tour-me', n);
+      el.innerHTML = '<span class="rs-wrap rs-tourme"><span class="rs-who" style="cursor:default" title="' + h(n + (person.email ? ' <' + person.email + '>' : '') + ' (practice mode)') + '">' +
+        '<span class="rs-av">' + h(ini) + '</span><span class="rs-first">' + h(w[0] || n) + '</span></span></span>';
+      if (!meObs && window.MutationObserver) {
+        meObs = new MutationObserver(function () { var e = document.getElementById('rs-account'); if (e && (!e.querySelector('.rs-tourme') || e.hasAttribute('data-rs-mount'))) paintMe(); });
+        meObs.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-rs-mount'] });
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintMe); else paintMe();
     var realRS = window.ResourcesSession || {};
     var tourRS = Object.create(realRS);
     tourRS.current = function () { return { name: person.name, email: person.email, token: 'tour-practice', expiresAt: new RealDate(realNow() + 864e5).toISOString() }; };

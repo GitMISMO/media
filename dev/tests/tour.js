@@ -8,7 +8,11 @@
 const fs=require('fs');const {chromium}=require('playwright');
 const SITE=fs.readFileSync('../out/site.html','utf8');
 const SESSION=`window.ResourcesSession={current:()=>({name:'Real Person',email:'real@mismo.org',token:'real-token',expiresAt:'2099-01-01T00:00:00Z'}),
-  token:()=>'real-token',onChange(){},role:()=>'editor',canEdit:()=>true,requireAccess:()=>new Promise(()=>{}),signIn:()=>Promise.resolve()};`;
+  token:()=>'real-token',onChange(){},role:()=>'editor',canEdit:()=>true,requireAccess:()=>new Promise(()=>{}),signIn:()=>Promise.resolve()};
+  /* like the real session.js, which reads its own stored sign-in (none here): Sign in in #rs-account, drawn on load and again later */
+  (function(){ function draw(){ var els=document.querySelectorAll('[data-rs-mount]'); for(var i=0;i<els.length;i++) els[i].innerHTML='<span class="rs-wrap"><button type="button" class="rs-signin">Sign in</button></span>'; }
+    function start(){ var a=document.getElementById('rs-account'); if(a){ a.setAttribute('data-rs-mount',''); draw(); } setTimeout(draw, 300); }
+    document.readyState==='loading' ? document.addEventListener('DOMContentLoaded', start) : start(); })();`;
 const BACK='window.MismoBack={layer(){}};';
 const iso=s=>s+'T15:00:00.000Z';
 const ann=(id,o)=>Object.assign({id, type:'release', name:'Practice Standard '+id, publicName:'Practice Standard '+id, pressRelease:true, stage:'Candidate Recommendation'},o);
@@ -58,10 +62,17 @@ out.clockFromParent=st.today==='2027-03-10' && /^2027-03-10/.test(await f.evalua
 out.seedView=st.view==='press' && st.me.email==='vrios@mismo.org';
 out.seedRecords=await f.evaluate(()=>Object.keys(S.releases).length===2 && /Practice Standard/.test(document.querySelector('#page-press').textContent));
 out.practiceNote=/Practice Mode/.test(await f.textContent('#rail-save'));
+// CN-116: the top bar shows the tour's person, never Sign in; the CMS feed isn't read, so no red bar about it
+await p.waitForTimeout(600);
+out.topBarSeedMe=await f.evaluate(()=>{ const a=document.getElementById('rs-account'); return !!a && /Vanessa/.test(a.textContent) && !/Sign in/.test(a.textContent); });
 out.views=JSON.stringify(st.views)===JSON.stringify(["overview","requests","press","results","matters","micdup","linkedin","youtube","mailchimp","summits","branding","orders","people","lists","news","images","qr","help"]);
 // load as Perry on another day, with the held release open
 st=await f.evaluate(m=>window.__mmTour.load({mem:m, me:{name:'Perry Williams', email:'pwilliams@mismo.org'}, today:'2027-03-12', view:'press', open:'pr-wr2027-07-a'}), MEM);
 out.loadShows=st.view==='press' && st.open==='pr-wr2027-07-a' && st.today==='2027-03-12' && st.me.name==='Perry Williams';
+out.topBarMe=await f.evaluate(()=>{ const a=document.getElementById('rs-account'); return a.querySelector('.rs-first').textContent==='Perry' && /Perry Williams/.test(a.querySelector('.rs-who').title) && /PW/.test(a.querySelector('.rs-av').textContent) && !a.querySelector('.rs-signin'); });
+await p.waitForTimeout(2600);
+out.noCmsFeedError=await f.evaluate(()=>{ cnSync(true); const h=hhRun(); const bar=document.getElementById('hh-bar');
+  return CN.err==='' && !CN.at && !h.rows.some(r=>r.level==='bad' || /practice mode: nothing/i.test(r.line)) && (!bar || bar.hidden) && !/Couldn.t read/.test((document.getElementById('toast')||{}).textContent||''); });
 const det=await f.textContent('#pr-detail').catch(()=>'');
 out.releaseOpen=/MISMO Announces the Practice Standard/.test(det) && /Draft Now/.test(det) && /Out for Comment/.test(det);
 out.goRequests=await f.evaluate(()=>window.__mmTour.go('requests'))==='requests' && await f.evaluate(()=>!document.querySelector('#page-requests').hidden);
