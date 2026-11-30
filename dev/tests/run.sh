@@ -52,6 +52,7 @@ out=$(node kitfiles.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":t
 out=$(node spell.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node mypush.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node schedule.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node campaigns.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node micoff.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node tilelinks.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node rssrc.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
