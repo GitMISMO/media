@@ -426,7 +426,7 @@
       notify: function (to, subject, html) { keep({ kind: 'notify', to: to, subject: subject, html: html }); return Promise.resolve({ ok: true, tour: true }); } };
     window.__hqSponsors = function () { return Promise.resolve([]); };
     window.__hqTeamEvents = function () { return Promise.resolve([]); };
-    window.__hqTeamFile = no; window.__hqIncoming = no; window.__hqLibrary = no; window.__hqFrameArt = no; window.__hqFrameDraft = no;
+    window.__hqTeamFile = no; window.__hqIncoming = no; window.__hqLibrary = no; window.__hqFrameArt = no; window.__hqFrameDraft = no; window.__hqSessionGraphics = no; window.__hqSummitPhoto = no;
     window.__hqFile = { get: function () { return Promise.resolve({ data: null, sha: null }); }, put: no };
     window.__hqRelay = { files: {}, place: place, poll: function () {}, pending: function () { return false; }, status: { offline: false, lastError: '' },
       why: function () { return ''; }, tour: true, config: { RELAY_URL: '', PROJECT: PROJECT, POLL_MS: 0 } };
@@ -952,6 +952,23 @@
     return fetch(RELAY_URL + '/team-hq' + path, { cache: 'no-store', headers: { 'Authorization': 'Bearer ' + tok } })
       .then(function (r) { if (!r.ok) throw err(r.status === 403 ? 'DENIED' : 'HTTP_' + r.status, r.status === 403 ? 'This sign-in can’t read Team HQ' : 'Team HQ didn’t answer (' + r.status + ')', r.status); return r.json(); });
   }
+  /* Summit HQ's final General Sessions and Workshop segments for LinkedIn graphics (CN-137, Dec 1, 2026): read only,
+     with the viewer's own sign-in. feed-session-graphics (none yet is an empty list) and the speakers' headshots
+     (photo-<id>, {doc:{img}}, the same files the website agenda uses). */
+  function summitHq(path) {
+    var rs = RS(), tok = rs && rs.token();
+    if (!tok) return Promise.reject(err('SIGNED_OUT', 'Not signed in', 401));
+    return fetch(RELAY_URL + '/summit-hq' + path, { cache: 'no-store', headers: { 'Authorization': 'Bearer ' + tok } })
+      .then(function (r) { if (r.status === 404) return null; if (!r.ok) throw err(r.status === 403 ? 'DENIED' : 'HTTP_' + r.status, r.status === 403 ? 'This sign-in can\u2019t read Summit HQ' : 'Summit HQ didn\u2019t answer (' + r.status + ')', r.status); return r.json(); })
+      .then(function (b) { if (!b) return null; var d = b.data !== undefined ? b.data : b; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = null; } } return d; });
+  }
+  window.__hqSessionGraphics = function () {
+    return summitHq('/data/feed-session-graphics').then(function (d) { if (d && d.doc && !d.sessions) d = d.doc; return d && d.sessions ? d : { updatedAt: (d && d.updatedAt) || '', sessions: {} }; });
+  };
+  window.__hqSummitPhoto = function (id) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(String(id || '').replace(/^photo-/, ''))) return Promise.reject(err('invalid_argument', 'Not a headshot: ' + id));
+    return summitHq('/data/photo-' + encodeURIComponent(String(id).replace(/^photo-/, ''))).then(function (d) { return (d && ((d.doc && d.doc.img) || d.img)) || null; });
+  };
   window.__hqTeamEvents = function () {
     return teamHq('/data/events').then(function (b) { var d = b && b.data; if (typeof d === 'string') d = JSON.parse(d); d = (d && d.docs) || d || {};
       return Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); }); });
