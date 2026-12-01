@@ -39,6 +39,7 @@ out=$(node certnews.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":t
 out=$(node informz.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node writerjson.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node pressahead.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node prcancel.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node teamevents.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node sumphotos.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node webhl.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
