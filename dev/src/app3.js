@@ -379,10 +379,12 @@ function renderSummits(){
     '<div class="phase">'+col("before","Before the Summit","Announcements, registration, early-bird, agenda, countdown.")+col("at","At the Summit","Live posts, photos, Newcomer Orientation, award winners.")+col("after","After the Summit","Thank-you and survey, recap, recordings, the MISMO Matters recap.")+'</div>'+
     summitOrdersCard(s)+
     (typeof summitPhotosCard==="function"?summitPhotosCard(s):"")+
+    (typeof sessionGraphicsCard==="function"?sessionGraphicsCard(s):"")+   /* LinkedIn graphics from Summit HQ's final sessions (CN-137) */
     '<p class="foot">Planning, the agenda and the Run of Show stay in Summit HQ. This page is only the marketing: what gets posted and sent, and when.</p>';
   $("#sm-pick",el).onchange=e=>{ SM.id=e.target.value; renderSummits(); };
   wireSummitOrders(el,s);
   wireSummitHero(el,s);
+  if(typeof wireSessionGraphics==="function") wireSessionGraphics(el);
   $("#sm-new",el).onclick=()=>newPiece("summit",{summit:s.id, phase:"before", via:"LinkedIn", date:T()});
   const pl=$("#sm-plan",el); if(pl) pl.onclick=async()=>{ let n=0, skipped=0; for(const [off,ph,via,title] of SUMMIT_PLAN){ const date=add(s.start,off); if(date<T()){ skipped++; continue; } await put("pieces",uid("p"),{channel:"summit",summit:s.id,phase:ph,via,title,date,status:"idea",owner:via==="Onsite"?"Amy":"Kelly"}); n++; } toast(n+" tasks added"+(skipped?" · "+skipped+" already past were skipped":""),4000); };
   wireChecks(el);
