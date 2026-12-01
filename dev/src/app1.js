@@ -605,19 +605,23 @@ function newItem(k, date, extra){
   if(String(k).indexOf("c:")===0){ newPiece("campaign", Object.assign({via:k.slice(2)}, date?{date}:{}, extra||{})); return; }
   newPiece(k, Object.assign(date?{date}:{}, extra||{}));
 }
+/* + New Item opens the panel straight away with Item Type first, the kinds in A to Z order (Jonna, Nov 30, 2026: "when
+   you click on New Item the right rail detail pane comes up, in the first drop down ... item type ... then she can fill
+   out the details"). Picking a type redraws the panel for it and keeps what's typed. Industry Events aren't offered. */
+const NEW_TYPES = ()=>CAL_ADD.filter(c=>c[0]!=="events").concat([["campaign","Campaign"]]).sort((a,b)=>a[1].localeCompare(b[1],"en",{sensitivity:"base"}));
+function openNew(date, extra){ openPiece(null, Object.assign({channel:"", status:"idea", date:date||T(), _new:true}, extra||{})); }
+function newOfType(k, keep){
+  if(PANE) PANE.dirty=false;
+  const d=keep.date||""; const seed=Object.assign({_new:true}, keep); delete seed.date;
+  if(!k){ openNew(d, seed); return; }
+  if(k==="micdup"){ closePane(true); newItem("micdup", d); return; }
+  if(k==="campaign"){ newPiece("campaign", Object.assign({via:""}, d?{date:d}:{}, seed)); return; }
+  newItem(k, d, seed);
+}
 function calAdd(btn, date, extra){
   const one=date && !extra && (OV.chans||[]).length===1 && CAL_ADD.some(c=>c[0]===OV.chans[0]) ? OV.chans[0] : "";
   if(one){ newItem(one, date); return; }
-  document.querySelectorAll(".calmenu").forEach(m=>m.remove());
-  const m=document.createElement("div"); m.className="calmenu"; m.setAttribute("role","menu");
-  m.innerHTML='<small>'+(extra&&extra.campaign?'Add to '+esc(extra.campaign):date?'Add on '+esc(fD(date)):'Add a New Item')+'</small>'+CAL_ADD.map(([k,l])=>'<button type="button" role="menuitem" data-k="'+esc(k)+'"><i class="dot k-'+calDot(k)+'"></i>'+esc(l)+'</button>').join("");
-  document.body.appendChild(m);
-  const r=btn.getBoundingClientRect(); m.style.top=Math.round(r.bottom+window.scrollY+4)+"px"; m.style.left=Math.round(Math.max(window.scrollX+8, Math.min(r.left+window.scrollX, window.scrollX+document.documentElement.clientWidth-m.offsetWidth-12)))+"px";
-  const close=()=>{ m.remove(); document.removeEventListener("click", away, true); document.removeEventListener("keydown", esc_); };
-  const away=e=>{ if(!m.contains(e.target)) close(); }, esc_=e=>{ if(e.key==="Escape"){ close(); btn.focus(); } };
-  setTimeout(()=>{ document.addEventListener("click", away, true); document.addEventListener("keydown", esc_); },0);
-  m.querySelectorAll("button").forEach(b=>b.onclick=()=>{ close(); newItem(b.dataset.k, date, extra); });
-  const f=m.querySelector("button"); if(f) f.focus();
+  openNew(date, extra);
 }
 /* the list behind a Schedule tile number: one item opens straight away, more show a menu to pick from */
 function tileList(btn, title, rows, none, all){
@@ -739,7 +743,7 @@ function renderOverview(){
   $$("[data-calch]",el).forEach(b=>b.onclick=()=>{ const k=b.dataset.calch; if(!k) OV.chans=[]; else OV.chans=OV.chans.includes(k)?OV.chans.filter(x=>x!==k):OV.chans.concat([k]); try{ localStorage.setItem("mm.cal.chans", JSON.stringify(OV.chans)); }catch(e){} renderOverview(); });
   $$("[data-add]",el).forEach(b=>b.onclick=e=>{ e.stopPropagation(); calAdd(b, b.dataset.add); });
   $$(".agi",el).forEach(b=>b.onclick=()=>agList[+b.dataset.agi].go());
-  const nb=$("#ov-newpiece",el); nb.setAttribute("aria-haspopup","menu"); nb.onclick=e=>{ e.stopPropagation(); calAdd(nb, ""); };
+  const nb=$("#ov-newpiece",el); nb.removeAttribute("aria-haspopup"); nb.onclick=e=>{ e.stopPropagation(); calAdd(nb, ""); };
   const rb=$("#hm-remind",el); if(rb) rb.onclick=async()=>{ rb.disabled=true; try{ await remindAmy(); } finally{ rb.disabled=false; } };
 }
 /* short channel names for the agenda tags, and the owner badge */
