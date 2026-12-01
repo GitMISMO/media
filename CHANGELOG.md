@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-01 · Campaigns: Webinar, Panel and Press Release; a color for each campaign
+
+- Amy: "add webinar, panel and press release to the drop-down" and "Can each campaign have a different color?"; Jonna: "set it as auto color select, but also give her an option to color pick". **Where It Goes** on a Campaign item adds Webinar, Panel and Press Release. Each campaign's items show in that campaign's own color on the calendar and in Next Two Weeks: chosen automatically from its name (the same every time), or picked with **Color** at the top of any of its items, with **Automatic Color** to go back. Picked colors are saved in `settings/campaign-colors`.
+
 ## 2026-12-01 · Industry Events back in Show
 
 - Jonna: "can you add industry events back to the calendar filter". **Show** on the Schedule has Industry Events again.
