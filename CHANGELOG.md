@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-30 · Item Type: the kinds there were before, plus Campaign
+
+- Jonna: "remove the items that were not there previously, then remove industry events and add campaigns". **Item Type** is now Campaign, LinkedIn Post, Mailchimp Send, Mic'd Up Episode, MISMO Matters, Press Release and Summit (A to Z). Amy's channels moved back to **Where It Goes** on a Campaign item: Email, MISMO LinkedIn, Brian LinkedIn, Amy LinkedIn, Vieaux Point, Crisman, MISMO Connect Email, MISMO Matters.
+- Jonna: "need ability to upload image or select from existing library". Every Schedule item (LinkedIn post, Mailchimp send, Campaign, Summit and so on) now has **Image** with **Upload Image** and **Pick from Image Library**, the same as a MISMO Matters section. An uploaded picture goes into the Image Library too, tagged to that channel. The old "Where the image is" box stays only on items that already have a note in it. Saved on the item as `imageLib` / `imageId`.
+
 ## 2026-11-30 · + New Item opens the panel with Item Type first
 
 - Jonna: "when you click on New Item the right rail detail pane comes up, in the first drop down ... item type ... minus industry events, plus campaigns, put it in alpha order then she can fill out the details". No more pick-a-kind menu: **+ New Item** (and **+** on a calendar day) opens the panel straight away with **Item Type** at the top, A to Z: Amy LinkedIn Post, Brian LinkedIn Post, Campaign, Crisman, Email, Mailchimp Send, Mic'd Up Episode, MISMO Connect Email, MISMO LinkedIn Post, MISMO Matters, Press Release, Summit, Vieaux Point. Picking one shows that kind's details and keeps what's typed. **+ Add to This Campaign** opens the same panel with the campaign filled in.
