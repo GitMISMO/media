@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-01 · Merch Inventory works both ways with Summit HQ (CN-141)
+
+- Approved by Jonna Dec 1, 2026 (CN-141 from Summit HQ): the merch inventory is two-way. Bernie can add items and counts in Summit HQ's The Trunk; they show in **Orders > Merch Inventory** next to Amy's, marked Added in Summit HQ (read only here, same ids). Amy's changes are now moves in the shared shape: **Added**, **Taken Out** and **Set the Count** (how many there are now, the trunk included), plus a count for each new item's starting number. Both systems add up both records with the same sums, oldest first (`mmCalc`), so the numbers match. MISMO Media publishes its moves beside its items in `data/feed-merch-inventory`. Older moves still count as they did. System Health counts Bernie's items and his moves by kind. `tests/merch.js` checks the sums, Bernie's items, the new buttons and what is published.
+
 ## 2026-12-01 · Merch Inventory, shared with Summit HQ's The Trunk
 
 - Jonna: an overall inventory of MISMO merch that Amy sees in MISMO Media and Bernie sees as Inventory in Summit HQ's The Trunk, without another system. **Orders** has a new **Merch Inventory** card. Each item has its type, size or color, picture, reorder count and notes. **Received** and **Set the Count** change the count. Each change is its own record (`merchmoves`: {item, at, by, qty, why, note}), so two quick changes never clash; items are in `merch`. What Bernie packs into the trunk, gives out and brings back comes from Summit HQ's read-only feed (`summit-hq/data/feed-trunk-merch`). The card shows On Hand, In Storage, In the Trunk and Reorder. MISMO Media publishes the counts for The Trunk in `data/feed-merch-inventory`, only after The Trunk's feed has been read. Summit HQ's side is CN-138. System Health lists both feeds.

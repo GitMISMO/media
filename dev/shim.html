@@ -962,10 +962,10 @@
       .then(function (r) { if (r.status === 404) return null; if (!r.ok) throw err(r.status === 403 ? 'DENIED' : 'HTTP_' + r.status, r.status === 403 ? 'This sign-in can\u2019t read Summit HQ' : 'Summit HQ didn\u2019t answer (' + r.status + ')', r.status); return r.json(); })
       .then(function (b) { if (!b) return null; var d = b.data !== undefined ? b.data : b; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = null; } } return d; });
   }
-  /* another read-only feed Summit HQ shares with MISMO Media: The Trunk's merch moves (feed-trunk-merch, Dec 1, 2026) */
+  /* another read-only feed Summit HQ shares with MISMO Media: The Trunk's merch record, Bernie's items and moves (feed-trunk-merch, Dec 1, 2026; items since CN-141) */
   window.__hqSummitFeed = function (name) {
     if (!/^feed-trunk-merch$/.test(String(name))) return Promise.reject(err('invalid_argument', 'Not a Summit HQ feed MISMO Media reads: ' + name));
-    return summitHq('/data/' + name).then(function (d) { if (d && d.doc && !d.moves) d = d.doc; return d || null; });
+    return summitHq('/data/' + name).then(function (d) { if (d && d.doc && !d.moves && !d.items) d = d.doc; return d || null; });
   };
   window.__hqSessionGraphics = function () {
     return summitHq('/data/feed-session-graphics').then(function (d) { if (d && d.doc && !d.sessions) d = d.doc; return d && d.sessions ? d : { updatedAt: (d && d.updatedAt) || '', sessions: {} }; });
