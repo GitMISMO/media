@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-30 · Press releases can be canceled when none is wanted (CN-127)
+
+- Approved by Jonna Nov 30, 2026, from the MMS (CN-127). When a press release is canceled in the MMS (the facilitator's No Press Release Needed, approved by Perry, or Perry himself), MISMO Media closes it by itself: it leaves the list, the counts and the Schedule, shows under a new **Canceled** tile, and nothing can be sent or posted for it. Its draft and history are kept, and if the MMS brings it back the same release picks up again. Perry can also press **Cancel This Press Release** here (with an optional reason) on a release that hasn't gone out: it's listed as canceled in announcements-done.json and the MMS closes the request. **Bring It Back** undoes it. Saved on the release as `mmsCanceled` (the MMS's date) or `canceled` {at, by, day, reason}.
+
 ## 2026-11-30 · Item Type: the kinds there were before, plus Campaign
 
 - Jonna: "remove the items that were not there previously, then remove industry events and add campaigns". **Item Type** is now Campaign, LinkedIn Post, Mailchimp Send, Mic'd Up Episode, MISMO Matters, Press Release and Summit (A to Z). Amy's channels moved back to **Where It Goes** on a Campaign item: Email, MISMO LinkedIn, Brian LinkedIn, Amy LinkedIn, Vieaux Point, Crisman, MISMO Connect Email, MISMO Matters.
