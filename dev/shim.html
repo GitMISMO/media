@@ -426,7 +426,7 @@
       notify: function (to, subject, html) { keep({ kind: 'notify', to: to, subject: subject, html: html }); return Promise.resolve({ ok: true, tour: true }); } };
     window.__hqSponsors = function () { return Promise.resolve([]); };
     window.__hqTeamEvents = function () { return Promise.resolve([]); };
-    window.__hqTeamFile = no; window.__hqIncoming = no; window.__hqLibrary = no;
+    window.__hqTeamFile = no; window.__hqIncoming = no; window.__hqLibrary = no; window.__hqFrameArt = no; window.__hqFrameDraft = no;
     window.__hqFile = { get: function () { return Promise.resolve({ data: null, sha: null }); }, put: no };
     window.__hqRelay = { files: {}, place: place, poll: function () {}, pending: function () { return false; }, status: { offline: false, lastError: '' },
       why: function () { return ''; }, tour: true, config: { RELAY_URL: '', PROJECT: PROJECT, POLL_MS: 0 } };
@@ -978,6 +978,27 @@
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return JSON.parse(new TextDecoder('utf-8').decode(bytes));
       });
+  };
+  /* the FRAME email for a regulator (CN-133, Dec 1, 2026). __hqFrameArt reads the current FRAME artifacts
+     (data/frame-artifacts.json in MISMO Media's own data: {name, version, files, b64}); __hqFrameDraft hands the email
+     and that zip to the Images flow's Draft FRAME step, which only puts a draft in Jonna's Outlook Drafts. Nothing is
+     sent from here: Jonna sends it from Outlook. */
+  window.__hqFrameArt = function () {
+    var rs = RS(), tok = rs && rs.token();
+    if (!tok) return Promise.reject(err('SIGNED_OUT', 'Not signed in', 401));
+    return fetch(RELAY_URL + '/' + PROJECT + '/file/data/frame-artifacts.json', { cache: 'no-store', headers: { 'Authorization': 'Bearer ' + tok } })
+      .then(function (r) { if (r.status === 404) return null; if (!r.ok) throw err('HTTP_' + r.status, 'The FRAME files couldn\u2019t be read (' + r.status + ')', r.status); return r.json(); })
+      .then(function (b) {
+        if (!b) return null;
+        var bin = atob(String(b.content || '').replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+      });
+  };
+  window.__hqFrameDraft = function (to, subject, html, art) {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(to || '').trim())) return Promise.reject(err('invalid_argument', 'That email address doesn\u2019t look right'));
+    if (!art || !art.b64 || !art.name) return Promise.reject(err('invalid_argument', 'The FRAME files aren\u2019t there'));
+    return imgCall({ action: 'framedraft', to: String(to).trim(), subject: String(subject || ''), html: String(html || ''), attachments: [{ Name: art.name, ContentBytes: art.b64 }] });
   };
   window.__hqIncoming = function (path) {
     if (!/^incoming\/summit-photos\/[A-Za-z0-9][A-Za-z0-9._-]*\/[A-Za-z0-9][A-Za-z0-9._-]*\.jpe?g$/i.test(String(path)) || /\.\./.test(String(path)))
