@@ -466,6 +466,7 @@ const HELP = [
    <li><b>On the Schedule:</b> each order's Order By and Needed By dates show on the calendar and in the Orders swimlane, so a banner that has to ship before a summit isn't missed.</li>
    <li><b>Need Attention</b> counts orders that are past their order-by or needed-by date, or needed within two weeks. The menu shows the same count.</li>
    <li><b>Tied to the rebrand:</b> on a Rebranding item, <b>Order a Replacement</b> starts an order already linked to it. The item moves to In Progress, and the order is listed on it.</li>
+   <li><b>Merch Inventory</b> (at the top of Orders) keeps how many of each piece of MISMO merch there is: shirts, pins, pens, bags. <b>+ Add Merch Item</b> adds one with how many there are now and the count at which to reorder. Open an item and use <b>Received</b> when an order comes in, or <b>Set the Count</b> after counting. Bernie sees the same numbers in Summit HQ's The Trunk, and what he packs into the trunk, gives out at a summit and brings back comes in from there: <b>On Hand</b> is everything MISMO has, <b>In the Trunk</b> what's packed, and <b>In Storage</b> the rest. <b>Reorder</b> shows when the count on hand reaches the reorder number. Each item's history lists every change and who made it.</li>
   </ul>`},
  {id:"images", t:"The Image Library", g:"Library", b:`
   <p>One place for the pictures every campaign uses. Open <b>Image Library</b> in the left menu.</p>

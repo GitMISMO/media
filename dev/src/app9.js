@@ -39,6 +39,7 @@ function renderOrders(){
       '<div class="tile"><div class="v'+(risky?" hot":"")+'">'+risky+'</div><div class="k">Need Attention</div><div class="s">late or needed within two weeks</div></div>'+
       '<div class="tile"><div class="v">'+orMoney(spend)+'</div><div class="k">Total Cost</div><div class="s">all orders not cancelled</div></div>'+
     '</div></div>'+
+    (typeof merchCard==="function"?merchCard():'')+   /* Merch Inventory, shared with Summit HQ's The Trunk (Dec 1, 2026) */
     '<div class="subtabs" role="group" aria-label="Status">'+[["","All",all.length]].concat(OR_ORDER.map(k=>[k,OR_STAT[k][0],cnt(k)])).map(([k,l,n])=>'<button type="button" data-orf="'+k+'" aria-pressed="'+(OR.st===k)+'">'+esc(l)+' · '+n+'</button>').join("")+'</div>'+
     '<div class="card"><div class="ch"><h2>'+(OR.st?esc(OR_STAT[OR.st][0]):"Every Order")+'</h2><span class="cnt">'+list.length+'</span><div class="r im-filters">'+
       '<select id="or-ev" aria-label="Event"><option value="">Every Event</option>'+SUMMITS.map(s=>'<option value="'+s.id+'"'+(OR.ev===s.id?" selected":"")+'>'+esc(s.name)+'</option>').join("")+evs.filter(e=>e.indexOf("other:")===0).map(e=>'<option value="'+esc(e)+'"'+(OR.ev===e?" selected":"")+'>'+esc(e.slice(6)||"Other Event")+'</option>').join("")+'<option value="none"'+(OR.ev==="none"?" selected":"")+'>Not for an Event</option></select>'+
@@ -51,6 +52,7 @@ function renderOrders(){
   $("#or-ev",el).onchange=e=>{ OR.ev=e.target.value; renderOrders(); };
   const qi=$("#or-q",el); qi.oninput=()=>{ OR.q=qi.value; clearTimeout(qi._t); qi._t=setTimeout(()=>{ renderOrders(); const n=$("#or-q"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },250); };
   wireOrderRows(el);
+  if(typeof wireMerch==="function") wireMerch(el);
 }
 function openOrder(id, preset){
   const o = id ? S.orders[id] : Object.assign({status:"toorder", kind:"Pins", owner:"Jonna"}, preset||{});
