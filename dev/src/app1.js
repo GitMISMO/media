@@ -592,8 +592,8 @@ const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micd
    what type of item and begin working it"). Amy's channels (Brian's and Amy's LinkedIn, Vieaux Point, Crisman, ...) are
    Where It Goes on a Campaign item, not kinds of their own (Jonna: "remove the items that were not there previously"). */
 const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
-/* Industry Events stay on the calendar (under All) but not in Show (Jonna, Nov 30, 2026) */
-const CAL_FIL = ()=>CAL_CHANS.filter(c=>c[0]!=="events");
+/* the kinds in Show: all of them (Industry Events left Nov 30, 2026 and came back Dec 1, 2026 at Jonna's ask) */
+const CAL_FIL = ()=>CAL_CHANS;
 const calDot = k=>String(k).indexOf("c:")===0 ? "campaign" : k;
 const calCat = e=>CAL_CHANS.some(c=>c[0]===e.k) ? e.k : "";
 /* the housekeeping steps that aren't work to plan around (Jonna: "remove stuff like stats recorded") */
