@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-01 · Draft FRAME Email (CN-133, part 3)
+
+- Jonna sent her FRAME email and the artifacts zip, and chose a draft in her Outlook over sending on a click. Each FRAME request now shows the email as it will go out: her email to Erin at the Idaho Department of Finance, addressed to the person, without the Aug 24 workshop line, with MISMO Matters linking to resources.mismo.org/forms/subscribe/, and with the FRAME videos link and the internal-use sentence kept. The feedback line now says to reply to the email (the old one pointed to a link that wasn't there). **Draft FRAME Email** puts it, with MISMO FRAME Artifacts Version 1.0.zip attached, in Jonna's Outlook Drafts through the Marketing HQ Images flow's new Draft FRAME step. Nothing is sent from MISMO Media. The request shows *Drafted* until **Mark as Sent**. The zip is kept in `data/frame-artifacts.json` {name, version, files, b64}; saved on the request as `draftedAt`, `draftedBy`.
+
 ## 2026-12-01 · Podcasts and Webinars We're Invited To
 
 - Jonna: "please add this to schedule: section up where we can record podcasts and webinars we're invited to". The Schedule has a new section at the bottom, **Podcasts and Webinars We're Invited To**. **+ Add an Invitation** (or **+ New Item** > Item Type **Podcast or Webinar**) records the show or webinar, who hosts it, who from MISMO is invited, the topic, the recording date and time, when it goes live, the host's contact, the links and the questions and talking points. **Status** is Invited, Accepted, Recorded, Live or Declined. The section lists what's coming up (**All Invitations** shows the rest), and the calendar and Next Two Weeks show the recording day and the day it goes live under **Show > Podcasts & Webinars**. Saved as Schedule items with `channel: "guest"` and `invite` (the status), plus `kind`, `hostOrg`, `speakers`, `topic`, `time`, `airDate`, `contactName`, `contactEmail`, `joinLink`.
