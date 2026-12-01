@@ -22,7 +22,7 @@ const SEC = Object.fromEntries(SECTIONS.map(s=>[s.key,s]));
 const PEOPLE = ["Jonna","Vanessa","Kelly","Amy","Brian","Jonathan","Perry","Kathryn"];
 const SSTAT = {waiting:["Waiting on Content","wait"], in:["Content In","in"], review:["With Amy for Review","review"], changes:["Changes Requested","changes"], approved:["Approved","ok"]};
 const PSTAT = {idea:["Idea","wait"], draft:["Drafting","in"], review:["Ready for Review","review"], ready:["Approved","ok"], staged:["Staged to Post","in"], done:["Posted / Sent","ok"], canceled:["Canceled","changes"]};
-const CH = {events:"Industry Events", matters:"MISMO Matters", micdup:"Mic'd Up", linkedin:"LinkedIn", youtube:"YouTube", mailchimp:"Mailchimp", summit:"Summits", orders:"Orders", community:"Community Posts", news:"In the News", setup:"Setup", request:"Requests", press:"Press Releases", campaign:"Campaigns", other:"Other"};
+const CH = {events:"Industry Events", matters:"MISMO Matters", micdup:"Mic'd Up", linkedin:"LinkedIn", youtube:"YouTube", mailchimp:"Mailchimp", summit:"Summits", orders:"Orders", community:"Community Posts", news:"In the News", setup:"Setup", request:"Requests", press:"Press Releases", campaign:"Campaigns", guest:"Podcasts & Webinars", other:"Other"};
 const REUSE = [["linkedin","LinkedIn","LI"],["mailchimp","Mailchimp","MC"],["website","Website","WB"],["youtube","YouTube","YT"],["summit","Summit","SU"]];
 const MILES = [
   ["content","Content Due","Contributors to Kelly"],
@@ -381,7 +381,7 @@ function allEvents(){
     const l=liDate(ep); if(l && (!old || liDone(ep))) ev.push({date:l, k:"linkedin", label:(ep.liCanceled?"Canceled · ":"")+"LinkedIn · Mic'd Up "+epTag(ep), done:liClosed(ep), x:!!ep.liCanceled, who:"Vanessa", go:()=>openEpisode(ep.id)});
   });
   fridays(MICDUP_START, Math.ceil((Date.parse(add(T(),130))-Date.parse(MICDUP_START))/(7*864e5))+1).forEach(f=>{ if(!epOn(f) && !micOff(f) && f>=T() && f<=add(T(),120)) ev.push({date:f, k:"micdup", label:"Mic'd Up · Episode Needed", done:false, slot:true, who:"Brian", go:()=>newEpisode(f)}); });
-  vals("pieces").forEach(p=>{ if(p.date) ev.push({date:p.date, k:p.channel||"other", camp:!!String(p.campaign||"").trim(), color:p.channel==="campaign" && typeof campColor==="function" ? campColor(p.campaign) : "", label:(p.status==="canceled"?"Canceled · ":"")+(String(p.campaign||"").trim()?String(p.campaign).trim()+" · ":"")+(p.channel==="campaign"?(p.via?p.via+" · ":""):p.channel==="setup"?"Setup · ":CH[p.channel]?CH[p.channel]+" · ":"")+(p.title||"Untitled"), x:p.status==="canceled", done:pClosed(p)||!!p.done, who:p.owner||"", go:()=>openPiece(p.id)}); });
+  vals("pieces").forEach(p=>{ if(p.date && p.channel!=="guest") ev.push({date:p.date, k:p.channel||"other", camp:!!String(p.campaign||"").trim(), color:p.channel==="campaign" && typeof campColor==="function" ? campColor(p.campaign) : "", label:(p.status==="canceled"?"Canceled · ":"")+(String(p.campaign||"").trim()?String(p.campaign).trim()+" · ":"")+(p.channel==="campaign"?(p.via?p.via+" · ":""):p.channel==="setup"?"Setup · ":CH[p.channel]?CH[p.channel]+" · ":"")+(p.title||"Untitled"), x:p.status==="canceled", done:pClosed(p)||!!p.done, who:p.owner||"", go:()=>openPiece(p.id)}); });
   vals("orders").filter(o=>!o.archived && o.status!=="cancelled").forEach(o=>{
     const pre=["toorder","quote"].includes(o.status||"toorder");
     if(o.orderBy && (pre || o.orderedOn)) ev.push({date:o.orderBy, k:"orders", label:"Order By · "+(o.name||"Order"), done:!pre, who:o.owner||"", go:()=>{ go("orders"); openOrder(o.id); }});
@@ -389,6 +389,7 @@ function allEvents(){
   });
   if(typeof requests==="function") requests().forEach(r=>{ if(!r.neededBy || ["done","declined"].includes(r.status) || rqLinked(r.id).length) return; ev.push({date:r.target||r.neededBy, k:"request", label:"Request · "+(r.title||"Untitled"), done:false, who:r.owner||"", go:()=>{ go("requests"); openRequest(r.id); }}); });
   if(typeof prEvents==="function") prEvents().forEach(e=>ev.push(e));
+  if(typeof gsEvents==="function") gsEvents().forEach(e=>ev.push(e));   /* podcasts and webinars we're invited to (Dec 1, 2026) */
   /* monthly numbers: due the 1st, for the month before */
   if(typeof mnPeriod==="function"){ const per=mnPeriod(), first=T().slice(0,8)+"01", next=add(first,40).slice(0,8)+"01";
     ev.push({date:first, k:"results", label:"Results · Bring In "+mnName(per)+" Numbers", done:(LOADED.has("monthly")||!LIVE) && !mnOpen(per).length, who:"", go:()=>go("results")});
@@ -588,11 +589,11 @@ function evHtml(e){ return '<button type="button" class="ev k-'+e.k+(e.done?" do
 /* The Schedule's categories (Jonna, Nov 27, 2026): the calendar, its filter, Next Two Weeks and + New Item all use the
    same eight, one for each kind of work in the menu. Setup tasks, orders, requests and the monthly numbers stay on
    their own pages. Earlier: a channel filter and "+ on a day" (Nov 24, 2026). */
-const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["events","Industry Events"],["campaign","Campaigns"]];
+const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["guest","Podcasts & Webinars"],["events","Industry Events"],["campaign","Campaigns"]];
 /* + New Item picks what it is and starts it straight away (Jonna, Nov 30, 2026: "you select new item then she can select
    what type of item and begin working it"). Amy's channels (Brian's and Amy's LinkedIn, Vieaux Point, Crisman, ...) are
    Where It Goes on a Campaign item, not kinds of their own (Jonna: "remove the items that were not there previously"). */
-const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
+const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["guest","Podcast or Webinar"],["events","Industry Event"]];   /* Podcast or Webinar: Jonna, Dec 1, 2026 */
 /* the kinds in Show: all of them (Industry Events left Nov 30, 2026 and came back Dec 1, 2026 at Jonna's ask) */
 const CAL_FIL = ()=>CAL_CHANS;
 const calDot = k=>String(k).indexOf("c:")===0 ? "campaign" : k;
@@ -706,7 +707,7 @@ function renderOverview(){
         return '<div class="agday'+(ds===t?" today":"")+'"><div class="agdate'+(ds===t?" today":"")+'"><small>'+(ds===t?"Today":esc(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]))+'</small><b>'+d.getDate()+'</b><small>'+esc(MON[d.getMonth()])+'</small></div><div class="agitems">'+weeks[w][ds].map(e=>agItem(e,false)).join("")+'</div></div>'; }).join("")+'</div>';
   });
   el.innerHTML =
-    '<div class="phead"><div><div class="eyebrow">MISMO Media</div><h1>Schedule</h1><div class="sub">Every press release, MISMO Matters edition, Mic\'d Up episode, LinkedIn post, YouTube upload, Mailchimp send, summit and industry event, on one calendar.</div></div>'+
+    '<div class="phead"><div><div class="eyebrow">MISMO Media</div><h1>Schedule</h1><div class="sub">Every press release, MISMO Matters edition, Mic\'d Up episode, LinkedIn post, YouTube upload, Mailchimp send, podcast or webinar we\'re invited to, summit and industry event, on one calendar.</div></div>'+
     '<div class="tools"><button class="btn" type="button" id="ov-newpiece">+ New Item</button></div></div>'+
     '<div class="band"><div class="today">Today · '+esc(fL(t))+'</div><div class="say">'+say+'</div><div class="tiles">'+
       '<button class="tile" type="button" data-tl="days" title="Open the '+(ed?esc(monthName(ed.month)):"")+' edition"><div class="v sky">'+(ed&&ed.dates?Math.max(0,diff(ed.dates.publish,t)):"—")+'</div><div class="k">Days to MISMO Matters</div><div class="s">'+(ed?esc(fD(ed.dates.publish)):"No edition started")+'</div></button>'+
@@ -721,7 +722,8 @@ function renderOverview(){
         CAL_FIL().map(([k,l])=>'<button type="button" data-calch="'+k+'" aria-pressed="'+OV.chans.includes(k)+'"><i class="dot k-'+k+'"></i>'+esc(l)+'</button>').join("")+'</div>'+
       '<div class="cb flush">'+cal+'</div>'+
       '<div class="legend">'+CAL_CHANS.map(([k,l])=>'<span><i class="dot k-'+k+'"></i>'+esc(l)+'</span>').join("")+'<span><i class="dot" style="background:transparent;border:1px dashed var(--ink-3)"></i>Open Mic\'d Up slot</span></div></div>'+
-    '<div class="card agcard" style="margin-top:22px"><div class="ch"><h2>Next Two Weeks</h2><span class="cnt">'+ag.length+'</span><span class="note">'+(OV.chans.length?'only '+esc(OV.chans.map(k=>(CAL_CHANS.find(c=>c[0]===k)||[k,k])[1]).join(", "))+', like the calendar':'the same as the calendar shows')+'</span></div><div class="agenda">'+(agh||'<div class="empty">Nothing due in the next two weeks'+(OV.chans.length?' for what the calendar is showing':'')+'.</div>')+'</div></div>';
+    '<div class="card agcard" style="margin-top:22px"><div class="ch"><h2>Next Two Weeks</h2><span class="cnt">'+ag.length+'</span><span class="note">'+(OV.chans.length?'only '+esc(OV.chans.map(k=>(CAL_CHANS.find(c=>c[0]===k)||[k,k])[1]).join(", "))+', like the calendar':'the same as the calendar shows')+'</span></div><div class="agenda">'+(agh||'<div class="empty">Nothing due in the next two weeks'+(OV.chans.length?' for what the calendar is showing':'')+'.</div>')+'</div></div>'+
+    (typeof gsCard==="function"?gsCard():'');
   // wire
   /* every tile number opens what it counts (Jonna, Nov 28, 2026): one item opens straight away, more show a list */
   const toEd=()=>{ go("matters"); if(ed){ MS.ed=ed.id; renderMatters(); } };
@@ -749,9 +751,10 @@ function renderOverview(){
   $$(".agi",el).forEach(b=>b.onclick=()=>agList[+b.dataset.agi].go());
   const nb=$("#ov-newpiece",el); nb.removeAttribute("aria-haspopup"); nb.onclick=e=>{ e.stopPropagation(); calAdd(nb, ""); };
   const rb=$("#hm-remind",el); if(rb) rb.onclick=async()=>{ rb.disabled=true; try{ await remindAmy(); } finally{ rb.disabled=false; } };
+  if(typeof gsWire==="function") gsWire(el);
 }
 /* short channel names for the agenda tags, and the owner badge */
-const CHS = {events:"Event", matters:"Matters", micdup:"Mic'd Up", linkedin:"LinkedIn", youtube:"YouTube", mailchimp:"Mailchimp", summit:"Summit", orders:"Order", community:"Community", news:"News", setup:"Setup", request:"Request", press:"Press", other:"Other"};
+const CHS = {events:"Event", matters:"Matters", micdup:"Mic'd Up", linkedin:"LinkedIn", youtube:"YouTube", mailchimp:"Mailchimp", summit:"Summit", guest:"Guest", orders:"Order", community:"Community", news:"News", setup:"Setup", request:"Request", press:"Press", other:"Other"};
 function agTitle(e){ let l=String(e.label||""); [CH[e.k], CHS[e.k]].forEach(p=>{ if(p && l.indexOf(p+" · ")===0) l=l.slice(p.length+3); else if(p && l.indexOf(p+" ")===0 && e.k==="micdup") l=l.slice(p.length+1); }); return l; }
 const WHO_TONE = {Jonna:1,Vanessa:2,Kelly:3,Amy:4,Brian:5,Jonathan:6,Perry:7,Kathryn:8};
 function whoHtml(w){ if(!w) return '<span class="who none"></span>'; return '<span class="who" title="'+esc(w)+'"><i class="av t'+(WHO_TONE[w]||0)+'">'+esc(w.charAt(0))+'</i><span class="wn">'+esc(w)+'</span></span>'; }
