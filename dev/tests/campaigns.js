@@ -22,7 +22,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   pb().querySelector("#f-title").value="Launch post"; pb().querySelector("#f-campaign").value="FRAME V2.0 Announcement";
   typ.value="campaign"; typ.dispatchEvent(new Event("change")); await wait(200);
   const via=pb().querySelector("#f-via");
-  out.startsWorking=pb().querySelector("#f-_type").value==="campaign" && pb().querySelector("#f-title").value==="Launch post" && pb().querySelector("#f-campaign").value==="FRAME V2.0 Announcement" && !!via && [...via.options].map(o=>o.textContent).filter(Boolean).join("|")===CAMP_VIA.join("|") && CAMP_VIA.join("|")==="Email|MISMO LinkedIn|Brian LinkedIn|Amy LinkedIn|Vieaux Point|Crisman|MISMO Connect Email|MISMO Matters";
+  out.startsWorking=pb().querySelector("#f-_type").value==="campaign" && pb().querySelector("#f-title").value==="Launch post" && pb().querySelector("#f-campaign").value==="FRAME V2.0 Announcement" && !!via && [...via.options].map(o=>o.textContent).filter(Boolean).join("|")===CAMP_VIA.join("|") && /^Email\|MISMO LinkedIn\|Brian LinkedIn\|Amy LinkedIn\|Vieaux Point\|Crisman\|MISMO Connect Email\|MISMO Matters(\|Webinar\|Panel\|Press Release)?$/.test(CAMP_VIA.join("|"));
   via.value="Brian LinkedIn";
   /* saved without the helper fields */
   document.getElementById("pf-save").click(); await wait(200);
@@ -69,6 +69,24 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
     document.getElementById("pf-save").click(); await wait(300);
     out.imagePicked=!!pk && (S.pieces.cmp1||{}).imageLib==="cmpimg";
     delete S.images.cmpimg;
+  }
+  /* each campaign has its own color (Amy, Dec 1, 2026): automatic by name, or picked */
+  if(typeof campColor==="function"){
+    out.newVias=["Webinar","Panel","Press Release"].every(v=>CAMP_VIA.includes(v));
+    const keep=S.settings["campaign-colors"]; delete S.settings["campaign-colors"]; seedRecs();
+    const a=campColor("FRAME V2.0 Announcement"), a2=campColor("frame v2.0 announcement "), e=campColor("Elections");
+    out.autoColor=/^#[0-9a-f]{6}$/i.test(a) && a===a2 && /^#[0-9a-f]{6}$/i.test(e);
+    const ev1=allEvents().find(x=>x.label==="FRAME V2.0 Announcement · Brian LinkedIn · Brian's post");
+    OV.chans=[]; OV.month=add(t,1).slice(0,7); renderOverview(); await wait(150);
+    const btn=[...pg().querySelectorAll(".cal .ev")].find(x=>x.title===ev1.label);
+    out.calColor=!!ev1 && ev1.color===a && !!btn && btn.style.getPropertyValue("--k").trim().toLowerCase()===a.toLowerCase();
+    openPiece("cmp1"); await wait(200);
+    const ci=pb().querySelector("[data-campcol]"); out.picker=!!ci && ci.value.toLowerCase()===a.toLowerCase() && !pb().querySelector("[data-campauto]");
+    ci.value="#123456"; ci.dispatchEvent(new Event("change")); await wait(300);
+    out.picked=campColor("FRAME V2.0 Announcement")==="#123456" && ((S.settings["campaign-colors"]||{}).colors||{})["frame v2.0 announcement"]==="#123456" && !!pb().querySelector("[data-campauto]");
+    pb().querySelector("[data-campauto]").click(); await wait(300);
+    out.backToAuto=campColor("FRAME V2.0 Announcement")===a;
+    closePane(true); if(keep) S.settings["campaign-colors"]=keep; else delete S.settings["campaign-colors"];
   }
   ["cmp1","cmp2","cmp3","cmp4"].forEach(k=>delete S.pieces[k]); renderOverview();
   out.ok=Object.values(out).every(v=>v===true); return out; });
