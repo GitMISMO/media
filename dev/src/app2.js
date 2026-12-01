@@ -159,22 +159,24 @@ function openSection(ed,k,isNew){
 }
 /* lead picture size: what the section says, else headshot-shaped pictures (taller than wide) go small */
 function leadSize(d, lib){ if(d.imageSize) return d.imageSize; return lib && +lib.w && +lib.h > +lib.w*1.1 ? "small" : "full"; }
-function imageField(d){
+function imageField(d, note){
   const lib = d.imageLib && S.images[d.imageLib];
   const src = lib ? imgSrc(lib) : (d.imageId ? "/_blob/"+d.imageId : "");
   const img = src ? '<img src="'+esc(src)+'" alt="">' : '';
   const has = !!src;
   const pick = vals("images").some(i=>!i.archived) ? '<button class="btn sm" type="button" id="img-lib">Pick from Image Library</button>' : '';
   if(!ASSETS) return '<div class="imgbox" id="imgbox">'+img+pick+(has?'<button class="btn sm" type="button" id="img-rm">Remove</button>':'')+'<span class="hint">Adding new pictures works on the Claude version until the image folder is switched on here.</span><div id="img-strip" hidden></div></div>';
-  return '<div class="imgbox" id="imgbox">'+img+'<button class="btn sm" type="button" id="img-up">'+(has?"Replace Image":"Upload Image")+'</button>'+pick+(has?'<button class="btn sm" type="button" id="img-rm">Remove</button>':'')+'<input type="file" id="img-file" accept="image/*" hidden><span class="hint">Every picture added here also goes into the Image Library, tagged to this edition, so it can be reused for LinkedIn and Mailchimp.</span><div id="img-strip" hidden></div></div>';
+  return '<div class="imgbox" id="imgbox">'+img+'<button class="btn sm" type="button" id="img-up">'+(has?"Replace Image":"Upload Image")+'</button>'+pick+(has?'<button class="btn sm" type="button" id="img-rm">Remove</button>':'')+'<input type="file" id="img-file" accept="image/*" hidden><span class="hint">'+esc(note||"Every picture added here also goes into the Image Library, tagged to this edition, so it can be reused for LinkedIn and Mailchimp.")+'</span><div id="img-strip" hidden></div></div>';
 }
-function wireImage(b, doc, setId){
+/* used by MISMO Matters sections and, since Nov 30, 2026, by Schedule items (opts: Image Library tags, hint, what it's added to) */
+function wireImage(b, doc, setId, opts){
+  opts=opts||{};
   const up=$("#img-up",b), f=$("#img-file",b), rm=$("#img-rm",b), lb=$("#img-lib",b), strip=$("#img-strip",b);
-  const redraw=()=>{ if(PANE) PANE.dirty=true; $("#f-_img",b).innerHTML=imageField(doc); wireImage(b,doc,setId); };
+  const redraw=()=>{ if(PANE) PANE.dirty=true; $("#f-_img",b).innerHTML=imageField(doc, opts.note); wireImage(b,doc,setId,opts); };
   /* a new picture brings its own Higher Logic link, so the old picture's link can't linger and keep the old picture in the email */
   const use=im=>{ const changed=doc.imageLib!==im.id; doc.imageLib=im.id; setId(im.assetId||""); const u=$("#f-imageUrl",b); if(u && (changed || !u.value)) u.value=im.hlUrl||""; const a=$("#f-imageAlt",b); if(a && !a.value && im.alt) a.value=im.alt; redraw(); };
   if(up) up.onclick=()=>f.click();
-  if(f) f.onchange=async()=>{ const file=f.files[0]; if(!file) return; const made=await addImages([file],{campaign:"matters", edition:doc.month||""}); if(made[0]){ use(made[0]); toast("Image added to the section and the Image Library. Press Save to keep it."); } };
+  if(f) f.onchange=async()=>{ const file=f.files[0]; if(!file) return; const made=await addImages([file],opts.tags||{campaign:"matters", edition:doc.month||""}); if(made[0]){ use(made[0]); toast("Image added to "+(opts.what||"the section")+" and the Image Library. Press Save to keep it."); } };
   if(lb) lb.onclick=()=>{ strip.hidden=!strip.hidden; if(!strip.hidden){ strip.innerHTML=libraryStrip(S.editions[doc.month]||curEdition()); $$("[data-pick]",strip).forEach(p=>p.onclick=()=>{ const im=S.images[p.dataset.pick]; if(im) use(im); }); } };
   if(rm) rm.onclick=()=>{ doc.imageLib=""; setId(""); const u=$("#f-imageUrl",b); if(u) u.value=""; redraw(); };
 }

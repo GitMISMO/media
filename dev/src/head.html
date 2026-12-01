@@ -731,6 +731,9 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .ro{font-size:13px;color:var(--ink-2);background:var(--surface-2);border:1px dashed var(--border);border-radius:5px;padding:8px 10px}
 .imgbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .imgbox img{max-height:110px;border-radius:4px;border:1px solid var(--border)}
+/* the library strip takes its own full row under the buttons */
+.imgbox #img-strip{flex:0 0 100%}
+.imgbox .impick img{max-height:none;border:0;border-radius:0}
 .hint{font-size:11.5px;color:var(--ink-3)}
 
 .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:6px;font-size:13px;font-weight:600;z-index:120;box-shadow:0 8px 24px rgba(6,32,47,.3)}

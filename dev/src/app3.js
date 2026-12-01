@@ -130,7 +130,7 @@ function pieceFields(ch){
     {k:"title",label:ch==="mailchimp"?"Campaign / Subject Line":ch==="setup"?"What Needs Doing":ch==="campaign"?"What It Is":"Title",wide:true},
     /* any item can be part of a small campaign (FRAME V2.0, the elections, summit comms); optional */
     ...(ch!=="setup"?[{k:"campaign",label:"Part of a Campaign",wide:true,ph:"Optional, e.g. FRAME V2.0 Announcement",list:campNames(),hint:"Pick one already started or type a new name. Everything with the same campaign lists together, and Show > Campaigns shows it on the calendar."}]:[]),
-    ...(ch==="campaign"?[{k:"via",label:"Where It Goes",type:"select",opts:CAMP_VIA}]:[]),
+    ...(ch==="campaign"?[{k:"via",label:"Where It Goes",type:"select",opts:CAMP_VIA,blank:true}]:[]),
     {k:"date",label:ch==="linkedin"?"Post Date":ch==="mailchimp"?"Send On":"Date",type:"date"},
     {k:"owner",label:"Owner",type:"select",opts:PEOPLE,blank:true},
     {k:"status",label:"Status",type:"select",opts:Object.entries(PSTAT).map(([v,[l]])=>[v,l])},
@@ -158,8 +158,8 @@ function pieceFields(ch){
 const LI_KINDS=["Mic'd Up","MISMO Matters","In the News","Sponsor Highlight","Summit","Other"];
 /* Campaigns (Amy, Nov 30, 2026: "indicate if it's email, MISMO LI, Brian LI, Amy LI, Vieaux Point, Crisman, MISMO Connect
    email, MISMO Matters") */
-/* the channels that have no page of their own; MISMO LinkedIn and MISMO Matters are their own kinds of item */
-const CAMP_VIA=["Brian LinkedIn","Amy LinkedIn","Vieaux Point","Crisman","Email","MISMO Connect Email"];
+/* where a campaign item goes, in Amy's order */
+const CAMP_VIA=["Email","MISMO LinkedIn","Brian LinkedIn","Amy LinkedIn","Vieaux Point","Crisman","MISMO Connect Email","MISMO Matters"];
 const campKey=n=>String(n||"").trim().toLowerCase();
 /* campaign names in use, the most recent first */
 function campNames(){ const seen={}; vals("pieces").filter(p=>String(p.campaign||"").trim()).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).forEach(p=>{ const k=campKey(p.campaign); if(!seen[k]) seen[k]=String(p.campaign).trim(); }); return Object.values(seen); }
@@ -185,7 +185,7 @@ function openPiece(id, seed){
   const ch = p.channel||"other"; const nid=id||uid("p");
   /* a new item from + New Item: Item Type first; with none picked yet, only what every kind has */
   const isNew=!id && !!p._new, untyped=isNew && !p.channel;
-  p._type = untyped ? "" : ch==="campaign" ? (p.via?"c:"+p.via:"campaign") : ch;
+  p._type = untyped ? "" : ch;
   const typeLabel=(NEW_TYPES().find(c=>c[0]===p._type)||[])[1]||"";
   const typeField={k:"_type",label:"Item Type",type:"select",wide:true,blank:untyped,opts:NEW_TYPES(),hint:untyped?"Pick what this is, and its details appear below.":""};
   if(untyped){
@@ -197,11 +197,16 @@ function openPiece(id, seed){
   }
   const cxWhat = ch==="linkedin"?"This Post":ch==="mailchimp"?"This Campaign":"This Item";
   const fields = (id ? [{k:"_cx",type:"html",html:()=>cxBox("piece",id,cxWhat)}] : []).concat(id && String(p.campaign||"").trim() ? [{k:"_camp",type:"html",html:()=>campBox(Object.assign({id},p))}] : []).concat(pieceFields(ch));
+  /* the picture: upload one or pick from the Image Library (Jonna, Nov 30, 2026), as on a MISMO Matters section.
+     "Where the image is" stays only on items that already have a note in it. */
+  const imgDoc={imageLib:p.imageLib||"", imageId:p.imageId||"", month:(curEdition()||{}).id||""};
+  const ni=fields.findIndex(f=>f.k==="imageNote");
+  if(ni>=0){ fields.splice(ni,0,{k:"_img",label:"Image",type:"html",html:()=>imageField(imgDoc, "Uploading adds the picture to the Image Library too, so it can be reused.")}); if(!p.imageNote) fields.splice(ni+1,1); }
   if(isNew){ fields.splice(fields.findIndex(f=>f.sec==="The Item")+1,0,typeField);   /* right under "The Item" */
-    /* Item Type says what it is and where it goes, so the Channel and Where It Goes boxes aren't repeated */
-    ["channel","via"].forEach(k=>{ const i=fields.findIndex(f=>f.k===k); if(i>=0) fields.splice(i,1); }); }
-  /* a Campaign itself (no Where It Goes): its name is the point */
-  if(ch==="campaign" && !p.via){ const vi=fields.findIndex(f=>f.k==="via"); if(vi>=0) fields.splice(vi,1); const cf=fields.find(f=>f.k==="campaign"); if(cf){ cf.label="Campaign"; cf.ph="e.g. FRAME V2.0 Announcement"; } }
+    /* Item Type says what it is, so the Channel box isn't repeated */
+    const ci=fields.findIndex(f=>f.k==="channel"); if(ci>=0) fields.splice(ci,1); }
+  /* on a Campaign item, the campaign's name is the point */
+  if(ch==="campaign"){ const cf=fields.find(f=>f.k==="campaign"); if(cf){ cf.label="Campaign"; cf.ph="e.g. FRAME V2.0 Announcement"; } }
   /* an item for one of the other channels keeps a channel no longer in the list */
   const vf=fields.find(f=>f.k==="via"); if(vf && p.via && !vf.opts.includes(p.via)) vf.opts=vf.opts.concat([p.via]);
   /* a post that already has a kind no longer in the list (from a MISMO Matters section, or an older choice) keeps it */
@@ -213,15 +218,16 @@ function openPiece(id, seed){
   const sbShow=b=>{ const box=$("#sb-pick",b); if(!box) return; const k=$("#f-kind",b), via=$("#f-via",b);
     const on = ch==="linkedin" ? (k && k.value==="Sponsor Highlight") : (!via || via.value==="LinkedIn");
     box.hidden=!on; const sec=box.closest(".field"); const head=sec && sec.parentElement && sec.parentElement.previousElementSibling; if(sec) sec.hidden=!on; if(head && head.classList.contains("fsec")) head.hidden=!on; };
-  openPane({eye:ch==="campaign"?(p.via||"Campaign"):CH[ch]||"Item", title:p.title||(id?"Untitled":"New "+(typeLabel||(CH[ch]&&ch!=="setup"?CH[ch]+" Item":"Setup Item"))), fields, data:p,
+  openPane({eye:ch==="campaign"?"Campaign":CH[ch]||"Item", title:p.title||(id?"Untitled":"New "+(typeLabel||(CH[ch]&&ch!=="setup"?CH[ch]+" Item":"Setup Item"))), fields, data:p,
     after:b=>{ wireCx(b); if(isNew) wireType(b);
+      if($("#f-_img",b)) wireImage(b, imgDoc, v=>{ imgDoc.imageId=v; }, {tags:{campaign:IMG_CAMP[ch]&&ch!=="events"?ch:"other"}, note:"Uploading adds the picture to the Image Library too, so it can be reused.", what:"this item"});
       { $$("[data-campgo]",b).forEach(x=>x.onclick=()=>{ if(x.dataset.campgo!==id) openPiece(x.dataset.campgo); });
         const ca=$("[data-campadd]",b); if(ca) ca.onclick=()=>{ if(PANE) PANE.dirty=false; openNew("", {campaign:String(p.campaign||"").trim()}); }; }
       if(sbCan){ sbShow(b); const k=$("#f-kind",b), via=$("#f-via",b); if(k) k.addEventListener("change",()=>sbShow(b)); if(via) via.addEventListener("change",()=>sbShow(b)); sbWirePicker(b, p, ch==="summit"?sbSummitName(p.summit):""); } },
     save:async v=>{ if(ch==="linkedin"){ if(p.autoPost) v.autoPost=false; if(v.status==="staged") v.status="ready"; }
       if(sbCan){ const sp=sbRead($("#pane-body"), p); if(sp) Object.assign(v, sp); }
       if(v.status==="done" && p.status!=="done") v.postedBy=WHO();
-      const rec=Object.assign({},p,v); delete rec._new; delete rec._type;
+      const rec=Object.assign({},p,v,{imageLib:imgDoc.imageLib||"", imageId:imgDoc.imageId||""}); delete rec._new; delete rec._type;
       await put("pieces",nid,rec); sbSoon(); },
     del: id ? async()=>remove("pieces",id) : null });
 }

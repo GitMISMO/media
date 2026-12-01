@@ -589,8 +589,9 @@ function evHtml(e){ return '<button type="button" class="ev k-'+e.k+(e.done?" do
    their own pages. Earlier: a channel filter and "+ on a day" (Nov 24, 2026). */
 const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["events","Industry Events"],["campaign","Campaigns"]];
 /* + New Item picks what it is and starts it straight away (Jonna, Nov 30, 2026: "you select new item then she can select
-   what type of item and begin working it"). "c:<where>" starts an item for one of Amy's other channels (CAMP_VIA). */
-const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","MISMO LinkedIn Post"],["c:Brian LinkedIn","Brian LinkedIn Post"],["c:Amy LinkedIn","Amy LinkedIn Post"],["c:Vieaux Point","Vieaux Point"],["c:Crisman","Crisman"],["c:Email","Email"],["c:MISMO Connect Email","MISMO Connect Email"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
+   what type of item and begin working it"). Amy's channels (Brian's and Amy's LinkedIn, Vieaux Point, Crisman, ...) are
+   Where It Goes on a Campaign item, not kinds of their own (Jonna: "remove the items that were not there previously"). */
+const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["events","Industry Event"]];
 /* Industry Events stay on the calendar (under All) but not in Show (Jonna, Nov 30, 2026) */
 const CAL_FIL = ()=>CAL_CHANS.filter(c=>c[0]!=="events");
 const calDot = k=>String(k).indexOf("c:")===0 ? "campaign" : k;
@@ -607,7 +608,8 @@ function newItem(k, date, extra){
 }
 /* + New Item opens the panel straight away with Item Type first, the kinds in A to Z order (Jonna, Nov 30, 2026: "when
    you click on New Item the right rail detail pane comes up, in the first drop down ... item type ... then she can fill
-   out the details"). Picking a type redraws the panel for it and keeps what's typed. Industry Events aren't offered. */
+   out the details"). Picking a type redraws the panel for it and keeps what's typed. The same kinds as before, without Industry Event and
+   with Campaign (Jonna, Nov 30, 2026). */
 const NEW_TYPES = ()=>CAL_ADD.filter(c=>c[0]!=="events").concat([["campaign","Campaign"]]).sort((a,b)=>a[1].localeCompare(b[1],"en",{sensitivity:"base"}));
 function openNew(date, extra){ openPiece(null, Object.assign({channel:"", status:"idea", date:date||T(), _new:true}, extra||{})); }
 function newOfType(k, keep){
