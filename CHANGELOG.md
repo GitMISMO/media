@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-30 · + New Item opens the panel with Item Type first
+
+- Jonna: "when you click on New Item the right rail detail pane comes up, in the first drop down ... item type ... minus industry events, plus campaigns, put it in alpha order then she can fill out the details". No more pick-a-kind menu: **+ New Item** (and **+** on a calendar day) opens the panel straight away with **Item Type** at the top, A to Z: Amy LinkedIn Post, Brian LinkedIn Post, Campaign, Crisman, Email, Mailchimp Send, Mic'd Up Episode, MISMO Connect Email, MISMO LinkedIn Post, MISMO Matters, Press Release, Summit, Vieaux Point. Picking one shows that kind's details and keeps what's typed. **+ Add to This Campaign** opens the same panel with the campaign filled in.
+
 ## 2026-11-30 · New Item starts the item; campaigns work across kinds; no Industry Events in Show
 
 - Jonna: "not a fan that you have to select campaign and then the tasks open ... you select new item then she can select what type of item and begin working it" and "i don't think we need industry events on the calendar filters". **+ New Item** now lists what each item is and opens it ready to fill in: MISMO LinkedIn Post, Brian LinkedIn Post, Amy LinkedIn Post, Vieaux Point, Crisman, Email and MISMO Connect Email join the other kinds (Campaign Item is gone). Any item (a LinkedIn post, a MISMO Matters item, a Mailchimp send, one of Amy's channels) can be **Part of a Campaign**; everything with the same campaign lists together in each item, and **+ Add to This Campaign** asks what the next one is and fills in the name. **Show > Campaigns** shows everything in a campaign plus the items for Amy's other channels. Industry Events still show on the calendar under All but aren't in Show.
