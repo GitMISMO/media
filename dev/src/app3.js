@@ -159,7 +159,14 @@ const LI_KINDS=["Mic'd Up","MISMO Matters","In the News","Sponsor Highlight","Su
 /* Campaigns (Amy, Nov 30, 2026: "indicate if it's email, MISMO LI, Brian LI, Amy LI, Vieaux Point, Crisman, MISMO Connect
    email, MISMO Matters") */
 /* where a campaign item goes, in Amy's order */
-const CAMP_VIA=["Email","MISMO LinkedIn","Brian LinkedIn","Amy LinkedIn","Vieaux Point","Crisman","MISMO Connect Email","MISMO Matters"];
+const CAMP_VIA=["Email","MISMO LinkedIn","Brian LinkedIn","Amy LinkedIn","Vieaux Point","Crisman","MISMO Connect Email","MISMO Matters","Webinar","Panel","Press Release"];   /* the last three: Amy, Dec 1, 2026 */
+/* each campaign's color on the calendar (Amy, Dec 1, 2026: "Can each campaign have a different color?"; Jonna: "auto color
+   select, but also give her an option to color pick"). Picked colors are kept in settings/campaign-colors {colors:{name:hex}};
+   otherwise one of these, chosen by the campaign's name, so it stays the same every time. */
+const CAMP_PAL=["#2477b8","#eb6834","#1baf7a","#eda100","#e87ba4","#008300","#7b5cd6","#c0392f","#0f8f8a","#8a6d3b"];
+function campPicked(name){ const c=((S.settings["campaign-colors"]||{}).colors||{})[campKey(name)]; return /^#[0-9a-f]{6}$/i.test(c||"") ? c : ""; }
+function campColor(name){ const k=campKey(name); if(!k) return ""; const p=campPicked(name); if(p) return p; let h=0; for(const ch of k) h=(h*31+ch.charCodeAt(0))>>>0; return CAMP_PAL[h%CAMP_PAL.length]; }
+async function setCampColor(name, color){ const k=campKey(name); if(!k) return; const cur=Object.assign({}, (S.settings["campaign-colors"]||{}).colors||{}); if(color) cur[k]=color; else delete cur[k]; await put("settings","campaign-colors",{colors:cur}); if(TAB==="overview") renderOverview(); }
 const campKey=n=>String(n||"").trim().toLowerCase();
 /* campaign names in use, the most recent first */
 function campNames(){ const seen={}; vals("pieces").filter(p=>String(p.campaign||"").trim()).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).forEach(p=>{ const k=campKey(p.campaign); if(!seen[k]) seen[k]=String(p.campaign).trim(); }); return Object.values(seen); }
@@ -168,7 +175,10 @@ const campWhere=x=>x.channel==="campaign" ? (x.via||"Campaign") : x.channel==="l
 function campBox(p){
   if(!p.id || !String(p.campaign||"").trim()) return '';
   const all=vals("pieces").filter(x=>campKey(x.campaign)===campKey(p.campaign)).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
-  return '<div class="campbox"><div class="cb-h"><b>Everything in '+esc(String(p.campaign).trim())+'</b><span>'+all.length+' item'+(all.length===1?'':'s')+'</span><button class="btn sm" type="button" data-campadd="1">+ Add to This Campaign</button></div>'+
+  const col=campColor(p.campaign), picked=!!campPicked(p.campaign);
+  return '<div class="campbox"><div class="cb-h"><i class="dot" style="background:'+esc(col)+'"></i><b>Everything in '+esc(String(p.campaign).trim())+'</b><span>'+all.length+' item'+(all.length===1?'':'s')+'</span>'+
+    '<label class="cb-col" title="This campaign\'s color on the calendar">Color <input type="color" data-campcol value="'+esc(col)+'"></label>'+(picked?'<button class="btn sm" type="button" data-campauto>Automatic Color</button>':'')+
+    '<button class="btn sm" type="button" data-campadd="1">+ Add to This Campaign</button></div>'+
     '<div class="cb-l">'+all.map(x=>'<button type="button" class="cb-r'+(x.id===p.id?' on':'')+(pClosed(x)?' past':'')+'" data-campgo="'+esc(x.id)+'"><span>'+esc(fS(x.date)||"No date")+'</span><span>'+esc(campWhere(x))+'</span><span>'+esc(x.title||"Untitled")+'</span><span>'+chip(PSTAT,x.status||"idea")+'</span></button>').join("")+'</div></div>';
 }
 /* Item Type changed on a new item: redraw the panel for that kind, keeping what's been typed */
@@ -222,6 +232,13 @@ function openPiece(id, seed){
     after:b=>{ wireCx(b); if(isNew) wireType(b);
       if($("#f-_img",b)) wireImage(b, imgDoc, v=>{ imgDoc.imageId=v; }, {tags:{campaign:IMG_CAMP[ch]&&ch!=="events"?ch:"other"}, note:"Uploading adds the picture to the Image Library too, so it can be reused.", what:"this item"});
       { $$("[data-campgo]",b).forEach(x=>x.onclick=()=>{ if(x.dataset.campgo!==id) openPiece(x.dataset.campgo); });
+        const redrawCamp=()=>{ const box=$("#f-_camp",b); if(box){ box.innerHTML=campBox(Object.assign({id},p)); wireCampColor(); } };
+        const wireCampColor=()=>{ const ci=$("[data-campcol]",b), au=$("[data-campauto]",b);
+          if(ci){ ci.addEventListener("input",e=>e.stopPropagation()); ci.onchange=async()=>{ await setCampColor(p.campaign, ci.value); toast("Campaign color saved"); redrawCamp(); }; }
+          if(au) au.onclick=async()=>{ await setCampColor(p.campaign, ""); toast("Campaign color set back to automatic"); redrawCamp(); };
+          $$("[data-campgo]",b).forEach(x=>x.onclick=()=>{ if(x.dataset.campgo!==id) openPiece(x.dataset.campgo); });
+          const ca2=$("[data-campadd]",b); if(ca2) ca2.onclick=()=>{ if(PANE) PANE.dirty=false; openNew("", {campaign:String(p.campaign||"").trim()}); }; };
+        wireCampColor();
         const ca=$("[data-campadd]",b); if(ca) ca.onclick=()=>{ if(PANE) PANE.dirty=false; openNew("", {campaign:String(p.campaign||"").trim()}); }; }
       if(sbCan){ sbShow(b); const k=$("#f-kind",b), via=$("#f-via",b); if(k) k.addEventListener("change",()=>sbShow(b)); if(via) via.addEventListener("change",()=>sbShow(b)); sbWirePicker(b, p, ch==="summit"?sbSummitName(p.summit):""); } },
     save:async v=>{ if(ch==="linkedin"){ if(p.autoPost) v.autoPost=false; if(v.status==="staged") v.status="ready"; }

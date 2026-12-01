@@ -381,7 +381,7 @@ function allEvents(){
     const l=liDate(ep); if(l && (!old || liDone(ep))) ev.push({date:l, k:"linkedin", label:(ep.liCanceled?"Canceled · ":"")+"LinkedIn · Mic'd Up "+epTag(ep), done:liClosed(ep), x:!!ep.liCanceled, who:"Vanessa", go:()=>openEpisode(ep.id)});
   });
   fridays(MICDUP_START, Math.ceil((Date.parse(add(T(),130))-Date.parse(MICDUP_START))/(7*864e5))+1).forEach(f=>{ if(!epOn(f) && !micOff(f) && f>=T() && f<=add(T(),120)) ev.push({date:f, k:"micdup", label:"Mic'd Up · Episode Needed", done:false, slot:true, who:"Brian", go:()=>newEpisode(f)}); });
-  vals("pieces").forEach(p=>{ if(p.date) ev.push({date:p.date, k:p.channel||"other", camp:!!String(p.campaign||"").trim(), label:(p.status==="canceled"?"Canceled · ":"")+(String(p.campaign||"").trim()?String(p.campaign).trim()+" · ":"")+(p.channel==="campaign"?(p.via?p.via+" · ":""):p.channel==="setup"?"Setup · ":CH[p.channel]?CH[p.channel]+" · ":"")+(p.title||"Untitled"), x:p.status==="canceled", done:pClosed(p)||!!p.done, who:p.owner||"", go:()=>openPiece(p.id)}); });
+  vals("pieces").forEach(p=>{ if(p.date) ev.push({date:p.date, k:p.channel||"other", camp:!!String(p.campaign||"").trim(), color:p.channel==="campaign" && typeof campColor==="function" ? campColor(p.campaign) : "", label:(p.status==="canceled"?"Canceled · ":"")+(String(p.campaign||"").trim()?String(p.campaign).trim()+" · ":"")+(p.channel==="campaign"?(p.via?p.via+" · ":""):p.channel==="setup"?"Setup · ":CH[p.channel]?CH[p.channel]+" · ":"")+(p.title||"Untitled"), x:p.status==="canceled", done:pClosed(p)||!!p.done, who:p.owner||"", go:()=>openPiece(p.id)}); });
   vals("orders").filter(o=>!o.archived && o.status!=="cancelled").forEach(o=>{
     const pre=["toorder","quote"].includes(o.status||"toorder");
     if(o.orderBy && (pre || o.orderedOn)) ev.push({date:o.orderBy, k:"orders", label:"Order By · "+(o.name||"Order"), done:!pre, who:o.owner||"", go:()=>{ go("orders"); openOrder(o.id); }});
@@ -580,7 +580,7 @@ function badges(){
 
 /* ================= Schedule (overview) ================= */
 const OV = {month:null};
-function evHtml(e){ return '<button type="button" class="ev k-'+e.k+(e.done?" done":"")+(e.x?" x":"")+(e.big?" big":"")+'" title="'+esc(e.label)+'"'+(e.slot?' style="border-style:dashed"':'')+'><i class="dot"></i><span>'+esc(e.label)+'</span></button>'; }
+function evHtml(e){ return '<button type="button" class="ev k-'+e.k+(e.done?" done":"")+(e.x?" x":"")+(e.big?" big":"")+'" title="'+esc(e.label)+'"'+(e.slot||e.color?' style="'+(e.slot?'border-style:dashed;':'')+(e.color?'--k:'+esc(e.color):'')+'"':'')+'><i class="dot"></i><span>'+esc(e.label)+'</span></button>'; }
 /* Campaigns (Amy, Nov 30, 2026): small campaigns (FRAME V2.0, the elections, summit comms) are items on the Schedule, not a
    page of their own. Each item names its campaign and where it goes (CAMP_VIA); items with the same campaign name list
    together in the panel. */
@@ -689,7 +689,7 @@ function renderOverview(){
   const ag = ev.filter(e=>calOn(e) && !e.done && !(e.mile && (AG_SKIP[e.k]||[]).includes(e.mile)) && ((e.date>=t && e.date<=add(t,13)) || isOver(e)) && !(e.big && (e.k==="summit"||e.k==="events"))).sort((a,b)=>a.date<b.date?-1:1);
   const agList = [];
   const agItem = (e, late)=>{ const i=agList.push(e)-1; const tt=agTitle(e);
-    return '<button type="button" class="agi k-'+e.k+(e.big?" big":"")+(e.slot?" slot":"")+'" data-agi="'+i+'"><span class="agk">'+esc(CHS[e.k]||CH[e.k]||"Other")+'</span><span class="tt">'+esc(tt)+(late?' <span class="agl">'+esc(fS(e.date))+'</span>':'')+'</span>'+whoHtml(e.who)+'</button>'; };
+    return '<button type="button" class="agi k-'+e.k+(e.big?" big":"")+(e.slot?" slot":"")+'"'+(e.color?' style="--k:'+esc(e.color)+'"':'')+' data-agi="'+i+'"><span class="agk">'+esc(CHS[e.k]||CH[e.k]||"Other")+'</span><span class="tt">'+esc(tt)+(late?' <span class="agl">'+esc(fS(e.date))+'</span>':'')+'</span>'+whoHtml(e.who)+'</button>'; };
   let agh='';
   const pastDue = ag.filter(e=>e.date<t);
   if(pastDue.length) agh+='<div class="agwk late"><div class="agwh">Past Due<span>'+pastDue.length+'</span></div><div class="agday"><div class="agdate late"><b>!</b><small>Late</small></div><div class="agitems">'+pastDue.map(e=>agItem(e,true)).join("")+'</div></div></div>';

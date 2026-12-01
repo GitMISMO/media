@@ -375,7 +375,9 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .campbox{border:1px solid var(--border);border-radius:6px;background:var(--surface-2);padding:10px 12px}
 .campbox .cb-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .campbox .cb-h span{color:var(--ink-3);font-size:12px}
-.campbox .cb-h .btn{margin-left:auto}
+.campbox .cb-h .btn[data-campadd]{margin-left:auto}
+.campbox .cb-col{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+.campbox .cb-col input{width:34px;height:26px;padding:0 2px;border:1px solid var(--border);border-radius:4px;background:var(--surface);cursor:pointer}
 .campbox .cb-l{display:flex;flex-direction:column}
 .campbox .cb-r{display:grid;grid-template-columns:70px 130px 1fr auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:6px 2px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
 .campbox .cb-r:hover{background:var(--surface-3)}
