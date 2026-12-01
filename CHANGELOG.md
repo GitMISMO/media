@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-11-30 · New Item starts the item; campaigns work across kinds; no Industry Events in Show
+
+- Jonna: "not a fan that you have to select campaign and then the tasks open ... you select new item then she can select what type of item and begin working it" and "i don't think we need industry events on the calendar filters". **+ New Item** now lists what each item is and opens it ready to fill in: MISMO LinkedIn Post, Brian LinkedIn Post, Amy LinkedIn Post, Vieaux Point, Crisman, Email and MISMO Connect Email join the other kinds (Campaign Item is gone). Any item (a LinkedIn post, a MISMO Matters item, a Mailchimp send, one of Amy's channels) can be **Part of a Campaign**; everything with the same campaign lists together in each item, and **+ Add to This Campaign** asks what the next one is and fills in the name. **Show > Campaigns** shows everything in a campaign plus the items for Amy's other channels. Industry Events still show on the calendar under All but aren't in Show.
+
 ## 2026-11-30 · Campaigns on the Schedule
 
 - Amy: "I would like a calendar where I can add campaigns ... these are mini campaigns so they don't need a full blown tab". **+ New Item** has **Campaign Item**: the campaign's name (pick one already started or type a new one), what it is, **Where It Goes** (Email, MISMO LinkedIn, Brian LinkedIn, Amy LinkedIn, Vieaux Point, Crisman, MISMO Connect Email or MISMO Matters), date, owner and status. Each shows on the calendar as *campaign · where · what*, and **Show** has Campaigns. Opening any item lists everything in its campaign by date, with **+ Add to This Campaign**. Saved as items (`pieces`, channel `campaign`, with `campaign` and `via`).
