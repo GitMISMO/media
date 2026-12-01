@@ -524,6 +524,25 @@ const HELP = [
    <li>MISMO Media reads both files. The Mark Removed presses are kept in <code>data/unsubhl.json</code>.</li>
    <li>Once Higher Logic provides a marketing API user, a step can opt people out in Informz automatically too.</li>
   </ol>`},
+ {id:"library", t:"Library Downloads", g:"Audience", b:`
+  <p><b>Library Downloads</b> (under People &amp; Lists) shows who opened and downloaded what in MISMO's Higher Logic libraries, rebuilt from Higher Logic's Library Entry Access History report. The report comes in by itself every Monday (Wednesday as a backup) and goes back to January 2025. Nothing is uploaded by hand.</p>
+  <ul>
+   <li><b>Filters:</b> the dates (Last 7 Days, This Month, Last Month, Last 90 Days, This Year, Last Year, All Time or Pick Dates), the library, the folder and the action. It shows Downloads unless you pick another action, such as View, or All Actions.</li>
+   <li><b>Search</b> looks across the person, company, entry and file names.</li>
+   <li><b>The band</b> totals the downloads (or the action picked), the people and the companies in what's showing.</li>
+   <li><b>Download to Excel</b> saves exactly the rows the filters pick.</li>
+   <li><b>FRAME</b> answers "who has had FRAME" for any dates in one list: the library entries with FRAME in capitals in the title (such as MISMO FRAME Artifacts, not "Framework"), the website's FRAME downloads and the FRAME Regulator Requests, each marked with where it came from.</li>
+   <li>System Health warns if the report hasn't come in for more than 9 days.</li>
+  </ul>`},
+ {id:"framereg", t:"FRAME Regulators", g:"Audience", b:`
+  <p><b>FRAME Regulators</b> (under People &amp; Lists) lists the regulators who asked for MISMO FRAME through the MISMO FRAME for Regulators form at <a href="https://resources.mismo.org/forms/frame-regulators/" target="_blank" rel="noopener">resources.mismo.org/forms/frame-regulators/</a>, which replaced the Smartsheet form.</p>
+  <ul>
+   <li>Each request comes in by itself, numbered from MFFR00031. MFFR00001 to MFFR00030 came from the Smartsheet form and were all sent from there.</li>
+   <li>A new request shows on the Schedule's band and as a number beside FRAME Regulators until it's sent.</li>
+   <li>Someone is added to MISMO Matters only if they ticked it on the form.</li>
+   <li>Open a request to see the details. <b>Mark as Sent</b> records that FRAME went out.</li>
+   <li>Member 360 sees each regulator (read only), with when they asked and when it was sent.</li>
+  </ul>`},
  {id:"lists", t:"Lists and Unsubscribes", g:"Audience", b:`
   <ul>
    <li><b>The Compound</b> is the set of lists behind the MISMO Matters group: the MBA Annual/IMB/LIRC list, active community members, event attendees, associate contacts, ResTech, website subscribers and downloaders, plus the member contacts, VIPs and current Axios audience still to come. Ciara Durkan at MBA refreshes it quarterly; the next refresh is November.</li>
