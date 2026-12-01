@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-01 · Session Graphics for LinkedIn (CN-137)
+
+- Approved by Jonna Dec 1, 2026, from Summit HQ (CN-137): Amy asked to mark a General Session final and have a LinkedIn graphic made from it. Each summit's page has a new **Session Graphics for LinkedIn** card. Every General Session or Workshop segment marked **Final** in Summit HQ (its read-only feed, `summit-hq/data/feed-session-graphics`) gets a 1200 × 1200 graphic in MISMO's colors. It shows the session title, the summit, the day, date and time, and each speaker's headshot (from Summit HQ), name, title, company and role. It's drawn from the feed each time, so a change in Summit HQ shows at once. A speaker without a headshot holds the graphic as waiting. Amy can see it full size, **Download** it and **Approve** it; one changed after approval shows *Changed Since Approved*, and one no longer Final drops off and is listed as set aside. Nothing is posted. Approvals are kept in `settings/session-graphics` {approved:{key:{sig, title, summit, by, at}}}. System Health lists the feed.
+
 ## 2026-12-01 · Draft FRAME Email (CN-133, part 3)
 
 - Jonna sent her FRAME email and the artifacts zip, and chose a draft in her Outlook over sending on a click. Each FRAME request now shows the email as it will go out: her email to Erin at the Idaho Department of Finance, addressed to the person, without the Aug 24 workshop line, with MISMO Matters linking to resources.mismo.org/forms/subscribe/, and with the FRAME videos link and the internal-use sentence kept. The feedback line now says to reply to the email (the old one pointed to a link that wasn't there). **Draft FRAME Email** puts it, with MISMO FRAME Artifacts Version 1.0.zip attached, in Jonna's Outlook Drafts through the Marketing HQ Images flow's new Draft FRAME step. Nothing is sent from MISMO Media. The request shows *Drafted* until **Mark as Sent**. The zip is kept in `data/frame-artifacts.json` {name, version, files, b64}; saved on the request as `draftedAt`, `draftedBy`.
