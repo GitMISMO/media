@@ -56,6 +56,18 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   document.querySelector('#page-framereg [data-fr="MFFR00030"]').click(); await wait(200);
   out.pane=/Bounce note/.test(document.getElementById("pane-body").innerText) && !/Mark as Sent/.test(document.getElementById("pane-foot").innerText);
   closePane(true);
+  /* the FRAME email: shown in the panel, and Draft FRAME Email hands it and the zip over (nothing sent from here) */
+  let drafted=null;
+  if(typeof frDraft==="function"){
+    FR.art=null; window.__hqFrameArt=()=>Promise.resolve({name:"MISMO FRAME Artifacts Version 1.0.zip", version:"1.0", b64:"UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA=="});
+    window.__hqFrameDraft=(to,subject,html,art)=>{ drafted={to,subject,html,art}; return Promise.resolve({ok:true}); };
+    document.querySelector('#page-framereg [data-fr="MFFR00031"]').click(); await wait(300);
+    const mail=document.querySelector("#pane-body .frmail");
+    out.emailShown=!!mail && /Good Day Kim/.test(mail.innerText) && !/workshop/i.test(mail.innerText) && /internal use only/.test(mail.innerText) && !!mail.querySelector('a[href="https://resources.mismo.org/forms/subscribe/"]') && !!mail.querySelector('a[href="https://www.mismo.org/standards-resources/mismo-product/mismo-frame"]');
+    const db=[...document.querySelectorAll("#pane-foot button")].find(x=>/Draft FRAME Email/.test(x.textContent)); db.click(); await wait(400);
+    out.drafted=!!drafted && drafted.to==="kim@idaho.gov" && drafted.subject==="MISMO FRAME for Regulators" && drafted.art.name==="MISMO FRAME Artifacts Version 1.0.zip" && !!S.frameregs.MFFR00031.draftedAt && S.frameregs.MFFR00031.status!=="sent";
+    closePane(true);
+  }
   document.querySelector('#page-framereg [data-fr="MFFR00031"]').click(); await wait(200);
   const mk=[...document.querySelectorAll("#pane-foot button")].find(x=>/Mark as Sent/.test(x.textContent)); mk.click(); await wait(300);
   out.marked=S.frameregs.MFFR00031.status==="sent" && S.frameregs.MFFR00031.sentAt===t;
