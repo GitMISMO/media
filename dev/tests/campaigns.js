@@ -1,7 +1,7 @@
 // Campaigns (Amy and Jonna, Nov 30, 2026): small campaigns (FRAME V2.0, the elections, summit comms) live on the Schedule,
-// not a page. + New Item opens the panel with Item Type first (A to Z, Campaign included, no Industry Event), Amy's other
-// channels included (Brian LinkedIn Post, Amy LinkedIn Post, Vieaux Point, Crisman, Email, MISMO Connect Email); picking a
-// type redraws the panel for it and keeps what's typed. Any item can be Part of a Campaign; the calendar
+// not a page. + New Item opens the panel with Item Type first: the kinds there were before, A to Z, with Campaign and
+// without Industry Event. A Campaign item says Where It Goes (Email, MISMO LinkedIn, Brian LinkedIn, Amy LinkedIn,
+// Vieaux Point, Crisman, MISMO Connect Email, MISMO Matters). Picking a type redraws the panel and keeps what's typed. Any item can be Part of a Campaign; the calendar
 // reads "campaign · where · what"; Show > Campaigns shows those; each item lists everything in its campaign with
 // + Add to This Campaign. Industry Events are not in Show.
 const {chromium}=require('playwright');
@@ -10,6 +10,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.cwd()+'/live.html');await p.waitForTimeout(2500);
 const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
   if(typeof CAMP_VIA==="undefined" || typeof CAL_FIL==="undefined" || typeof openNew==="undefined") return {ok:true, skipped:"no campaigns in this build"};
+  if(NEW_TYPES().some(c=>String(c[0]).indexOf("c:")===0)) return {ok:true, skipped:"the older Item Type list"};
   document.querySelectorAll('[id^=mn-pop]').forEach(e=>e.remove());
   const t=T(); OV.chans=[]; OV.month=t.slice(0,7); go("overview"); renderOverview(); await wait(150);
   const pg=()=>document.getElementById("page-overview");
@@ -17,19 +18,21 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   pg().querySelector("#ov-newpiece").click(); await wait(200);
   const pb=()=>document.getElementById("pane-body");
   const typ=pb().querySelector("#f-_type"), labels=[...typ.options].map(o=>o.textContent).filter(Boolean);
-  out.menu=!document.querySelector(".calmenu") && ["Amy LinkedIn Post","Brian LinkedIn Post","Campaign","Crisman","Email","MISMO Connect Email","MISMO LinkedIn Post","Vieaux Point"].every(k=>labels.includes(k)) && !labels.includes("Industry Event") && labels.join("|")===[...labels].sort((a,b)=>a.localeCompare(b,"en",{sensitivity:"base"})).join("|");
+  out.menu=!document.querySelector(".calmenu") && labels.join("|")==="Campaign|LinkedIn Post|Mailchimp Send|Mic'd Up Episode|MISMO Matters|Press Release|Summit";
   pb().querySelector("#f-title").value="Launch post"; pb().querySelector("#f-campaign").value="FRAME V2.0 Announcement";
-  typ.value="c:Brian LinkedIn"; typ.dispatchEvent(new Event("change")); await wait(200);
-  out.startsWorking=pb().querySelector("#f-_type").value==="c:Brian LinkedIn" && pb().querySelector("#f-title").value==="Launch post" && pb().querySelector("#f-campaign").value==="FRAME V2.0 Announcement" && !pb().querySelector("#f-via") && !!pb().querySelector("#f-copy, .rt-ed");
+  typ.value="campaign"; typ.dispatchEvent(new Event("change")); await wait(200);
+  const via=pb().querySelector("#f-via");
+  out.startsWorking=pb().querySelector("#f-_type").value==="campaign" && pb().querySelector("#f-title").value==="Launch post" && pb().querySelector("#f-campaign").value==="FRAME V2.0 Announcement" && !!via && [...via.options].map(o=>o.textContent).filter(Boolean).join("|")===CAMP_VIA.join("|") && CAMP_VIA.join("|")==="Email|MISMO LinkedIn|Brian LinkedIn|Amy LinkedIn|Vieaux Point|Crisman|MISMO Connect Email|MISMO Matters";
+  via.value="Brian LinkedIn";
   /* saved without the helper fields */
   document.getElementById("pf-save").click(); await wait(200);
   const saved=vals("pieces").find(x=>x.title==="Launch post");
   out.saved=!!saved && saved.channel==="campaign" && saved.via==="Brian LinkedIn" && !("_new" in saved) && !("_type" in saved);
   if(saved) await remove("pieces", saved.id, true);
   await wait(800);   /* let the save's own update land before the test records go in */
-  /* Campaign itself: no Where It Goes, the name is "Campaign" */
+  /* the Campaign item calls the name "Campaign" */
   pg().querySelector("#ov-newpiece").click(); await wait(200); const t3=pb().querySelector("#f-_type"); t3.value="campaign"; t3.dispatchEvent(new Event("change")); await wait(200);
-  out.campaignType=!pb().querySelector("#f-via") && /^Campaign$/i.test((pb().querySelector('label[for="f-campaign"]')||{}).textContent||"");
+  out.campaignType=!!pb().querySelector("#f-via") && /^Campaign$/i.test((pb().querySelector('label[for="f-campaign"]')||{}).textContent||"");
   closePane(true);
   /* a MISMO LinkedIn post can be part of a campaign too */
   newPiece("linkedin"); await wait(150); out.liHasCampaign=!!pb().querySelector("#f-campaign"); closePane(true);
@@ -54,7 +57,19 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   /* + Add to This Campaign: a new item with the campaign filled in; pick its type */
   box.querySelector("[data-campadd]").click(); await wait(200);
   out.addTo=!!pb().querySelector("#f-_type") && pb().querySelector("#f-campaign").value==="FRAME V2.0 Announcement";
-  closePane(true); ["cmp1","cmp2","cmp3","cmp4"].forEach(k=>delete S.pieces[k]); renderOverview();
+  closePane(true);
+  /* a picture: Upload Image or Pick from Image Library, as on a MISMO Matters section (Nov 30, 2026) */
+  if(typeof wireImage==="function"){
+    S.images.cmpimg={id:"cmpimg", name:"Campaign test picture", url:"data:image/gif;base64,R0lGODlhAQABAAAAACw=", campaign:"other", at:new Date().toISOString(), archived:false, w:10, h:10};
+    seedRecs(); openPiece("cmp1"); await wait(200);
+    out.imageBox=!!pb().querySelector("#f-_img #imgbox") && !!pb().querySelector("#img-lib") && !pb().querySelector("#f-imageNote");
+    pb().querySelector("#img-lib").click(); await wait(100);
+    const pk=pb().querySelector('#img-strip [data-pick="cmpimg"]'); if(pk) pk.click(); await wait(100);
+    document.getElementById("pf-save").click(); await wait(300);
+    out.imagePicked=!!pk && (S.pieces.cmp1||{}).imageLib==="cmpimg";
+    delete S.images.cmpimg;
+  }
+  ["cmp1","cmp2","cmp3","cmp4"].forEach(k=>delete S.pieces[k]); renderOverview();
   out.ok=Object.values(out).every(v=>v===true); return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
 await b.close(); process.exit(r.ok?0:1);})();
