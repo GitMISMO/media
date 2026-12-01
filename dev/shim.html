@@ -426,7 +426,7 @@
       notify: function (to, subject, html) { keep({ kind: 'notify', to: to, subject: subject, html: html }); return Promise.resolve({ ok: true, tour: true }); } };
     window.__hqSponsors = function () { return Promise.resolve([]); };
     window.__hqTeamEvents = function () { return Promise.resolve([]); };
-    window.__hqTeamFile = no; window.__hqIncoming = no;
+    window.__hqTeamFile = no; window.__hqIncoming = no; window.__hqLibrary = no;
     window.__hqFile = { get: function () { return Promise.resolve({ data: null, sha: null }); }, put: no };
     window.__hqRelay = { files: {}, place: place, poll: function () {}, pending: function () { return false; }, status: { offline: false, lastError: '' },
       why: function () { return ''; }, tour: true, config: { RELAY_URL: '', PROJECT: PROJECT, POLL_MS: 0 } };
@@ -963,6 +963,22 @@
   /* Summit Photos from MyMISMO (CN-057, Nov 27, 2026): one JPEG Amy sent, as the relay filed it in MISMO Media's own data
      (incoming/summit-photos/<summit>/<file>), read through the relay's file route with the person's own sign-in. Only
      JPEGs in that folder; the list of batches is the read-only collection summitphotos. */
+  /* the Higher Logic library report (CN-133, Dec 1, 2026): data/member-360/library/index.json and <YYYY-MM>.json in
+     MISMO Media's own data, written by the Higher Logic Library Report job, read through the relay's file route with the
+     person's own sign-in. Read only; only those names. */
+  window.__hqLibrary = function (name) {
+    if (!/^(index|\d{4}-\d{2})$/.test(String(name))) return Promise.reject(err('invalid_argument', 'Not a library report file: ' + name));
+    var rs = RS(), tok = rs && rs.token();
+    if (!tok) return Promise.reject(err('SIGNED_OUT', 'Not signed in', 401));
+    return fetch(RELAY_URL + '/' + PROJECT + '/file/data/member-360/library/' + name + '.json', { cache: 'no-store', headers: { 'Authorization': 'Bearer ' + tok } })
+      .then(function (r) { if (r.status === 404) return null; if (!r.ok) throw err('HTTP_' + r.status, 'The library report couldn\u2019t be read (' + r.status + ')', r.status); return r.json(); })
+      .then(function (b) {
+        if (!b) return null;
+        var bin = atob(String(b.content || '').replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+      });
+  };
   window.__hqIncoming = function (path) {
     if (!/^incoming\/summit-photos\/[A-Za-z0-9][A-Za-z0-9._-]*\/[A-Za-z0-9][A-Za-z0-9._-]*\.jpe?g$/i.test(String(path)) || /\.\./.test(String(path)))
       return Promise.reject(err('invalid_argument', 'Not a summit photo: ' + path));
