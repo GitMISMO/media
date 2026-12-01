@@ -32,16 +32,26 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   pg().querySelector('[data-calch="linkedin"]').click(); await wait(100);
   out.agFiltered=/Schedule LinkedIn test/.test(ag()) && !/Schedule Mailchimp test/.test(ag()) && !/Schedule event test/.test(ag()) && /like the calendar/.test(ag());
   pg().querySelector('[data-calch=""]').click(); await wait(100);
-  /* + New Item: the eight kinds */
-  let seen=[]; const kp=window.newPiece, ke=window.newEpisode; window.newPiece=(ch,seed)=>seen.push(["piece",ch,seed]); window.newEpisode=f=>seen.push(["ep",f]);
-  pg().querySelector("#ov-newpiece").click(); await wait(80);
-  const menu=document.querySelector(".calmenu"); const kinds=menu?[...menu.querySelectorAll("[data-k]")].map(b=>b.textContent.trim()).join("|"):"";
-  /* YouTube Video left the menu Nov 29, 2026 (no other videos were ever logged) */
-  out.menu=/^Press Release\|MISMO Matters\|Mic'd Up Episode\|LinkedIn Post\|(YouTube Video\|)?Mailchimp Send\|Summit\|Industry Event(\|Campaign Item)?$/.test(kinds) || /^Press Release\|MISMO Matters\|Mic'd Up Episode\|MISMO LinkedIn Post\|Brian LinkedIn Post\|Amy LinkedIn Post\|Vieaux Point\|Crisman\|Email\|MISMO Connect Email\|Mailchimp Send\|Summit\|Industry Event$/.test(kinds);
-  menu.querySelector('[data-k="press"]').click(); await wait(50);
-  out.press=seen[0] && seen[0][0]==="piece" && seen[0][1]==="press";
-  pg().querySelector("#ov-newpiece").click(); await wait(80); document.querySelector('.calmenu [data-k="micdup"]').click(); await wait(50);
-  out.micdup=seen[1] && seen[1][0]==="ep" && P(seen[1][1]).getDay()===5;
+  /* + New Item opens the panel with Item Type first, A to Z, no Industry Event (Nov 30, 2026); older builds: a menu */
+  let seen=[]; const kp=window.newPiece, ke=window.newEpisode;
+  pg().querySelector("#ov-newpiece").click(); await wait(150);
+  const typ=document.querySelector("#pane-body #f-_type"), menu=document.querySelector(".calmenu");
+  if(typ){
+    const labels=[...typ.options].map(o=>o.textContent).filter(Boolean);
+    out.menu=labels.join("|")===[...labels].sort((a,b)=>a.localeCompare(b,"en",{sensitivity:"base"})).join("|") && labels.includes("Press Release") && labels.includes("Campaign") && !labels.includes("Industry Event");
+    window.newPiece=(ch,seed)=>seen.push(["piece",ch,seed]); window.newEpisode=f=>seen.push(["ep",f]);
+    typ.value="press"; typ.dispatchEvent(new Event("change")); await wait(50);
+    out.press=seen[0] && seen[0][0]==="piece" && seen[0][1]==="press";
+    closePane(true); window.newPiece=kp; pg().querySelector("#ov-newpiece").click(); await wait(150); window.newPiece=(ch,seed)=>seen.push(["piece",ch,seed]);
+    const t2=document.querySelector("#pane-body #f-_type"); t2.value="micdup"; t2.dispatchEvent(new Event("change")); await wait(50);
+    out.micdup=seen[1] && seen[1][0]==="ep" && P(seen[1][1]).getDay()===5;
+  } else {
+    window.newPiece=(ch,seed)=>seen.push(["piece",ch,seed]); window.newEpisode=f=>seen.push(["ep",f]);
+    out.menu=!!menu; menu.querySelector('[data-k="press"]').click(); await wait(50);
+    out.press=seen[0] && seen[0][0]==="piece" && seen[0][1]==="press";
+    pg().querySelector("#ov-newpiece").click(); await wait(80); document.querySelector('.calmenu [data-k="micdup"]').click(); await wait(50);
+    out.micdup=seen[1] && seen[1][0]==="ep" && P(seen[1][1]).getDay()===5;
+  }
   window.newPiece=kp; window.newEpisode=ke;
   /* a real new Industry Event item keeps its kind */
   newPiece("events"); await wait(150); const ch=document.querySelector("#pane-body #f-channel"); out.paneKind=!!ch && ch.value==="events" && /New Industry Event/.test(document.getElementById("pane-title").textContent); closePane(true);

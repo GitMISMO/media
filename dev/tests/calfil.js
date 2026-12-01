@@ -17,13 +17,14 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   let seen=null; const keep=window.newPiece; window.newPiece=(ch,seed)=>{ seen={ch,seed}; };
   day().querySelector("[data-add]").click(); await wait(50);
   out.addOne=!!seen && seen.ch==="linkedin" && seen.seed.date===d1;
-  /* with everything showing, + asks which kind first */
-  document.querySelector('[data-calch=""]').click(); await wait(100); seen=null;
-  day().querySelector("[data-add]").click(); await wait(80);
-  const menu=document.querySelector(".calmenu");
-  out.menu=!!menu && /Press Release/.test(menu.innerText) && /Industry Event/.test(menu.innerText) && /Mailchimp Send/.test(menu.innerText) && !/Setup|Other Comms/.test(menu.innerText);
-  menu.querySelector('[data-k="events"]').click(); await wait(50);
-  out.addPicked=!!seen && seen.ch==="events" && seen.seed.date===d1 && !document.querySelector(".calmenu");
+  /* with everything showing, + opens the panel on that day with Item Type first (older builds: a menu) */
+  document.querySelector('[data-calch=""]').click(); await wait(100); seen=null; window.newPiece=keep;
+  day().querySelector("[data-add]").click(); await wait(150);
+  const typ=document.querySelector("#pane-body #f-_type"), menu=document.querySelector(".calmenu");
+  if(typ){ out.menu=[...typ.options].some(o=>o.textContent==="Press Release") && ![...typ.options].some(o=>/Industry Event|Setup|Other Comms/.test(o.textContent));
+    out.addPicked=parseDateIn(document.querySelector("#pane-body #f-date").value)===d1; closePane(true); }
+  else { window.newPiece=(ch,seed)=>{ seen={ch,seed}; }; out.menu=!!menu; menu.querySelector('[data-k="events"]').click(); await wait(50);
+    out.addPicked=!!seen && seen.ch==="events" && seen.seed.date===d1; }
   window.newPiece=keep;
   /* the real pane opens with the date filled in */
   newPiece("events",{date:d1}); await wait(150); const di=[...document.querySelectorAll("input[type=date]")].find(i=>i.value===d1);
