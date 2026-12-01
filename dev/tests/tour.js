@@ -58,7 +58,7 @@ out.clockFromParent=st.today==='2027-03-10' && /^2027-03-10/.test(await f.evalua
 out.seedView=st.view==='press' && st.me.email==='vrios@mismo.org';
 out.seedRecords=await f.evaluate(()=>Object.keys(S.releases).length===2 && /Practice Standard/.test(document.querySelector('#page-press').textContent));
 out.practiceNote=/Practice Mode/.test(await f.textContent('#rail-save'));
-out.views=JSON.stringify(st.views)===JSON.stringify(["overview","requests","press","results","matters","micdup","linkedin","youtube","mailchimp","summits","branding","orders","people","lists","news","images","qr","help"]);
+out.views=[["overview","requests","press","results","matters","micdup","linkedin","youtube","mailchimp","summits","branding","orders","people","lists","news","images","qr","help"],["overview","requests","press","results","matters","micdup","linkedin","youtube","mailchimp","summits","branding","orders","people","lists","library","framereg","news","images","qr","help"]].some(v=>JSON.stringify(st.views)===JSON.stringify(v));   /* Library Downloads and FRAME Regulators came Dec 1, 2026 */
 // load as Perry on another day, with the held release open
 // CN-116: the top bar shows the tour's person, not Sign in, and stays so if Sign in is drawn over it
 out.topBarSeedMe=await f.evaluate(()=>{ const a=document.getElementById('rs-account'); return !a || (/Vanessa/.test(a.textContent) && !a.querySelector('.rs-signin')); });
