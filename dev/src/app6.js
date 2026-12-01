@@ -541,7 +541,10 @@ const HELP = [
    <li>Each request comes in by itself, numbered from MFFR00031. MFFR00001 to MFFR00030 came from the Smartsheet form and were all sent from there.</li>
    <li>A new request shows on the Schedule's band and as a number beside FRAME Regulators until it's sent.</li>
    <li>Someone is added to MISMO Matters only if they ticked it on the form.</li>
-   <li>Open a request to see the details. <b>Mark as Sent</b> records that FRAME went out.</li>
+   <li>Open a request to see the details and the FRAME email as it will go out: Jonna's email, addressed to them, with the subscribe link for MISMO Matters, the FRAME videos link and the internal-use sentence.</li>
+   <li><b>Draft FRAME Email</b> puts that email, with the current FRAME artifacts zip attached, in Jonna's Outlook Drafts. Nothing is sent from MISMO Media: Jonna opens the draft in Outlook, checks it and sends it. The request then shows <i>Drafted</i>.</li>
+   <li>Once it's sent, press <b>Mark as Sent</b>; that records the date. If it bounces, add a note and fix the address with the person.</li>
+   <li>The zip is kept in MISMO Media's data (<code>data/frame-artifacts.json</code>, FRAME Version 1.0 since Dec 1, 2026). When FRAME is updated, the new zip replaces it.</li>
    <li>Member 360 sees each regulator (read only), with when they asked and when it was sent.</li>
   </ul>`},
  {id:"lists", t:"Lists and Unsubscribes", g:"Audience", b:`

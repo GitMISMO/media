@@ -155,7 +155,7 @@ function renderFrameReg(){
       '<input type="search" class="plain" id="fr-q" placeholder="Name, email, agency or number" value="'+esc(FR.q)+'" style="width:240px" autocomplete="off"></div></div>'+
     (rows.length?'<div class="tw"><table class="t"><thead><tr><th>Request</th><th>Requested</th><th>Name</th><th>Agency</th><th>Email</th><th>Status</th></tr></thead><tbody>'+
       rows.map(r=>'<tr class="click" data-fr="'+esc(r.num)+'"><td><b>'+esc(r.num)+'</b></td><td>'+esc(lbDay(r.requestedAt))+'</td><td>'+esc(frName(r))+(r.title?'<span class="t2">'+esc(r.title)+'</span>':'')+'</td><td>'+esc(r.agency||"")+'</td><td>'+esc(r.email||"")+'</td><td>'+
-        (r.status==="sent"?'<span class="chip ok">Sent '+esc(lbDay(r.sentAt))+'</span>':'<span class="chip review">To Send</span>')+'</td></tr>').join("")+'</tbody></table></div>'
+        (r.status==="sent"?'<span class="chip ok">Sent '+esc(lbDay(r.sentAt))+'</span>':r.draftedAt?'<span class="chip in">Drafted</span>':'<span class="chip review">To Send</span>')+'</td></tr>').join("")+'</tbody></table></div>'
       :'<div class="empty">'+(LIVE&&!LOADED.has("frameregs")?"Loading…":all.length?"Nobody matches that.":"No requests yet. They arrive from the MISMO FRAME for Regulators form.")+'</div>')+'</div>'+
     '<p class="foot">MFFR00001 to MFFR00030 came from the Smartsheet form and were all sent from there. Someone is added to MISMO Matters only if they ticked it on the form. Member 360 sees each regulator (read only).</p>';
   $("#fr-link",el).onclick=()=>copyText("https://resources.mismo.org/forms/frame-regulators/","FRAME for Regulators form link");
@@ -169,8 +169,41 @@ function openFrameReg(num){
   const notes=(r.notes||[]).map(n=>'<li><b>'+esc(n.by||"")+'</b> '+esc(n.at||"")+'<br>'+esc(n.text||"")+'</li>').join("");
   openPane({eye:"FRAME Regulators · "+r.num, title:frName(r), data:{},
     fields:[{k:"_d",type:"html",html:()=>'<dl class="kv"><dt>Agency</dt><dd>'+esc(r.agency||"—")+'</dd><dt>Title</dt><dd>'+esc(r.title||"—")+'</dd><dt>Email</dt><dd>'+esc(r.email||"—")+'</dd>'+
-      '<dt>Requested</dt><dd>'+esc(lbDay(r.requestedAt))+'</dd><dt>Status</dt><dd>'+(r.status==="sent"?"Sent "+esc(lbDay(r.sentAt))+(r.sentBy?" ("+esc(r.sentBy)+")":""):"Not sent yet")+'</dd>'+
+      '<dt>Requested</dt><dd>'+esc(lbDay(r.requestedAt))+'</dd><dt>Status</dt><dd>'+(r.status==="sent"?"Sent "+esc(lbDay(r.sentAt))+(r.sentBy?" ("+esc(r.sentBy)+")":""):r.draftedAt?"Drafted "+esc(lbDay(r.draftedAt))+", not sent yet":"Not sent yet")+'</dd>'+
       '<dt>MISMO Matters</dt><dd>'+(r.consent?"Asked to receive it":"Didn't ask; not added")+'</dd>'+(r.note?'<dt>Their Note</dt><dd>'+esc(r.note)+'</dd>':'')+'<dt>From</dt><dd>'+(r.source==="smartsheet"?"The Smartsheet form":"The website form")+'</dd></dl>'+
       (notes?'<div class="fsec">Notes</div><ul class="frnotes">'+notes+'</ul>':'')}],
-    buttons: r.status==="sent" ? [] : [{label:"Mark as Sent", run:async()=>{ await put("frameregs", id, Object.assign({}, r, {status:"sent", sentAt:T(), sentBy:WHO()||""})); toast(r.num+" marked as sent"); closePane(true); renderFrameReg(); }}] });
+    buttons: r.status==="sent" ? [] : [{label:r.draftedAt?"Draft It Again":"Draft FRAME Email", run:async()=>frDraft(id)},{label:"Mark as Sent", run:async()=>{ await put("frameregs", id, Object.assign({}, S.frameregs[id]||r, {status:"sent", sentAt:T(), sentBy:WHO()||""})); toast(r.num+" marked as sent"); closePane(true); renderFrameReg(); }}],
+    extra: r.status==="sent" ? '' : '<div class="fsec">The FRAME Email</div><p class="hint" style="margin:0 0 8px">'+(r.draftedAt?'Drafted '+esc(lbDay(r.draftedAt))+(r.draftedBy?' by '+esc(r.draftedBy):'')+'. It\'s in Jonna\'s Outlook Drafts: send it from there, then press <b>Mark as Sent</b>.':'<b>Draft FRAME Email</b> puts this email, with the FRAME artifacts zip attached, in Jonna\'s Outlook Drafts. Nothing is sent until Jonna sends it from Outlook. Then press <b>Mark as Sent</b>.')+'</p>'+
+      '<div class="frmail">'+frEmail(r, FR.art).html+'</div>' });
+  if(r.status!=="sent" && !FR.art && window.__hqFrameArt) window.__hqFrameArt().then(a=>{ if(a){ FR.art=a; const box=$("#pane-body .frmail"); if(box) box.innerHTML=frEmail(r, a).html; } }, ()=>{});
+}
+/* Jonna's FRAME email (from the one she sent Erin at the Idaho Department of Finance), with her Dec 1, 2026 changes: no
+   workshop line, MISMO Matters links to the subscribe form, the FRAME videos link and the internal-use sentence kept. */
+const FR_VIDEOS="https://www.mismo.org/standards-resources/mismo-product/mismo-frame";
+function frEmail(r, art){
+  const v=(art&&art.version)||"1.0", F='font-family:Calibri,Arial,sans-serif;font-size:15px;line-height:1.5;color:#000;margin:0 0 12px';
+  const items=["MISMO FRAME Overview","Getting Started Guide","AI Governance Policy Template","System Risk Assessment","AI System Inventory","Implementation Guide"];
+  const html='<div style="'+F+'">Good Day '+esc(r.firstName||frName(r))+',</div>'+
+    '<div style="'+F+'">Thank you for your interest in MISMO FRAME. Attached you will find:</div>'+
+    '<ul style="'+F+'">'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'+
+    '<div style="'+F+'">MISMO has released FRAME v'+esc(v)+'. These materials are expected to be updated frequently, so please subscribe to <a href="https://resources.mismo.org/forms/subscribe/">MISMO Matters</a>, our monthly newsletter, to stay updated.</div>'+
+    '<div style="'+F+'">We also welcome feedback to help make FRAME more useful for MISMO members; please reply to this email to share your comments. FRAME is for internal use only and should not be distributed to other organizations without prior approval from MISMO.</div>'+
+    '<div style="'+F+'">To learn more:</div>'+
+    '<ul style="'+F+'"><li>Watch videos explaining the FRAME artifacts here: <a href="'+FR_VIDEOS+'">'+FR_VIDEOS+'</a></li></ul>'+
+    '<div style="'+F+'">We look forward to your feedback and engagement!<br>Reach out with any questions.</div>'+
+    '<div style="'+F+'">Thanks,<br>Jonna Critchley<br>Director, Programs and Operations, MISMO</div>';
+  return {subject:"MISMO FRAME for Regulators", html};
+}
+/* Draft FRAME Email: the email and the current zip into Jonna's Outlook Drafts, nothing sent; the request notes when */
+async function frDraft(id){
+  const r=S.frameregs[id]; if(!r) return;
+  if(!window.__hqFrameDraft){ toast("The FRAME email is drafted from resources.mismo.org.", 4000); throw new Error("no draft"); }
+  const m=$("#pf-msg"); if(m) m.textContent="Putting the FRAME email in Jonna's Outlook Drafts…";
+  try{ const art=FR.art || await window.__hqFrameArt(); if(!art) throw new Error("The FRAME files aren't there yet");
+    FR.art=art; const e=frEmail(r, art);
+    await window.__hqFrameDraft(r.email, e.subject, e.html, art);
+  }catch(e){ if(m) m.textContent=""; toast("The draft wasn't made: "+(e.message||"try again"), 6000); throw e; }
+  await put("frameregs", id, Object.assign({}, S.frameregs[id]||r, {draftedAt:new Date().toISOString(), draftedBy:WHO()||""}));
+  toast("The FRAME email is in Jonna's Outlook Drafts. Send it from there, then press Mark as Sent.", 6000);
+  closePane(true); renderFrameReg(); openFrameReg(id);
 }
