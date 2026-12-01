@@ -18,7 +18,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   pg().querySelector("#ov-newpiece").click(); await wait(200);
   const pb=()=>document.getElementById("pane-body");
   const typ=pb().querySelector("#f-_type"), labels=[...typ.options].map(o=>o.textContent).filter(Boolean);
-  out.menu=!document.querySelector(".calmenu") && labels.join("|")==="Campaign|LinkedIn Post|Mailchimp Send|Mic'd Up Episode|MISMO Matters|Press Release|Summit";
+  out.menu=!document.querySelector(".calmenu") && /^Campaign\|LinkedIn Post\|Mailchimp Send\|Mic'd Up Episode\|MISMO Matters\|(Podcast or Webinar\|)?Press Release\|Summit$/.test(labels.join("|"));   /* Podcast or Webinar: Dec 1, 2026 */
   pb().querySelector("#f-title").value="Launch post"; pb().querySelector("#f-campaign").value="FRAME V2.0 Announcement";
   typ.value="campaign"; typ.dispatchEvent(new Event("change")); await wait(200);
   const via=pb().querySelector("#f-via");

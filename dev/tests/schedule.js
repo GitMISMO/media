@@ -23,7 +23,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.noSetup=!/Getting Set Up/i.test(pg().innerText) && !pg().querySelector("#ov-newsetup");
   const fil=[...pg().querySelectorAll("[data-calch]")].map(b=>b.dataset.calch).filter(Boolean).join(",");
   /* Industry Events left Show Nov 30, 2026 (they still show under All) */
-  out.filters=/^press,matters,micdup,linkedin,youtube,mailchimp,summit(,events)?(,campaign)?$/.test(fil);
+  out.filters=/^press,matters,micdup,linkedin,youtube,mailchimp,summit(,guest)?(,events)?(,campaign)?$/.test(fil);   /* guest: podcasts and webinars, Dec 1, 2026 */
   const ag=()=>pg().querySelector(".agcard").innerText;
   out.agenda=/Schedule LinkedIn test/.test(ag()) && /Schedule event test/.test(ag()) && !/Schedule setup test/.test(ag()) && !/Stats Recorded/i.test(ag()) && /Test Send/.test(ag());
   out.calNoSetup=!/Schedule setup test/.test(pg().querySelector(".cal").innerText);
