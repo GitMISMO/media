@@ -3,7 +3,7 @@
 // without Industry Event. A Campaign item says Where It Goes (Email, MISMO LinkedIn, Brian LinkedIn, Amy LinkedIn,
 // Vieaux Point, Crisman, MISMO Connect Email, MISMO Matters). Picking a type redraws the panel and keeps what's typed. Any item can be Part of a Campaign; the calendar
 // reads "campaign · where · what"; Show > Campaigns shows those; each item lists everything in its campaign with
-// + Add to This Campaign. Industry Events are not in Show.
+// + Add to This Campaign.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -44,7 +44,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   seedRecs(); const ev=allEvents();
   out.calendar=ev.some(e=>e.label==="FRAME V2.0 Announcement · Brian LinkedIn · Brian's post") && ev.some(e=>e.label==="frame v2.0 announcement · LinkedIn · Company page post" || e.label==="FRAME V2.0 Announcement · LinkedIn · Company page post") && ev.some(e=>e.label==="Elections · Email · Call for nominations");
   /* Show: no Industry Events; Campaigns shows campaign items of any kind, not the plain post */
-  out.noEventsFilter=!pg().querySelector('[data-calch="events"]') && !!pg().querySelector('[data-calch="campaign"]');
+  /* Industry Events came back to Show Dec 1, 2026 */
+  out.noEventsFilter=!!pg().querySelector('[data-calch="campaign"]');
   seedRecs(); OV.chans=["campaign"]; OV.month=add(t,1).slice(0,7); renderOverview(); await wait(150);
   const ag=pg().querySelector(".agcard").innerText;
   out.filter=/Brian's post/.test(ag) && /Company page post/.test(ag) && !/Plain post/.test(ag);
