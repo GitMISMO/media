@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-01 · Library Downloads and FRAME Regulators (CN-133)
+
+- Approved by Jonna Dec 1, 2026, from the System-Wide Editor (CN-133). **People & Lists** gains **Library Downloads**: who opened and downloaded what in the Higher Logic libraries, from Member 360's copy of the Library Entry Access History report (`data/member-360/library/`, read only for the months picked). Filter by dates, library, folder and action (Download to start), search by person, company, entry or file, page through 50 at a time, and **Download to Excel** gets exactly the rows shown. **FRAME** shows everyone who has had FRAME: library entries with FRAME in capitals in the title, the website's FRAME downloads and the FRAME Regulator Requests, each marked with where it came from. System Health warns when the report is more than 9 days old.
+- **FRAME Regulators** (also under People & Lists) lists the requests from the FRAME for Regulators form, MFFR00031 on, with the 30 Smartsheet requests imported as sent. New requests show beside the menu item and on the Schedule band; **Mark as Sent** records the date and who sent it. Saved in `frameregs`; Member 360 gets `data/member-360/regulators.json`. **Send FRAME** comes next, once Jonna's FRAME email is in.
+
 ## 2026-12-01 · Campaigns: Webinar, Panel and Press Release; a color for each campaign
 
 - Amy: "add webinar, panel and press release to the drop-down" and "Can each campaign have a different color?"; Jonna: "set it as auto color select, but also give her an option to color pick". **Where It Goes** on a Campaign item adds Webinar, Panel and Press Release. Each campaign's items show in that campaign's own color on the calendar and in Next Two Weeks: chosen automatically from its name (the same every time), or picked with **Color** at the top of any of its items, with **Automatic Color** to go back. Picked colors are saved in `settings/campaign-colors`.
