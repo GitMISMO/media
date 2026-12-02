@@ -215,9 +215,7 @@ function linkify(s){ return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1"
 /* Option 2 section headers: drawn for MISMO Media, served from resources.mismo.org/media/ (GitMISMO/media, mm-headers/; the copies at the old /marketing-hq/ address stay for emails already sent).
    The drawing source is mm-headers/source.html. Mic'd Up is a short animated GIF; Outlook shows its first frame. */
 const HDR2_BASE="https://resources.mismo.org/media/mm-headers/v1/";
-/* "cert" (Certification Spotlight) comes back to this list once mm-headers/v1/certspot.jpg is in the repo; until then it
-   shows its name as a text banner (Dec 2, 2026: GitHub wasn't taking the picture) */
-const HDR2_KEYS=["vieaux","summit","highlight","workgroup","sponsor","impl","micdup","member","welcome","thanks","education","newcert","events","news"];
+const HDR2_KEYS=["vieaux","summit","highlight","workgroup","sponsor","impl","micdup","member","welcome","thanks","education","cert","newcert","events","news"];
 /* Certification Spotlight (cert) and the new Certifications (newcert) sections (Jonna, Dec 2, 2026) */
 const HDR2_FILE={micdup:"micdup.gif", cert:"certspot.jpg", newcert:"cert.jpg"};
 /* an edition with the Certifications section on shows the new certifications there; an older one in the Spotlight */
