@@ -73,4 +73,5 @@ out=$(node library.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":tr
 out=$(node guest.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node sessiongfx.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node merch.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node certposts.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 exit $fail

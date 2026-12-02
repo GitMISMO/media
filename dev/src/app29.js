@@ -100,6 +100,7 @@ async function cnSync(force){
         text:cnDraft(c), status:cov?"covered":"draft", coveredBy:cov, edition:cov?"":ed, draftedAt:new Date().toISOString(), feed:c});
       have.add(key);
     }
+    if(typeof cpSync==="function") cpSync(list);   /* the same entries become LinkedIn graphics (CN-153, app48.js) */
     /* lines no one has decided on yet: check again whether a sent edition already covered them */
     for(const x of vals("certnews")){
       /* renewals drafted before Jonna's Nov 21 call: put aside, not deleted */
