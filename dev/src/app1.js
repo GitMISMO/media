@@ -12,7 +12,8 @@ const SECTIONS = [
   {"key": "welcome", "name": "New Member Welcome", "ab": "NM", "owner": "Kelly", "from": "Member 360 new members", "hdr": "https://images.axiosplus.com/Pmi6FFhtav-af2cnxLaHuxIuZUw=/0x0:779x175/779x175/2026/10/19/184053-1792435253598.png"},
   {"key": "thanks", "name": "Thank You to Our Sponsors", "ab": "TY", "owner": "Kelly", "from": "Sponsor logos from the Image Library"},
   {"key": "education", "name": "Education", "ab": "ED", "owner": "Kelly", "from": "Webinars, Boot Camp, MBA/MISMO series", "hdr": "https://images.axiosplus.com/mSMEcFd40n9ayzLucxjpsbYUrCA=/0x0:780x177/780x177/2026/10/19/184530-1792435530313.png"},
-  {"key": "cert", "name": "Certifications", "ab": "CH", "owner": "Kelly", "from": "Jonathan Kearns and Perry Williams", "hdr": "https://images.axiosplus.com/5TpRg7bAfi95_AD5WwjRncH69dk=/0x0:780x174/780x174/2026/10/19/184616-1792435576775.png"},
+  {"key": "cert", "name": "Certification Spotlight", "ab": "CS", "owner": "Kelly", "from": "Jonathan Kearns and Perry Williams"},
+  {"key": "newcert", "name": "Certifications", "ab": "CH", "owner": "Jonna", "from": "Fills itself from the new certifications approved here", "auto": true, "hdr": "https://images.axiosplus.com/5TpRg7bAfi95_AD5WwjRncH69dk=/0x0:780x174/780x174/2026/10/19/184616-1792435576775.png"},
   {"key": "events", "name": "Engagement & Events", "ab": "EE", "owner": "Amy", "from": "MISMO on the Move", "hdr": "https://images.axiosplus.com/H8rNjLwxjJSqo0cCtFUPuDXoj5U=/0x0:748x151/748x151/2026/10/19/184702-1792435622906.png"},
   {"key": "news", "name": "In the News", "ab": "IN", "owner": "Vanessa", "from": "Fills itself from the In the News page", "auto": true, "hdr": "https://images.axiosplus.com/d2BdIOPpFFD7OaRL1bfw6cQFFb8=/0x0:1920x307/1200x191/2026/10/19/192126-1792437686739.png"}
 ];
