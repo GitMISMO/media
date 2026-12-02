@@ -66,12 +66,13 @@ const GRIP='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="3" r=
 function sectionsView(ed,secs){
   const rows = secs.map(s=>{
     const d=s.doc; let snip='';
-    if(s.meta.auto){ const n = s.k==="micdup" ? epsInWindow(ed).length : newsInWindow(ed).length; snip='<i>'+n+(s.k==="micdup"?" episode":" item")+(n===1?"":"s")+' so far · fills itself</i>'; }
+    if(s.k==="newcert"){ const n=typeof cnFor==="function"?cnFor(ed).length:0; snip='<i>'+n+' new certification'+(n===1?"":"s")+' approved · fills itself</i>'; }
+    else if(s.meta.auto){ const n = s.k==="micdup" ? epsInWindow(ed).length : newsInWindow(ed).length; snip='<i>'+n+(s.k==="micdup"?" episode":" item")+(n===1?"":"s")+' so far · fills itself</i>'; }
     else if(isCertSpot(s)){ const p=certProg(d.certProgram); snip=esc(p.name)+' · '+d.certItems.length+' certified, current from the website'; }
     else if(isLogoSec(s.k) && logoPicks(ed,s.k).length){ const L=logoPicks(ed,s.k); snip=L.length+' logo'+(L.length===1?'':'s')+': '+esc(L.map(l=>l.name||(S.images[l.id]||{}).name||"").join(", ")); }
     else snip = d.headline ? esc(d.headline) : (d.body ? esc(mdPlain(d.body).slice(0,120)) : '<i>Nothing in yet</i>');
     /* new certifications Jonna approved from the CMS feed (Nov 21, 2026) */
-    if(s.k==="cert" && typeof cnFor==="function" && cnFor(ed).length){ const n=cnFor(ed).length; snip+=' <i>· '+n+' new certification'+(n===1?'':'s')+' from the CMS</i>'; }
+    if(s.k==="cert" && !newcertOn(ed) && typeof cnFor==="function" && cnFor(ed).length){ const n=cnFor(ed).length; snip+=' <i>· '+n+' new certification'+(n===1?'':'s')+' from the CMS</i>'; }
     const reuse = REUSE.map(([k,l,a])=>'<span class="rz k-'+(k==="website"?"other":k)+(d.reuse&&d.reuse[k]?" on":"")+'" title="'+esc(l)+'">'+a+'</span>').join("");
     const st = s.meta.auto ? '<span class="chip in">Automatic</span>' : chip(SSTAT, d.status||"waiting");
     return '<div class="secrow'+(s.on?"":" off")+'" draggable="true" data-k="'+esc(s.k)+'"><span class="grip" title="Drag to reorder">'+GRIP+'</span><input type="checkbox" data-inc="'+esc(s.k)+'"'+(s.on?" checked":"")+' aria-label="Include '+esc(s.meta.name)+' this month" title="Running this month"><div class="sn"><b>'+esc(d.name||s.meta.name)+'</b><small>'+esc(d.owner||s.meta.owner)+' · '+esc(s.meta.from||"")+(d.imageId||d.imageNote||d.imageUrl?" · image ✓":"")+'</small></div><div class="sx">'+snip+'</div><div class="reuse">'+reuse+'</div><div>'+st+'</div></div>';
@@ -101,9 +102,9 @@ function openSection(ed,k,isNew){
   let fields=[];
   if(!SEC[k]) fields.push({k:"name",label:"Section Name",ph:"e.g. Summit Sponsor Spotlight",wide:true});
   if(auto){
-    const list = k==="micdup" ? epsInWindow(ed).map(e=>epWord(e)+": "+(e.title||"")+(e.youtubeDone?"":" (not on YouTube yet)")) : newsInWindow(ed).map(n=>(n.kind==="press"?"Press release · ":"")+(n.outlet?n.outlet+" – ":"")+(n.headline||""));
-    fields.push({sec:"What Goes In"},{k:"_auto",type:"html",html:()=>'<div class="ro">'+(list.length?esc(list.join("\n")).replace(/\n/g,"<br>"):"Nothing yet for this window ("+esc(fS(add(prevPublish(ed),1)))+" to "+esc(fS(ed.dates.publish))+"). Add it on the "+(k==="micdup"?"Mic'd Up":"In the News")+" page and it shows up here.")+'</div>'},
-      {k:"intro",label:"Intro Line",type:"rich",rows:3,ph:k==="micdup"?"MISMO Mic'd Up spotlights the voices shaping the future of real estate finance…":"MISMO regularly shares key updates…"});
+    const list = k==="newcert" ? (typeof cnFor==="function"?cnFor(ed).map(x=>x.text):[]) : k==="micdup" ? epsInWindow(ed).map(e=>epWord(e)+": "+(e.title||"")+(e.youtubeDone?"":" (not on YouTube yet)")) : newsInWindow(ed).map(n=>(n.kind==="press"?"Press release · ":"")+(n.outlet?n.outlet+" – ":"")+(n.headline||""));
+    fields.push({sec:"What Goes In"},{k:"_auto",type:"html",html:()=>'<div class="ro">'+(list.length?esc(list.join("\n")).replace(/\n/g,"<br>"):(k==="newcert"?"No new certifications approved for this edition yet. They come from the CMS: approve them under New Certifications from the CMS on this page.":"Nothing yet for this window ("+esc(fS(add(prevPublish(ed),1)))+" to "+esc(fS(ed.dates.publish))+"). Add it on the "+(k==="micdup"?"Mic'd Up":"In the News")+" page and it shows up here."))+'</div>'},
+      {k:"intro",label:"Intro Line",type:"rich",rows:3,ph:k==="newcert"?"Optional, e.g. Congratulations to the organizations that earned their first MISMO certification.":k==="micdup"?"MISMO Mic'd Up spotlights the voices shaping the future of real estate finance…":"MISMO regularly shares key updates…"});
   } else if(isLogoSec(k)){
     const L=LOGO_SECS[k];
     fields.push({sec:"Copy"},
@@ -214,7 +215,13 @@ function linkify(s){ return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1"
 /* Option 2 section headers: drawn for MISMO Media, served from resources.mismo.org/media/ (GitMISMO/media, mm-headers/; the copies at the old /marketing-hq/ address stay for emails already sent).
    The drawing source is mm-headers/source.html. Mic'd Up is a short animated GIF; Outlook shows its first frame. */
 const HDR2_BASE="https://resources.mismo.org/media/mm-headers/v1/";
-const HDR2_KEYS=["vieaux","summit","highlight","workgroup","sponsor","impl","micdup","member","welcome","thanks","education","cert","events","news"];
+/* "cert" (Certification Spotlight) comes back to this list once mm-headers/v1/certspot.jpg is in the repo; until then it
+   shows its name as a text banner (Dec 2, 2026: GitHub wasn't taking the picture) */
+const HDR2_KEYS=["vieaux","summit","highlight","workgroup","sponsor","impl","micdup","member","welcome","thanks","education","newcert","events","news"];
+/* Certification Spotlight (cert) and the new Certifications (newcert) sections (Jonna, Dec 2, 2026) */
+const HDR2_FILE={micdup:"micdup.gif", cert:"certspot.jpg", newcert:"cert.jpg"};
+/* an edition with the Certifications section on shows the new certifications there; an older one in the Spotlight */
+const newcertOn=ed=>edSections(ed).some(s=>s.k==="newcert" && s.on);
 /* Vieaux Point and Workgroup Highlights each have a page on the website with every month's
    article; #vp-YYYY-MM / #wg-YYYY-MM opens straight to that month. */
 const FULL_ARTICLE = {vieaux:["about-mismo/vieaux-point","vp","Continue Reading"], workgroup:["about-mismo/workgroup-highlights","wg","Read the Full Article"]};
@@ -298,7 +305,8 @@ function buildEmail(ed, preview, opt){
     let inner='';
     if(s.meta.auto){
       if(d.intro) inner+=body(d.intro);
-      if(s.k==="micdup"){
+      if(s.k==="newcert"){ const c=typeof certNewsEmail==="function"?certNewsEmail(ed):""; if(!c) return; inner+=c; }
+      else if(s.k==="micdup"){
         const eps=epsInWindow(ed); if(!eps.length) return;
         inner+='<p style="'+P+';margin-bottom:16px">Check out the latest episodes of MISMO Mic&rsquo;d Up on MISMO&rsquo;s YouTube Channel:</p>';
         inner+=cards(eps.map(e=>{ const lab="Season "+esc(e.season||1)+" &middot; Episode "+esc(e.num||"?");
@@ -316,7 +324,7 @@ function buildEmail(ed, preview, opt){
       /* the Certifications spotlight has its own layout, but its lead picture and quote still show, after the
          highlighted company's text (Nov 13, 2026: they were left out) */
       const cert=isCertSpot(s);
-      const cnew = s.k==="cert" && typeof certNewsEmail==="function" ? certNewsEmail(ed) : "";
+      const cnew = s.k==="cert" && !newcertOn(ed) && typeof certNewsEmail==="function" ? certNewsEmail(ed) : "";
       if(!cert && !cnew && !d.headline && !d.body && !d.quote) return;
       if(!cert && d.headline) inner+='<h2 style="'+F+'font-size:24px;line-height:1.27;letter-spacing:-.012em;color:'+navy+';margin:0 0 16px;font-weight:700">'+esc(d.headline)+'</h2>';
       const lib=d.imageLib&&S.images[d.imageLib], local=lib?imgSrc(lib):(d.imageId?"/_blob/"+d.imageId:"");
@@ -347,7 +355,7 @@ function buildEmail(ed, preview, opt){
       else if(cm==="link") inner+='<p style="margin:2px 0 18px;'+F+'font-size:15.5px;line-height:1.5"><a href="'+esc(safeHref(d.ctaUrl))+'" style="color:#14486e;font-weight:700;text-decoration:underline">'+esc(ctaWords(d))+'&nbsp;&rarr;</a></p>';
       }
     }
-    const hdr = (opt==="2" && HDR2_KEYS.includes(s.k)) ? HDR2_BASE+(s.k==="micdup"?"micdup.gif":s.k+".jpg") : (d.hdrUrl||s.meta.hdr);
+    const hdr = (opt==="2" && HDR2_KEYS.includes(s.k)) ? HDR2_BASE+(HDR2_FILE[s.k]||s.k+".jpg") : (d.hdrUrl||s.meta.hdr);
     toc.push([anchor,name]);
     blocks.push(
       (hdr ? '<tr><td style="padding:0"><a name="'+anchor+'" id="'+anchor+'" style="display:block;text-decoration:none"><img src="'+esc(hdr)+'" alt="'+esc(name)+'" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;vertical-align:top" border="0"></a></td></tr>'
@@ -438,8 +446,9 @@ function buildText(ed){
     if(s.k==="micdup"){ const eps=epsInWindow(ed); if(!eps.length) return; if(d.intro) body.push(mdPlain(d.intro)); eps.forEach(e=>body.push("MISMO Mic’d Up "+epWord(e)+(e.title?": "+e.title:"")+(e.guests?" — with "+e.guests+(e.company?", "+e.company:""):"")+(e.youtubeUrl?"\n"+e.youtubeUrl:""))); }
     else if(s.k==="news"){ const ns=newsInWindow(ed); if(!ns.length) return; ns.forEach(n=>body.push((n.outlet?n.outlet+" – ":"")+n.headline+(n.url?"\n"+n.url:""))); }
     else if(isLogoSec(s.k) && logoPicks(ed,s.k).length){ body=logoWallText(ed,s); }
-    else if(isCertSpot(s)){ body=certSpotlightText(ed,s).concat(typeof certNewsText==="function"?certNewsText(ed):[]); }
-    else if(s.k==="cert" && typeof certNewsText==="function" && certNewsText(ed).length && !d.headline && !d.body){ body=certNewsText(ed); }
+    else if(s.k==="newcert"){ body=typeof certNewsText==="function"?certNewsText(ed):[]; if(!body.length) return; }
+    else if(isCertSpot(s)){ body=certSpotlightText(ed,s).concat(typeof certNewsText==="function" && !newcertOn(ed)?certNewsText(ed):[]); }
+    else if(s.k==="cert" && !newcertOn(ed) && typeof certNewsText==="function" && certNewsText(ed).length && !d.headline && !d.body){ body=certNewsText(ed); }
     else { if(!d.headline&&!d.body) return; if(d.headline) body.push(d.headline); paras(mdPlain(d.body)).forEach(p=>body.push(p)); if(d.quote) body.push("“"+mdPlain(d.quote)+"”"+(d.quoteBy?" — "+d.quoteBy:"")); const full=!d.noFull && fullArticleUrl(ed, s.k, d); if(full) body.push(fullWords(s.k, d)+": "+full); if(ctaMode(d,"button")) body.push(ctaWords(d)+": "+d.ctaUrl); if(s.k==="cert" && typeof certNewsText==="function") body=body.concat(certNewsText(ed)); }
     out.push("== "+name+" ==", ...body, "");
   });
