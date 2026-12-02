@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-02 · Certification Spotlight, and a Certifications section of its own
+
+- Jonna: Kelly is using the Certifications section for the Certification Spotlight, so it's renamed **Certification Spotlight** (its name shows as a text banner until its picture header, `mm-headers/v1/certspot.jpg`, is in the repo), and there's a new **Certifications** section, like New Member Welcome in November. It fills itself with the new certifications approved from the CMS (key `newcert`, under the Certifications header), so they no longer sit inside the Spotlight. An edition without the new section on still shows them in the Spotlight, as before.
+
 ## 2026-12-02 · A new certification Jonna puts in stays in
 
 - Jonna, on Docutech's Solex eVault (its first eVault certification, Nov 20, 2026, though Docutech already held eClosing and RON): it goes in the December MISMO Matters. A certification line Jonna puts in herself (`include: true` on its `certnews` record) now stays approved and in its edition; the new-provider check no longer sets it aside. Everything else about new providers is unchanged.
