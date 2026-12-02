@@ -13,7 +13,9 @@
    kept here in data/certnews.json, one record per certification (slug + program + product + certifiedOn). First
    certifications lead and are highlighted. Nothing goes in until Jonna approves it; she can edit the words, move it
    to another edition or skip it. One already named in an edition that went out is marked Covered instead. Nothing is
-   sent or posted automatically: approved lines only appear in the edition, which goes out the usual way. */
+   sent or posted automatically: approved lines only appear in the edition, which goes out the usual way.
+   Jonna can put in one the rule set aside (include: true, Dec 2, 2026: Docutech's first eVault certification, though it
+   already held eClosing and RON); the new-provider check then leaves that line alone. */
 const CN_FEED="/certified/new-certifications.json";
 const CN={busy:false, at:0, err:"", feedAt:"", n:0, all:false};
 const CN_APPROVERS={"jcritchley@mismo.org":"Jonna Critchley","jcritchley@mba.org":"Jonna Critchley"};
@@ -103,6 +105,7 @@ async function cnSync(force){
       /* renewals drafted before Jonna's Nov 21 call: put aside, not deleted */
       if(!x.first && x.status==="draft"){ await put("certnews", x.id, Object.assign({}, x, {status:"skipped", newProvider:false, skipReason:"Renewals aren't announced; new providers only (Jonna, Nov 21, 2026)"})); continue; }
       if(!x.first) continue;
+      if(x.include===true) continue;   /* Jonna put it in herself (Docutech's first eVault, Dec 2, 2026): the new-provider check leaves it alone */
       /* a company's first certification in a second program isn't a new provider: put aside, not deleted */
       /* judged on the CMS's current entry, so its newProvider field (added Nov 21, 2026) decides once it's there */
       const now=list.find(c=>c && cnKey(c)===x.key), cmsSays=!!now && typeof now.newProvider==="boolean";
@@ -121,7 +124,7 @@ async function cnSync(force){
 }
 setInterval(()=>{ if(document.visibilityState!=="hidden") cnSync(); }, 10*60000);
 /* the approved lines for an edition, first certifications first, then newest */
-function cnFor(ed){ return vals("certnews").filter(x=>x.first && x.newProvider!==false && x.status==="approved" && x.edition===ed.id).sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)) || String(a.org).localeCompare(String(b.org))); }
+function cnFor(ed){ return vals("certnews").filter(x=>x.first && (x.newProvider!==false || x.include===true) && x.status==="approved" && x.edition===ed.id).sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)) || String(a.org).localeCompare(String(b.org))); }
 
 /* ---------- in the email and the text version ---------- */
 function certNewsEmail(ed){
@@ -148,7 +151,7 @@ function certNewsText(ed){
 
 /* ---------- the card on MISMO Matters, for Jonna ---------- */
 function cnCard(ed){
-  const all=vals("certnews").filter(x=>x.first && x.newProvider!==false), wait=all.filter(x=>x.status==="draft").sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)));
+  const all=vals("certnews").filter(x=>x.first && (x.newProvider!==false || x.include===true)), wait=all.filter(x=>x.status==="draft").sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)));
   const shown=CN.all ? all.slice().sort((a,b)=>String(b.certifiedOn).localeCompare(String(a.certifiedOn))) : wait;
   const me=!!cnMe(), inEd=cnFor(ed).length;
   if(!all.length) return '';
