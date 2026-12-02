@@ -71,6 +71,12 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   feed.certifications[4].newProvider=false; CN.at=0; await cnSync(true); await wait(400);
   out.cmsField=by("Crittora").id && S.certnews[by("Crittora").id].status==="skipped" && /CMS's newProvider field/.test(S.certnews[by("Crittora").id].skipReason)
     && S.certnews[by("Take Three Technologies").id].status==="approved";
+  /* one Jonna puts in herself stays in, though the rule set it aside (include, Dec 2, 2026: Docutech's first eVault) */
+  if(typeof cnFor==="function" && /include===true/.test(String(cnFor))){
+    const cid=by("Crittora").id; S.certnews[cid]=Object.assign({}, S.certnews[cid], {include:true, status:"approved", edition:d.edition, decidedBy:"Jonna Critchley"});
+    CN.at=0; await cnSync(true); await wait(400);
+    const cr=S.certnews[cid]; out.included=cr.include===true && cr.status==="approved" && cnFor(ed).some(x=>x.id===cid) && buildEmail(ed).indexOf("Crittora")>=0;
+  }
   out.ok=Object.values(out).every(v=>v===true); return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
 await b.close(); process.exit(r.ok?0:1);})();
