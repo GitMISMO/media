@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-02 · A new certification Jonna puts in stays in
+
+- Jonna, on Docutech's Solex eVault (its first eVault certification, Nov 20, 2026, though Docutech already held eClosing and RON): it goes in the December MISMO Matters. A certification line Jonna puts in herself (`include: true` on its `certnews` record) now stays approved and in its edition; the new-provider check no longer sets it aside. Everything else about new providers is unchanged.
+
 ## 2026-12-01 · Merch Inventory works both ways with Summit HQ (CN-141)
 
 - Approved by Jonna Dec 1, 2026 (CN-141 from Summit HQ): the merch inventory is two-way. Bernie can add items and counts in Summit HQ's The Trunk; they show in **Orders > Merch Inventory** next to Amy's, marked Added in Summit HQ (read only here, same ids). Amy's changes are now moves in the shared shape: **Added**, **Taken Out** and **Set the Count** (how many there are now, the trunk included), plus a count for each new item's starting number. Both systems add up both records with the same sums, oldest first (`mmCalc`), so the numbers match. MISMO Media publishes its moves beside its items in `data/feed-merch-inventory`. Older moves still count as they did. System Health counts Bernie's items and his moves by kind. `tests/merch.js` checks the sums, Bernie's items, the new buttons and what is published.
