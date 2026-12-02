@@ -478,6 +478,11 @@ const HELP = [
    <li><b>In a MISMO Matters section:</b> <b>Upload Image</b> adds the picture to the section and to the library, tagged to that edition. <b>Pick from Image Library</b> reuses one that's already there.</li>
    <li><b>Nothing is deleted:</b> tick <b>Archived</b> to hide a picture you no longer need. <b>Show Archived</b> brings archived pictures back into view.</li>
   </ul>
+  <h3>Certification Badges the CMS Sends</h3>
+  <ul>
+   <li>When a company signs its Mark License Agreement, the Certification Management System emails it its service mark, with the program's badge from this library attached (the 400 x 400 and the high resolution Certification Badges), read from each badge's Higher Logic link. Those badges say so when you open them.</li>
+   <li><b>Keep their Higher Logic links as they are.</b> Changing a badge's link or archiving it asks first. If a badge has to be replaced or retired, or a new one is added (there is no Product, Certified Product Integration, badge yet, so those emails go out by hand), tell Jonna, so a Change Notice gives the CMS the new link. System Health warns until it's sorted out.</li>
+  </ul>
   <h3>Industry Events (from Team HQ)</h3>
   <ul>
    <li>The graphics each industry event gives us (logos, speaker cards, banners, social posts, booth art) are uploaded on the event in Team HQ (Industry Events, Graphics tab). MISMO Media brings each one into the library by itself, every 30 minutes while it's open, under the campaign <b>Industry Events</b> with the event's name and what it's for.</li>

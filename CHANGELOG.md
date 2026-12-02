@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-02 · Certification badges the CMS sends (CN-151)
+
+- From CMS & Assessors: when a Mark License Agreement is signed, the CMS now emails the company its service mark with the program's certification badge from our Image Library (Certification Badges, 400 x 400 and high resolution, by their Higher Logic links). Those 13 badges now say so in their panel; changing one's Higher Logic link or archiving it asks first, and System Health warns if any differs from the address the CMS uses or a new certification badge (a Product badge, say) is added, so Jonna can post a Change Notice For CMS & Assessors. Nothing about the records changed. Code: `dev/src/app47.js`; test: `dev/tests/cmsbadges.js`.
+
 ## 2026-12-02 · Certification Spotlight, and a Certifications section of its own
 
 - Jonna: Kelly is using the Certifications section for the Certification Spotlight, so it's renamed **Certification Spotlight** (with its own header, `mm-headers/v1/certspot.jpg`), and there's a new **Certifications** section, like New Member Welcome in November. It fills itself with the new certifications approved from the CMS (key `newcert`, under the Certifications header), so they no longer sit inside the Spotlight. An edition without the new section on still shows them in the Spotlight, as before.
