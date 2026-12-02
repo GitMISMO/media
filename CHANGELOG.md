@@ -4,7 +4,7 @@ Newest first. One line per change people would notice, plus anything that change
 
 ## 2026-12-02 · Certification Spotlight, and a Certifications section of its own
 
-- Jonna: Kelly is using the Certifications section for the Certification Spotlight, so it's renamed **Certification Spotlight** (its name shows as a text banner until its picture header, `mm-headers/v1/certspot.jpg`, is in the repo), and there's a new **Certifications** section, like New Member Welcome in November. It fills itself with the new certifications approved from the CMS (key `newcert`, under the Certifications header), so they no longer sit inside the Spotlight. An edition without the new section on still shows them in the Spotlight, as before.
+- Jonna: Kelly is using the Certifications section for the Certification Spotlight, so it's renamed **Certification Spotlight** (with its own header, `mm-headers/v1/certspot.jpg`), and there's a new **Certifications** section, like New Member Welcome in November. It fills itself with the new certifications approved from the CMS (key `newcert`, under the Certifications header), so they no longer sit inside the Spotlight. An edition without the new section on still shows them in the Spotlight, as before.
 
 ## 2026-12-02 · A new certification Jonna puts in stays in
 
