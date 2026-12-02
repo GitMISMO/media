@@ -77,6 +77,17 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
     CN.at=0; await cnSync(true); await wait(400);
     const cr=S.certnews[cid]; out.included=cr.include===true && cr.status==="approved" && cnFor(ed).some(x=>x.id===cid) && buildEmail(ed).indexOf("Crittora")>=0;
   }
+  /* Certification Spotlight and Certifications (Dec 2, 2026): with the Certifications section on, the approved lines
+     show there (under the Certifications header) and not in the Spotlight */
+  if(typeof newcertOn==="function"){
+    out.names=SEC.cert.name==="Certification Spotlight" && SEC.newcert.name==="Certifications";
+    S.sections[ed.month+"__newcert"]={id:ed.month+"__newcert", month:ed.month, key:"newcert", status:"in"};
+    const h2=buildEmail(ed,false,"2"), t2=buildText(ed);
+    const at=h2.indexOf('id="mm-newcert"'), sp=h2.indexOf('id="mm-cert"');
+    out.ownSection=newcertOn(ed) && at>=0 && h2.indexOf("New MISMO Certifications")>at && (sp<0 || h2.indexOf("New MISMO Certifications")<sp || sp<at) && (h2.match(/New MISMO Certifications/g)||[]).length===1
+      && h2.indexOf("mm-headers/v1/cert.jpg")>=0 && /== CERTIFICATIONS ==\n(New MISMO Certifications)/.test(t2);
+    delete S.sections[ed.month+"__newcert"];
+  }
   out.ok=Object.values(out).every(v=>v===true); return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
 await b.close(); process.exit(r.ok?0:1);})();
