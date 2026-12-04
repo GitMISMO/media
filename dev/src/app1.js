@@ -414,7 +414,9 @@ function openPane(cfg){
   if(did) for(const c of Object.keys(SEEN)){ if(SEEN[c] && SEEN[c][did]){ PANE.rec = {col:c, id:did}; break; } }
   $("#pane-eye").textContent = cfg.eye||"";
   $("#pane-title").textContent = cfg.title||"";
-  const b=$("#pane-body"); b.innerHTML = buildFields(cfg.fields, cfg.data||{}) + (cfg.extra||"");
+  /* what was typed in this panel before a refresh it couldn't save through comes back (paneBlocked, below) */
+  const back = paneDraft(cfg);
+  const b=$("#pane-body"); b.innerHTML = buildFields(cfg.fields, back ? Object.assign({}, cfg.data||{}, back) : (cfg.data||{})) + (cfg.extra||"");
   const f=$("#pane-foot");
   f.innerHTML = (cfg.save?'<button class="btn pri" id="pf-save" type="button">Save</button>':"") +
     (cfg.buttons||[]).map((x,i)=>'<button class="btn" type="button" data-pb="'+i+'">'+esc(x.label)+'</button>').join("") +
@@ -422,10 +424,11 @@ function openPane(cfg){
     (cfg.del?'<button class="btn danger" id="pf-del" type="button">'+(cfg.delLabel||"Delete")+'</button>':"");
   wireFields(b);
   b.addEventListener("input",()=>{ if(PANE) PANE.dirty=true; },{once:false});
-  if(cfg.save) $("#pf-save").onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; try{ await cfg.save(v); PANE.dirty=false; toast("Saved"); closePane(true); }catch(e){} };
-  (cfg.buttons||[]).forEach((x,i)=>{ f.querySelector('[data-pb="'+i+'"]').onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; try{ await x.run(v); PANE.dirty=false; }catch(e){} }; });
+  if(cfg.save) $("#pf-save").onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; if(paneBlocked(cfg,v)) return; try{ if(await cfg.save(v)===false) return; PANE.dirty=false; toast("Saved"); closePane(true); }catch(e){} };
+  (cfg.buttons||[]).forEach((x,i)=>{ f.querySelector('[data-pb="'+i+'"]').onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; if(paneBlocked(cfg,v)) return; try{ await x.run(v); PANE.dirty=false; }catch(e){} }; });
   if(cfg.del){ const d=$("#pf-del"); d.onclick=async()=>{ if(d.dataset.sure){ await cfg.del(); toast(cfg.delLabel==="Archive"?"Archived":"Deleted"); closePane(true); } else { d.dataset.sure="1"; d.textContent="Press Again to "+(cfg.delLabel||"Delete"); setTimeout(()=>{ if(d){ delete d.dataset.sure; d.textContent=cfg.delLabel||"Delete"; } },3500); } }; }
   if(cfg.after) cfg.after(b);
+  if(back){ PANE.dirty=true; $("#pf-msg").textContent="What you wrote before the refresh is back. Press Save to keep it."; }
   const p=$("#pane"); p.classList.add("open"); p.setAttribute("aria-hidden","false"); p.inert=false;
   b.scrollTop=0;
   setTimeout(()=>{ const first=b.querySelector("input:not([type=url]),textarea,select,.rt-ed"); if(first && !cfg.noFocus) try{ first.focus({preventScroll:true}); }catch(e){} },230);
@@ -448,6 +451,26 @@ function closePane(force){
   const from=PANE_FROM; PANE_FROM=null; if(from && document.contains(from) && from.focus) try{ from.focus({preventScroll:true}); }catch(e){}
 }
 let PANE_FROM=null;
+/* A tab that can't save (MISMO Media was updated after it opened, or a view-only sign-in) keeps the panel open and
+   never says "Saved". What was typed is kept in this browser tab and comes back the next time the same panel opens,
+   after the refresh (Kelly, Dec 4, 2026: Summit Spotlight said "Saved" and closed, but nothing had been kept). */
+const PD_KEY="mm.paneDraft";
+function paneKey(cfg){ return String((cfg && cfg.data && cfg.data.id) || ((cfg&&cfg.eye||"")+"|"+(cfg&&cfg.title||""))); }
+function paneBlocked(cfg, v){
+  if(!DB || (!STALE.on && CANWRITE)) return false;
+  const m=$("#pf-msg");
+  if(STALE.on){
+    try{ sessionStorage.setItem(PD_KEY, JSON.stringify({key:paneKey(cfg), v, at:Date.now()})); }catch(e){}
+    if(m) m.textContent="Not saved: MISMO Media was updated after this page opened. Press Refresh at the top, then open this again. What you wrote comes back.";
+  } else if(m) m.textContent="Not saved: you can view MISMO Media but not save changes.";
+  saveBlocked();   /* its toast says the same */
+  return true;
+}
+function paneDraft(cfg){
+  try{ const d=JSON.parse(sessionStorage.getItem(PD_KEY)||"null");
+    if(!d || d.key!==paneKey(cfg) || Date.now()-(+d.at||0)>12*36e5 || !d.v) return null;
+    sessionStorage.removeItem(PD_KEY); return d.v; }catch(e){ return null; }
+}
 const CAL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 function buildFields(fields, d){
   let h='', open=false;
