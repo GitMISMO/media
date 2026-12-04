@@ -4,7 +4,7 @@ Newest first. One line per change people would notice, plus anything that change
 
 ## 2026-12-04 · Picture Sizes, Image Library Filters, Tidier Certifications Card
 
-- Jonna: pictures in body copy now have four sizes, picked from the dark bar on the picture: **Small** (a third, for logos), **Half Width**, **Large** (three quarters) and **Full Width**. The email draws them 180, 272, 408 and 544 px wide, centered unless full. Saved in the text as `"small"`, `"half"`, `"large"` (full has none, so older text reads the same).
+- Jonna: pictures in body copy now have five sizes, picked from the dark bar on the picture: **Headshot Size** (140 px, the same as a headshot beside the text), **Small** (a third, for logos), **Half Width**, **Large** (three quarters) and **Full Width**. The email draws them 140, 180, 272, 408 and 544 px wide, centered unless full. Saved in the text as `"headshot"`, `"small"`, `"half"`, `"large"` (full has none, so older text reads the same).
 - Jonna: **Pick from Image Library** (body copy, section pictures, Schedule items) has filters with counts: All Pictures, This Edition, each Image Library section, Brand Kit and Member & Sponsor Logos, plus a search. It shows 48 at a time with Show All, and no longer leaves out logos.
 - Jonna ("this is crowded"): the New Certifications card says "nothing waiting" once, in one padded line, instead of three lines saying the same thing.
 - The section list now says Thank You to Our Sponsors fills itself from the Sponsorship Portal's summit sponsors, and New Member Welcome from Member 360's new members (both already did; the labels said otherwise).

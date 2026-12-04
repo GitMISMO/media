@@ -24,12 +24,12 @@ function mdInline(s, aStyle){
 }
 const RT_UL=/^\s*(?:[-*•–])\s+/, RT_OL=/^\s*\d+[.)]\s+/;
 /* a picture on its own line: ![description](lib:IMAGE_ID "half") or ![description](https://… )
-   Sizes (Jonna, Dec 4, 2026: "add more sizes"): small (a third, for logos), half, large (three quarters) and full.
+   Sizes (Jonna, Dec 4, 2026: "add more sizes", then "smaller like the headshot size and up"): headshot (140 px, the same as a headshot beside the text), small (a third, for logos), half, large (three quarters) and full.
    Full is written with no size, so older text reads the same. RT_SIZES: [key, button label, share of the column, email width in px] */
-const RT_SIZES=[["small","Small",33,180],["half","Half Width",50,272],["large","Large",75,408],["full","Full Width",100,544]];
+const RT_SIZES=[["headshot","Headshot Size",26,140],["small","Small",33,180],["half","Half Width",50,272],["large","Large",75,408],["full","Full Width",100,544]];
 const RT_SIZE=Object.fromEntries(RT_SIZES.map(z=>[z[0],z]));
 function rtSize(v){ return RT_SIZE[v] ? v : "full"; }
-const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half|small|large)")?\)\s*$/;
+const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half|small|large|headshot)")?\)\s*$/;
 function rtImgMd(alt,ref,size){ size=rtSize(size); return "!["+String(alt||"").replace(/[\[\]\n]/g," ").trim()+"]("+ref+(size!=="full"?' "'+size+'"':'')+")"; }
 /* what a picture reference points at: the library record (if any), what to show here, and its public Higher Logic link */
 function rtImgInfo(ref){

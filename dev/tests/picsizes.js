@@ -37,16 +37,16 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   q.value=""; q.dispatchEvent(new Event("input")); box.remove(); LPK.q="";
 
   /* the sizes in the text box */
-  const md='Intro\n\n![A](lib:tp-li "small")\n\n![B](lib:tp-li "half")\n\n![C](lib:tp-li "large")\n\n![D](lib:tp-li)';
+  const md='Intro\n\n![H](lib:tp-li "headshot")\n\n![A](lib:tp-li "small")\n\n![B](lib:tp-li "half")\n\n![C](lib:tp-li "large")\n\n![D](lib:tp-li)';
   const host=document.createElement("div"); host.innerHTML=rtField("t-rt", md, "", 4, true); document.body.appendChild(host); rtWire(host);
   const ed=document.getElementById("t-rt");
   out.roundTrip = ed.value===md;
   const figs=[...ed.querySelectorAll("figure")];
-  out.figSizes = figs.map(f=>f.dataset.size).join()==="small,half,large,full" && figs.every(f=>f.querySelector('select[data-fig="size"]')) && figs[0].classList.contains("small");
-  const sel=figs[3].querySelector("select"); sel.value="small"; sel.dispatchEvent(new Event("change",{bubbles:true})); await wait(20);
-  out.change = /!\[D\]\(lib:tp-li "small"\)/.test(ed.value) && figs[3].classList.contains("small");
+  out.figSizes = figs.map(f=>f.dataset.size).join()==="headshot,small,half,large,full" && figs.every(f=>f.querySelector('select[data-fig="size"]')) && figs[0].classList.contains("headshot") && figs[0].querySelector("select").options[0].textContent==="Headshot Size";
+  const sel=figs[4].querySelector("select"); sel.value="small"; sel.dispatchEvent(new Event("change",{bubbles:true})); await wait(20);
+  out.change = /!\[D\]\(lib:tp-li "small"\)/.test(ed.value) && figs[4].classList.contains("small");
   sel.value="full"; sel.dispatchEvent(new Event("change",{bubbles:true})); await wait(20);
-  out.backToFull = /!\[D\]\(lib:tp-li\)$/.test(ed.value) && !figs[3].className.match(/small|half|large/);
+  out.backToFull = /!\[D\]\(lib:tp-li\)$/.test(ed.value) && !figs[4].className.match(/small|half|large/);
   out.oldTextSame = rtImgMd("x","lib:a","full")==="![x](lib:a)" && rtImgMd("x","lib:a","half")==='![x](lib:a "half")';
 
   /* picking from the library in the text box */
@@ -62,8 +62,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   if(edn){ const s=edSections(edn).find(x=>x.on && !isLogoSec(x.k) && x.doc); const keep=s.doc.body; s.doc.body=md;
     const key=edn.month+"__"+s.k, rec=S.sections[key], keepRec=rec&&rec.body; if(rec) rec.body=md;
     const html=buildEmail(edn, false); s.doc.body=keep; if(rec) rec.body=keepRec;
-    const ws=[...html.matchAll(/example\.org\/tp-li\.png" alt="[A-D]" width="(\d+)"/g)].map(m=>m[1]).join();
-    out.email = ws==="180,272,408,544";
+    const ws=[...html.matchAll(/example\.org\/tp-li\.png" alt="[A-DH]" width="(\d+)"/g)].map(m=>m[1]).join();
+    out.email = ws==="140,180,272,408,544";
     if(!out.email) out.emailWidths=ws;
   } else out.email="no edition to try";
   out.ok = Object.entries(out).every(([k,v])=>v===true || k==="emailWidths" || v==="no edition to try");

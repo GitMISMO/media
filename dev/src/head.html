@@ -1065,8 +1065,10 @@ tr.cxrow td .t2{display:inline-block;width:100%}
 .rt-imstrip{margin-top:8px}
 .rt-fig{position:relative;margin:6px 0 12px;padding:6px;border:1px dashed var(--border-strong);border-radius:6px;background:var(--surface-2);user-select:none}
 .rt-fig img{display:block;width:100%;max-height:340px;object-fit:contain;background:var(--surface-3);border-radius:4px;min-height:60px}
-.rt-fig.small,.rt-fig.half,.rt-fig.large{margin-left:auto;margin-right:auto}
-.rt-fig.small{width:33%;min-width:250px}
+.rt-fig.headshot,.rt-fig.small,.rt-fig.half,.rt-fig.large{margin-left:auto;margin-right:auto}
+.rt-fig.headshot,.rt-fig.small{width:260px;max-width:100%}
+.rt-fig.headshot img{width:140px;margin:0 auto}
+.rt-fig.small img{width:180px;margin:0 auto}
 .rt-fig.half{width:50%;min-width:250px}
 .rt-fig.large{width:75%}
 .rt-fig figcaption{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12px;color:var(--ink-2);margin:5px 2px 0}
@@ -1078,6 +1080,7 @@ tr.cxrow td .t2{display:inline-block;width:100%}
 .rt-figbar select option{color:var(--ink);background:var(--surface)}
 .rt-vfig{margin:6px 0 10px}
 .rt-vfig img{max-width:100%;height:auto;border-radius:4px}
+.rt-vfig.headshot img{max-width:140px}
 .rt-vfig.small img{max-width:33%}
 .rt-vfig.half img{max-width:50%}
 .rt-vfig.large img{max-width:75%}
