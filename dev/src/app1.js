@@ -304,12 +304,39 @@ function edSections(ed){
   const order = saved ? saved.slice() : SECTIONS.map(s=>s.key);
   /* a standard section added after this edition's order was saved: slot it in after its neighbor, switched off until ticked */
   if(saved) SECTIONS.forEach((s,i)=>{ if(order.includes(s.key)) return; const before=SECTIONS.slice(0,i).reverse().find(x=>order.includes(x.key)); order.splice(before?order.indexOf(before.key)+1:order.length,0,s.key); });
-  return order.map(k=>{
+  recFor(ed.month).forEach(r=>recSlot(order, r.key, ed.month));
+  /* a recurring section that was stopped leaves the editions after its last month, unless that edition has its copy */
+  return order.filter(k=>{ const r=recOf(k); return !r || recIn(r, ed.month) || !!S.sections[ed.month+"__"+k]; }).map(k=>{
     const id = ed.month+"__"+k; const doc = S.sections[id] || {id, month:ed.month, key:k, status:"waiting"};
-    const meta = SEC[k] || {key:k, name: doc.name || "One-Off Section", ab:"+", owner:"Kelly", from:""};
-    const on = !(ed.excluded && ed.excluded[k]) && (!saved || saved.includes(k) || !!S.sections[id]);
+    const r = recOf(k);
+    const meta = SEC[k] || (r ? recMeta(r) : {key:k, name: doc.name || "One-Off Section", ab:"+", owner:"Kelly", from:""});
+    const on = !(ed.excluded && ed.excluded[k]) && (!saved || saved.includes(k) || !!S.sections[id] || (!!r && recIn(r, ed.month)));
     return {id, k, doc, meta, on};
   });
+}
+/* Recurring sections (Jonna, Dec 4, 2026: "add ability for them to add a recurring monthly section like the one off
+   section but will stay there until they decide they don't want to do the section anymore"). Kept in
+   settings/recurring-sections as {list:[{key:"r…", name, owner, from, start:"YYYY-MM", end:"YYYY-MM" or ""}]}. A recurring
+   section is in every edition from the month it was added through its last month (no end: every month from then on),
+   empty each month like the standard sections. Stop After This Edition sets its last month; its copy in earlier
+   editions stays as it was. */
+function recList(){ return (((S.settings||{})["recurring-sections"]||{}).list)||[]; }
+function recOf(k){ return recList().find(r=>r && r.key===k) || null; }
+function recIn(r, month){ return !!r && String(r.start||"")<=String(month) && (!r.end || String(month)<=r.end); }
+function recFor(month){ return recList().filter(r=>recIn(r, month)); }
+function recMeta(r){ return {key:r.key, name:r.name||"Recurring Section", ab:"R", owner:r.owner||"Kelly", from:r.from||"", recurring:true}; }
+/* where a recurring section goes in an edition that doesn't list it yet: after the section it followed in the latest
+   earlier edition that ran it, so a section dragged into place stays there month after month */
+function recSlot(order, k, month){
+  if(order.includes(k)) return;
+  const prev=editionsSorted().filter(e=>e.month<month && (e.order||[]).includes(k)).pop(), o=prev?prev.order:[];
+  let after=null; for(let j=o.indexOf(k)-1; j>=0; j--){ if(order.includes(o[j])){ after=o[j]; break; } }
+  order.splice(after ? order.indexOf(after)+1 : order.length, 0, k);
+}
+async function recSave(k, part){
+  const list=recList().map(r=>Object.assign({}, r)), i=list.findIndex(r=>r.key===k);
+  if(i<0) list.push(Object.assign({key:k}, part)); else Object.assign(list[i], part);
+  return put("settings","recurring-sections",{list});
 }
 function editionFor(dateIso){
   return editionsSorted().find(e=>e.dates && e.dates.publish && dateIso<=e.dates.publish && dateIso>prevPublish(e)) || null;
@@ -571,7 +598,7 @@ function renderAll(){ applyPosted(); if(typeof applySettings==="function") apply
   if(typeof a11yRows==="function") a11yRows(); }
 /* what each page needs before it can draw truthfully; until then it shows a quiet "loading" panel
    instead of a wrong picture (an open slot, zero counts) that then corrects itself */
-const TAB_NEEDS = {home:["episodes","editions","sections","pieces","kits","guests"], overview:["episodes","editions","pieces"], matters:["editions","sections"], micdup:["episodes","kits","guests"],
+const TAB_NEEDS = {home:["episodes","editions","sections","pieces","kits","guests"], overview:["episodes","editions","pieces"], matters:["editions","sections","settings"], micdup:["episodes","kits","guests"],
   youtube:["episodes"], linkedin:["pieces","episodes"], mailchimp:["pieces"], summits:["pieces"], news:["news","newsin","newsweb"], results:["episodes","pieces","editions"], requests:["inbox","requests"], press:["releases","approvals"],
   orders:["orders","merch","merchmoves"], branding:["branding"], images:["images"], people:["audience","signups","wpdl"], lists:["lists","wpdl"], library:["wpdl","frameregs"], framereg:["frameregs"]};
 /* the 8-second "draw anyway" allowance starts when records begin arriving (after sign-in), not when the page opens */
