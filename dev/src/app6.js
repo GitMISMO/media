@@ -166,6 +166,7 @@ const HELP = [
    <li><b>Reorder</b> by dragging a row by its grip (the six dots).</li>
    <li><b>Leave a section out</b> this month by unticking its box. It stays in the list, greyed, for next time.</li>
    <li><b>+ One-Off Section</b> adds something special, like a Summit Sponsor Spotlight or a sponsor banner.</li>
+   <li><b>+ Recurring Section</b> adds a section that runs every month: it's in each new edition, empty for that month's copy, until you open it and press <b>Stop After This Edition</b>. Drag it into place once and it keeps that spot.</li>
    <li><b>MISMO Mic'd Up and In the News fill themselves</b> from those pages: every episode and article dated after the last edition and up to this send date. You only write the intro line.</li>
   </ul>`},
  {id:"preview", t:"Preview, HTML and the Send Checklist", g:"MISMO Matters", b:`
