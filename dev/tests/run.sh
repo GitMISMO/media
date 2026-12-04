@@ -17,6 +17,7 @@ out=$(node fulltest.js 2>&1) || true; echo "$out" | tail -3; echo "$out" | grep 
 out=$(node interact.js 2>&1) || true; echo "$out" | grep -c "^PASS" | sed 's/$/ interaction checks passed/'; if echo "$out" | grep -q "^FAIL"; then echo "$out" | grep "^FAIL"; fail=1; fi
 out=$(node save.js 2>&1) || true; echo "$out"; if echo "$out" | grep -q '": false'; then fail=1; fi; echo "$out" | grep -q "errors \[\]" || fail=1
 out=$(node stalesave.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node recurring.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node unsub.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node remind.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node sponsors.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
