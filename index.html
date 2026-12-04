@@ -2180,15 +2180,28 @@ tr.cxrow td .t2{display:inline-block;width:100%}
 .rt-imstrip{margin-top:8px}
 .rt-fig{position:relative;margin:6px 0 12px;padding:6px;border:1px dashed var(--border-strong);border-radius:6px;background:var(--surface-2);user-select:none}
 .rt-fig img{display:block;width:100%;max-height:340px;object-fit:contain;background:var(--surface-3);border-radius:4px;min-height:60px}
-.rt-fig.half{width:50%;margin-left:auto;margin-right:auto}
+.rt-fig.small,.rt-fig.half,.rt-fig.large{margin-left:auto;margin-right:auto}
+.rt-fig.small{width:33%;min-width:250px}
+.rt-fig.half{width:50%;min-width:250px}
+.rt-fig.large{width:75%}
 .rt-fig figcaption{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12px;color:var(--ink-2);margin:5px 2px 0}
 .rt-fig figcaption em{font-style:normal;color:var(--warn);font-weight:600}
 .rt-figbar{position:absolute;top:10px;right:10px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
 .rt-figbar button{font:600 11.5px/1 var(--ui);padding:5px 8px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(6,32,47,.82);color:#fff;cursor:pointer}
 .rt-figbar button:hover{background:#0d314c}
+.rt-figbar select{width:auto;max-width:130px;flex:0 0 auto;font:600 11.5px/1 var(--ui);padding:4px 6px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(6,32,47,.82);color:#fff;cursor:pointer;height:auto}
+.rt-figbar select option{color:var(--ink);background:var(--surface)}
 .rt-vfig{margin:6px 0 10px}
 .rt-vfig img{max-width:100%;height:auto;border-radius:4px}
+.rt-vfig.small img{max-width:33%}
 .rt-vfig.half img{max-width:50%}
+.rt-vfig.large img{max-width:75%}
+.lpk{margin-top:10px}
+.lpk .lpk-cats{margin:0 0 8px;gap:6px}
+.lpk .lpk-cats button{padding:5px 10px;font-size:12px}
+.lpk .lpk-q{width:100%;max-width:420px;margin:0 0 4px}
+.lpk .imstrip{max-height:320px;overflow-y:auto;padding:2px}
+.lpk-more{margin-top:8px}
 
 /* In the News items that came in by email */
 .nw-mail{border-left:3px solid var(--sky);background:var(--surface-2);padding:10px 12px;border-radius:4px;font-size:13px;line-height:1.5}
@@ -2727,6 +2740,7 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .rs-row{margin-bottom:22px}
 .rs-tools{margin-top:8px;margin-bottom:22px}
 .empty.sm{padding:10px 0;font-size:12.5px}
+.cn-empty{padding:12px 18px 14px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--border)}
 .rs-tip{position:fixed;z-index:9999;display:none;max-width:320px;white-space:pre-line;background:var(--navy-deep);color:#fff;border-radius:5px;padding:7px 10px;font-size:12px;line-height:1.4;pointer-events:none;box-shadow:0 6px 18px rgba(6,32,47,.25)}
 @media (max-width:1100px){ .rs-g3{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:800px){ .rs-g2{grid-template-columns:minmax(0,1fr)} .rs-mstrip{margin-left:0} }
@@ -3123,8 +3137,8 @@ const SECTIONS = [
   {"key": "impl", "name": "Implementation Success", "ab": "IS", "owner": "Kelly", "from": "Member organization", "hdr": "https://images.axiosplus.com/7_1nl73SQ9ZVaa21j_vX07PoX64=/0x0:773x181/773x181/2026/10/19/183751-1792435071123.png"},
   {"key": "micdup", "name": "MISMO Mic'd Up", "ab": "MU", "owner": "Vanessa", "from": "Fills itself from the Mic'd Up page", "auto": true},
   {"key": "member", "name": "Member Highlight", "ab": "ME", "owner": "Kelly", "from": "The member (quote and headshot)", "hdr": "https://images.axiosplus.com/fiIFTW8iF2lq4AIuGCnxu0_IxTE=/0x0:779x157/779x157/2026/10/19/184009-1792435209346.png"},
-  {"key": "welcome", "name": "New Member Welcome", "ab": "NM", "owner": "Kelly", "from": "Member 360 new members", "hdr": "https://images.axiosplus.com/Pmi6FFhtav-af2cnxLaHuxIuZUw=/0x0:779x175/779x175/2026/10/19/184053-1792435253598.png"},
-  {"key": "thanks", "name": "Thank You to Our Sponsors", "ab": "TY", "owner": "Kelly", "from": "Sponsor logos from the Image Library"},
+  {"key": "welcome", "name": "New Member Welcome", "ab": "NM", "owner": "Kelly", "from": "Fills itself from Member 360's new members", "hdr": "https://images.axiosplus.com/Pmi6FFhtav-af2cnxLaHuxIuZUw=/0x0:779x175/779x175/2026/10/19/184053-1792435253598.png"},
+  {"key": "thanks", "name": "Thank You to Our Sponsors", "ab": "TY", "owner": "Kelly", "from": "Fills itself from the Sponsorship Portal's summit sponsors"},
   {"key": "education", "name": "Education", "ab": "ED", "owner": "Kelly", "from": "Webinars, Boot Camp, MBA/MISMO series", "hdr": "https://images.axiosplus.com/mSMEcFd40n9ayzLucxjpsbYUrCA=/0x0:780x177/780x177/2026/10/19/184530-1792435530313.png"},
   {"key": "cert", "name": "Certification Spotlight", "ab": "CS", "owner": "Kelly", "from": "Jonathan Kearns and Perry Williams"},
   {"key": "newcert", "name": "Certifications", "ab": "CH", "owner": "Jonna", "from": "Fills itself from the new certifications approved here", "auto": true, "hdr": "https://images.axiosplus.com/5TpRg7bAfi95_AD5WwjRncH69dk=/0x0:780x174/780x174/2026/10/19/184616-1792435576775.png"},
@@ -3958,7 +3972,7 @@ function sectionsView(ed,secs){
     if(s.k==="cert" && !newcertOn(ed) && typeof cnFor==="function" && cnFor(ed).length){ const n=cnFor(ed).length; snip+=' <i>· '+n+' new certification'+(n===1?'':'s')+' from the CMS</i>'; }
     const reuse = REUSE.map(([k,l,a])=>'<span class="rz k-'+(k==="website"?"other":k)+(d.reuse&&d.reuse[k]?" on":"")+'" title="'+esc(l)+'">'+a+'</span>').join("");
     const st = s.meta.auto ? '<span class="chip in">Automatic</span>' : chip(SSTAT, d.status||"waiting");
-    return '<div class="secrow'+(s.on?"":" off")+'" draggable="true" data-k="'+esc(s.k)+'"><span class="grip" title="Drag to reorder">'+GRIP+'</span><input type="checkbox" data-inc="'+esc(s.k)+'"'+(s.on?" checked":"")+' aria-label="Include '+esc(s.meta.name)+' this month" title="Running this month"><div class="sn"><b>'+esc(d.name||s.meta.name)+'</b><small>'+esc(d.owner||s.meta.owner)+' · '+esc(s.meta.from||"")+(d.imageId||d.imageNote||d.imageUrl?" · image ✓":"")+'</small></div><div class="sx">'+snip+'</div><div class="reuse">'+reuse+'</div><div>'+st+'</div></div>';
+    return '<div class="secrow'+(s.on?"":" off")+'" draggable="true" data-k="'+esc(s.k)+'"><span class="grip" title="Drag to reorder">'+GRIP+'</span><input type="checkbox" data-inc="'+esc(s.k)+'"'+(s.on?" checked":"")+' aria-label="Include '+esc(s.meta.name)+' this month" title="Running this month"><div class="sn"><b>'+esc(d.name||s.meta.name)+'</b><small>'+esc(d.owner||s.meta.owner)+' · '+esc(s.k==="thanks" && d.sponsorsAuto===false ? "Picked by hand this month (Sponsorship Portal switched off)" : s.meta.from||"")+(d.imageId||d.imageNote||d.imageUrl?" · image ✓":"")+'</small></div><div class="sx">'+snip+'</div><div class="reuse">'+reuse+'</div><div>'+st+'</div></div>';
   }).join("");
   return '<div class="card"><div class="ch"><h2>Sections, in Running Order</h2><span class="cnt">'+secs.filter(s=>s.on).length+' running</span><div class="r"><button class="btn sm" type="button" id="ms-oneoff">+ One-Off Section</button></div></div>'+
     '<div class="cb flush" id="ms-rows">'+rows+'</div></div>'+
@@ -4061,7 +4075,7 @@ function wireImage(b, doc, setId, opts){
   const use=im=>{ const changed=doc.imageLib!==im.id; doc.imageLib=im.id; setId(im.assetId||""); const u=$("#f-imageUrl",b); if(u && (changed || !u.value)) u.value=im.hlUrl||""; const a=$("#f-imageAlt",b); if(a && !a.value && im.alt) a.value=im.alt; redraw(); };
   if(up) up.onclick=()=>f.click();
   if(f) f.onchange=async()=>{ const file=f.files[0]; if(!file) return; const made=await addImages([file],opts.tags||{campaign:"matters", edition:doc.month||""}); if(made[0]){ use(made[0]); toast("Image added to "+(opts.what||"the section")+" and the Image Library. Press Save to keep it."); } };
-  if(lb) lb.onclick=()=>{ strip.hidden=!strip.hidden; if(!strip.hidden){ strip.innerHTML=libraryStrip(S.editions[doc.month]||curEdition()); $$("[data-pick]",strip).forEach(p=>p.onclick=()=>{ const im=S.images[p.dataset.pick]; if(im) use(im); }); } };
+  if(lb) lb.onclick=()=>{ strip.hidden=!strip.hidden; if(!strip.hidden) libPicker(strip, S.editions[doc.month]||curEdition(), use); };
   if(rm) rm.onclick=()=>{ doc.imageLib=""; setId(""); const u=$("#f-imageUrl",b); if(u) u.value=""; redraw(); };
 }
 function openEdition(ed){
@@ -4164,8 +4178,8 @@ function buildEmail(ed, preview, opt){
   const A='color:'+link+';font-weight:600;text-decoration:underline';
   /* subheads flow beside a small picture like the rest of the text, so there's no empty space beside a headshot (Nov 13, 2026) */
   const H3=F+'font-size:17.5px;line-height:1.35;color:'+navy+';margin:24px 0 10px;font-weight:700;padding-top:6px';
-  const pic=b=>{ const r=rtImgInfo(b.ref), half=b.size==="half", w=half?272:544;
-    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+(half?'50%':'100%')+';max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
+  const pic=b=>{ const r=rtImgInfo(b.ref), z=RT_SIZE[rtSize(b.size)], half=z[0]!=="full", w=z[3];
+    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+z[2]+'%;max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
     /* a picture in the text starts below a small picture beside the text, so a centered one is centered on the
        whole column, not squeezed into the space beside the headshot (Nov 13, 2026) */
     const wrap=x=>'<!--[if mso]><br clear="all"><![endif]--><div style="clear:both'+(half?';text-align:center':'')+'">'+x+'</div>';
@@ -6086,13 +6100,56 @@ async function openImage(id){
     buttons:[{label:"Download Original", run:async()=>downloadImage(S.images[id])},{label:"Copy Link", run:async()=>copyImageLink(S.images[id])}]
   });
 }
-/* the picker used by MISMO Matters sections: pictures already in the library */
-function libraryStrip(ed){
-  const list=vals("images").filter(i=>!i.archived && !isFile(i) && !isLogo(i)).sort((a,b)=>{ const sa=(a.edition===(ed&&ed.id))?0:1, sb=(b.edition===(ed&&ed.id))?0:1; return sa-sb || ((a.at||"")<(b.at||"")?1:-1); }).slice(0,24);
-  if(!list.length) return '<div class="hint">No pictures in the Image Library yet.</div>';
-  /* SharePoint pictures arrive after the tiles are drawn, so each tile fills itself in */
-  list.forEach(im=>{ if(!imgThumb(im)) imgEnsureThumb(im).then(()=>{ const src=imgThumb(im); document.querySelectorAll('.impick[data-pick="'+im.id+'"]').forEach(b=>{ if(src){ b.innerHTML='<img src="'+esc(src)+'" alt="">'; b.classList.remove("loading"); } else { b.classList.remove("loading"); b.classList.add("missing"); } }); }); });
-  return '<div class="imstrip">'+list.map(im=>{ const src=imgThumb(im); return '<button type="button" class="impick'+(src?"":" loading")+'" data-pick="'+esc(im.id)+'" title="'+esc(im.name||im.file||"")+'">'+(src?'<img src="'+esc(src)+'" alt="">':'<span>'+esc((im.name||im.file||"").slice(0,28))+'</span>')+'</button>'; }).join("")+'</div>';
+/* The picker used by MISMO Matters sections, body copy pictures and Schedule items: pictures already in the library.
+   Filters (Jonna, Dec 4, 2026: "give them the filters so they can see the different images by category or all"):
+   All Pictures, This Edition, each Image Library section, Brand Kit and Member & Sponsor Logos, each with its count,
+   plus a search. Brand files that aren't pictures are left out. The last filter used is remembered while the page is open.
+   libPicker(box, edition, onPick) draws into box and calls onPick(image) when one is clicked. */
+const LPK={cat:"", q:"", more:false};
+const LPK_SHOW=48;
+function lpkPool(){ return vals("images").filter(i=>!i.archived && !isFile(i)); }
+function lpkIn(im, cat, ed){
+  if(!cat) return true;
+  if(cat==="ed") return !!ed && im.edition===ed.id;
+  if(cat==="kit") return isBrandKit(im);
+  if(cat==="logos") return isLogo(im);
+  return !isLogo(im) && !isBrandKit(im) && libSec(im)===cat;
+}
+function lpkCats(pool, ed){
+  const n=k=>pool.filter(im=>lpkIn(im,k,ed)).length;
+  return [["","All Pictures",pool.length], ["ed", ed?"This Edition ("+monthName(ed.month)+")":"This Edition", ed?n("ed"):0]]
+    .concat(LIB_SECS.map(([k,l])=>[k,l,n(k)]), [["kit","Brand Kit",n("kit")], ["logos","Member & Sponsor Logos",n("logos")]])
+    .filter(c=>c[0]==="" || c[2]>0);
+}
+function libPicker(box, ed, onPick){
+  const pool=lpkPool();
+  if(!pool.length){ box.innerHTML='<div class="hint">No pictures in the Image Library yet.</div>'; box.onclick=null; return; }
+  const cats=lpkCats(pool, ed);
+  if(!cats.some(c=>c[0]===LPK.cat)) LPK.cat="";
+  box.innerHTML='<div class="lpk"><div class="subtabs lpk-cats" role="group" aria-label="Which pictures">'+
+      cats.map(c=>'<button type="button" data-lpcat="'+esc(c[0])+'" aria-pressed="'+(c[0]===LPK.cat)+'">'+esc(c[1])+'<span class="cnt">'+c[2]+'</span></button>').join("")+'</div>'+
+    '<input type="search" class="plain lpk-q" placeholder="Search names, companies and descriptions" aria-label="Search the Image Library" value="'+esc(LPK.q)+'">'+
+    '<div class="lpk-grid"></div></div>';
+  const grid=$(".lpk-grid",box), q=$(".lpk-q",box);
+  const fill=()=>{
+    const t=imNorm(LPK.q);
+    const list=pool.filter(im=>lpkIn(im,LPK.cat,ed) && (!t || imNorm([im.name,im.file,im.company,im.alt,im.credit,im.notes,im.eventName].join(" ")).indexOf(t)>=0))
+      .sort((a,b)=>{ const sa=(ed && a.edition===ed.id)?0:1, sb=(ed && b.edition===ed.id)?0:1; return sa-sb || ((a.at||"")<(b.at||"")?1:-1); });
+    const shown=LPK.more||list.length<=LPK_SHOW+8 ? list : list.slice(0,LPK_SHOW);
+    grid.innerHTML=!list.length ? '<div class="hint">Nothing matches. Try All Pictures or a different word.</div>' :
+      '<div class="imstrip">'+shown.map(im=>{ const src=imgThumb(im), fit=isLogo(im)||isBrandKit(im); return '<button type="button" class="impick'+(fit?" lgpick":"")+(src?"":" loading")+'" data-pick="'+esc(im.id)+'" title="'+esc(im.company||im.name||im.file||"")+'">'+(src?'<img src="'+esc(src)+'" alt="">':'<span>'+esc((im.company||im.name||im.file||"").slice(0,28))+'</span>')+'</button>'; }).join("")+'</div>'+
+      (shown.length<list.length?'<div class="lpk-more"><button type="button" class="btn sm" data-lpmore="1">Show All '+list.length+'</button></div>':'');
+    /* SharePoint pictures arrive after the tiles are drawn, so each tile fills itself in */
+    shown.forEach(im=>{ if(!imgThumb(im)) imgEnsureThumb(im).then(()=>{ const src=imgThumb(im); $$('.impick[data-pick="'+im.id+'"]',grid).forEach(b=>{ if(src){ b.innerHTML='<img src="'+esc(src)+'" alt="">'; b.classList.remove("loading"); } else { b.classList.remove("loading"); b.classList.add("missing"); } }); }); });
+  };
+  q.oninput=()=>{ LPK.q=q.value; LPK.more=false; fill(); };
+  box.onclick=e=>{
+    const c=e.target.closest("[data-lpcat]");
+    if(c){ LPK.cat=c.dataset.lpcat; LPK.more=false; $$("[data-lpcat]",box).forEach(x=>x.setAttribute("aria-pressed", String(x===c))); fill(); return; }
+    if(e.target.closest("[data-lpmore]")){ LPK.more=true; fill(); return; }
+    const p=e.target.closest("[data-pick]"); if(p){ const im=S.images[p.dataset.pick]; if(im && onPick) onPick(im); }
+  };
+  fill();
 }
 /* drop pictures anywhere on the Image Library page */
 (function(){
@@ -7952,9 +8009,14 @@ function mdInline(s, aStyle){
   return t;
 }
 const RT_UL=/^\s*(?:[-*•–])\s+/, RT_OL=/^\s*\d+[.)]\s+/;
-/* a picture on its own line: ![description](lib:IMAGE_ID "half") or ![description](https://… ) */
-const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half)")?\)\s*$/;
-function rtImgMd(alt,ref,size){ return "!["+String(alt||"").replace(/[\[\]\n]/g," ").trim()+"]("+ref+(size==="half"?' "half"':'')+")"; }
+/* a picture on its own line: ![description](lib:IMAGE_ID "half") or ![description](https://… )
+   Sizes (Jonna, Dec 4, 2026: "add more sizes"): small (a third, for logos), half, large (three quarters) and full.
+   Full is written with no size, so older text reads the same. RT_SIZES: [key, button label, share of the column, email width in px] */
+const RT_SIZES=[["small","Small",33,180],["half","Half Width",50,272],["large","Large",75,408],["full","Full Width",100,544]];
+const RT_SIZE=Object.fromEntries(RT_SIZES.map(z=>[z[0],z]));
+function rtSize(v){ return RT_SIZE[v] ? v : "full"; }
+const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half|small|large)")?\)\s*$/;
+function rtImgMd(alt,ref,size){ size=rtSize(size); return "!["+String(alt||"").replace(/[\[\]\n]/g," ").trim()+"]("+ref+(size!=="full"?' "'+size+'"':'')+")"; }
 /* what a picture reference points at: the library record (if any), what to show here, and its public Higher Logic link */
 function rtImgInfo(ref){
   const m=/^lib:(.+)$/.exec(ref||"");
@@ -7978,7 +8040,7 @@ function mdBlocks(s){
 }
 /* For the page itself (cards, notes, request details). */
 function mdHtml(s){
-  return mdBlocks(s).map(b=>b.t==="img" ? (()=>{ const r=rtImgInfo(b.ref); return '<figure class="rt-vfig'+(b.size==="half"?" half":"")+'">'+(r.src?'<img src="'+esc(r.src)+'" alt="'+esc(b.alt)+'">':'<span>Picture: '+esc(b.alt||r.name)+'</span>')+'</figure>'; })() : b.t==="p" ? '<p>'+b.lines.map(l=>mdInline(l)).join("<br>")+'</p>'
+  return mdBlocks(s).map(b=>b.t==="img" ? (()=>{ const r=rtImgInfo(b.ref); return '<figure class="rt-vfig'+(rtSize(b.size)!=="full"?" "+rtSize(b.size):"")+'">'+(r.src?'<img src="'+esc(r.src)+'" alt="'+esc(b.alt)+'">':'<span>Picture: '+esc(b.alt||r.name)+'</span>')+'</figure>'; })() : b.t==="p" ? '<p>'+b.lines.map(l=>mdInline(l)).join("<br>")+'</p>'
     : '<'+b.t+'>'+b.items.map(i=>'<li>'+mdInline(i).replace(/\n/g,"<br>")+'</li>').join("")+'</'+b.t+'>').join("");
 }
 /* For email HTML: every tag carries its own inline style. */
@@ -8059,10 +8121,11 @@ function rtFromDom(root){
 }
 function rtFig(alt,ref,size){
   const r=rtImgInfo(ref), warn = r.im && !r.hl ? '<em>Needs its Higher Logic link before the send</em>' : (!r.im && /^lib:/.test(ref) ? '<em>This picture is no longer in the library</em>' : '');
-  return '<figure class="rt-fig'+(size==="half"?" half":"")+'" contenteditable="false" data-ref="'+esc(ref)+'" data-alt="'+esc(alt||"")+'" data-size="'+(size==="half"?"half":"full")+'"'+(r.id?' data-imid="'+esc(r.id)+'"':'')+'>'+
+  size=rtSize(size);
+  return '<figure class="rt-fig'+(size!=="full"?" "+size:"")+'" contenteditable="false" data-ref="'+esc(ref)+'" data-alt="'+esc(alt||"")+'" data-size="'+size+'"'+(r.id?' data-imid="'+esc(r.id)+'"':'')+'>'+
     '<img src="'+esc(r.src)+'" alt="'+esc(alt||"")+'">'+
     '<figcaption><b>'+esc(alt||r.name||"Picture")+'</b>'+warn+'</figcaption>'+
-    '<span class="rt-figbar"><button type="button" data-fig="up" title="Move up">↑</button><button type="button" data-fig="down" title="Move down">↓</button><button type="button" data-fig="size">'+(size==="half"?"Full Width":"Half Width")+'</button><button type="button" data-fig="alt">Description</button><button type="button" data-fig="rm">Remove</button></span></figure>';
+    '<span class="rt-figbar"><button type="button" data-fig="up" title="Move up">↑</button><button type="button" data-fig="down" title="Move down">↓</button><select data-fig="size" aria-label="Picture size" title="Picture size">'+RT_SIZES.map(z=>'<option value="'+z[0]+'"'+(z[0]===size?" selected":"")+'>'+z[1]+'</option>').join("")+'</select><button type="button" data-fig="alt">Description</button><button type="button" data-fig="rm">Remove</button></span></figure>';
 }
 function rtToDom(s){
   const h=mdBlocks(s).map(b=>b.t==="img" ? rtFig(b.alt,b.ref,b.size) : b.t==="p" ? '<p>'+b.lines.map(l=>mdInline(l)).join("<br>")+'</p>'
@@ -8144,22 +8207,23 @@ function rtWire(root){
       rtFill(ed); changed(); };
     if(ib){
       const fi=$('input[type=file]',ib), strip=$(".rt-imstrip",ib);
-      ib.addEventListener("click",async e=>{ const k=(e.target.closest("[data-rti]")||{}).dataset; const pk=e.target.closest("[data-pick]");
-        if(pk){ const im=S.images[pk.dataset.pick]; if(im) insertPic("lib:"+im.id, im.alt||im.name||""); return; }
+      ib.addEventListener("click",async e=>{ const k=(e.target.closest("[data-rti]")||{}).dataset;
         if(!k||!k.rti) return;
         if(k.rti==="up") fi.click();
-        else if(k.rti==="lib"){ strip.innerHTML=libraryStrip(S.editions[ib.dataset.ed]||curEdition()); }
+        else if(k.rti==="lib"){ libPicker(strip, S.editions[ib.dataset.ed]||curEdition(), im=>insertPic("lib:"+im.id, im.alt||im.name||"")); }
         else { ib.hidden=true; back(); } });
       fi.addEventListener("change",async()=>{ const f=fi.files[0]; fi.value=""; if(!f) return;
         const made=await addImages([f],{campaign:"matters", edition:ib.dataset.ed||""}); if(made[0]){ insertPic("lib:"+made[0].id, made[0].alt||made[0].name||""); toast("Picture added here and to the Image Library. Press Save to keep it."); } });
     }
-    ed.addEventListener("mousedown",e=>{ if(e.target.closest("[data-fig]")) e.preventDefault(); });
-    ed.addEventListener("click",e=>{ const b=e.target.closest("[data-fig]"); if(!b) return; e.preventDefault();
+    ed.addEventListener("mousedown",e=>{ const f=e.target.closest("[data-fig]"); if(f && f.nodeName!=="SELECT") e.preventDefault(); });
+    /* the size list on a picture (Dec 4, 2026) */
+    ed.addEventListener("change",e=>{ const sel=e.target.closest('select[data-fig="size"]'); if(!sel) return; e.stopPropagation();
+      const fig=sel.closest("figure"), v=rtSize(sel.value); fig.dataset.size=v; RT_SIZES.forEach(z=>fig.classList.toggle(z[0], z[0]===v && v!=="full")); changed(); });
+    ed.addEventListener("click",e=>{ const b=e.target.closest("[data-fig]"); if(!b || b.nodeName==="SELECT") return; e.preventDefault();
       const fig=b.closest("figure"); let host=fig; while(host.parentNode && host.parentNode!==ed) host=host.parentNode; if(host!==fig){ host.after(fig); }
       const a=b.dataset.fig;
       if(a==="up"){ const pv=fig.previousElementSibling; if(pv) pv.before(fig); fig.scrollIntoView({block:"nearest"}); }
       else if(a==="down"){ const nx=fig.nextElementSibling; if(nx) nx.after(fig); fig.scrollIntoView({block:"nearest"}); }
-      else if(a==="size"){ const half=fig.dataset.size!=="half"; fig.dataset.size=half?"half":"full"; fig.classList.toggle("half",half); b.textContent=half?"Full Width":"Half Width"; }
       else if(a==="alt"){ const v=prompt("Describe the picture in a few words (read aloud to people using screen readers):", fig.dataset.alt||""); if(v===null) return; fig.dataset.alt=v.trim(); const cap=$("figcaption b",fig); if(cap) cap.textContent=v.trim()||"Picture"; $("img",fig).alt=v.trim(); }
       else if(a==="rm"){ const nx=fig.nextElementSibling; fig.remove(); if(nx && nx.nodeName==="P" && !nx.textContent.trim() && nx.previousElementSibling && nx.previousElementSibling.nodeName==="P" && !nx.previousElementSibling.textContent.trim()) nx.remove(); }
       changed(); });
@@ -8881,7 +8945,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-02 17:57 ET · b6d2c4a";
+const BUILD = "2026-12-04 14:38 ET · 0d81b93";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -10775,13 +10839,15 @@ function cnCard(ed){
     '<td><b>'+esc(x.org)+'</b><span class="t2">'+esc(x.text)+'</span></td><td class="nw">'+esc(cnProg(x.program).label)+'</td><td class="nw">'+esc(fS(x.certifiedOn))+'</td><td class="nw">'+st(x)+'</td>'+
     '<td class="nw cn-acts">'+(x.status==="draft"?'<button class="btn sm pri" type="button" data-cna="ok" data-id="'+esc(x.id)+'"'+(me?'':' disabled title="Jonna approves these"')+'>Approve</button><button class="btn sm" type="button" data-cna="skip" data-id="'+esc(x.id)+'"'+(me?'':' disabled title="Jonna approves these"')+'>Skip</button>':'')+'</td></tr>';
   return '<div class="card" id="cn-card" style="margin-top:28px"><div class="ch"><h2>New Certifications from the CMS</h2><span class="cnt">'+wait.length+'</span>'+
-    '<span class="note">'+(wait.length?wait.length+' new provider'+(wait.length===1?'':'s')+' drafted for the Certifications section, waiting for Jonna':'nothing waiting')+' · renewals and companies already certified aren\'t included'+(inEd?' · '+inEd+' approved for '+esc(monthName(ed.month)):'')+'</span><span class="sp"></span>'+
+    /* Dec 4, 2026 (Jonna: "this is crowded"): the empty view says it once, in one padded line; the header note and
+       the footnote no longer repeat it */
+    '<span class="note">'+[wait.length?wait.length+' new provider'+(wait.length===1?'':'s')+' waiting for Jonna':'', shown.length?'renewals and companies already certified aren\'t included':'', inEd?inEd+' approved for '+esc(monthName(ed.month)):''].filter(Boolean).join(' · ')+'</span><span class="sp"></span>'+
     '<button class="btn sm" type="button" id="cn-all">'+(CN.all?'Show Only Waiting':'Show All '+all.length)+'</button>'+
     (me && wait.length>1?'<button class="btn sm" type="button" id="cn-firsts">Approve All '+wait.length+'</button>':'')+'</div>'+
     /* CN-120: a CMS feed that can't be read is a Problem on System Health (hhCertNews), never a line here */
     (shown.length?'<div class="tw"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
-      :'<div class="empty sm">Every certification from the CMS is approved, skipped or already covered. New ones arrive as drafts by themselves.</div>')+
-    '<p class="rs-note pad">Only new providers are drafted: a company\'s first MISMO certification. Renewals, and a company that already holds another MISMO certification, are left out. Approved lines appear in the edition\'s Certifications section. Nothing is sent or posted from here. Click a line to edit the words or move it to another edition.</p></div>';
+      +'<p class="rs-note pad">Approved lines appear in the edition\'s Certifications section. Click a line to edit the words or move it to another edition. Nothing is sent or posted from here.</p>'
+      :'<div class="cn-empty">Nothing waiting. A company\'s first MISMO certification shows up here as a draft by itself.</div>')+'</div>';
 }
 async function cnSet(id, part){
   if(!cnMe()){ toast("Jonna approves these.", 3000); return; }
