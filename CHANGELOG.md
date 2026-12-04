@@ -2,6 +2,13 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-04 · Picture Sizes, Image Library Filters, Tidier Certifications Card
+
+- Jonna: pictures in body copy now have four sizes, picked from the dark bar on the picture: **Small** (a third, for logos), **Half Width**, **Large** (three quarters) and **Full Width**. The email draws them 180, 272, 408 and 544 px wide, centered unless full. Saved in the text as `"small"`, `"half"`, `"large"` (full has none, so older text reads the same).
+- Jonna: **Pick from Image Library** (body copy, section pictures, Schedule items) has filters with counts: All Pictures, This Edition, each Image Library section, Brand Kit and Member & Sponsor Logos, plus a search. It shows 48 at a time with Show All, and no longer leaves out logos.
+- Jonna ("this is crowded"): the New Certifications card says "nothing waiting" once, in one padded line, instead of three lines saying the same thing.
+- The section list now says Thank You to Our Sponsors fills itself from the Sponsorship Portal's summit sponsors, and New Member Welcome from Member 360's new members (both already did; the labels said otherwise).
+
 ## 2026-12-02 · New Certifications on LinkedIn (CN-153)
 
 - Approved by Jonna Dec 2, 2026, at Amy's request: a LinkedIn graphic ready to schedule for every new certification. The LinkedIn page has a new **New Certifications** list, filled by itself from the CMS's new-certifications feed (first certifications and renewals), newest first, each one once; the CMS now emails Amy and Kelly with a link here when a certification is marked Certified (CN-152). Each has a graphic in MISMO's colors, 1200 × 627 and 1080 × 1080, downloadable as PNG: Congratulations, the company, the product and the certification, with the company's logo (from the CMS or the company's page on mismo.org, through MyMISMO's copy) and the program's badge (the one the CMS sends). A missing picture is named and no graphic is made until Amy adds it by hand. A suggested post (who, what, first or renewed, their mismo.org page, #MISMO) can be edited and copied. Amy marks each **Scheduled** (with the date) or **Skipped**; the waiting count shows at the top of the LinkedIn page. Nothing is posted or sent. Saved in `certposts`. System Health has the row LinkedIn: New Certifications.

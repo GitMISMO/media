@@ -23,9 +23,14 @@ function mdInline(s, aStyle){
   return t;
 }
 const RT_UL=/^\s*(?:[-*•–])\s+/, RT_OL=/^\s*\d+[.)]\s+/;
-/* a picture on its own line: ![description](lib:IMAGE_ID "half") or ![description](https://… ) */
-const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half)")?\)\s*$/;
-function rtImgMd(alt,ref,size){ return "!["+String(alt||"").replace(/[\[\]\n]/g," ").trim()+"]("+ref+(size==="half"?' "half"':'')+")"; }
+/* a picture on its own line: ![description](lib:IMAGE_ID "half") or ![description](https://… )
+   Sizes (Jonna, Dec 4, 2026: "add more sizes"): small (a third, for logos), half, large (three quarters) and full.
+   Full is written with no size, so older text reads the same. RT_SIZES: [key, button label, share of the column, email width in px] */
+const RT_SIZES=[["small","Small",33,180],["half","Half Width",50,272],["large","Large",75,408],["full","Full Width",100,544]];
+const RT_SIZE=Object.fromEntries(RT_SIZES.map(z=>[z[0],z]));
+function rtSize(v){ return RT_SIZE[v] ? v : "full"; }
+const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half|small|large)")?\)\s*$/;
+function rtImgMd(alt,ref,size){ size=rtSize(size); return "!["+String(alt||"").replace(/[\[\]\n]/g," ").trim()+"]("+ref+(size!=="full"?' "'+size+'"':'')+")"; }
 /* what a picture reference points at: the library record (if any), what to show here, and its public Higher Logic link */
 function rtImgInfo(ref){
   const m=/^lib:(.+)$/.exec(ref||"");
@@ -49,7 +54,7 @@ function mdBlocks(s){
 }
 /* For the page itself (cards, notes, request details). */
 function mdHtml(s){
-  return mdBlocks(s).map(b=>b.t==="img" ? (()=>{ const r=rtImgInfo(b.ref); return '<figure class="rt-vfig'+(b.size==="half"?" half":"")+'">'+(r.src?'<img src="'+esc(r.src)+'" alt="'+esc(b.alt)+'">':'<span>Picture: '+esc(b.alt||r.name)+'</span>')+'</figure>'; })() : b.t==="p" ? '<p>'+b.lines.map(l=>mdInline(l)).join("<br>")+'</p>'
+  return mdBlocks(s).map(b=>b.t==="img" ? (()=>{ const r=rtImgInfo(b.ref); return '<figure class="rt-vfig'+(rtSize(b.size)!=="full"?" "+rtSize(b.size):"")+'">'+(r.src?'<img src="'+esc(r.src)+'" alt="'+esc(b.alt)+'">':'<span>Picture: '+esc(b.alt||r.name)+'</span>')+'</figure>'; })() : b.t==="p" ? '<p>'+b.lines.map(l=>mdInline(l)).join("<br>")+'</p>'
     : '<'+b.t+'>'+b.items.map(i=>'<li>'+mdInline(i).replace(/\n/g,"<br>")+'</li>').join("")+'</'+b.t+'>').join("");
 }
 /* For email HTML: every tag carries its own inline style. */
@@ -130,10 +135,11 @@ function rtFromDom(root){
 }
 function rtFig(alt,ref,size){
   const r=rtImgInfo(ref), warn = r.im && !r.hl ? '<em>Needs its Higher Logic link before the send</em>' : (!r.im && /^lib:/.test(ref) ? '<em>This picture is no longer in the library</em>' : '');
-  return '<figure class="rt-fig'+(size==="half"?" half":"")+'" contenteditable="false" data-ref="'+esc(ref)+'" data-alt="'+esc(alt||"")+'" data-size="'+(size==="half"?"half":"full")+'"'+(r.id?' data-imid="'+esc(r.id)+'"':'')+'>'+
+  size=rtSize(size);
+  return '<figure class="rt-fig'+(size!=="full"?" "+size:"")+'" contenteditable="false" data-ref="'+esc(ref)+'" data-alt="'+esc(alt||"")+'" data-size="'+size+'"'+(r.id?' data-imid="'+esc(r.id)+'"':'')+'>'+
     '<img src="'+esc(r.src)+'" alt="'+esc(alt||"")+'">'+
     '<figcaption><b>'+esc(alt||r.name||"Picture")+'</b>'+warn+'</figcaption>'+
-    '<span class="rt-figbar"><button type="button" data-fig="up" title="Move up">↑</button><button type="button" data-fig="down" title="Move down">↓</button><button type="button" data-fig="size">'+(size==="half"?"Full Width":"Half Width")+'</button><button type="button" data-fig="alt">Description</button><button type="button" data-fig="rm">Remove</button></span></figure>';
+    '<span class="rt-figbar"><button type="button" data-fig="up" title="Move up">↑</button><button type="button" data-fig="down" title="Move down">↓</button><select data-fig="size" aria-label="Picture size" title="Picture size">'+RT_SIZES.map(z=>'<option value="'+z[0]+'"'+(z[0]===size?" selected":"")+'>'+z[1]+'</option>').join("")+'</select><button type="button" data-fig="alt">Description</button><button type="button" data-fig="rm">Remove</button></span></figure>';
 }
 function rtToDom(s){
   const h=mdBlocks(s).map(b=>b.t==="img" ? rtFig(b.alt,b.ref,b.size) : b.t==="p" ? '<p>'+b.lines.map(l=>mdInline(l)).join("<br>")+'</p>'
@@ -215,22 +221,23 @@ function rtWire(root){
       rtFill(ed); changed(); };
     if(ib){
       const fi=$('input[type=file]',ib), strip=$(".rt-imstrip",ib);
-      ib.addEventListener("click",async e=>{ const k=(e.target.closest("[data-rti]")||{}).dataset; const pk=e.target.closest("[data-pick]");
-        if(pk){ const im=S.images[pk.dataset.pick]; if(im) insertPic("lib:"+im.id, im.alt||im.name||""); return; }
+      ib.addEventListener("click",async e=>{ const k=(e.target.closest("[data-rti]")||{}).dataset;
         if(!k||!k.rti) return;
         if(k.rti==="up") fi.click();
-        else if(k.rti==="lib"){ strip.innerHTML=libraryStrip(S.editions[ib.dataset.ed]||curEdition()); }
+        else if(k.rti==="lib"){ libPicker(strip, S.editions[ib.dataset.ed]||curEdition(), im=>insertPic("lib:"+im.id, im.alt||im.name||"")); }
         else { ib.hidden=true; back(); } });
       fi.addEventListener("change",async()=>{ const f=fi.files[0]; fi.value=""; if(!f) return;
         const made=await addImages([f],{campaign:"matters", edition:ib.dataset.ed||""}); if(made[0]){ insertPic("lib:"+made[0].id, made[0].alt||made[0].name||""); toast("Picture added here and to the Image Library. Press Save to keep it."); } });
     }
-    ed.addEventListener("mousedown",e=>{ if(e.target.closest("[data-fig]")) e.preventDefault(); });
-    ed.addEventListener("click",e=>{ const b=e.target.closest("[data-fig]"); if(!b) return; e.preventDefault();
+    ed.addEventListener("mousedown",e=>{ const f=e.target.closest("[data-fig]"); if(f && f.nodeName!=="SELECT") e.preventDefault(); });
+    /* the size list on a picture (Dec 4, 2026) */
+    ed.addEventListener("change",e=>{ const sel=e.target.closest('select[data-fig="size"]'); if(!sel) return; e.stopPropagation();
+      const fig=sel.closest("figure"), v=rtSize(sel.value); fig.dataset.size=v; RT_SIZES.forEach(z=>fig.classList.toggle(z[0], z[0]===v && v!=="full")); changed(); });
+    ed.addEventListener("click",e=>{ const b=e.target.closest("[data-fig]"); if(!b || b.nodeName==="SELECT") return; e.preventDefault();
       const fig=b.closest("figure"); let host=fig; while(host.parentNode && host.parentNode!==ed) host=host.parentNode; if(host!==fig){ host.after(fig); }
       const a=b.dataset.fig;
       if(a==="up"){ const pv=fig.previousElementSibling; if(pv) pv.before(fig); fig.scrollIntoView({block:"nearest"}); }
       else if(a==="down"){ const nx=fig.nextElementSibling; if(nx) nx.after(fig); fig.scrollIntoView({block:"nearest"}); }
-      else if(a==="size"){ const half=fig.dataset.size!=="half"; fig.dataset.size=half?"half":"full"; fig.classList.toggle("half",half); b.textContent=half?"Full Width":"Half Width"; }
       else if(a==="alt"){ const v=prompt("Describe the picture in a few words (read aloud to people using screen readers):", fig.dataset.alt||""); if(v===null) return; fig.dataset.alt=v.trim(); const cap=$("figcaption b",fig); if(cap) cap.textContent=v.trim()||"Picture"; $("img",fig).alt=v.trim(); }
       else if(a==="rm"){ const nx=fig.nextElementSibling; fig.remove(); if(nx && nx.nodeName==="P" && !nx.textContent.trim() && nx.previousElementSibling && nx.previousElementSibling.nodeName==="P" && !nx.previousElementSibling.textContent.trim()) nx.remove(); }
       changed(); });

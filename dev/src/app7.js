@@ -282,13 +282,56 @@ async function openImage(id){
     buttons:[{label:"Download Original", run:async()=>downloadImage(S.images[id])},{label:"Copy Link", run:async()=>copyImageLink(S.images[id])}]
   });
 }
-/* the picker used by MISMO Matters sections: pictures already in the library */
-function libraryStrip(ed){
-  const list=vals("images").filter(i=>!i.archived && !isFile(i) && !isLogo(i)).sort((a,b)=>{ const sa=(a.edition===(ed&&ed.id))?0:1, sb=(b.edition===(ed&&ed.id))?0:1; return sa-sb || ((a.at||"")<(b.at||"")?1:-1); }).slice(0,24);
-  if(!list.length) return '<div class="hint">No pictures in the Image Library yet.</div>';
-  /* SharePoint pictures arrive after the tiles are drawn, so each tile fills itself in */
-  list.forEach(im=>{ if(!imgThumb(im)) imgEnsureThumb(im).then(()=>{ const src=imgThumb(im); document.querySelectorAll('.impick[data-pick="'+im.id+'"]').forEach(b=>{ if(src){ b.innerHTML='<img src="'+esc(src)+'" alt="">'; b.classList.remove("loading"); } else { b.classList.remove("loading"); b.classList.add("missing"); } }); }); });
-  return '<div class="imstrip">'+list.map(im=>{ const src=imgThumb(im); return '<button type="button" class="impick'+(src?"":" loading")+'" data-pick="'+esc(im.id)+'" title="'+esc(im.name||im.file||"")+'">'+(src?'<img src="'+esc(src)+'" alt="">':'<span>'+esc((im.name||im.file||"").slice(0,28))+'</span>')+'</button>'; }).join("")+'</div>';
+/* The picker used by MISMO Matters sections, body copy pictures and Schedule items: pictures already in the library.
+   Filters (Jonna, Dec 4, 2026: "give them the filters so they can see the different images by category or all"):
+   All Pictures, This Edition, each Image Library section, Brand Kit and Member & Sponsor Logos, each with its count,
+   plus a search. Brand files that aren't pictures are left out. The last filter used is remembered while the page is open.
+   libPicker(box, edition, onPick) draws into box and calls onPick(image) when one is clicked. */
+const LPK={cat:"", q:"", more:false};
+const LPK_SHOW=48;
+function lpkPool(){ return vals("images").filter(i=>!i.archived && !isFile(i)); }
+function lpkIn(im, cat, ed){
+  if(!cat) return true;
+  if(cat==="ed") return !!ed && im.edition===ed.id;
+  if(cat==="kit") return isBrandKit(im);
+  if(cat==="logos") return isLogo(im);
+  return !isLogo(im) && !isBrandKit(im) && libSec(im)===cat;
+}
+function lpkCats(pool, ed){
+  const n=k=>pool.filter(im=>lpkIn(im,k,ed)).length;
+  return [["","All Pictures",pool.length], ["ed", ed?"This Edition ("+monthName(ed.month)+")":"This Edition", ed?n("ed"):0]]
+    .concat(LIB_SECS.map(([k,l])=>[k,l,n(k)]), [["kit","Brand Kit",n("kit")], ["logos","Member & Sponsor Logos",n("logos")]])
+    .filter(c=>c[0]==="" || c[2]>0);
+}
+function libPicker(box, ed, onPick){
+  const pool=lpkPool();
+  if(!pool.length){ box.innerHTML='<div class="hint">No pictures in the Image Library yet.</div>'; box.onclick=null; return; }
+  const cats=lpkCats(pool, ed);
+  if(!cats.some(c=>c[0]===LPK.cat)) LPK.cat="";
+  box.innerHTML='<div class="lpk"><div class="subtabs lpk-cats" role="group" aria-label="Which pictures">'+
+      cats.map(c=>'<button type="button" data-lpcat="'+esc(c[0])+'" aria-pressed="'+(c[0]===LPK.cat)+'">'+esc(c[1])+'<span class="cnt">'+c[2]+'</span></button>').join("")+'</div>'+
+    '<input type="search" class="plain lpk-q" placeholder="Search names, companies and descriptions" aria-label="Search the Image Library" value="'+esc(LPK.q)+'">'+
+    '<div class="lpk-grid"></div></div>';
+  const grid=$(".lpk-grid",box), q=$(".lpk-q",box);
+  const fill=()=>{
+    const t=imNorm(LPK.q);
+    const list=pool.filter(im=>lpkIn(im,LPK.cat,ed) && (!t || imNorm([im.name,im.file,im.company,im.alt,im.credit,im.notes,im.eventName].join(" ")).indexOf(t)>=0))
+      .sort((a,b)=>{ const sa=(ed && a.edition===ed.id)?0:1, sb=(ed && b.edition===ed.id)?0:1; return sa-sb || ((a.at||"")<(b.at||"")?1:-1); });
+    const shown=LPK.more||list.length<=LPK_SHOW+8 ? list : list.slice(0,LPK_SHOW);
+    grid.innerHTML=!list.length ? '<div class="hint">Nothing matches. Try All Pictures or a different word.</div>' :
+      '<div class="imstrip">'+shown.map(im=>{ const src=imgThumb(im), fit=isLogo(im)||isBrandKit(im); return '<button type="button" class="impick'+(fit?" lgpick":"")+(src?"":" loading")+'" data-pick="'+esc(im.id)+'" title="'+esc(im.company||im.name||im.file||"")+'">'+(src?'<img src="'+esc(src)+'" alt="">':'<span>'+esc((im.company||im.name||im.file||"").slice(0,28))+'</span>')+'</button>'; }).join("")+'</div>'+
+      (shown.length<list.length?'<div class="lpk-more"><button type="button" class="btn sm" data-lpmore="1">Show All '+list.length+'</button></div>':'');
+    /* SharePoint pictures arrive after the tiles are drawn, so each tile fills itself in */
+    shown.forEach(im=>{ if(!imgThumb(im)) imgEnsureThumb(im).then(()=>{ const src=imgThumb(im); $$('.impick[data-pick="'+im.id+'"]',grid).forEach(b=>{ if(src){ b.innerHTML='<img src="'+esc(src)+'" alt="">'; b.classList.remove("loading"); } else { b.classList.remove("loading"); b.classList.add("missing"); } }); }); });
+  };
+  q.oninput=()=>{ LPK.q=q.value; LPK.more=false; fill(); };
+  box.onclick=e=>{
+    const c=e.target.closest("[data-lpcat]");
+    if(c){ LPK.cat=c.dataset.lpcat; LPK.more=false; $$("[data-lpcat]",box).forEach(x=>x.setAttribute("aria-pressed", String(x===c))); fill(); return; }
+    if(e.target.closest("[data-lpmore]")){ LPK.more=true; fill(); return; }
+    const p=e.target.closest("[data-pick]"); if(p){ const im=S.images[p.dataset.pick]; if(im && onPick) onPick(im); }
+  };
+  fill();
 }
 /* drop pictures anywhere on the Image Library page */
 (function(){
