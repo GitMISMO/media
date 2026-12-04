@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-04 · New Members: From the Last Issue to This Issue
+
+- Jonna: New Member Welcome now welcomes everyone who joined after the last issue went out, up to this issue's send day (someone who joins on a send day goes in the next issue), instead of "the month after they joined". Logos already placed in a later issue that hasn't gone out move to the right one (a company already there by hand isn't added twice), and an automatic LinkedIn request left with no logos and still New is set aside (archived, not deleted). Issues that went out never change. Still runs when MISMO Media is opened.
+
 ## 2026-12-04 · Picture Sizes, Image Library Filters, Tidier Certifications Card
 
 - Jonna: pictures in body copy now have five sizes, picked from the dark bar on the picture: **Headshot Size** (140 px, the same as a headshot beside the text), **Small** (a third, for logos), **Half Width**, **Large** (three quarters) and **Full Width**. The email draws them 140, 180, 272, 408 and 544 px wide, centered unless full. Saved in the text as `"headshot"`, `"small"`, `"half"`, `"large"` (full has none, so older text reads the same).
