@@ -2180,8 +2180,10 @@ tr.cxrow td .t2{display:inline-block;width:100%}
 .rt-imstrip{margin-top:8px}
 .rt-fig{position:relative;margin:6px 0 12px;padding:6px;border:1px dashed var(--border-strong);border-radius:6px;background:var(--surface-2);user-select:none}
 .rt-fig img{display:block;width:100%;max-height:340px;object-fit:contain;background:var(--surface-3);border-radius:4px;min-height:60px}
-.rt-fig.small,.rt-fig.half,.rt-fig.large{margin-left:auto;margin-right:auto}
-.rt-fig.small{width:33%;min-width:250px}
+.rt-fig.headshot,.rt-fig.small,.rt-fig.half,.rt-fig.large{margin-left:auto;margin-right:auto}
+.rt-fig.headshot,.rt-fig.small{width:260px;max-width:100%}
+.rt-fig.headshot img{width:140px;margin:0 auto}
+.rt-fig.small img{width:180px;margin:0 auto}
 .rt-fig.half{width:50%;min-width:250px}
 .rt-fig.large{width:75%}
 .rt-fig figcaption{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12px;color:var(--ink-2);margin:5px 2px 0}
@@ -2193,6 +2195,7 @@ tr.cxrow td .t2{display:inline-block;width:100%}
 .rt-figbar select option{color:var(--ink);background:var(--surface)}
 .rt-vfig{margin:6px 0 10px}
 .rt-vfig img{max-width:100%;height:auto;border-radius:4px}
+.rt-vfig.headshot img{max-width:140px}
 .rt-vfig.small img{max-width:33%}
 .rt-vfig.half img{max-width:50%}
 .rt-vfig.large img{max-width:75%}
@@ -8010,12 +8013,12 @@ function mdInline(s, aStyle){
 }
 const RT_UL=/^\s*(?:[-*•–])\s+/, RT_OL=/^\s*\d+[.)]\s+/;
 /* a picture on its own line: ![description](lib:IMAGE_ID "half") or ![description](https://… )
-   Sizes (Jonna, Dec 4, 2026: "add more sizes"): small (a third, for logos), half, large (three quarters) and full.
+   Sizes (Jonna, Dec 4, 2026: "add more sizes", then "smaller like the headshot size and up"): headshot (140 px, the same as a headshot beside the text), small (a third, for logos), half, large (three quarters) and full.
    Full is written with no size, so older text reads the same. RT_SIZES: [key, button label, share of the column, email width in px] */
-const RT_SIZES=[["small","Small",33,180],["half","Half Width",50,272],["large","Large",75,408],["full","Full Width",100,544]];
+const RT_SIZES=[["headshot","Headshot Size",26,140],["small","Small",33,180],["half","Half Width",50,272],["large","Large",75,408],["full","Full Width",100,544]];
 const RT_SIZE=Object.fromEntries(RT_SIZES.map(z=>[z[0],z]));
 function rtSize(v){ return RT_SIZE[v] ? v : "full"; }
-const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half|small|large)")?\)\s*$/;
+const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half|small|large|headshot)")?\)\s*$/;
 function rtImgMd(alt,ref,size){ size=rtSize(size); return "!["+String(alt||"").replace(/[\[\]\n]/g," ").trim()+"]("+ref+(size!=="full"?' "'+size+'"':'')+")"; }
 /* what a picture reference points at: the library record (if any), what to show here, and its public Higher Logic link */
 function rtImgInfo(ref){
@@ -8945,7 +8948,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-04 14:38 ET · 0d81b93";
+const BUILD = "2026-12-04 15:05 ET · 2240b05";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
