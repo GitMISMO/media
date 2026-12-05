@@ -83,7 +83,8 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add index.html test/index.html releases
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
-          git commit -q -F dev/out/commit-message.txt -m "Made by the Publish a Version action (run by $BY)."
+          printf '\nMade by the Publish a Version action (run by %s).\n' "$BY" >> dev/out/commit-message.txt
+          git commit -q -F dev/out/commit-message.txt
           for i in 1 2 3; do
             if git push origin HEAD:main; then echo "Done. GitHub Pages serves it at resources.mismo.org/media/ within a couple of minutes."; exit 0; fi
             git pull -q --rebase origin main
