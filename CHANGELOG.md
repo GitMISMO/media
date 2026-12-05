@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-05 · Health Alerts Go to the Failure Watcher
+
+- CN-180 (approved by Jonna Dec 5, 2026): Health alerts now go to the Failure Watcher, which emails Jonna only when she needs to approve something. Each time System Health checks, its Problems and Warnings are written to `data/health-report.json` in marketing-hq-data for the watcher. System Health itself looks and works as before; MISMO Media never emailed Jonna or opened issues about its own health, and still doesn't.
+
 ## 2026-12-04 · New Members: From the Last Issue to This Issue
 
 - Jonna: New Member Welcome now welcomes everyone who joined after the last issue went out, up to this issue's send day (someone who joins on a send day goes in the next issue), instead of "the month after they joined". Logos already placed in a later issue that hasn't gone out move to the right one (a company already there by hand isn't added twice), and an automatic LinkedIn request left with no logos and still New is set aside (archived, not deleted). Issues that went out never change. Still runs when MISMO Media is opened.

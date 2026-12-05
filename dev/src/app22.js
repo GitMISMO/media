@@ -245,7 +245,39 @@ function hhErrors(){
 }
 function hhRun(){
   const rows=[hhSaving(), hhStorage(), hhJobs(), hhSignups(), hhDownloads(), hhPress(), hhChatLinks(), hhNews(), hhWebNews(), hhResults(), (typeof hhWebTraffic==="function"?hhWebTraffic():null), (typeof hhSponsorFeed==="function"?hhSponsorFeed():null), (typeof hhLinkedIn==="function"?hhLinkedIn():null), (typeof hhMailchimp==="function"?hhMailchimp():null), (typeof hhCertNews==="function"?hhCertNews():null), (typeof hhCertPosts==="function"?hhCertPosts():null), (typeof hhInformz==="function"?hhInformz():null), (typeof hhLibrary==="function"?hhLibrary():null), (typeof hhSessionGraphics==="function"?hhSessionGraphics():null), (typeof hhMerch==="function"?hhMerch():null), (typeof hhTeamEvents==="function"?hhTeamEvents():null), (typeof hhSummitPhotos==="function"?hhSummitPhotos():null), (typeof hhMyMISMO==="function"?hhMyMISMO():null), (typeof hhSpelling==="function"?hhSpelling():null), hhDates(), hhErrors(), hhVersion()].filter(Boolean);
-  HH.last={at:new Date().toISOString(), rows:hhSince(rows)}; hhPaint(); return HH.last;
+  HH.last={at:new Date().toISOString(), rows:hhSince(rows)}; hhPaint(); hhHandOff(); return HH.last;
+}
+/* CN-180 (approved by Jonna Dec 5, 2026): the Failure Watcher in mismo-connections decides what reaches Jonna. Each
+   time this check runs, its Problems and Warnings are written to data/health-report.json in marketing-hq-data, in the
+   watcher's format ({system, checkedAt, problems:[{key, name, level red|amber, note, details, since}]}), listing only
+   what isn't fine. Lines about one person's own screen (their saves, this page's errors, this browser's background
+   jobs, the version) stay on the panel only. Written at most every 30 minutes per tab, or sooner when the problems
+   change, and only once the records have had two minutes to load, so a half-loaded page never reports. MISMO Media
+   sends Jonna no email and opens no issue about its own health; the panel and the dot stay as they are. */
+const HH_REPORT="health-report", HH_REPORT_SKIP={save:1, err:1, jobs:1, ver:1};
+function hhProblems(rows){
+  return (rows||[]).filter(r=>r && (r.level==="bad"||r.level==="warn") && !HH_REPORT_SKIP[r.key]).map(r=>({
+    key:"mm-"+r.key, name:r.title, level:r.level==="bad"?"red":"amber", note:String(r.line||"").slice(0,600),
+    details:(r.list||[]).join(" · ").slice(0,1500), since:r.since||HH.last.at }));
+}
+const hhProbSig=ps=>JSON.stringify((ps||[]).map(p=>[p.key,p.level,p.note,p.details]).sort());
+async function hhHandOff(){
+  if(!HH.last || HH.handing || TOUR || !LIVE || STALE.on || !CANWRITE || !window.__hqFile || !FIRST_LOAD || Date.now()-FIRST_LOAD<120000) return;
+  const problems=hhProblems(HH.last.rows), sig=hhProbSig(problems);
+  if(HH.handedSig===sig && Date.now()-(HH.handedAt||0)<30*6e4) return;
+  HH.handing=true;
+  try{
+    for(let i=0;i<3;i++){
+      const got=await window.__hqFile.get(HH_REPORT), cur=(got&&got.data)||null;
+      /* keep the first-seen time someone else's browser already reported for the same problem */
+      const was={}; ((cur&&cur.problems)||[]).forEach(p=>{ if(p && p.key) was[p.key]=p.since; });
+      const ps=problems.map(p=>Object.assign({}, p, {since:(was[p.key] && was[p.key]<p.since)? was[p.key] : p.since}));
+      const rep={system:"MISMO Media", checkedAt:new Date().toISOString(), problems:ps};
+      try{ await window.__hqFile.put(HH_REPORT, rep, got&&got.sha); HH.handedSig=sig; HH.handedAt=Date.now(); HH.handErr=""; break; }
+      catch(e){ if(!(e && e.status===409) || i===2) throw e; await new Promise(r=>setTimeout(r, 500*(i+1)+Math.random()*500)); }
+    }
+  }catch(e){ HH.handErr=(e&&e.message)||"couldn't save"; }
+  finally{ HH.handing=false; }
 }
 /* at the bottom of the left menu, above Dark Mode, as in Summit HQ (Jonna, Nov 7, 2026) */
 function hhPlace(){

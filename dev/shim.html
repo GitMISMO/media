@@ -1034,8 +1034,9 @@
   /* a plain data file of MISMO Media's own, not records: the feeds other systems read, such as the sponsor benefits
      feed the Sponsorship Portal reads (data/feed-sponsor-benefits.json, Nov 21, 2026). Only names starting "feed-",
      and MyMISMO's presentation slides (CN-063, Nov 27, 2026): slide-<id> (the head {chunked:{ver, n}}) and its parts
-     slide-<id>--<ver>-<i> ({s}), written as is in Summit HQ's chunked format for the save relay to serve. */
-  var RAW_NAME = /^(feed-[a-z0-9-]+|slide-[a-z0-9]+(--[a-z0-9]+-[0-9]+)?)$/;
+     slide-<id>--<ver>-<i> ({s}), written as is in Summit HQ's chunked format for the save relay to serve; and
+     health-report, System Health's report for the Failure Watcher (CN-180, Dec 5, 2026; app22.js hhHandOff). */
+  var RAW_NAME = /^(feed-[a-z0-9-]+|slide-[a-z0-9]+(--[a-z0-9]+-[0-9]+)?|health-report)$/;
   window.__hqFile = {
     get: function (name) {
       if (!RAW_NAME.test(String(name))) return Promise.reject(err('invalid_argument', 'Not a feed: ' + name));
