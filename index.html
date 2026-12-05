@@ -4472,7 +4472,8 @@ function statsView(ed){
   const top = (st.topLinks||"").split("\n").filter(Boolean);
   const rows = editionsSorted().filter(e=>+edStats(e).recipients).reverse().map(e=>{ const x=statsCalc(edStats(e)); return '<tr><td>'+esc(monthName(e.month))+'</td><td class="n">'+x.r.toLocaleString()+'</td><td class="n">'+pct(x.openRate)+'</td><td class="n">'+pct(x.ctr)+'</td><td class="n">'+pct(x.cto)+'</td><td class="n">'+x.u.toLocaleString()+'</td></tr>'; }).join("");
   return '<div class="grid2"><div class="card"><div class="ch"><h2>This Edition</h2><div class="r">'+(typeof myPushHtml==="function"?myPushHtml("matters",ed):'')+'<button class="btn pri" type="button" id="ms-stats">'+(has?"Update Stats":"Record Stats")+'</button></div></div>'+
-    (has && st.fromInformz?'<p class="hint pad">From Higher Logic automatically'+(st.informzSends>1?' ('+st.informzSends+' sends)':'')+(st.informzAt?', read '+esc(hhWhen(st.informzAt)):'')+'. Nothing to type in; the top links can still be added with Update Stats.</p>':'')+(has?'<div class="cb"><dl class="kv"><dt>Open Rate</dt><dd>'+pct(c.openRate)+'</dd><dt>Click Rate</dt><dd>'+pct(c.ctr)+'</dd><dt>Click to Open</dt><dd>'+pct(c.cto)+'</dd><dt>Unsubscribes</dt><dd>'+c.u.toLocaleString()+'</dd></dl></div>'+fun:'<div class="empty"><b>No stats yet.</b> Once MISMO Media is connected to Higher Logic, they fill in by themselves after the send. Until then, copy the numbers from Higher Logic\'s marketing report into Record Stats a week after sending. Axios never gave us these, so every edition from November on is the first real record.</div>')+
+    (has && st.fromInformz?'<p class="hint pad">From Higher Logic automatically'+(st.informzSends>1?' ('+st.informzSends+' sends)':'')+(st.informzAt?', read '+esc(hhWhen(st.informzAt)):'')+(typeof IZ_PAUSED!=="undefined"&&IZ_PAUSED?', before the connection was paused. Numbers typed in with Update Stats replace them.':'. Nothing to type in; the top links can still be added with Update Stats.')+'</p>':'')+
+    (has && !st.fromInformz && !st.fromFeed && typeof IZ_PAUSED!=="undefined" && IZ_PAUSED?'<p class="hint pad">'+esc(IZ_PAUSED.note)+'</p>':'')+(has?'<div class="cb"><dl class="kv"><dt>Open Rate</dt><dd>'+pct(c.openRate)+'</dd><dt>Click Rate</dt><dd>'+pct(c.ctr)+'</dd><dt>Click to Open</dt><dd>'+pct(c.cto)+'</dd><dt>Unsubscribes</dt><dd>'+c.u.toLocaleString()+'</dd></dl></div>'+fun:'<div class="empty"><b>No stats yet.</b> '+(typeof IZ_PAUSED!=="undefined"&&IZ_PAUSED?'The Higher Logic connection is paused, so they don\'t fill in by themselves for now. Copy':'Once MISMO Media is connected to Higher Logic, they fill in by themselves after the send. Until then, copy')+' the numbers from Higher Logic\'s marketing report into Record Stats a week after sending. Axios never gave us these, so every edition from November on is the first real record.</div>')+
     '</div><div class="card"><div class="ch"><h2>Most-Clicked Links</h2></div>'+(top.length?'<div class="checks">'+top.map(l=>'<div class="chk"><span class="ct">'+linkify(l)+'</span></div>').join("")+'</div>':'<div class="empty">Add the top links when you record the stats.</div>')+'</div></div>'+
     (rows?'<div class="card"><div class="ch"><h2>Every Edition with Stats</h2></div><div class="tw"><table class="t"><thead><tr><th>Edition</th><th class="n">Sent To</th><th class="n">Open Rate</th><th class="n">Click Rate</th><th class="n">Click to Open</th><th class="n">Unsubscribes</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>':'');
 }
@@ -5856,7 +5857,7 @@ const HELP = [
   <p>Where each number comes from today (Nov 7, 2026). The daily ones are written into one file, <code>data/feeds.json</code> in marketing-hq-data, which MISMO Media reads to fill in Results, the edition stats and the episode views. Typed or imported numbers always win over the feed. The rest stay on the monthly checklist at the top of Results, and each line there ticks itself once its numbers arrive.</p>
   <table class="t"><thead><tr><th>Source</th><th>How It Comes In</th><th>What's Needed</th></tr></thead><tbody>
    <tr><td>YouTube</td><td><b>Every morning, by itself.</b> The <b>Results feed</b> workflow in marketing-hq-data reads views and likes for every video from the channel's public pages.</td><td>Nothing. Watch time and other Studio numbers still come from the monthly YouTube Studio export, if wanted.</td></tr>
-   <tr><td>MISMO Matters (Informz)</td><td>Typed in from Higher Logic's report with <b>Record Stats</b>, once a month.</td><td>To make it automatic: an Informz API user from Higher Logic support. With it, the Results feed can read sent, delivered, opens, clicks, unsubscribes and bounces every morning.</td></tr>
+   <tr><td>MISMO Matters (Informz)</td><td>Typed in from Higher Logic's report with <b>Record Stats</b>, once a month. The automatic read (the <b>MISMO Matters email numbers (Informz)</b> workflow in marketing-hq-data, every 6 hours) is paused since Dec 5, 2026 until Higher Logic fixes MISMO's API access; System Health says "Updated by hand while the Higher Logic connection is paused" meanwhile, and numbers typed in win over anything read before the pause.</td><td>Nothing for now. When Higher Logic has fixed the access, the workflow is turned back on and the numbers fill in by themselves again.</td></tr>
    <tr><td>Mailchimp</td><td>The monthly campaigns export dropped on Results.</td><td>Being retired now that MISMO Matters goes through Informz; a Mailchimp API key would make it automatic in the meantime.</td></tr>
    <tr><td>LinkedIn</td><td><b>Every 3 hours, by itself, once LinkedIn approves MISMO's app</b> (requested Nov 21, 2026). The <b>LinkedIn page</b> workflow in marketing-hq-data reads the page through the "MISMO Media Page Reporting" app, read only, into <code>data/linkedin.json</code>: every post with its link and numbers, the page's daily totals and followers. MISMO Media matches each post to its record, marks it Posted with its link and fills in the numbers; posts it didn't know about are added. Since Nov 28, 2026 (CN-105), the <b>LinkedIn feed</b> workflow also publishes MISMO's newest 15 public posts (link, date, words, likes and comments, plus the follower count; never impressions or clicks) at <b>resources.mismo.org/media/linkedin.json</b> within about 15 minutes of each read, for the MISMO on LinkedIn tile on MyMISMO's dashboard. If a read fails, the last good list stays up.</td><td>Until then, the monthly export dropped on Results. After, a page admin makes a new token about every 60 days; System Health warns ten days ahead.</td></tr>
    <tr><td>In the News</td><td><b>Every morning, by itself.</b> The <b>In the News web search</b> workflow searches Google News and Bing News for MISMO; Brittney's FYI emails come in as they're sent.</td><td>Nothing.</td></tr>
@@ -9036,7 +9037,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-05 11:52 ET · 447209e";
+const BUILD = "2026-12-05 12:44 ET · e12ddcb";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -11031,6 +11032,12 @@ function hhCertNews(){
    Here, each edition's MISMO Matters sends (one or two waves) are found by name and date and become the edition's
    numbers on Results and the MISMO Matters page, so nobody types them in. Anything typed by hand that Higher Logic
    doesn't give (top links, webmail and browser opens, total opens) stays. Nothing is written back. */
+/* Paused (CN-187, approved by Jonna Dec 5, 2026): Higher Logic's API access stopped working, so the workflow is
+   turned off in GitHub Actions and Jonna types each edition's numbers in by hand (Record Stats). While IZ_PAUSED is
+   set: System Health shows a quiet row (never late or failing, so nothing reaches the Failure Watcher), numbers typed
+   by hand win over anything read before the pause, and the MISMO Matters page says the numbers are typed in by hand.
+   When Jonna says Higher Logic has fixed the access and the workflow is turned back on, set IZ_PAUSED to null. */
+let IZ_PAUSED = {since:"2026-12-05", note:"Updated by hand while the Higher Logic connection is paused."};
 function izRun(){ return (S.informz||{})._run || null; }
 function izSends(){ return Object.values(S.informz||{}).filter(d=>d && d.instanceId && d.date && +d.sent); }
 const izIsMM = d=>/mismo\s*matters/i.test((d.name||"")+" "+(d.subject||""));
@@ -11055,14 +11062,17 @@ function izFor(ed){
 }
 /* what the edition shows: Higher Logic's numbers over anything typed in, keeping what Higher Logic doesn't give */
 function izMerge(ed){
+  const typed=ed.stats||{};
+  if(IZ_PAUSED && +typed.recipients) return null;   /* typed by hand while paused: edStats shows what was typed */
   const iz=izFor(ed); if(!iz) return null;
-  const typed=ed.stats||{}, out=Object.assign({}, typed, iz);
+  const out=Object.assign({}, typed, iz);
   ["w1Label","w2Label"].forEach(k=>{ if(typed[k] && out[k]) out[k]=typed[k]; });
   return out;
 }
 /* System Health */
 function hhInformz(){
   const r=izRun();
+  if(IZ_PAUSED) return hhRow("informz","MISMO Matters Email Numbers","off",IZ_PAUSED.note+" The automatic read from Higher Logic is turned off until Higher Logic fixes MISMO's API access; each edition's numbers are typed in with Record Stats on the MISMO Matters page."+(r&&r.lastOk?" Last automatic read "+hhWhen(r.lastOk)+".":""));
   if(!r) return LOADED.has("informz") ? hhRow("informz","MISMO Matters Email Numbers","off","Not connected yet. Once Higher Logic sets up an API user and its details are saved on marketing-hq-data, each edition's numbers fill in by themselves every 6 hours.") : null;
   if(r.waiting) return hhRow("informz","MISMO Matters Email Numbers","off",r.error||"Not connected yet.");
   if(!r.ok) return hhRow("informz","MISMO Matters Email Numbers","bad","The read from Higher Logic failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good read "+hhWhen(r.lastOk)+".":"No good read yet.")+" The numbers can still be typed in on the MISMO Matters page.");
