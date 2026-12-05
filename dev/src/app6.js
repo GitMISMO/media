@@ -122,7 +122,7 @@ const HELP = [
   <h3>The Training Tour</h3>
   <p>The MMS's <b>Work Request Journey</b> (resources.mismo.org/mms/journey/) walks new people through a work request from start to finish, and for the press release steps it opens this real page with made-up practice releases. A pointer moves to the real buttons. While MISMO Media is inside the tour, the menu says <b>Practice Mode</b>: nothing real is read, nothing is saved, and no email is sent (the tour shows the email instead). Close the tour and MISMO Media is exactly as you left it.</p>`},
  {id:"matters", t:"The Monthly MISMO Matters Run", g:"MISMO Matters", b:`
-  <p>MISMO Matters goes out on the <b>third Wednesday</b> of each month through Higher Logic. Every date below is set for you when an edition is started, skipping weekends and MISMO holidays.</p>
+  <p>MISMO Matters goes out on the <b>third Thursday</b> of each month through Higher Logic. Every date below is set for you when an edition is started, skipping weekends and MISMO holidays.</p>
   <p><b>Moving a send date</b> (a holiday, a launch, someone out): open the edition, press <b>Change Dates</b>, change <b>Sent</b> and press Save. The test send, final approval and stats move with it, and the content deadlines stay where they are. You can also change any single date by hand. If a date lands on a weekend or MISMO holiday, a note tells you which.</p>
   <div class="hflow">
    <div><span>2 weeks before</span><b>Content Due</b><small>Contributors send copy to Kelly</small></div>
@@ -131,7 +131,7 @@ const HELP = [
    <div><span>Next day</span><b>Built in Higher Logic</b><small>Vanessa pastes the HTML</small></div>
    <div><span>2 days before</span><b>Test Send</b><small>Kelly and Amy open the test</small></div>
    <div><span>Day before</span><b>Final Approval</b><small>Amy signs off</small></div>
-   <div><span>Third Wednesday</span><b>Sent</b><small>To the MISMO Matters group</small></div>
+   <div><span>Third Thursday</span><b>Sent</b><small>To the MISMO Matters group</small></div>
    <div><span>A week later</span><b>Stats Recorded</b><small>Opens, clicks, top links</small></div>
   </div>
   <h3>Step by Step</h3>
