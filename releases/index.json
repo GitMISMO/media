@@ -1,0 +1,28 @@
+{
+ "live": "20261205-1621",
+ "versions": [
+  {
+   "version": "20261205-1621-before",
+   "sha256": "5dc17bc55bb15619fb0418e1ff26a4b8fbc92aa35a28159404494c5c4921e6aa",
+   "savedAt": "2026-12-05T21:21:39Z",
+   "by": "jycritchley",
+   "how": "the live page as it stood before this publish (it had not been saved as a version)"
+  },
+  {
+   "version": "20261205-1621",
+   "sha256": "ab4bd7cb6d2e3a6f1cc2b5b09a49e647d79e93be983c775212a8b5def3304a44",
+   "savedAt": "2026-12-05T21:21:39Z",
+   "by": "jycritchley",
+   "how": "published from the test copy: CN-213: test copy and Publish a Version"
+  }
+ ],
+ "history": [
+  {
+   "at": "2026-12-05T21:21:39Z",
+   "by": "jycritchley",
+   "action": "publish",
+   "version": "20261205-1621",
+   "replaced": "20261205-1621-before"
+  }
+ ]
+}

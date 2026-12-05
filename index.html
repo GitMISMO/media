@@ -77,6 +77,9 @@
   var RELAY_URL = 'https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws';
   var PROJECT = 'marketing-hq', TOOL = 'MISMO Media';
   var PREVIEW = false;          /* see the header: false once MISMO Media is switched on */
+  /* CN-213 (Dec 5, 2026): the test copy at resources.mismo.org/media/test/ is this page with PREVIEW true and the guard in
+     dev/test-copy-head.txt, which sets MM_TEST (dev/test_copy.py adds both; never set them by hand) */
+  var TEST = window.MM_TEST === true;
   /* CN-014 (Nov 23, 2026): every app on the relay shares one GitHub allowance of 5,000 calls an hour, so busy files are
      read every 2 minutes (3 when nobody has touched the page for 10), the rest every 30, nothing in a hidden tab, and
      after a rate-limit answer nothing is read for 5 minutes (or until GitHub's reset time, if later). */
@@ -517,7 +520,7 @@
   /* ---------- saving ---------- */
   function queue(path, kind, data, base) {
     if (PREVIEW) {
-      if (now() - previewWarned > 4000) { previewWarned = now(); toast('This is the preview of MISMO Media on resources.mismo.org \u2014 nothing here is saved. Keep using the Claude version until it\u2019s switched on.', 'bad'); }
+      if (now() - previewWarned > 4000) { previewWarned = now(); toast(TEST ? 'This is the test copy of MISMO Media \u2014 nothing here is saved or sent.' : 'This is the preview of MISMO Media on resources.mismo.org \u2014 nothing here is saved. Keep using the Claude version until it\u2019s switched on.', 'bad'); }
       return Promise.reject(err('invalid_argument', 'Preview: not saved'));
     }
     var p = place(path), f = file(p.file, p.own);
@@ -1104,7 +1107,9 @@
   /* the notice at the top of the page: preview, or view-only access */
   function banner() {
     var b = document.getElementById('savebanner'); if (!b) return;
-    b.innerHTML = PREVIEW
+    b.innerHTML = TEST
+      ? '<b>Test Copy of MISMO Media.</b> It reads the real records but saves nothing and sends nothing (no email, Teams post, MyMISMO push, flow or file). Changes are tried here before they go live.'
+      : PREVIEW
       ? '<b>Preview: MISMO Media on resources.mismo.org.</b> Nothing here is saved yet. Keep using the Claude version until it\u2019s switched on.'
       : '<b>You have view-only access to MISMO Media.</b> You can look around; ask Jonna Critchley if you need to make changes.';
   }
@@ -3293,7 +3298,7 @@ const words = s=>mdPlain(s).replace(/^• /gm,"").trim().split(/\s+/).filter(Boo
 /* ================= the shared records ================= */
 const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, nextsummit:{}, mailchimp:{}, frameregs:{}, merch:{}, merchmoves:{}, certposts:{}};
 /* Tour mode (CN-059): the MMS's Work Request Journey runs MISMO Media on practice records; see app36.js and dev/shim.html */
-const TOUR=!!window.__mmTourOn;
+const TOUR=!!window.__mmTourOn; /* CN-213 (Dec 5, 2026): the test copy at resources.mismo.org/media/test/ (dev/test_copy.py sets MM_TEST): reads the real records, saves and sends nothing, runs no background job */ const TEST=window.MM_TEST===true;
 let DB=null, ASSETS=null, SAMPLE=null, LIVE=false, LOADED=new Set(), CONNECTED=false, FIRST_LOAD=0; const HOST_AT_BOOT=!!(window.claude && window.claude.use);
 function vals(c){ return Object.values(S[c]); }
 async function getClaude(){
@@ -3322,7 +3327,7 @@ async function connect(){
     let can=true; try{ const u=await c.use("user"); if(u && u.can) can = await u.can(); if(u && u.me){ const m=await u.me(); window.__hqWho = (m && (m.name||m.displayName)) || ""; } }catch(e){}
     const sb=$("#savebanner"); if(sb && can===false) sb.hidden=false;
     CANWRITE = can!==false;
-    const n=$("#rail-save"); if(n && TOUR) n.innerHTML='<b>Practice Mode</b><span class="ok">Made-up records · nothing is saved or sent</span>'; else if(n) n.innerHTML = CANWRITE ? '<b>Saving</b><span class="ok">To MISMO\'s records · saves as you press Save</span>' : '<b>Saving</b><span class="no">'+(document.querySelector("#savebanner b")||{}).textContent+'</span>';
+    const n=$("#rail-save"); if(n && TOUR) n.innerHTML='<b>Practice Mode</b><span class="ok">Made-up records · nothing is saved or sent</span>'; else if(n && TEST) n.innerHTML='<b>Test Copy</b><span class="ok">Real records · nothing is saved or sent</span>'; else if(n) n.innerHTML = CANWRITE ? '<b>Saving</b><span class="ok">To MISMO\'s records · saves as you press Save</span>' : '<b>Saving</b><span class="no">'+(document.querySelector("#savebanner b")||{}).textContent+'</span>';
   }
   syncFeed();
 }
@@ -5848,7 +5853,7 @@ const HELP = [
    <li><b>The records</b> live in a private GitHub repository, GitMISMO/marketing-hq-data, and are read and saved through the resources.mismo.org relay. Every save is a real change with a record of who made it and when, so anything can be rolled back.</li>
    <li><b>Two people at once:</b> if someone saved the same part a moment before you, your change is laid on top of theirs and saved again, so nobody's work is lost. Other people's changes show up within about a minute.</li>
    <li><b>Access</b> is set per person in People &amp; Access: <b>Admin</b> and <b>Staff</b> can change anything; <b>View</b> can look but not save, and the page says so at the top.</li>
-   <li><b>Preview:</b> while the page says "Preview," nothing saves and the team keeps working in the Claude version.</li>
+   <li><b>The test copy</b> (Dec 5, 2026) is at <b>resources.mismo.org/media/test/</b>: the same page with the same records, but it saves nothing and sends nothing (no email, Teams post, MyMISMO push, flow or file), and says <b>Test Copy</b> at the top, in the save note and on a ribbon in the corner. Every change to MISMO Media goes there first, after its checks pass, so it can be tried on the real records; <b>Publish a Version</b> (in GitHub, Actions) then makes it live, and can put an earlier version back if something is wrong. Work in the live page as usual; anything typed in the test copy is not kept.</li>
    <li><b>If your save doesn't go through</b>, a short note at the bottom says so. "Not saved yet, trying again" means keep the tab open; nothing is lost.</li>
    <li><b>Problems in the background</b> (a feed or another system's file that can't be read or is overdue, a flow or GitHub job that stopped, storage filling up) never pop up on the pages you work in. They are listed on <b>System Health</b> (bottom of the left menu) as a Problem or Warning, with what's wrong, since when and what fixes it. Only Jonna sees the coloured dot on the System Health button. Each time System Health checks (every 5 minutes while MISMO Media is open), its Problems and Warnings also go to the <b>Failure Watcher</b> in mismo-connections, which puts right what is routine and emails Jonna only when she needs to approve or do something, plus one morning summary (Dec 5, 2026). MISMO Media itself never emails her about its health.</li>
    <li>Uploading images and "Write the LinkedIn Post" work in the Claude version today and will come to resources.mismo.org when the relay supports them.</li>
@@ -8769,7 +8774,7 @@ function hlSend(msg){ return new Promise(res=>{ const id="u"+(++HLB.n); const t=
   const w=hlTarget(); if(!w){ clearTimeout(t); res({error:"closed"}); return; } w.postMessage(Object.assign({id},msg), HL_ORIGIN); }); }
 
 async function hlRun(popup){
-  if(!HL_BRIDGE || HLB.busy || !LIVE) return;
+  if(!HL_BRIDGE || HLB.busy || !LIVE || TEST) return;
   const todo=hlNeeded(); if(!todo.length){ HLB.state="done"; return; }
   HLB.busy=true; HLB.state="working"; hlPaint();
   try{
@@ -9037,14 +9042,14 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-05 12:44 ET · e12ddcb";
+const BUILD = "2026-12-05 15:58 ET · 23ec76f";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
    to Amy). The browser hands this lock to one tab at a time; the others wait until that tab closes. */
 let LEADER = !(navigator.locks && navigator.locks.request);
 /* a tour (CN-059) never takes the background jobs from a real MISMO Media tab */
-try{ if(!TOUR && navigator.locks && navigator.locks.request) navigator.locks.request("mismo-media-autopilot", ()=>{ LEADER=true; if(typeof schedule==="function") schedule(); return new Promise(()=>{}); }); }catch(e){ LEADER=true; }
+try{ if(!TOUR && !TEST && navigator.locks && navigator.locks.request) navigator.locks.request("mismo-media-autopilot", ()=>{ LEADER=true; if(typeof schedule==="function") schedule(); return new Promise(()=>{}); }); }catch(e){ LEADER=true; }
 
 /* ---------- background jobs ----------
    At most once a minute each, only in the autopilot tab, and after a failure a pause that doubles each
@@ -9053,7 +9058,7 @@ const JOBS = {};
 function job(name){ return JOBS[name] || (JOBS[name]={name, runs:0, fails:0, lastRun:0, lastOk:0, lastErr:"", lastErrAt:0, next:0, busy:false}); }
 function jobNote(name, err){ const j=job(name); j.fails++; j.lastErr=String((err&&(err.message||err.code))||err||"failed").slice(0,200); j.lastErrAt=Date.now(); j.next=Date.now()+Math.min(60, Math.pow(2, Math.min(6, j.fails-1)))*60000; }
 function runJob(name, fn, minMs){
-  if(!fn || TOUR || !LEADER || (typeof STALE!=="undefined" && STALE.on)) return;
+  if(!fn || TOUR || TEST || !LEADER || (typeof STALE!=="undefined" && STALE.on)) return;
   const j=job(name), now=Date.now();
   if(j.busy || now<j.next || now-j.lastRun<(minMs||60000)) return;
   j.busy=true; j.lastRun=now; j.runs++;
@@ -9269,7 +9274,7 @@ function hhDates(){
   const w=dateWarnings(); if(!w.length) return null;
   return hhRow("dates","Holidays and Key Dates","warn",w.join(" "));
 }
-function hhVersion(){ return hhRow("ver","This Copy","ok",BUILD.indexOf("__")===0 ? "Version: development copy." : "Version "+BUILD+". Published automatically by GitHub from the source, only after every check and browser test passed."); }
+function hhVersion(){ return hhRow("ver","This Copy","ok",BUILD.indexOf("__")===0 ? "Version: development copy." : "Version "+BUILD+(TEST?". This is the test copy: it reads the real records and saves and sends nothing. Publish a Version makes it live.":". Built by GitHub from the source after every check and browser test passed, tried in the test copy (resources.mismo.org/media/test/), then made live with Publish a Version.")); }
 function hhErrors(){
   const L=window.__mmErrs||[];
   if(!L.length) return hhRow("err","Errors on This Page","ok","None since this page was opened.");
@@ -9295,7 +9300,7 @@ function hhProblems(rows){
 }
 const hhProbSig=ps=>JSON.stringify((ps||[]).map(p=>[p.key,p.level,p.note,p.details]).sort());
 async function hhHandOff(){
-  if(!HH.last || HH.handing || TOUR || !LIVE || STALE.on || !CANWRITE || !window.__hqFile || !FIRST_LOAD || Date.now()-FIRST_LOAD<120000) return;
+  if(!HH.last || HH.handing || TOUR || TEST || !LIVE || STALE.on || !CANWRITE || !window.__hqFile || !FIRST_LOAD || Date.now()-FIRST_LOAD<120000) return;
   const problems=hhProblems(HH.last.rows), sig=hhProbSig(problems);
   if(HH.handedSig===sig && Date.now()-(HH.handedAt||0)<30*6e4) return;
   HH.handing=true;
@@ -11349,7 +11354,7 @@ function spellLoad(){
   /* a saved copy opened from disk can't read the dictionary; Chrome's own underline still works there */
   if(location.protocol==="file:"){ SPELL.state="off"; SPELL.err="this copy was opened from a file"; return (SPELL.loading=Promise.resolve()); }
   SPELL.state="loading";
-  SPELL.loading=Promise.all(["spell/en_US.aff","spell/en_US.dic"].map(u=>fetch(u,{cache:"force-cache"}).then(r=>{ if(!r.ok) throw new Error("the dictionary didn't load ("+r.status+")"); return r.text(); })))
+  SPELL.loading=Promise.all(["spell/en_US.aff","spell/en_US.dic"].map(u=>fetch((TEST?"../":"")+u,{cache:"force-cache"}).then(r=>{ if(!r.ok) throw new Error("the dictionary didn't load ("+r.status+")"); return r.text(); })))
     .then(([aff,dic])=>{ SPELL.words=spellBuild(aff,dic); SPELL.state="ready"; spellAll(); })
     .catch(e=>{ SPELL.state="off"; SPELL.err=String((e&&e.message)||e); });
   return SPELL.loading;
