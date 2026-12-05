@@ -220,7 +220,7 @@ function openEdition(ed){
 async function startNextEdition(){
   const list=editionsSorted(); const last=list[list.length-1];
   let y,m; if(last){ [y,m]=last.month.split("-").map(Number); m++; if(m>12){m=1;y++;} } else { const d=today(); y=d.getFullYear(); m=d.getMonth()+2; if(m>12){m=1;y++;} }
-  const month=y+"-"+pad(m); const p=thirdWed(y,m-1);
+  const month=y+"-"+pad(m); const p=thirdThu(y,m-1);
   const dates=cadenceFrom(workday(p,1));
   const order=SECTIONS.map(s=>s.key); recFor(month).forEach(r=>recSlot(order, r.key, month));   /* recurring sections come along */
   await put("editions",month,{month, dates, done:{}, checks:{}, order, excluded:{}, stats:{}});
