@@ -265,6 +265,7 @@ async function openImage(id){
   const eds=editionsSorted();
   const fields=[
     {k:"_pv",type:"html",wide:true,html:()=>'<div class="impv"><img src="'+esc(imgSrc(im))+'" alt="'+esc(im.alt||"")+'"></div><div class="imsub" style="margin-top:6px">'+esc(im.file||"")+' · '+(im.w?im.w+" × "+im.h+" px · ":"")+imgKB(im.size)+(imgLink(im)?' · <a href="'+esc(imgLink(im))+'" target="_blank" rel="noopener">Open full size ↗</a>':'')+'</div>'},
+    ...(typeof cmsBadge==="function" && cmsBadge(id) ? [{k:"_cms",type:"html",wide:true,html:()=>cmsBadgeNote(id)}] : []),   /* the CMS sends it (CN-151) */
     {sec:"About This Image"},
     {k:"name",label:"Name",wide:true,ph:"e.g. Fall Summit Stage, Brian Vieaux Headshot"},
     {k:"campaign",label:"Campaign",type:"select",opts:IMG_CAMPS},
@@ -278,7 +279,8 @@ async function openImage(id){
     {k:"archived",label:"Archived (hidden from the library, kept on file)",type:"cb",wide:true}
   ];
   openPane({eye:"Image Library", title:im.name||im.file||"Image", fields, data:im, noFocus:true,
-    save:async v=>{ await patch("images",id,Object.assign({name:v.name, libGroup:v.libGroup||"", campaign:v.campaign, edition:v.campaign==="matters"?v.edition:"", alt:v.alt, hlUrl:v.hlUrl||"", credit:v.credit, notes:v.notes, archived:!!v.archived}, v.company!==undefined?{company:v.company||"", site:v.site||"", group:v.group||""}:{})); },
+    save:async v=>{ if(typeof cmsBadgeOk==="function" && !cmsBadgeOk(id,v)) throw new Error("kept");   /* CN-151 */
+      await patch("images",id,Object.assign({name:v.name, libGroup:v.libGroup||"", campaign:v.campaign, edition:v.campaign==="matters"?v.edition:"", alt:v.alt, hlUrl:v.hlUrl||"", credit:v.credit, notes:v.notes, archived:!!v.archived}, v.company!==undefined?{company:v.company||"", site:v.site||"", group:v.group||""}:{})); },
     buttons:[{label:"Download Original", run:async()=>downloadImage(S.images[id])},{label:"Copy Link", run:async()=>copyImageLink(S.images[id])}]
   });
 }
