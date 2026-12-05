@@ -3166,7 +3166,10 @@ const MILES = [
   ["publish","Sent","Through Higher Logic"],
   ["stats","Stats Recorded","A week after sending"]
 ];
-const MILE_OFFS = {content:-14, draft:-13, review:-6, build:-5, test:-2, approve:-1, publish:0, stats:7};
+/* with a Thursday send: content Thursday two weeks before, sections in Friday, Amy's review the Thursday before, built the
+   Friday, test send Tuesday, final approval Wednesday (Dec 4, 2026: review and build moved a day earlier so the build
+   doesn't land on a Saturday) */
+const MILE_OFFS = {content:-14, draft:-13, review:-7, build:-6, test:-2, approve:-1, publish:0, stats:7};
 const SEND_SIDE = ["test","approve","publish","stats"];  // the steps that move when the send date moves
 const HOLIDAYS = {"2026-11-11":"Veterans Day","2026-11-26":"Thanksgiving","2026-11-27":"the day after Thanksgiving",
   "2026-12-25":"Winter Break","2026-12-28":"Winter Break","2026-12-29":"Winter Break","2026-12-30":"Winter Break","2026-12-31":"Winter Break","2027-01-01":"Winter Break",
@@ -3263,7 +3266,8 @@ const fD = s=>{ const d=P(s); return d?DOW[d.getDay()]+", "+MON[d.getMonth()]+" 
 const fL = s=>{ const d=P(s); return d?DOWL[d.getDay()]+", "+MONL[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear():"—"; };
 const fMD = s=>{ const d=P(s); return d?(d.getMonth()+1)+"/"+d.getDate()+"/"+String(d.getFullYear()).slice(2):""; };
 const monthName = m=>{ const [y,mm]=m.split("-").map(Number); return MONL[mm-1]+" "+y; };
-const thirdWed = (y,m)=>{ const d=new Date(y,m,1); const off=(3-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
+/* MISMO Matters goes out on the third Thursday of the month (Jonna, Dec 4, 2026; it was the third Wednesday) */
+const thirdThu = (y,m)=>{ const d=new Date(y,m,1); const off=(4-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
 const nextDow = (s,dow)=>{ const d=P(s); const off=(dow-d.getDay()+7)%7; d.setDate(d.getDate()+off); return iso(d); };
 const rel = s=>{ if(!s) return ""; const n=diff(s,T()); if(n===0) return "today"; if(n===1) return "tomorrow"; if(n===-1) return "yesterday"; return n>0?("in "+n+" days"):(-n+" days ago"); };
 function parseDateIn(v){
@@ -4170,7 +4174,7 @@ function openEdition(ed){
 async function startNextEdition(){
   const list=editionsSorted(); const last=list[list.length-1];
   let y,m; if(last){ [y,m]=last.month.split("-").map(Number); m++; if(m>12){m=1;y++;} } else { const d=today(); y=d.getFullYear(); m=d.getMonth()+2; if(m>12){m=1;y++;} }
-  const month=y+"-"+pad(m); const p=thirdWed(y,m-1);
+  const month=y+"-"+pad(m); const p=thirdThu(y,m-1);
   const dates=cadenceFrom(workday(p,1));
   const order=SECTIONS.map(s=>s.key); recFor(month).forEach(r=>recSlot(order, r.key, month));   /* recurring sections come along */
   await put("editions",month,{month, dates, done:{}, checks:{}, order, excluded:{}, stats:{}});
@@ -5394,7 +5398,7 @@ const HELP = [
   <h3>The Training Tour</h3>
   <p>The MMS's <b>Work Request Journey</b> (resources.mismo.org/mms/journey/) walks new people through a work request from start to finish, and for the press release steps it opens this real page with made-up practice releases. A pointer moves to the real buttons. While MISMO Media is inside the tour, the menu says <b>Practice Mode</b>: nothing real is read, nothing is saved, and no email is sent (the tour shows the email instead). Close the tour and MISMO Media is exactly as you left it.</p>`},
  {id:"matters", t:"The Monthly MISMO Matters Run", g:"MISMO Matters", b:`
-  <p>MISMO Matters goes out on the <b>third Wednesday</b> of each month through Higher Logic. Every date below is set for you when an edition is started, skipping weekends and MISMO holidays.</p>
+  <p>MISMO Matters goes out on the <b>third Thursday</b> of each month through Higher Logic. Every date below is set for you when an edition is started, skipping weekends and MISMO holidays.</p>
   <p><b>Moving a send date</b> (a holiday, a launch, someone out): open the edition, press <b>Change Dates</b>, change <b>Sent</b> and press Save. The test send, final approval and stats move with it, and the content deadlines stay where they are. You can also change any single date by hand. If a date lands on a weekend or MISMO holiday, a note tells you which.</p>
   <div class="hflow">
    <div><span>2 weeks before</span><b>Content Due</b><small>Contributors send copy to Kelly</small></div>
@@ -5403,7 +5407,7 @@ const HELP = [
    <div><span>Next day</span><b>Built in Higher Logic</b><small>Vanessa pastes the HTML</small></div>
    <div><span>2 days before</span><b>Test Send</b><small>Kelly and Amy open the test</small></div>
    <div><span>Day before</span><b>Final Approval</b><small>Amy signs off</small></div>
-   <div><span>Third Wednesday</span><b>Sent</b><small>To the MISMO Matters group</small></div>
+   <div><span>Third Thursday</span><b>Sent</b><small>To the MISMO Matters group</small></div>
    <div><span>A week later</span><b>Stats Recorded</b><small>Opens, clicks, top links</small></div>
   </div>
   <h3>Step by Step</h3>
@@ -9024,7 +9028,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-04 17:34 ET · e274243";
+const BUILD = "2026-12-04 19:16 ET · 13031a4";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
