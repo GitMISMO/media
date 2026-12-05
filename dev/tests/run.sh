@@ -80,4 +80,5 @@ out=$(node merch.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true
 out=$(node certposts.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node picsizes.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node newmembers.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node hhreport.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 exit $fail
