@@ -35,7 +35,10 @@ const MILES = [
   ["publish","Sent","Through Higher Logic"],
   ["stats","Stats Recorded","A week after sending"]
 ];
-const MILE_OFFS = {content:-14, draft:-13, review:-6, build:-5, test:-2, approve:-1, publish:0, stats:7};
+/* with a Thursday send: content Thursday two weeks before, sections in Friday, Amy's review the Thursday before, built the
+   Friday, test send Tuesday, final approval Wednesday (Dec 4, 2026: review and build moved a day earlier so the build
+   doesn't land on a Saturday) */
+const MILE_OFFS = {content:-14, draft:-13, review:-7, build:-6, test:-2, approve:-1, publish:0, stats:7};
 const SEND_SIDE = ["test","approve","publish","stats"];  // the steps that move when the send date moves
 const HOLIDAYS = {"2026-11-11":"Veterans Day","2026-11-26":"Thanksgiving","2026-11-27":"the day after Thanksgiving",
   "2026-12-25":"Winter Break","2026-12-28":"Winter Break","2026-12-29":"Winter Break","2026-12-30":"Winter Break","2026-12-31":"Winter Break","2027-01-01":"Winter Break",
@@ -132,6 +135,8 @@ const fD = s=>{ const d=P(s); return d?DOW[d.getDay()]+", "+MON[d.getMonth()]+" 
 const fL = s=>{ const d=P(s); return d?DOWL[d.getDay()]+", "+MONL[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear():"—"; };
 const fMD = s=>{ const d=P(s); return d?(d.getMonth()+1)+"/"+d.getDate()+"/"+String(d.getFullYear()).slice(2):""; };
 const monthName = m=>{ const [y,mm]=m.split("-").map(Number); return MONL[mm-1]+" "+y; };
+/* MISMO Matters goes out on the third Thursday of the month (Jonna, Dec 4, 2026; it was the third Wednesday) */
+const thirdThu = (y,m)=>{ const d=new Date(y,m,1); const off=(4-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
 const thirdWed = (y,m)=>{ const d=new Date(y,m,1); const off=(3-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
 const nextDow = (s,dow)=>{ const d=P(s); const off=(dow-d.getDay()+7)%7; d.setDate(d.getDate()+off); return iso(d); };
 const rel = s=>{ if(!s) return ""; const n=diff(s,T()); if(n===0) return "today"; if(n===1) return "tomorrow"; if(n===-1) return "yesterday"; return n>0?("in "+n+" days"):(-n+" days ago"); };
