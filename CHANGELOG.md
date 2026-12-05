@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-05 · MISMO Matters Email Numbers Typed In by Hand for Now (CN-187)
+
+- Approved by Jonna Dec 5, 2026: the automatic read of MISMO Matters email numbers from Higher Logic (Informz) is paused until Higher Logic fixes MISMO's API access; its workflow in marketing-hq-data is turned off and left as it is. System Health now says "Updated by hand while the Higher Logic connection is paused" instead of flagging the read as late or failing, so nothing goes to the Failure Watcher. Numbers Jonna types in with Record Stats show on the MISMO Matters page and Results, ahead of anything read before the pause, with the same quiet note. Nothing typed was removed and no records changed. Code: `IZ_PAUSED` in `dev/src/app30.js`; test: `dev/tests/informz.js`.
+
 ## 2026-12-05 · Certification Badges the CMS Sends (CN-151)
 
 - From CMS & Assessors: when a Mark License Agreement is signed, the CMS now emails the company its service mark with the program's certification badge from our Image Library (Certification Badges, 400 x 400 and high resolution, by their Higher Logic links). Those 13 badges now say so in their panel; changing one's Higher Logic link or archiving it asks first, and System Health warns if any differs from the address the CMS uses or a new certification badge (a Product badge, say) is added, so Jonna can post a Change Notice For CMS & Assessors. Nothing about the records changed. Code: `dev/src/app47.js`; test: `dev/tests/cmsbadges.js`.

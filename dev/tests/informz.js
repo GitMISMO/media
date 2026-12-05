@@ -1,7 +1,8 @@
 // MISMO Matters email numbers from Higher Logic (Informz), read automatically (Nov 21, 2026): data/informz.json from
 // the "MISMO Matters email numbers (Informz)" workflow fills each edition's numbers (one or two waves, matched by name
 // and date), wins over typed numbers while keeping what Higher Logic doesn't give (top links), skips other sends,
-// and System Health shows the read.
+// and System Health shows the read. CN-187 (Dec 5, 2026): while IZ_PAUSED is set, System Health shows a quiet row
+// (never late or failing, so nothing goes to the Failure Watcher) and numbers typed by hand win.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -9,6 +10,7 @@ await p.goto('file://'+process.cwd()+'/live.html#matters');await p.waitForTimeou
 const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
   if(typeof RSP!=="undefined") RSP.range="all"; /* fixed 2026 dates below: show All Time on Results */
   const m=document.getElementById("mn-pop"); if(m) m.remove();
+  const PAUSE=IZ_PAUSED; IZ_PAUSED=null;   /* the connected behaviour first; the paused one at the end */
   out.healthNone=hhInformz()===null || (hhInformz()||{}).level==="off";
   const eds=editionsSorted(), ed=eds[eds.length-1];
   ed.dates=Object.assign({}, ed.dates, {publish:"2026-11-19"});
@@ -45,6 +47,20 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.healthBad=(hhInformz()||{}).level==="bad" && /brand not allowed/.test(hhInformz().line);
   S.informz._run={at:now,ok:false,waiting:true,error:"Not connected yet: the secrets aren't all set"};
   out.healthWaiting=(hhInformz()||{}).level==="off";
+  /* paused (CN-187): quiet on System Health even with a failed or old read, typed numbers win, the page says so */
+  IZ_PAUSED=PAUSE; out.pausedSet=!!IZ_PAUSED;
+  S.informz._run={at:"2026-12-01T00:00:00Z",ok:false,error:"Higher Logic 401",lastOk:"2026-11-30T00:00:00Z"};
+  const hp=hhInformz()||{};
+  out.pausedQuiet=hp.level==="off" && /Updated by hand while the Higher Logic connection is paused/.test(hp.line);
+  out.pausedNotReported=!hhProblems([hp]).length;
+  out.pausedTypedWins=edStats(ed).recipients===100 && !edStats(ed).fromInformz;
+  MS.sub="stats"; go("matters"); await wait(400);
+  out.pausedPage=/Updated by hand while the Higher Logic connection is paused/.test(document.getElementById("main").innerText);
+  const keep=ed.stats; ed.stats={topLinks:"x"};   /* nothing typed: what was read before the pause still shows */
+  out.pausedKeepsRead=edStats(ed).recipients===5000;
+  go("matters"); await wait(300);
+  out.pausedReadNote=/before the connection was paused/.test(document.getElementById("main").innerText);
+  ed.stats=keep;
   out.ok=Object.values(out).every(v=>v===true); return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
 await b.close(); process.exit(r.ok?0:1);})();

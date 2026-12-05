@@ -6,6 +6,12 @@
    Here, each edition's MISMO Matters sends (one or two waves) are found by name and date and become the edition's
    numbers on Results and the MISMO Matters page, so nobody types them in. Anything typed by hand that Higher Logic
    doesn't give (top links, webmail and browser opens, total opens) stays. Nothing is written back. */
+/* Paused (CN-187, approved by Jonna Dec 5, 2026): Higher Logic's API access stopped working, so the workflow is
+   turned off in GitHub Actions and Jonna types each edition's numbers in by hand (Record Stats). While IZ_PAUSED is
+   set: System Health shows a quiet row (never late or failing, so nothing reaches the Failure Watcher), numbers typed
+   by hand win over anything read before the pause, and the MISMO Matters page says the numbers are typed in by hand.
+   When Jonna says Higher Logic has fixed the access and the workflow is turned back on, set IZ_PAUSED to null. */
+let IZ_PAUSED = {since:"2026-12-05", note:"Updated by hand while the Higher Logic connection is paused."};
 function izRun(){ return (S.informz||{})._run || null; }
 function izSends(){ return Object.values(S.informz||{}).filter(d=>d && d.instanceId && d.date && +d.sent); }
 const izIsMM = d=>/mismo\s*matters/i.test((d.name||"")+" "+(d.subject||""));
@@ -30,14 +36,17 @@ function izFor(ed){
 }
 /* what the edition shows: Higher Logic's numbers over anything typed in, keeping what Higher Logic doesn't give */
 function izMerge(ed){
+  const typed=ed.stats||{};
+  if(IZ_PAUSED && +typed.recipients) return null;   /* typed by hand while paused: edStats shows what was typed */
   const iz=izFor(ed); if(!iz) return null;
-  const typed=ed.stats||{}, out=Object.assign({}, typed, iz);
+  const out=Object.assign({}, typed, iz);
   ["w1Label","w2Label"].forEach(k=>{ if(typed[k] && out[k]) out[k]=typed[k]; });
   return out;
 }
 /* System Health */
 function hhInformz(){
   const r=izRun();
+  if(IZ_PAUSED) return hhRow("informz","MISMO Matters Email Numbers","off",IZ_PAUSED.note+" The automatic read from Higher Logic is turned off until Higher Logic fixes MISMO's API access; each edition's numbers are typed in with Record Stats on the MISMO Matters page."+(r&&r.lastOk?" Last automatic read "+hhWhen(r.lastOk)+".":""));
   if(!r) return LOADED.has("informz") ? hhRow("informz","MISMO Matters Email Numbers","off","Not connected yet. Once Higher Logic sets up an API user and its details are saved on marketing-hq-data, each edition's numbers fill in by themselves every 6 hours.") : null;
   if(r.waiting) return hhRow("informz","MISMO Matters Email Numbers","off",r.error||"Not connected yet.");
   if(!r.ok) return hhRow("informz","MISMO Matters Email Numbers","bad","The read from Higher Logic failed "+hhWhen(r.at)+": "+(r.error||"no reason given")+". "+(r.lastOk?"Last good read "+hhWhen(r.lastOk)+".":"No good read yet.")+" The numbers can still be typed in on the MISMO Matters page.");
