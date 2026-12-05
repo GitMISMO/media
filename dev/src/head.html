@@ -1065,15 +1065,31 @@ tr.cxrow td .t2{display:inline-block;width:100%}
 .rt-imstrip{margin-top:8px}
 .rt-fig{position:relative;margin:6px 0 12px;padding:6px;border:1px dashed var(--border-strong);border-radius:6px;background:var(--surface-2);user-select:none}
 .rt-fig img{display:block;width:100%;max-height:340px;object-fit:contain;background:var(--surface-3);border-radius:4px;min-height:60px}
-.rt-fig.half{width:50%;margin-left:auto;margin-right:auto}
+.rt-fig.headshot,.rt-fig.small,.rt-fig.half,.rt-fig.large{margin-left:auto;margin-right:auto}
+.rt-fig.headshot,.rt-fig.small{width:260px;max-width:100%}
+.rt-fig.headshot img{width:140px;margin:0 auto}
+.rt-fig.small img{width:180px;margin:0 auto}
+.rt-fig.half{width:50%;min-width:250px}
+.rt-fig.large{width:75%}
 .rt-fig figcaption{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12px;color:var(--ink-2);margin:5px 2px 0}
 .rt-fig figcaption em{font-style:normal;color:var(--warn);font-weight:600}
 .rt-figbar{position:absolute;top:10px;right:10px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
 .rt-figbar button{font:600 11.5px/1 var(--ui);padding:5px 8px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(6,32,47,.82);color:#fff;cursor:pointer}
 .rt-figbar button:hover{background:#0d314c}
+.rt-figbar select{width:auto;max-width:130px;flex:0 0 auto;font:600 11.5px/1 var(--ui);padding:4px 6px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(6,32,47,.82);color:#fff;cursor:pointer;height:auto}
+.rt-figbar select option{color:var(--ink);background:var(--surface)}
 .rt-vfig{margin:6px 0 10px}
 .rt-vfig img{max-width:100%;height:auto;border-radius:4px}
+.rt-vfig.headshot img{max-width:140px}
+.rt-vfig.small img{max-width:33%}
 .rt-vfig.half img{max-width:50%}
+.rt-vfig.large img{max-width:75%}
+.lpk{margin-top:10px}
+.lpk .lpk-cats{margin:0 0 8px;gap:6px}
+.lpk .lpk-cats button{padding:5px 10px;font-size:12px}
+.lpk .lpk-q{width:100%;max-width:420px;margin:0 0 4px}
+.lpk .imstrip{max-height:320px;overflow-y:auto;padding:2px}
+.lpk-more{margin-top:8px}
 
 /* In the News items that came in by email */
 .nw-mail{border-left:3px solid var(--sky);background:var(--surface-2);padding:10px 12px;border-radius:4px;font-size:13px;line-height:1.5}
@@ -1612,6 +1628,7 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .rs-row{margin-bottom:22px}
 .rs-tools{margin-top:8px;margin-bottom:22px}
 .empty.sm{padding:10px 0;font-size:12.5px}
+.cn-empty{padding:12px 18px 14px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--border)}
 .rs-tip{position:fixed;z-index:9999;display:none;max-width:320px;white-space:pre-line;background:var(--navy-deep);color:#fff;border-radius:5px;padding:7px 10px;font-size:12px;line-height:1.4;pointer-events:none;box-shadow:0 6px 18px rgba(6,32,47,.25)}
 @media (max-width:1100px){ .rs-g3{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:800px){ .rs-g2{grid-template-columns:minmax(0,1fr)} .rs-mstrip{margin-left:0} }
@@ -1759,6 +1776,17 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .sg-th img{width:100%;height:100%;object-fit:cover;display:block}
 .sg-wait{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px;background:var(--surface-3);color:var(--ink-2);text-align:center;font-size:13px}
 .sg-wait b{color:var(--ink)}
+/* New Certifications for LinkedIn (CN-153, app48.js) */
+.cp-th{aspect-ratio:1200/627;position:relative}
+.cp-miss{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:16px;background:var(--surface-3);color:var(--ink-2);text-align:center;font-size:13px}
+.cp-miss b{color:var(--warn)}
+.cpc .ch{flex-wrap:wrap}
+.cp-tabs{margin:0}
+.cp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cp-two figure{margin:0}.cp-two img{width:100%;display:block;border-radius:6px;border:1px solid var(--border)}
+.cp-two figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:6px}
+.cp-need{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--warn);background:var(--warn-soft);border-radius:6px;font-size:13px}
+.cp-need b{color:var(--warn)}
 .sg-t{display:flex;flex-direction:column;gap:3px;padding:10px 12px 4px;font-size:12.5px;color:var(--ink-2)}
 .sg-t b{font-size:14px;color:var(--ink);line-height:1.3}
 .sg-t .chip{align-self:flex-start;margin-bottom:4px}

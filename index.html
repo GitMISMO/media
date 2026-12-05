@@ -2180,15 +2180,31 @@ tr.cxrow td .t2{display:inline-block;width:100%}
 .rt-imstrip{margin-top:8px}
 .rt-fig{position:relative;margin:6px 0 12px;padding:6px;border:1px dashed var(--border-strong);border-radius:6px;background:var(--surface-2);user-select:none}
 .rt-fig img{display:block;width:100%;max-height:340px;object-fit:contain;background:var(--surface-3);border-radius:4px;min-height:60px}
-.rt-fig.half{width:50%;margin-left:auto;margin-right:auto}
+.rt-fig.headshot,.rt-fig.small,.rt-fig.half,.rt-fig.large{margin-left:auto;margin-right:auto}
+.rt-fig.headshot,.rt-fig.small{width:260px;max-width:100%}
+.rt-fig.headshot img{width:140px;margin:0 auto}
+.rt-fig.small img{width:180px;margin:0 auto}
+.rt-fig.half{width:50%;min-width:250px}
+.rt-fig.large{width:75%}
 .rt-fig figcaption{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12px;color:var(--ink-2);margin:5px 2px 0}
 .rt-fig figcaption em{font-style:normal;color:var(--warn);font-weight:600}
 .rt-figbar{position:absolute;top:10px;right:10px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
 .rt-figbar button{font:600 11.5px/1 var(--ui);padding:5px 8px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(6,32,47,.82);color:#fff;cursor:pointer}
 .rt-figbar button:hover{background:#0d314c}
+.rt-figbar select{width:auto;max-width:130px;flex:0 0 auto;font:600 11.5px/1 var(--ui);padding:4px 6px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(6,32,47,.82);color:#fff;cursor:pointer;height:auto}
+.rt-figbar select option{color:var(--ink);background:var(--surface)}
 .rt-vfig{margin:6px 0 10px}
 .rt-vfig img{max-width:100%;height:auto;border-radius:4px}
+.rt-vfig.headshot img{max-width:140px}
+.rt-vfig.small img{max-width:33%}
 .rt-vfig.half img{max-width:50%}
+.rt-vfig.large img{max-width:75%}
+.lpk{margin-top:10px}
+.lpk .lpk-cats{margin:0 0 8px;gap:6px}
+.lpk .lpk-cats button{padding:5px 10px;font-size:12px}
+.lpk .lpk-q{width:100%;max-width:420px;margin:0 0 4px}
+.lpk .imstrip{max-height:320px;overflow-y:auto;padding:2px}
+.lpk-more{margin-top:8px}
 
 /* In the News items that came in by email */
 .nw-mail{border-left:3px solid var(--sky);background:var(--surface-2);padding:10px 12px;border-radius:4px;font-size:13px;line-height:1.5}
@@ -2727,6 +2743,7 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .rs-row{margin-bottom:22px}
 .rs-tools{margin-top:8px;margin-bottom:22px}
 .empty.sm{padding:10px 0;font-size:12.5px}
+.cn-empty{padding:12px 18px 14px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--border)}
 .rs-tip{position:fixed;z-index:9999;display:none;max-width:320px;white-space:pre-line;background:var(--navy-deep);color:#fff;border-radius:5px;padding:7px 10px;font-size:12px;line-height:1.4;pointer-events:none;box-shadow:0 6px 18px rgba(6,32,47,.25)}
 @media (max-width:1100px){ .rs-g3{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:800px){ .rs-g2{grid-template-columns:minmax(0,1fr)} .rs-mstrip{margin-left:0} }
@@ -2874,6 +2891,17 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .sg-th img{width:100%;height:100%;object-fit:cover;display:block}
 .sg-wait{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px;background:var(--surface-3);color:var(--ink-2);text-align:center;font-size:13px}
 .sg-wait b{color:var(--ink)}
+/* New Certifications for LinkedIn (CN-153, app48.js) */
+.cp-th{aspect-ratio:1200/627;position:relative}
+.cp-miss{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:16px;background:var(--surface-3);color:var(--ink-2);text-align:center;font-size:13px}
+.cp-miss b{color:var(--warn)}
+.cpc .ch{flex-wrap:wrap}
+.cp-tabs{margin:0}
+.cp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cp-two figure{margin:0}.cp-two img{width:100%;display:block;border-radius:6px;border:1px solid var(--border)}
+.cp-two figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:6px}
+.cp-need{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--warn);background:var(--warn-soft);border-radius:6px;font-size:13px}
+.cp-need b{color:var(--warn)}
 .sg-t{display:flex;flex-direction:column;gap:3px;padding:10px 12px 4px;font-size:12.5px;color:var(--ink-2)}
 .sg-t b{font-size:14px;color:var(--ink);line-height:1.3}
 .sg-t .chip{align-self:flex-start;margin-bottom:4px}
@@ -3112,8 +3140,8 @@ const SECTIONS = [
   {"key": "impl", "name": "Implementation Success", "ab": "IS", "owner": "Kelly", "from": "Member organization", "hdr": "https://images.axiosplus.com/7_1nl73SQ9ZVaa21j_vX07PoX64=/0x0:773x181/773x181/2026/10/19/183751-1792435071123.png"},
   {"key": "micdup", "name": "MISMO Mic'd Up", "ab": "MU", "owner": "Vanessa", "from": "Fills itself from the Mic'd Up page", "auto": true},
   {"key": "member", "name": "Member Highlight", "ab": "ME", "owner": "Kelly", "from": "The member (quote and headshot)", "hdr": "https://images.axiosplus.com/fiIFTW8iF2lq4AIuGCnxu0_IxTE=/0x0:779x157/779x157/2026/10/19/184009-1792435209346.png"},
-  {"key": "welcome", "name": "New Member Welcome", "ab": "NM", "owner": "Kelly", "from": "Member 360 new members", "hdr": "https://images.axiosplus.com/Pmi6FFhtav-af2cnxLaHuxIuZUw=/0x0:779x175/779x175/2026/10/19/184053-1792435253598.png"},
-  {"key": "thanks", "name": "Thank You to Our Sponsors", "ab": "TY", "owner": "Kelly", "from": "Sponsor logos from the Image Library"},
+  {"key": "welcome", "name": "New Member Welcome", "ab": "NM", "owner": "Kelly", "from": "Fills itself from Member 360's new members", "hdr": "https://images.axiosplus.com/Pmi6FFhtav-af2cnxLaHuxIuZUw=/0x0:779x175/779x175/2026/10/19/184053-1792435253598.png"},
+  {"key": "thanks", "name": "Thank You to Our Sponsors", "ab": "TY", "owner": "Kelly", "from": "Fills itself from the Sponsorship Portal's summit sponsors"},
   {"key": "education", "name": "Education", "ab": "ED", "owner": "Kelly", "from": "Webinars, Boot Camp, MBA/MISMO series", "hdr": "https://images.axiosplus.com/mSMEcFd40n9ayzLucxjpsbYUrCA=/0x0:780x177/780x177/2026/10/19/184530-1792435530313.png"},
   {"key": "cert", "name": "Certification Spotlight", "ab": "CS", "owner": "Kelly", "from": "Jonathan Kearns and Perry Williams"},
   {"key": "newcert", "name": "Certifications", "ab": "CH", "owner": "Jonna", "from": "Fills itself from the new certifications approved here", "auto": true, "hdr": "https://images.axiosplus.com/5TpRg7bAfi95_AD5WwjRncH69dk=/0x0:780x174/780x174/2026/10/19/184616-1792435576775.png"},
@@ -3138,7 +3166,10 @@ const MILES = [
   ["publish","Sent","Through Higher Logic"],
   ["stats","Stats Recorded","A week after sending"]
 ];
-const MILE_OFFS = {content:-14, draft:-13, review:-6, build:-5, test:-2, approve:-1, publish:0, stats:7};
+/* with a Thursday send: content Thursday two weeks before, sections in Friday, Amy's review the Thursday before, built the
+   Friday, test send Tuesday, final approval Wednesday (Dec 4, 2026: review and build moved a day earlier so the build
+   doesn't land on a Saturday) */
+const MILE_OFFS = {content:-14, draft:-13, review:-7, build:-6, test:-2, approve:-1, publish:0, stats:7};
 const SEND_SIDE = ["test","approve","publish","stats"];  // the steps that move when the send date moves
 const HOLIDAYS = {"2026-11-11":"Veterans Day","2026-11-26":"Thanksgiving","2026-11-27":"the day after Thanksgiving",
   "2026-12-25":"Winter Break","2026-12-28":"Winter Break","2026-12-29":"Winter Break","2026-12-30":"Winter Break","2026-12-31":"Winter Break","2027-01-01":"Winter Break",
@@ -3235,7 +3266,8 @@ const fD = s=>{ const d=P(s); return d?DOW[d.getDay()]+", "+MON[d.getMonth()]+" 
 const fL = s=>{ const d=P(s); return d?DOWL[d.getDay()]+", "+MONL[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear():"—"; };
 const fMD = s=>{ const d=P(s); return d?(d.getMonth()+1)+"/"+d.getDate()+"/"+String(d.getFullYear()).slice(2):""; };
 const monthName = m=>{ const [y,mm]=m.split("-").map(Number); return MONL[mm-1]+" "+y; };
-const thirdWed = (y,m)=>{ const d=new Date(y,m,1); const off=(3-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
+/* MISMO Matters goes out on the third Thursday of the month (Jonna, Dec 4, 2026; it was the third Wednesday) */
+const thirdThu = (y,m)=>{ const d=new Date(y,m,1); const off=(4-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
 const nextDow = (s,dow)=>{ const d=P(s); const off=(dow-d.getDay()+7)%7; d.setDate(d.getDate()+off); return iso(d); };
 const rel = s=>{ if(!s) return ""; const n=diff(s,T()); if(n===0) return "today"; if(n===1) return "tomorrow"; if(n===-1) return "yesterday"; return n>0?("in "+n+" days"):(-n+" days ago"); };
 function parseDateIn(v){
@@ -3258,7 +3290,7 @@ function toast(msg, ms){ const t=$("#toast"); t.textContent=msg; t.hidden=false;
 const words = s=>mdPlain(s).replace(/^• /gm,"").trim().split(/\s+/).filter(Boolean).length;
 
 /* ================= the shared records ================= */
-const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, nextsummit:{}, mailchimp:{}, frameregs:{}, merch:{}, merchmoves:{}};
+const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, nextsummit:{}, mailchimp:{}, frameregs:{}, merch:{}, merchmoves:{}, certposts:{}};
 /* Tour mode (CN-059): the MMS's Work Request Journey runs MISMO Media on practice records; see app36.js and dev/shim.html */
 const TOUR=!!window.__mmTourOn;
 let DB=null, ASSETS=null, SAMPLE=null, LIVE=false, LOADED=new Set(), CONNECTED=false, FIRST_LOAD=0; const HOST_AT_BOOT=!!(window.claude && window.claude.use);
@@ -3407,12 +3439,39 @@ function edSections(ed){
   const order = saved ? saved.slice() : SECTIONS.map(s=>s.key);
   /* a standard section added after this edition's order was saved: slot it in after its neighbor, switched off until ticked */
   if(saved) SECTIONS.forEach((s,i)=>{ if(order.includes(s.key)) return; const before=SECTIONS.slice(0,i).reverse().find(x=>order.includes(x.key)); order.splice(before?order.indexOf(before.key)+1:order.length,0,s.key); });
-  return order.map(k=>{
+  recFor(ed.month).forEach(r=>recSlot(order, r.key, ed.month));
+  /* a recurring section that was stopped leaves the editions after its last month, unless that edition has its copy */
+  return order.filter(k=>{ const r=recOf(k); return !r || recIn(r, ed.month) || !!S.sections[ed.month+"__"+k]; }).map(k=>{
     const id = ed.month+"__"+k; const doc = S.sections[id] || {id, month:ed.month, key:k, status:"waiting"};
-    const meta = SEC[k] || {key:k, name: doc.name || "One-Off Section", ab:"+", owner:"Kelly", from:""};
-    const on = !(ed.excluded && ed.excluded[k]) && (!saved || saved.includes(k) || !!S.sections[id]);
+    const r = recOf(k);
+    const meta = SEC[k] || (r ? recMeta(r) : {key:k, name: doc.name || "One-Off Section", ab:"+", owner:"Kelly", from:""});
+    const on = !(ed.excluded && ed.excluded[k]) && (!saved || saved.includes(k) || !!S.sections[id] || (!!r && recIn(r, ed.month)));
     return {id, k, doc, meta, on};
   });
+}
+/* Recurring sections (Jonna, Dec 4, 2026: "add ability for them to add a recurring monthly section like the one off
+   section but will stay there until they decide they don't want to do the section anymore"). Kept in
+   settings/recurring-sections as {list:[{key:"r…", name, owner, from, start:"YYYY-MM", end:"YYYY-MM" or ""}]}. A recurring
+   section is in every edition from the month it was added through its last month (no end: every month from then on),
+   empty each month like the standard sections. Stop After This Edition sets its last month; its copy in earlier
+   editions stays as it was. */
+function recList(){ return (((S.settings||{})["recurring-sections"]||{}).list)||[]; }
+function recOf(k){ return recList().find(r=>r && r.key===k) || null; }
+function recIn(r, month){ return !!r && String(r.start||"")<=String(month) && (!r.end || String(month)<=r.end); }
+function recFor(month){ return recList().filter(r=>recIn(r, month)); }
+function recMeta(r){ return {key:r.key, name:r.name||"Recurring Section", ab:"R", owner:r.owner||"Kelly", from:r.from||"", recurring:true}; }
+/* where a recurring section goes in an edition that doesn't list it yet: after the section it followed in the latest
+   earlier edition that ran it, so a section dragged into place stays there month after month */
+function recSlot(order, k, month){
+  if(order.includes(k)) return;
+  const prev=editionsSorted().filter(e=>e.month<month && (e.order||[]).includes(k)).pop(), o=prev?prev.order:[];
+  let after=null; for(let j=o.indexOf(k)-1; j>=0; j--){ if(order.includes(o[j])){ after=o[j]; break; } }
+  order.splice(after ? order.indexOf(after)+1 : order.length, 0, k);
+}
+async function recSave(k, part){
+  const list=recList().map(r=>Object.assign({}, r)), i=list.findIndex(r=>r.key===k);
+  if(i<0) list.push(Object.assign({key:k}, part)); else Object.assign(list[i], part);
+  return put("settings","recurring-sections",{list});
 }
 function editionFor(dateIso){
   return editionsSorted().find(e=>e.dates && e.dates.publish && dateIso<=e.dates.publish && dateIso>prevPublish(e)) || null;
@@ -3517,7 +3576,9 @@ function openPane(cfg){
   if(did) for(const c of Object.keys(SEEN)){ if(SEEN[c] && SEEN[c][did]){ PANE.rec = {col:c, id:did}; break; } }
   $("#pane-eye").textContent = cfg.eye||"";
   $("#pane-title").textContent = cfg.title||"";
-  const b=$("#pane-body"); b.innerHTML = buildFields(cfg.fields, cfg.data||{}) + (cfg.extra||"");
+  /* what was typed in this panel before a refresh it couldn't save through comes back (paneBlocked, below) */
+  const back = paneDraft(cfg);
+  const b=$("#pane-body"); b.innerHTML = buildFields(cfg.fields, back ? Object.assign({}, cfg.data||{}, back) : (cfg.data||{})) + (cfg.extra||"");
   const f=$("#pane-foot");
   f.innerHTML = (cfg.save?'<button class="btn pri" id="pf-save" type="button">Save</button>':"") +
     (cfg.buttons||[]).map((x,i)=>'<button class="btn" type="button" data-pb="'+i+'">'+esc(x.label)+'</button>').join("") +
@@ -3525,10 +3586,11 @@ function openPane(cfg){
     (cfg.del?'<button class="btn danger" id="pf-del" type="button">'+(cfg.delLabel||"Delete")+'</button>':"");
   wireFields(b);
   b.addEventListener("input",()=>{ if(PANE) PANE.dirty=true; },{once:false});
-  if(cfg.save) $("#pf-save").onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; try{ await cfg.save(v); PANE.dirty=false; toast("Saved"); closePane(true); }catch(e){} };
-  (cfg.buttons||[]).forEach((x,i)=>{ f.querySelector('[data-pb="'+i+'"]').onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; try{ await x.run(v); PANE.dirty=false; }catch(e){} }; });
+  if(cfg.save) $("#pf-save").onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; if(paneBlocked(cfg,v)) return; try{ if(await cfg.save(v)===false) return; PANE.dirty=false; toast("Saved"); closePane(true); }catch(e){} };
+  (cfg.buttons||[]).forEach((x,i)=>{ f.querySelector('[data-pb="'+i+'"]').onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; if(paneBlocked(cfg,v)) return; try{ await x.run(v); PANE.dirty=false; }catch(e){} }; });
   if(cfg.del){ const d=$("#pf-del"); d.onclick=async()=>{ if(d.dataset.sure){ await cfg.del(); toast(cfg.delLabel==="Archive"?"Archived":"Deleted"); closePane(true); } else { d.dataset.sure="1"; d.textContent="Press Again to "+(cfg.delLabel||"Delete"); setTimeout(()=>{ if(d){ delete d.dataset.sure; d.textContent=cfg.delLabel||"Delete"; } },3500); } }; }
   if(cfg.after) cfg.after(b);
+  if(back){ PANE.dirty=true; $("#pf-msg").textContent="What you wrote before the refresh is back. Press Save to keep it."; }
   const p=$("#pane"); p.classList.add("open"); p.setAttribute("aria-hidden","false"); p.inert=false;
   b.scrollTop=0;
   setTimeout(()=>{ const first=b.querySelector("input:not([type=url]),textarea,select,.rt-ed"); if(first && !cfg.noFocus) try{ first.focus({preventScroll:true}); }catch(e){} },230);
@@ -3551,6 +3613,26 @@ function closePane(force){
   const from=PANE_FROM; PANE_FROM=null; if(from && document.contains(from) && from.focus) try{ from.focus({preventScroll:true}); }catch(e){}
 }
 let PANE_FROM=null;
+/* A tab that can't save (MISMO Media was updated after it opened, or a view-only sign-in) keeps the panel open and
+   never says "Saved". What was typed is kept in this browser tab and comes back the next time the same panel opens,
+   after the refresh (Kelly, Dec 4, 2026: Summit Spotlight said "Saved" and closed, but nothing had been kept). */
+const PD_KEY="mm.paneDraft";
+function paneKey(cfg){ return String((cfg && cfg.data && cfg.data.id) || ((cfg&&cfg.eye||"")+"|"+(cfg&&cfg.title||""))); }
+function paneBlocked(cfg, v){
+  if(!DB || (!STALE.on && CANWRITE)) return false;
+  const m=$("#pf-msg");
+  if(STALE.on){
+    try{ sessionStorage.setItem(PD_KEY, JSON.stringify({key:paneKey(cfg), v, at:Date.now()})); }catch(e){}
+    if(m) m.textContent="Not saved: MISMO Media was updated after this page opened. Press Refresh at the top, then open this again. What you wrote comes back.";
+  } else if(m) m.textContent="Not saved: you can view MISMO Media but not save changes.";
+  saveBlocked();   /* its toast says the same */
+  return true;
+}
+function paneDraft(cfg){
+  try{ const d=JSON.parse(sessionStorage.getItem(PD_KEY)||"null");
+    if(!d || d.key!==paneKey(cfg) || Date.now()-(+d.at||0)>12*36e5 || !d.v) return null;
+    sessionStorage.removeItem(PD_KEY); return d.v; }catch(e){ return null; }
+}
 const CAL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 function buildFields(fields, d){
   let h='', open=false;
@@ -3651,7 +3733,7 @@ function renderAll(){ applyPosted(); if(typeof applySettings==="function") apply
   if(typeof a11yRows==="function") a11yRows(); }
 /* what each page needs before it can draw truthfully; until then it shows a quiet "loading" panel
    instead of a wrong picture (an open slot, zero counts) that then corrects itself */
-const TAB_NEEDS = {home:["episodes","editions","sections","pieces","kits","guests"], overview:["episodes","editions","pieces"], matters:["editions","sections"], micdup:["episodes","kits","guests"],
+const TAB_NEEDS = {home:["episodes","editions","sections","pieces","kits","guests"], overview:["episodes","editions","pieces"], matters:["editions","sections","settings"], micdup:["episodes","kits","guests"],
   youtube:["episodes"], linkedin:["pieces","episodes"], mailchimp:["pieces"], summits:["pieces"], news:["news","newsin","newsweb"], results:["episodes","pieces","editions"], requests:["inbox","requests"], press:["releases","approvals"],
   orders:["orders","merch","merchmoves"], branding:["branding"], images:["images"], people:["audience","signups","wpdl"], lists:["lists","wpdl"], library:["wpdl","frameregs"], framereg:["frameregs"]};
 /* the 8-second "draw anyway" allowance starts when records begin arriving (after sign-in), not when the page opens */
@@ -3947,9 +4029,9 @@ function sectionsView(ed,secs){
     if(s.k==="cert" && !newcertOn(ed) && typeof cnFor==="function" && cnFor(ed).length){ const n=cnFor(ed).length; snip+=' <i>· '+n+' new certification'+(n===1?'':'s')+' from the CMS</i>'; }
     const reuse = REUSE.map(([k,l,a])=>'<span class="rz k-'+(k==="website"?"other":k)+(d.reuse&&d.reuse[k]?" on":"")+'" title="'+esc(l)+'">'+a+'</span>').join("");
     const st = s.meta.auto ? '<span class="chip in">Automatic</span>' : chip(SSTAT, d.status||"waiting");
-    return '<div class="secrow'+(s.on?"":" off")+'" draggable="true" data-k="'+esc(s.k)+'"><span class="grip" title="Drag to reorder">'+GRIP+'</span><input type="checkbox" data-inc="'+esc(s.k)+'"'+(s.on?" checked":"")+' aria-label="Include '+esc(s.meta.name)+' this month" title="Running this month"><div class="sn"><b>'+esc(d.name||s.meta.name)+'</b><small>'+esc(d.owner||s.meta.owner)+' · '+esc(s.meta.from||"")+(d.imageId||d.imageNote||d.imageUrl?" · image ✓":"")+'</small></div><div class="sx">'+snip+'</div><div class="reuse">'+reuse+'</div><div>'+st+'</div></div>';
+    return '<div class="secrow'+(s.on?"":" off")+'" draggable="true" data-k="'+esc(s.k)+'"><span class="grip" title="Drag to reorder">'+GRIP+'</span><input type="checkbox" data-inc="'+esc(s.k)+'"'+(s.on?" checked":"")+' aria-label="Include '+esc(s.meta.name)+' this month" title="Running this month"><div class="sn"><b>'+esc(d.name||s.meta.name)+'</b><small>'+esc(d.owner||s.meta.owner)+' · '+esc(s.k==="thanks" && d.sponsorsAuto===false ? "Picked by hand this month (Sponsorship Portal switched off)" : s.meta.recurring ? "Every month"+(s.meta.from?" · "+s.meta.from:"") : s.meta.from||"")+(d.imageId||d.imageNote||d.imageUrl?" · image ✓":"")+'</small></div><div class="sx">'+snip+'</div><div class="reuse">'+reuse+'</div><div>'+st+'</div></div>';
   }).join("");
-  return '<div class="card"><div class="ch"><h2>Sections, in Running Order</h2><span class="cnt">'+secs.filter(s=>s.on).length+' running</span><div class="r"><button class="btn sm" type="button" id="ms-oneoff">+ One-Off Section</button></div></div>'+
+  return '<div class="card"><div class="ch"><h2>Sections, in Running Order</h2><span class="cnt">'+secs.filter(s=>s.on).length+' running</span><div class="r"><button class="btn sm" type="button" id="ms-oneoff" title="Just this edition">+ One-Off Section</button><button class="btn sm" type="button" id="ms-recur" title="In every edition until you stop it">+ Recurring Section</button></div></div>'+
     '<div class="cb flush" id="ms-rows">'+rows+'</div></div>'+
     '<p class="foot">Drag a row by its grip to change the order. Untick a section that isn\'t running this month. The small boxes show where else a section\'s copy and image are going: LI LinkedIn, MC Mailchimp, WB website, YT YouTube, SU summit.</p>';
 }
@@ -3966,13 +4048,16 @@ function wireSections(el,ed){
   $$("[data-inc]",el).forEach(c=>c.onchange=async()=>{ const ex=Object.assign({},ed.excluded||{}); if(c.checked) delete ex[c.dataset.inc]; else ex[c.dataset.inc]=true;
     const v={excluded:ex}; if(c.checked && ed.order && ed.order.length && !ed.order.includes(c.dataset.inc)) v.order=edSections(ed).map(s=>s.k); await patch("editions",ed.id,v); toast(c.checked?"Running this month":"Left out this month"); });
   $("#ms-oneoff",el).onclick=()=>{ const k="x"+Date.now().toString(36); openSection(ed,k,true); };
+  $("#ms-recur",el).onclick=()=>{ const k="r"+Date.now().toString(36); openSection(ed,k,true,true); };
 }
-function openSection(ed,k,isNew){
-  const meta = SEC[k] || {key:k, name:"One-Off Section", owner:"Kelly", from:""};
+function openSection(ed,k,isNew,recurring){
+  const rec = recOf(k), isRec = !!rec || !!recurring;   /* a recurring section (Dec 4, 2026; recList in app1) */
+  const meta = SEC[k] || (rec ? recMeta(rec) : isRec ? {key:k, name:"New Recurring Section", owner:"Kelly", from:"", recurring:true} : {key:k, name:"One-Off Section", owner:"Kelly", from:""});
   const id=ed.month+"__"+k; const doc=Object.assign({month:ed.month,key:k,status:"waiting",owner:meta.owner,from:meta.from}, S.sections[id]||{});
   const auto = !!meta.auto;
   let fields=[];
-  if(!SEC[k]) fields.push({k:"name",label:"Section Name",ph:"e.g. Summit Sponsor Spotlight",wide:true});
+  if(!SEC[k]) fields.push(isRec ? {k:"name",label:"Section Name",ph:"e.g. Tech Tip of the Month",wide:true,get:()=>rec?rec.name||"":"",hint:"Renaming it renames it in this edition and every one after."}
+    : {k:"name",label:"Section Name",ph:"e.g. Summit Sponsor Spotlight",wide:true});
   if(auto){
     const list = k==="newcert" ? (typeof cnFor==="function"?cnFor(ed).map(x=>x.text):[]) : k==="micdup" ? epsInWindow(ed).map(e=>epWord(e)+": "+(e.title||"")+(e.youtubeDone?"":" (not on YouTube yet)")) : newsInWindow(ed).map(n=>(n.kind==="press"?"Press release · ":"")+(n.outlet?n.outlet+" – ":"")+(n.headline||""));
     fields.push({sec:"What Goes In"},{k:"_auto",type:"html",html:()=>'<div class="ro">'+(list.length?esc(list.join("\n")).replace(/\n/g,"<br>"):(k==="newcert"?"No new certifications approved for this edition yet. They come from the CMS: approve them under New Certifications from the CMS on this page.":"Nothing yet for this window ("+esc(fS(add(prevPublish(ed),1)))+" to "+esc(fS(ed.dates.publish))+"). Add it on the "+(k==="micdup"?"Mic'd Up":"In the News")+" page and it shows up here."))+'</div>'},
@@ -4010,25 +4095,44 @@ function openSection(ed,k,isNew){
     {k:"imageAlt",label:"Image Description",ph:"For screen readers, e.g. Deborah Jones headshot"},
     {k:"imageSize",label:"Picture Size",type:"select",opts:[["","Automatic (headshots go small)"],["full","Full Width"],["half","Half Width, Centered"],["small","Small, Beside the Text"]],hint:"Small puts the picture at the left with the text running beside it. Good for headshots."},
     {k:"hdrUrl",label:"Section Header Graphic",type:"url",ph:meta.hdr?"Using the October header graphic":"Plain text header",hint:meta.hdr?"Leave blank to use the header graphic from the October edition":"Paste a header graphic link, or leave blank for a text header"});
+  if(isRec) fields.push({sec:"Every Month"},{k:"_rec",type:"html",wide:true,html:()=>recPaneHtml(ed,k)});
   fields.push({sec:"Who and Status"},
     {k:"owner",label:"Collecting It",type:"select",opts:PEOPLE},
     {k:"from",label:"Comes From"},
     {k:"status",label:"Status",type:"select",opts:Object.entries(SSTAT).map(([v,[l]])=>[v,l])},
     {k:"amyNotes",label:"Amy's Notes",type:"rich",rows:3,ph:"Edits, questions or a request for a different graphic"});
   fields.push({sec:"Also Use It In"},{k:"reuse",label:"Where else this copy and image go",type:"checks",opts:REUSE.map(([v,l])=>[v,l])});
-  const save = async v=>{ if(isNew){ const order=edSections(ed).map(s=>s.k); if(!order.includes(k)){ order.push(k); await patch("editions",ed.id,{order}); } } await put("sections",id,Object.assign({},doc,v,{month:ed.month,key:k})); if(isLogoSec(k) && v.logos) rememberLogos(v.logos);
+  const save = async v=>{
+    if(isRec){ const r=recOf(k); const name=String(v.name||"").trim()||(r&&r.name)||"Recurring Section"; delete v.name;
+      if(await recSave(k, {name, owner:v.owner||(r&&r.owner)||"Kelly", from:v.from||"", start:(r&&r.start)||ed.month})===false) return false; }
+    if(isNew){ const order=edSections(ed).map(s=>s.k); if(!order.includes(k)){ order.push(k); await patch("editions",ed.id,{order}); } } await put("sections",id,Object.assign({},doc,v,{month:ed.month,key:k})); if(isLogoSec(k) && v.logos) rememberLogos(v.logos);
     if(k==="cert" && certProg(v.certProgram) && (doc.certProgram!==v.certProgram || !(S.sections[id]||{}).certItems)){ certRefresh(ed).catch(e=>toast("Saved. Couldn't read the website yet: "+(e.message||"try again"), 6000)); } };
-  openPane({eye:monthName(ed.month)+" · MISMO Matters", title:doc.name||meta.name, fields, data:doc, save,
+  openPane({eye:monthName(ed.month)+" · MISMO Matters", title:isRec?meta.name:(doc.name||meta.name), fields, data:doc, save,
     buttons: auto?[]:[
       {label:"Save & Send to Amy", run:async v=>{ await save(Object.assign(v,{status:"review"})); toast("Sent to Amy for review"); closePane(true); }},
       {label:"Approve", run:async v=>{ await save(Object.assign(v,{status:"approved"})); toast("Approved"); closePane(true); }},
       {label:"Request Changes", run:async v=>{ await save(Object.assign(v,{status:"changes"})); toast("Back to Kelly with notes"); closePane(true); }}
     ],
-    del: (!SEC[k] && S.sections[id]) ? async()=>{ await remove("sections",id); await patch("editions",ed.id,{order:edSections(ed).map(s=>s.k).filter(x=>x!==k)}); } : null,
-    after: b=>{ if(isLogoSec(k)) wireLogos(b, doc, ed, k); else wireImage(b, doc, v=>{ doc.imageId=v; }); if(k==="cert") wireCert(b, doc, ed); }
+    del: (!SEC[k] && !isRec && S.sections[id]) ? async()=>{ await remove("sections",id); await patch("editions",ed.id,{order:edSections(ed).map(s=>s.k).filter(x=>x!==k)}); } : null,
+    after: b=>{ if(isLogoSec(k)) wireLogos(b, doc, ed, k); else wireImage(b, doc, v=>{ doc.imageId=v; }); if(k==="cert") wireCert(b, doc, ed); if(isRec) wireRec(b, ed, k); }
   });
   PANE.set = out=>{ if(doc.imageId!==undefined) out.imageId=doc.imageId||""; if(doc.imageLib!==undefined) out.imageLib=doc.imageLib||"";
     if(isLogoSec(k) && PANE.logos){ out.logos=PANE.logos().filter(l=>l.id).map(l=>({id:l.id, name:(l.name||"").trim(), group:(l.group||"").trim(), url:(l.url||"").trim()})); } if(k==="thanks" && PANE.sponsorsAuto){ out.sponsorsAuto=!!PANE.sponsorsAuto(); } if(k==="cert" && PANE.certAuto){ out.certAuto=!!PANE.certAuto(); } };
+}
+/* the Every Month box on a recurring section: how long it runs, and the button that stops it */
+function recPaneHtml(ed,k){
+  const r=recOf(k);
+  if(!r) return '<div class="ro">Once you press Save, this section is in every edition from '+esc(monthName(ed.month))+' on, empty each month for its new copy, until you stop it.</div>';
+  const ends=r.end && r.end>=ed.month;
+  return '<div class="ro">'+(r.end ? (ends ? 'Runs through the '+esc(monthName(r.end))+' edition, then stops.' : 'Stopped after the '+esc(monthName(r.end))+' edition.')
+      : 'In every edition since '+esc(monthName(r.start))+', until you stop it.')+'</div><div class="kbtns" style="margin-top:8px">'+
+    (r.end && r.end<=ed.month ? '<button class="btn sm" type="button" id="rec-keep">Keep Running It Every Month</button>' : '<button class="btn sm" type="button" id="rec-stop">Stop After This Edition</button>')+
+    '<span class="hint">'+(r.end && r.end<=ed.month ? 'It comes back in the editions after this one.' : 'It stays in this edition and leaves the ones after. To leave it out of this edition too, untick it in the list.')+'</span></div>';
+}
+function wireRec(b, ed, k){
+  const redraw=()=>{ const f=$("#f-_rec",b); if(f){ f.innerHTML=recPaneHtml(ed,k); wireRec(b,ed,k); } if(TAB==="matters") renderMatters(); };
+  const st=$("#rec-stop",b); if(st) st.onclick=async()=>{ if(await recSave(k,{end:ed.month})===false) return; toast(recOf(k).name+" stops after the "+monthName(ed.month)+" edition"); redraw(); };
+  const kp=$("#rec-keep",b); if(kp) kp.onclick=async()=>{ if(await recSave(k,{end:""})===false) return; toast(recOf(k).name+" runs every month again"); redraw(); };
 }
 /* lead picture size: what the section says, else headshot-shaped pictures (taller than wide) go small */
 function leadSize(d, lib){ if(d.imageSize) return d.imageSize; return lib && +lib.w && +lib.h > +lib.w*1.1 ? "small" : "full"; }
@@ -4050,7 +4154,7 @@ function wireImage(b, doc, setId, opts){
   const use=im=>{ const changed=doc.imageLib!==im.id; doc.imageLib=im.id; setId(im.assetId||""); const u=$("#f-imageUrl",b); if(u && (changed || !u.value)) u.value=im.hlUrl||""; const a=$("#f-imageAlt",b); if(a && !a.value && im.alt) a.value=im.alt; redraw(); };
   if(up) up.onclick=()=>f.click();
   if(f) f.onchange=async()=>{ const file=f.files[0]; if(!file) return; const made=await addImages([file],opts.tags||{campaign:"matters", edition:doc.month||""}); if(made[0]){ use(made[0]); toast("Image added to "+(opts.what||"the section")+" and the Image Library. Press Save to keep it."); } };
-  if(lb) lb.onclick=()=>{ strip.hidden=!strip.hidden; if(!strip.hidden){ strip.innerHTML=libraryStrip(S.editions[doc.month]||curEdition()); $$("[data-pick]",strip).forEach(p=>p.onclick=()=>{ const im=S.images[p.dataset.pick]; if(im) use(im); }); } };
+  if(lb) lb.onclick=()=>{ strip.hidden=!strip.hidden; if(!strip.hidden) libPicker(strip, S.editions[doc.month]||curEdition(), use); };
   if(rm) rm.onclick=()=>{ doc.imageLib=""; setId(""); const u=$("#f-imageUrl",b); if(u) u.value=""; redraw(); };
 }
 function openEdition(ed){
@@ -4070,10 +4174,12 @@ function openEdition(ed){
 async function startNextEdition(){
   const list=editionsSorted(); const last=list[list.length-1];
   let y,m; if(last){ [y,m]=last.month.split("-").map(Number); m++; if(m>12){m=1;y++;} } else { const d=today(); y=d.getFullYear(); m=d.getMonth()+2; if(m>12){m=1;y++;} }
-  const month=y+"-"+pad(m); const p=thirdWed(y,m-1);
+  const month=y+"-"+pad(m); const p=thirdThu(y,m-1);
   const dates=cadenceFrom(workday(p,1));
-  await put("editions",month,{month, dates, done:{}, checks:{}, order:SECTIONS.map(s=>s.key), excluded:{}, stats:{}});
+  const order=SECTIONS.map(s=>s.key); recFor(month).forEach(r=>recSlot(order, r.key, month));   /* recurring sections come along */
+  await put("editions",month,{month, dates, done:{}, checks:{}, order, excluded:{}, stats:{}});
   for(const s of SECTIONS){ if(!S.sections[month+"__"+s.key]) await put("sections",month+"__"+s.key,{month,key:s.key,status:"waiting",owner:s.owner,from:s.from}); }
+  for(const r of recFor(month)){ if(!S.sections[month+"__"+r.key]) await put("sections",month+"__"+r.key,{month,key:r.key,status:"waiting",owner:r.owner||"Kelly",from:r.from||""}); }
   MS.ed=month; MS.sub="sections"; go("matters"); renderMatters(); toast(monthName(month)+" edition started · goes out "+fS(p));
 }
 function checksView(ed){
@@ -4153,8 +4259,8 @@ function buildEmail(ed, preview, opt){
   const A='color:'+link+';font-weight:600;text-decoration:underline';
   /* subheads flow beside a small picture like the rest of the text, so there's no empty space beside a headshot (Nov 13, 2026) */
   const H3=F+'font-size:17.5px;line-height:1.35;color:'+navy+';margin:24px 0 10px;font-weight:700;padding-top:6px';
-  const pic=b=>{ const r=rtImgInfo(b.ref), half=b.size==="half", w=half?272:544;
-    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+(half?'50%':'100%')+';max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
+  const pic=b=>{ const r=rtImgInfo(b.ref), z=RT_SIZE[rtSize(b.size)], half=z[0]!=="full", w=z[3];
+    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+z[2]+'%;max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
     /* a picture in the text starts below a small picture beside the text, so a centered one is centered on the
        whole column, not squeezed into the space beside the headshot (Nov 13, 2026) */
     const wrap=x=>'<!--[if mso]><br clear="all"><![endif]--><div style="clear:both'+(half?';text-align:center':'')+'">'+x+'</div>';
@@ -5292,7 +5398,7 @@ const HELP = [
   <h3>The Training Tour</h3>
   <p>The MMS's <b>Work Request Journey</b> (resources.mismo.org/mms/journey/) walks new people through a work request from start to finish, and for the press release steps it opens this real page with made-up practice releases. A pointer moves to the real buttons. While MISMO Media is inside the tour, the menu says <b>Practice Mode</b>: nothing real is read, nothing is saved, and no email is sent (the tour shows the email instead). Close the tour and MISMO Media is exactly as you left it.</p>`},
  {id:"matters", t:"The Monthly MISMO Matters Run", g:"MISMO Matters", b:`
-  <p>MISMO Matters goes out on the <b>third Wednesday</b> of each month through Higher Logic. Every date below is set for you when an edition is started, skipping weekends and MISMO holidays.</p>
+  <p>MISMO Matters goes out on the <b>third Thursday</b> of each month through Higher Logic. Every date below is set for you when an edition is started, skipping weekends and MISMO holidays.</p>
   <p><b>Moving a send date</b> (a holiday, a launch, someone out): open the edition, press <b>Change Dates</b>, change <b>Sent</b> and press Save. The test send, final approval and stats move with it, and the content deadlines stay where they are. You can also change any single date by hand. If a date lands on a weekend or MISMO holiday, a note tells you which.</p>
   <div class="hflow">
    <div><span>2 weeks before</span><b>Content Due</b><small>Contributors send copy to Kelly</small></div>
@@ -5301,7 +5407,7 @@ const HELP = [
    <div><span>Next day</span><b>Built in Higher Logic</b><small>Vanessa pastes the HTML</small></div>
    <div><span>2 days before</span><b>Test Send</b><small>Kelly and Amy open the test</small></div>
    <div><span>Day before</span><b>Final Approval</b><small>Amy signs off</small></div>
-   <div><span>Third Wednesday</span><b>Sent</b><small>To the MISMO Matters group</small></div>
+   <div><span>Third Thursday</span><b>Sent</b><small>To the MISMO Matters group</small></div>
    <div><span>A week later</span><b>Stats Recorded</b><small>Opens, clicks, top links</small></div>
   </div>
   <h3>Step by Step</h3>
@@ -5322,6 +5428,7 @@ const HELP = [
  {id:"sections", t:"Working a Section", g:"MISMO Matters", b:`
   <h3>The Thirteen Sections</h3>
   <p>President's Vieaux Point, Summit Spotlight, MISMO Highlight, Workgroup Highlight, Sponsor Highlight, Implementation Success, MISMO Mic'd Up, Member Highlight, New Member Welcome, Education, Certifications, Engagement &amp; Events, and In the News. The names match the header graphics from the October edition.</p>
+  <p><b>New Member Welcome</b> fills itself from Member 360 whenever MISMO Media is open: each issue welcomes everyone who joined after the last issue went out, up to this issue's send day (someone who joins on a send day goes in the next issue). Their logos go into the Image Library under Member &amp; Sponsor Logos, and the month's LinkedIn New Member Announcement request is made or updated. A logo you take out stays out, and an issue that has gone out never changes.</p>
   <h3>Inside a Section</h3>
   <ul>
    <li><b>Headline, Body Copy, Quote, Quote Attribution, Button Text and Button Link</b> each have their own box. Under <b>Button</b>, type the button's words (blank means Learn More) and pick <b>Show It As</b>: A Button, A Text Link, or Nothing to leave it out. The Vieaux Point and Workgroup Highlights website button has its own Button Text and a No Button tick. The Body Copy box works like Word: use the toolbar (or Ctrl+B, Ctrl+I, Ctrl+K) for <b>bold</b>, <i>italics</i> and links, and the list buttons for bullets or numbers. Typing “- ” at the start of a line starts bullets. Pasting from Word or Outlook keeps bold, links and bullets and drops the rest. To make a subheading in the email, put a short line on its own and make the whole line bold. To add pictures, put your cursor where the picture should go and press the picture button: upload one or pick from the Image Library. Add as many as you like. Each picture has arrows to move it up or down, a Half Width / Full Width switch, a Description (for screen readers) and Remove. Before the send, each picture needs its Higher Logic link pasted on it in the Image Library; until then the copied HTML shows a placeholder box and the preview marks it. Notes and Details boxes everywhere work the same way.</li>
@@ -5335,6 +5442,7 @@ const HELP = [
    <li><b>Reorder</b> by dragging a row by its grip (the six dots).</li>
    <li><b>Leave a section out</b> this month by unticking its box. It stays in the list, greyed, for next time.</li>
    <li><b>+ One-Off Section</b> adds something special, like a Summit Sponsor Spotlight or a sponsor banner.</li>
+   <li><b>+ Recurring Section</b> adds a section that runs every month: it's in each new edition, empty for that month's copy, until you open it and press <b>Stop After This Edition</b>. Drag it into place once and it keeps that spot.</li>
    <li><b>MISMO Mic'd Up and In the News fill themselves</b> from those pages: every episode and article dated after the last edition and up to this send date. You only write the intro line.</li>
   </ul>`},
  {id:"preview", t:"Preview, HTML and the Send Checklist", g:"MISMO Matters", b:`
@@ -5426,6 +5534,7 @@ const HELP = [
    <li><b>MISMO Matters as LinkedIn Posts</b> turns every section of the current edition into its own post with its own graphic. Press <b>Make a Post for Every Section</b>. If one doesn't work, or a section gets added later, a <b>Make the Missing Posts</b> button appears for just those; once every section has its post, there's no button. The edition list starts with November 2026. For each section Claude writes the post from that section's own words and links, never adding facts, and MISMO Media draws a 1080 x 1080 graphic: the section's header banner from the newsletter, the headline, and the section's picture or logo (or its key line when there's no picture). The graphic is saved in the Image Library under LinkedIn.</li>
    <li>Each section is one row: its graphic, the start of the post and where it stands. Every post starts as <b>Ready for Review</b> with no date. Click a row to open it in the panel on the right: the graphic, the words (change them and press Save), the link, the post date and the owner. There <b>Amy</b> presses <b>Approve</b>, or <b>Don't Post</b> if that section shouldn't go on LinkedIn (it shows as Not Posting, and <b>Bring It Back</b> undoes it); only she can do either. <b>Copy Post</b> and <b>Download Graphic</b> are for posting; <b>Write It Again</b> redoes the post and its graphic (it goes back to Amy) and <b>Redraw Graphic</b> makes a new graphic and keeps the words. Once approved, give it a date when you're ready to post; nothing goes on LinkedIn by itself. Click the card's title to fold it up or open it again; MISMO Media remembers which way you left it.</li>
    <li><b>Company logos.</b> A post about one company (Sponsor Highlight, Member Highlight, Certifications, Implementation Success) shows that company's logo under the picture, taken from the Image Library by the name the section uses most. Thank You to Our Sponsors shows every sponsor's logo. If a logo is missing or wrong, add it to the Image Library (campaign Logos, with the company's name) and press <b>Redraw Graphic</b>.</li>
+   <li><b>New Certifications</b> (Dec 2, 2026, CN-153): every certification the CMS adds (first certifications and renewals) appears here by itself, newest first, once. The CMS emails Amy and Kelly when a certification is marked Certified, with a link here. The <b>New Certifications</b> number at the top is how many are waiting. Each one has a graphic in MISMO's colors with <b>Congratulations</b>, the company, its product and the certification, the company's logo (from the CMS, or from its page on mismo.org) and the program's badge (the same one the CMS sends the company). Open it for both sizes, <b>1200 × 627</b> for a post and <b>1080 × 1080</b> square, each with <b>Download PNG</b>, and a suggested post (who, what they earned, first or renewed, a link to their page on mismo.org and #MISMO) to change as you like and <b>Copy the Post</b>. If the logo or the badge is missing (Product has no badge yet), it says which and no graphic is made: paste a link to the picture under Pictures Added by Hand and press Save, or pick a file from your computer (that one is kept in your tab only). Once it's scheduled in LinkedIn, put in the date and press <b>Mark Scheduled</b>, or <b>Mark Skipped</b>; either takes it off the waiting list (see them under Scheduled or Skipped, where <b>Back to Waiting</b> undoes it). Nothing is posted or sent from MISMO Media.</li>
    <li><b>Ready to Reuse from MISMO Matters</b>: any section with LinkedIn ticked under "Also Use It In." <b>Make a Post</b> starts one with its headline and copy.</li>
    <li><b>News to Share</b>: articles from In the News not yet posted. <b>Make a Post</b> starts one with the link.</li>
    <li><b>Make a Post</b> starts a draft here in MISMO Media. It does not put anything on LinkedIn by itself.</li>
@@ -6074,13 +6183,56 @@ async function openImage(id){
     buttons:[{label:"Download Original", run:async()=>downloadImage(S.images[id])},{label:"Copy Link", run:async()=>copyImageLink(S.images[id])}]
   });
 }
-/* the picker used by MISMO Matters sections: pictures already in the library */
-function libraryStrip(ed){
-  const list=vals("images").filter(i=>!i.archived && !isFile(i) && !isLogo(i)).sort((a,b)=>{ const sa=(a.edition===(ed&&ed.id))?0:1, sb=(b.edition===(ed&&ed.id))?0:1; return sa-sb || ((a.at||"")<(b.at||"")?1:-1); }).slice(0,24);
-  if(!list.length) return '<div class="hint">No pictures in the Image Library yet.</div>';
-  /* SharePoint pictures arrive after the tiles are drawn, so each tile fills itself in */
-  list.forEach(im=>{ if(!imgThumb(im)) imgEnsureThumb(im).then(()=>{ const src=imgThumb(im); document.querySelectorAll('.impick[data-pick="'+im.id+'"]').forEach(b=>{ if(src){ b.innerHTML='<img src="'+esc(src)+'" alt="">'; b.classList.remove("loading"); } else { b.classList.remove("loading"); b.classList.add("missing"); } }); }); });
-  return '<div class="imstrip">'+list.map(im=>{ const src=imgThumb(im); return '<button type="button" class="impick'+(src?"":" loading")+'" data-pick="'+esc(im.id)+'" title="'+esc(im.name||im.file||"")+'">'+(src?'<img src="'+esc(src)+'" alt="">':'<span>'+esc((im.name||im.file||"").slice(0,28))+'</span>')+'</button>'; }).join("")+'</div>';
+/* The picker used by MISMO Matters sections, body copy pictures and Schedule items: pictures already in the library.
+   Filters (Jonna, Dec 4, 2026: "give them the filters so they can see the different images by category or all"):
+   All Pictures, This Edition, each Image Library section, Brand Kit and Member & Sponsor Logos, each with its count,
+   plus a search. Brand files that aren't pictures are left out. The last filter used is remembered while the page is open.
+   libPicker(box, edition, onPick) draws into box and calls onPick(image) when one is clicked. */
+const LPK={cat:"", q:"", more:false};
+const LPK_SHOW=48;
+function lpkPool(){ return vals("images").filter(i=>!i.archived && !isFile(i)); }
+function lpkIn(im, cat, ed){
+  if(!cat) return true;
+  if(cat==="ed") return !!ed && im.edition===ed.id;
+  if(cat==="kit") return isBrandKit(im);
+  if(cat==="logos") return isLogo(im);
+  return !isLogo(im) && !isBrandKit(im) && libSec(im)===cat;
+}
+function lpkCats(pool, ed){
+  const n=k=>pool.filter(im=>lpkIn(im,k,ed)).length;
+  return [["","All Pictures",pool.length], ["ed", ed?"This Edition ("+monthName(ed.month)+")":"This Edition", ed?n("ed"):0]]
+    .concat(LIB_SECS.map(([k,l])=>[k,l,n(k)]), [["kit","Brand Kit",n("kit")], ["logos","Member & Sponsor Logos",n("logos")]])
+    .filter(c=>c[0]==="" || c[2]>0);
+}
+function libPicker(box, ed, onPick){
+  const pool=lpkPool();
+  if(!pool.length){ box.innerHTML='<div class="hint">No pictures in the Image Library yet.</div>'; box.onclick=null; return; }
+  const cats=lpkCats(pool, ed);
+  if(!cats.some(c=>c[0]===LPK.cat)) LPK.cat="";
+  box.innerHTML='<div class="lpk"><div class="subtabs lpk-cats" role="group" aria-label="Which pictures">'+
+      cats.map(c=>'<button type="button" data-lpcat="'+esc(c[0])+'" aria-pressed="'+(c[0]===LPK.cat)+'">'+esc(c[1])+'<span class="cnt">'+c[2]+'</span></button>').join("")+'</div>'+
+    '<input type="search" class="plain lpk-q" placeholder="Search names, companies and descriptions" aria-label="Search the Image Library" value="'+esc(LPK.q)+'">'+
+    '<div class="lpk-grid"></div></div>';
+  const grid=$(".lpk-grid",box), q=$(".lpk-q",box);
+  const fill=()=>{
+    const t=imNorm(LPK.q);
+    const list=pool.filter(im=>lpkIn(im,LPK.cat,ed) && (!t || imNorm([im.name,im.file,im.company,im.alt,im.credit,im.notes,im.eventName].join(" ")).indexOf(t)>=0))
+      .sort((a,b)=>{ const sa=(ed && a.edition===ed.id)?0:1, sb=(ed && b.edition===ed.id)?0:1; return sa-sb || ((a.at||"")<(b.at||"")?1:-1); });
+    const shown=LPK.more||list.length<=LPK_SHOW+8 ? list : list.slice(0,LPK_SHOW);
+    grid.innerHTML=!list.length ? '<div class="hint">Nothing matches. Try All Pictures or a different word.</div>' :
+      '<div class="imstrip">'+shown.map(im=>{ const src=imgThumb(im), fit=isLogo(im)||isBrandKit(im); return '<button type="button" class="impick'+(fit?" lgpick":"")+(src?"":" loading")+'" data-pick="'+esc(im.id)+'" title="'+esc(im.company||im.name||im.file||"")+'">'+(src?'<img src="'+esc(src)+'" alt="">':'<span>'+esc((im.company||im.name||im.file||"").slice(0,28))+'</span>')+'</button>'; }).join("")+'</div>'+
+      (shown.length<list.length?'<div class="lpk-more"><button type="button" class="btn sm" data-lpmore="1">Show All '+list.length+'</button></div>':'');
+    /* SharePoint pictures arrive after the tiles are drawn, so each tile fills itself in */
+    shown.forEach(im=>{ if(!imgThumb(im)) imgEnsureThumb(im).then(()=>{ const src=imgThumb(im); $$('.impick[data-pick="'+im.id+'"]',grid).forEach(b=>{ if(src){ b.innerHTML='<img src="'+esc(src)+'" alt="">'; b.classList.remove("loading"); } else { b.classList.remove("loading"); b.classList.add("missing"); } }); }); });
+  };
+  q.oninput=()=>{ LPK.q=q.value; LPK.more=false; fill(); };
+  box.onclick=e=>{
+    const c=e.target.closest("[data-lpcat]");
+    if(c){ LPK.cat=c.dataset.lpcat; LPK.more=false; $$("[data-lpcat]",box).forEach(x=>x.setAttribute("aria-pressed", String(x===c))); fill(); return; }
+    if(e.target.closest("[data-lpmore]")){ LPK.more=true; fill(); return; }
+    const p=e.target.closest("[data-pick]"); if(p){ const im=S.images[p.dataset.pick]; if(im && onPick) onPick(im); }
+  };
+  fill();
 }
 /* drop pictures anywhere on the Image Library page */
 (function(){
@@ -7940,9 +8092,14 @@ function mdInline(s, aStyle){
   return t;
 }
 const RT_UL=/^\s*(?:[-*•–])\s+/, RT_OL=/^\s*\d+[.)]\s+/;
-/* a picture on its own line: ![description](lib:IMAGE_ID "half") or ![description](https://… ) */
-const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half)")?\)\s*$/;
-function rtImgMd(alt,ref,size){ return "!["+String(alt||"").replace(/[\[\]\n]/g," ").trim()+"]("+ref+(size==="half"?' "half"':'')+")"; }
+/* a picture on its own line: ![description](lib:IMAGE_ID "half") or ![description](https://… )
+   Sizes (Jonna, Dec 4, 2026: "add more sizes", then "smaller like the headshot size and up"): headshot (140 px, the same as a headshot beside the text), small (a third, for logos), half, large (three quarters) and full.
+   Full is written with no size, so older text reads the same. RT_SIZES: [key, button label, share of the column, email width in px] */
+const RT_SIZES=[["headshot","Headshot Size",26,140],["small","Small",33,180],["half","Half Width",50,272],["large","Large",75,408],["full","Full Width",100,544]];
+const RT_SIZE=Object.fromEntries(RT_SIZES.map(z=>[z[0],z]));
+function rtSize(v){ return RT_SIZE[v] ? v : "full"; }
+const RT_IMG=/^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"(full|half|small|large|headshot)")?\)\s*$/;
+function rtImgMd(alt,ref,size){ size=rtSize(size); return "!["+String(alt||"").replace(/[\[\]\n]/g," ").trim()+"]("+ref+(size!=="full"?' "'+size+'"':'')+")"; }
 /* what a picture reference points at: the library record (if any), what to show here, and its public Higher Logic link */
 function rtImgInfo(ref){
   const m=/^lib:(.+)$/.exec(ref||"");
@@ -7966,7 +8123,7 @@ function mdBlocks(s){
 }
 /* For the page itself (cards, notes, request details). */
 function mdHtml(s){
-  return mdBlocks(s).map(b=>b.t==="img" ? (()=>{ const r=rtImgInfo(b.ref); return '<figure class="rt-vfig'+(b.size==="half"?" half":"")+'">'+(r.src?'<img src="'+esc(r.src)+'" alt="'+esc(b.alt)+'">':'<span>Picture: '+esc(b.alt||r.name)+'</span>')+'</figure>'; })() : b.t==="p" ? '<p>'+b.lines.map(l=>mdInline(l)).join("<br>")+'</p>'
+  return mdBlocks(s).map(b=>b.t==="img" ? (()=>{ const r=rtImgInfo(b.ref); return '<figure class="rt-vfig'+(rtSize(b.size)!=="full"?" "+rtSize(b.size):"")+'">'+(r.src?'<img src="'+esc(r.src)+'" alt="'+esc(b.alt)+'">':'<span>Picture: '+esc(b.alt||r.name)+'</span>')+'</figure>'; })() : b.t==="p" ? '<p>'+b.lines.map(l=>mdInline(l)).join("<br>")+'</p>'
     : '<'+b.t+'>'+b.items.map(i=>'<li>'+mdInline(i).replace(/\n/g,"<br>")+'</li>').join("")+'</'+b.t+'>').join("");
 }
 /* For email HTML: every tag carries its own inline style. */
@@ -8047,10 +8204,11 @@ function rtFromDom(root){
 }
 function rtFig(alt,ref,size){
   const r=rtImgInfo(ref), warn = r.im && !r.hl ? '<em>Needs its Higher Logic link before the send</em>' : (!r.im && /^lib:/.test(ref) ? '<em>This picture is no longer in the library</em>' : '');
-  return '<figure class="rt-fig'+(size==="half"?" half":"")+'" contenteditable="false" data-ref="'+esc(ref)+'" data-alt="'+esc(alt||"")+'" data-size="'+(size==="half"?"half":"full")+'"'+(r.id?' data-imid="'+esc(r.id)+'"':'')+'>'+
+  size=rtSize(size);
+  return '<figure class="rt-fig'+(size!=="full"?" "+size:"")+'" contenteditable="false" data-ref="'+esc(ref)+'" data-alt="'+esc(alt||"")+'" data-size="'+size+'"'+(r.id?' data-imid="'+esc(r.id)+'"':'')+'>'+
     '<img src="'+esc(r.src)+'" alt="'+esc(alt||"")+'">'+
     '<figcaption><b>'+esc(alt||r.name||"Picture")+'</b>'+warn+'</figcaption>'+
-    '<span class="rt-figbar"><button type="button" data-fig="up" title="Move up">↑</button><button type="button" data-fig="down" title="Move down">↓</button><button type="button" data-fig="size">'+(size==="half"?"Full Width":"Half Width")+'</button><button type="button" data-fig="alt">Description</button><button type="button" data-fig="rm">Remove</button></span></figure>';
+    '<span class="rt-figbar"><button type="button" data-fig="up" title="Move up">↑</button><button type="button" data-fig="down" title="Move down">↓</button><select data-fig="size" aria-label="Picture size" title="Picture size">'+RT_SIZES.map(z=>'<option value="'+z[0]+'"'+(z[0]===size?" selected":"")+'>'+z[1]+'</option>').join("")+'</select><button type="button" data-fig="alt">Description</button><button type="button" data-fig="rm">Remove</button></span></figure>';
 }
 function rtToDom(s){
   const h=mdBlocks(s).map(b=>b.t==="img" ? rtFig(b.alt,b.ref,b.size) : b.t==="p" ? '<p>'+b.lines.map(l=>mdInline(l)).join("<br>")+'</p>'
@@ -8132,22 +8290,23 @@ function rtWire(root){
       rtFill(ed); changed(); };
     if(ib){
       const fi=$('input[type=file]',ib), strip=$(".rt-imstrip",ib);
-      ib.addEventListener("click",async e=>{ const k=(e.target.closest("[data-rti]")||{}).dataset; const pk=e.target.closest("[data-pick]");
-        if(pk){ const im=S.images[pk.dataset.pick]; if(im) insertPic("lib:"+im.id, im.alt||im.name||""); return; }
+      ib.addEventListener("click",async e=>{ const k=(e.target.closest("[data-rti]")||{}).dataset;
         if(!k||!k.rti) return;
         if(k.rti==="up") fi.click();
-        else if(k.rti==="lib"){ strip.innerHTML=libraryStrip(S.editions[ib.dataset.ed]||curEdition()); }
+        else if(k.rti==="lib"){ libPicker(strip, S.editions[ib.dataset.ed]||curEdition(), im=>insertPic("lib:"+im.id, im.alt||im.name||"")); }
         else { ib.hidden=true; back(); } });
       fi.addEventListener("change",async()=>{ const f=fi.files[0]; fi.value=""; if(!f) return;
         const made=await addImages([f],{campaign:"matters", edition:ib.dataset.ed||""}); if(made[0]){ insertPic("lib:"+made[0].id, made[0].alt||made[0].name||""); toast("Picture added here and to the Image Library. Press Save to keep it."); } });
     }
-    ed.addEventListener("mousedown",e=>{ if(e.target.closest("[data-fig]")) e.preventDefault(); });
-    ed.addEventListener("click",e=>{ const b=e.target.closest("[data-fig]"); if(!b) return; e.preventDefault();
+    ed.addEventListener("mousedown",e=>{ const f=e.target.closest("[data-fig]"); if(f && f.nodeName!=="SELECT") e.preventDefault(); });
+    /* the size list on a picture (Dec 4, 2026) */
+    ed.addEventListener("change",e=>{ const sel=e.target.closest('select[data-fig="size"]'); if(!sel) return; e.stopPropagation();
+      const fig=sel.closest("figure"), v=rtSize(sel.value); fig.dataset.size=v; RT_SIZES.forEach(z=>fig.classList.toggle(z[0], z[0]===v && v!=="full")); changed(); });
+    ed.addEventListener("click",e=>{ const b=e.target.closest("[data-fig]"); if(!b || b.nodeName==="SELECT") return; e.preventDefault();
       const fig=b.closest("figure"); let host=fig; while(host.parentNode && host.parentNode!==ed) host=host.parentNode; if(host!==fig){ host.after(fig); }
       const a=b.dataset.fig;
       if(a==="up"){ const pv=fig.previousElementSibling; if(pv) pv.before(fig); fig.scrollIntoView({block:"nearest"}); }
       else if(a==="down"){ const nx=fig.nextElementSibling; if(nx) nx.after(fig); fig.scrollIntoView({block:"nearest"}); }
-      else if(a==="size"){ const half=fig.dataset.size!=="half"; fig.dataset.size=half?"half":"full"; fig.classList.toggle("half",half); b.textContent=half?"Full Width":"Half Width"; }
       else if(a==="alt"){ const v=prompt("Describe the picture in a few words (read aloud to people using screen readers):", fig.dataset.alt||""); if(v===null) return; fig.dataset.alt=v.trim(); const cap=$("figcaption b",fig); if(cap) cap.textContent=v.trim()||"Picture"; $("img",fig).alt=v.trim(); }
       else if(a==="rm"){ const nx=fig.nextElementSibling; fig.remove(); if(nx && nx.nodeName==="P" && !nx.textContent.trim() && nx.previousElementSibling && nx.previousElementSibling.nodeName==="P" && !nx.previousElementSibling.textContent.trim()) nx.remove(); }
       changed(); });
@@ -8869,7 +9028,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-02 13:31 ET · b32186c";
+const BUILD = "2026-12-04 19:16 ET · 13031a4";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -9020,7 +9179,7 @@ const hhRow=(key,title,level,line,list,extra)=>(TOUR && level!=="ok" && /Practic
   ? {key,title,level:"off",line:"Not read in practice mode.",list:[],extra:""}
   : ({key,title,level,line,list:list||[],extra:extra||""});
 const hhWorst=rows=>rows.some(r=>r.level==="bad")?"bad":rows.some(r=>r.level==="warn")?"warn":"ok";
-const HH_NICE={merch:"Merch Inventory",merchmoves:"Merch Counts",frameregs:"FRAME Regulator Requests",releases:"Press Releases",sections:"Newsletter Sections",editions:"Editions",episodes:"Mic'd Up Episodes",kits:"Episode Kits",pieces:"Posts",images:"Image Library",news:"In the News",newsin:"In the News (Emails)",newsweb:"In the News (Web Search)",requests:"Requests",inbox:"Request Inbox",feeds:"Feeds",signups:"Sign-Ups",unsubs:"Unsubscribes",lists:"Lists",orders:"Orders",branding:"Rebranding",guests:"Guests",chat:"Chat Links",approvals:"Approvals",monthly:"Monthly Results",settings:"Settings",healthlog:"Team Error Log",wpdl:"Work Product Downloads"};
+const HH_NICE={certposts:"New Certifications (LinkedIn)",merch:"Merch Inventory",merchmoves:"Merch Counts",frameregs:"FRAME Regulator Requests",releases:"Press Releases",sections:"Newsletter Sections",editions:"Editions",episodes:"Mic'd Up Episodes",kits:"Episode Kits",pieces:"Posts",images:"Image Library",news:"In the News",newsin:"In the News (Emails)",newsweb:"In the News (Web Search)",requests:"Requests",inbox:"Request Inbox",feeds:"Feeds",signups:"Sign-Ups",unsubs:"Unsubscribes",lists:"Lists",orders:"Orders",branding:"Rebranding",guests:"Guests",chat:"Chat Links",approvals:"Approvals",monthly:"Monthly Results",settings:"Settings",healthlog:"Team Error Log",wpdl:"Work Product Downloads"};
 const hhNice=n=>HH_NICE[n]||String(n).replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
 
 function hhSaving(){
@@ -9109,7 +9268,7 @@ function hhErrors(){
   return hhRow("err","Errors on This Page","warn",n+" error"+(n>1?"s":"")+" since this page was opened. Usually harmless; they go to the team log below.", L.slice(-4).reverse().map(e=>hhWhen(e.at)+": "+String(e.msg).slice(0,110)));
 }
 function hhRun(){
-  const rows=[hhSaving(), hhStorage(), hhJobs(), hhSignups(), hhDownloads(), hhPress(), hhChatLinks(), hhNews(), hhWebNews(), hhResults(), (typeof hhWebTraffic==="function"?hhWebTraffic():null), (typeof hhSponsorFeed==="function"?hhSponsorFeed():null), (typeof hhLinkedIn==="function"?hhLinkedIn():null), (typeof hhMailchimp==="function"?hhMailchimp():null), (typeof hhCertNews==="function"?hhCertNews():null), (typeof hhInformz==="function"?hhInformz():null), (typeof hhLibrary==="function"?hhLibrary():null), (typeof hhSessionGraphics==="function"?hhSessionGraphics():null), (typeof hhMerch==="function"?hhMerch():null), (typeof hhTeamEvents==="function"?hhTeamEvents():null), (typeof hhSummitPhotos==="function"?hhSummitPhotos():null), (typeof hhMyMISMO==="function"?hhMyMISMO():null), (typeof hhSpelling==="function"?hhSpelling():null), hhDates(), hhErrors(), hhVersion()].filter(Boolean);
+  const rows=[hhSaving(), hhStorage(), hhJobs(), hhSignups(), hhDownloads(), hhPress(), hhChatLinks(), hhNews(), hhWebNews(), hhResults(), (typeof hhWebTraffic==="function"?hhWebTraffic():null), (typeof hhSponsorFeed==="function"?hhSponsorFeed():null), (typeof hhLinkedIn==="function"?hhLinkedIn():null), (typeof hhMailchimp==="function"?hhMailchimp():null), (typeof hhCertNews==="function"?hhCertNews():null), (typeof hhCertPosts==="function"?hhCertPosts():null), (typeof hhInformz==="function"?hhInformz():null), (typeof hhLibrary==="function"?hhLibrary():null), (typeof hhSessionGraphics==="function"?hhSessionGraphics():null), (typeof hhMerch==="function"?hhMerch():null), (typeof hhTeamEvents==="function"?hhTeamEvents():null), (typeof hhSummitPhotos==="function"?hhSummitPhotos():null), (typeof hhMyMISMO==="function"?hhMyMISMO():null), (typeof hhSpelling==="function"?hhSpelling():null), hhDates(), hhErrors(), hhVersion()].filter(Boolean);
   HH.last={at:new Date().toISOString(), rows:hhSince(rows)}; hhPaint(); return HH.last;
 }
 /* at the bottom of the left menu, above Dark Mode, as in Summit HQ (Jonna, Nov 7, 2026) */
@@ -9198,11 +9357,15 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 const NM_R="https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws/member-360";
 function nmTok(){try{return window.ResourcesSession.token()||"";}catch(e){return "";}}
 function nmNext(mo){let [y,m]=mo.split("-").map(Number);m++;if(m>12){m=1;y++;}return y+"-"+String(m).padStart(2,"0");}
-function nmEdition(joined){const t=T(),jm=String(joined||t).slice(0,7);
-  const eds=vals("editions").filter(e=>e&&e.month).sort((a,b)=>a.month.localeCompare(b.month));
-  /* a new member goes in the first issue after they join that is still being built (build day), not only before its content day (Jonna, Nov 6, 2026) */
-  const ok=eds.find(e=>e.month>jm&&String((e.dates||{}).build||(e.dates||{}).publish||(e.dates||{}).content||e.month+"-01")>=t);if(ok)return ok.month;
-  let mo=nmNext(jm);while(mo<=t.slice(0,7))mo=nmNext(mo);return mo;}
+/* Which issue welcomes a new member (Jonna, Dec 4, 2026: "they should be whoever is new from the last issue to this
+   issue"): the first issue whose send day (dates.publish) is after the day they joined. Someone who joins on a send day
+   goes in the next issue. With no such issue yet, the month after the last issue (or after they joined, if later). */
+function nmIssues(){return vals("editions").filter(e=>e&&e.month&&!e.archived).map(e=>({e,pub:String((e.dates||{}).publish||e.month+"-28")})).sort((a,b)=>a.pub.localeCompare(b.pub));}
+function nmTarget(joined){const j=String(joined||T()).slice(0,10),eds=nmIssues(),hit=eds.find(x=>x.pub>j);
+  if(hit)return {month:hit.e.month,sent:!!(hit.e.done&&hit.e.done.publish)};
+  let mo=nmNext(j.slice(0,7));const last=eds.length?eds[eds.length-1].e.month:"";while(last&&mo<=last)mo=nmNext(mo);return {month:mo,sent:false};}
+function nmEdition(joined){return nmTarget(joined).month;}
+function nmSent(month){const e=vals("editions").find(x=>x.month===month);return !!(e&&e.done&&e.done.publish);}
 /* the same company under a slightly different name: "HomeVision" and "HomeVision, Inc.", "The Money Store" and "MLD Mortgage dba The Money Store", "Ameriprise Financial" and "Ameriprise Bank" */
 function nmSame(a,b){const parts=s=>String(s||"").toLowerCase().split(/\s+d\/?b\/?a\s+/).map(p=>p.replace(/&/g," and ").replace(/\b(inc|llc|l\.l\.c|corp|corporation|company|co|the|ltd|lp|na|n\.a)\b\.?/g," ").trim()).filter(Boolean);
   const c=p=>p.replace(/[^a-z0-9]+/g,""),f=p=>(p.match(/[a-z0-9]+/)||[""])[0];
@@ -9212,10 +9375,22 @@ async function nmImport(){if(NM_BUSY||!DB||typeof addImages!=="function")return;
   const r=await fetch(NM_R+"/data/mm-newmembers",{headers:{Authorization:"Bearer "+nmTok()},cache:"no-store"});if(!r.ok)return;
   const j=await r.json().catch(()=>null);const items=((j&&j.data)||{}).items||[];if(!items.length)return;
   const have=new Set(vals("images").map(im=>im.m360Logo).filter(Boolean)),touched={};
+  /* members Member 360 already sent: each sits in the issue the rule above picks. A logo placed in another issue that
+     hasn't gone out is moved there (a company already in that issue by hand isn't added twice). Logos someone took out
+     stay out; issues already sent are never changed. */
+  for(const it of items){if(!it||!it.k||!it.joined)continue;const tg=nmTarget(it.joined);if(tg.sent)continue;
+    const secs=vals("sections").filter(x=>x&&x.key==="welcome"&&!nmSent(x.month));
+    const wrong=secs.filter(x=>x.month!==tg.month&&(x.logos||[]).some(l=>l.k===it.k));if(!wrong.length)continue;
+    const moving=(wrong[0].logos||[]).find(l=>l.k===it.k);
+    for(const x of wrong){await put("sections",x.id||x.month+"__welcome",Object.assign({},x,{logos:(x.logos||[]).filter(l=>l.k!==it.k)}));touched[x.month]=1;}
+    const sid=tg.month+"__welcome",cur=(S.sections||{})[sid]||{month:tg.month,key:"welcome",status:"in",owner:"Kelly",from:"Member 360 new members",headline:"MISMO Welcomes New Members"};
+    if(!(cur.logos||[]).some(l=>l.k===it.k||nmSame(l.name,it.name)))await put("sections",sid,Object.assign({},cur,{month:tg.month,key:"welcome",logos:(cur.logos||[]).concat([moving])}));
+    touched[tg.month]=1;}
   for(const it of items){if(!it||!it.logo||!it.logo.path||have.has(it.logo.path)||!/^image\//.test(it.logo.type||""))continue;
     /* only members new enough for a welcome: the edition must be within two months of the month they joined (older members were welcomed before) */
     /* only the issue right after the month they joined (October joiners go in November): a member who joined earlier was welcomed then, even if their logo only arrived now (Jonna, Nov 6, 2026) */
-    {const jm=String(it.joined||"").slice(0,7);if(!jm||nmEdition(it.joined)!==nmNext(jm))continue;}
+    /* their issue already went out (they were welcomed then, even if their logo only arrived now) */
+    {if(!it.joined||nmTarget(it.joined).sent)continue;}
     const fr=await fetch(NM_R+"/file/"+it.logo.path,{headers:{Authorization:"Bearer "+nmTok()},cache:"no-store"});if(!fr.ok)continue;
     const fj=await fr.json().catch(()=>null);if(!fj||!fj.content)continue;const bin=atob(String(fj.content).replace(/\s/g,""));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     const ext=it.logo.path.split(".").pop(),file=new File([u],String(it.name||"Logo").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+"-logo."+ext,{type:it.logo.type});
@@ -9228,12 +9403,13 @@ async function nmImport(){if(NM_BUSY||!DB||typeof addImages!=="function")return;
     await put("sections",sid,Object.assign({},cur,{month,key:"welcome",logos}));touched[month]=1;}
   for(const month of Object.keys(touched)){const rid="rq-newmembers-"+month,cur=(S.requests||{})[rid];
     const logos=((S.sections||{})[month+"__welcome"]||{}).logos||[],ed=vals("editions").find(e=>e.month===month)||{};
+    if(!logos.length){if(cur&&cur.auto==="member-360"&&cur.status==="new")await remove("requests",rid);continue;}
     const need=(ed.dates&&(ed.dates.publish||ed.dates.approve))||(month+"-15");
     await put("requests",rid,Object.assign({status:"new",role:"MISMO Staff",type:"linkedin",n:"Member 360",e:"",group:"Membership",owner:"",neededBy:need,at:new Date().toISOString()},cur||{},{
       title:"New Member Announcement: "+monthName(month),
       details:"LinkedIn post welcoming MISMO's new members, to go with the "+monthName(month)+" MISMO Matters: "+logos.map(l=>l.name).join(", ")+". Their logos are attached below and are in the Image Library under Logos.",
       images:logos.map(l=>l.id),links:logos.map(l=>l.name+(l.url?" · "+l.url:"")).join("\n"),auto:"member-360"}));}
-  if(Object.keys(touched).length)toast("New member logos from Member 360 added to MISMO Matters and the LinkedIn request.",5000);
+  if(Object.keys(touched).length)toast("New member logos from Member 360 are up to date in MISMO Matters and the LinkedIn request.",5000);
 }catch(e){console.error("new member logos",e);}finally{NM_BUSY=false;}}
 {let n=0;const iv=setInterval(()=>{n++;if(DB&&typeof S!=="undefined"&&S.images&&Object.keys(S.images).length&&S.editions){clearInterval(iv);setTimeout(()=>nmImport(),6000);}else if(n>120)clearInterval(iv);},1500);}
 /* a request with logos attached shows them */
@@ -10702,6 +10878,7 @@ async function cnSync(force){
         text:cnDraft(c), status:cov?"covered":"draft", coveredBy:cov, edition:cov?"":ed, draftedAt:new Date().toISOString(), feed:c});
       have.add(key);
     }
+    if(typeof cpSync==="function") cpSync(list);   /* the same entries become LinkedIn graphics (CN-153, app48.js) */
     /* lines no one has decided on yet: check again whether a sent edition already covered them */
     for(const x of vals("certnews")){
       /* renewals drafted before Jonna's Nov 21 call: put aside, not deleted */
@@ -10762,13 +10939,15 @@ function cnCard(ed){
     '<td><b>'+esc(x.org)+'</b><span class="t2">'+esc(x.text)+'</span></td><td class="nw">'+esc(cnProg(x.program).label)+'</td><td class="nw">'+esc(fS(x.certifiedOn))+'</td><td class="nw">'+st(x)+'</td>'+
     '<td class="nw cn-acts">'+(x.status==="draft"?'<button class="btn sm pri" type="button" data-cna="ok" data-id="'+esc(x.id)+'"'+(me?'':' disabled title="Jonna approves these"')+'>Approve</button><button class="btn sm" type="button" data-cna="skip" data-id="'+esc(x.id)+'"'+(me?'':' disabled title="Jonna approves these"')+'>Skip</button>':'')+'</td></tr>';
   return '<div class="card" id="cn-card" style="margin-top:28px"><div class="ch"><h2>New Certifications from the CMS</h2><span class="cnt">'+wait.length+'</span>'+
-    '<span class="note">'+(wait.length?wait.length+' new provider'+(wait.length===1?'':'s')+' drafted for the Certifications section, waiting for Jonna':'nothing waiting')+' · renewals and companies already certified aren\'t included'+(inEd?' · '+inEd+' approved for '+esc(monthName(ed.month)):'')+'</span><span class="sp"></span>'+
+    /* Dec 4, 2026 (Jonna: "this is crowded"): the empty view says it once, in one padded line; the header note and
+       the footnote no longer repeat it */
+    '<span class="note">'+[wait.length?wait.length+' new provider'+(wait.length===1?'':'s')+' waiting for Jonna':'', shown.length?'renewals and companies already certified aren\'t included':'', inEd?inEd+' approved for '+esc(monthName(ed.month)):''].filter(Boolean).join(' · ')+'</span><span class="sp"></span>'+
     '<button class="btn sm" type="button" id="cn-all">'+(CN.all?'Show Only Waiting':'Show All '+all.length)+'</button>'+
     (me && wait.length>1?'<button class="btn sm" type="button" id="cn-firsts">Approve All '+wait.length+'</button>':'')+'</div>'+
     /* CN-120: a CMS feed that can't be read is a Problem on System Health (hhCertNews), never a line here */
     (shown.length?'<div class="tw"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
-      :'<div class="empty sm">Every certification from the CMS is approved, skipped or already covered. New ones arrive as drafts by themselves.</div>')+
-    '<p class="rs-note pad">Only new providers are drafted: a company\'s first MISMO certification. Renewals, and a company that already holds another MISMO certification, are left out. Approved lines appear in the edition\'s Certifications section. Nothing is sent or posted from here. Click a line to edit the words or move it to another edition.</p></div>';
+      +'<p class="rs-note pad">Approved lines appear in the edition\'s Certifications section. Click a line to edit the words or move it to another edition. Nothing is sent or posted from here.</p>'
+      :'<div class="cn-empty">Nothing waiting. A company\'s first MISMO certification shows up here as a draft by itself.</div>')+'</div>';
 }
 async function cnSet(id, part){
   if(!cnMe()){ toast("Jonna approves these.", 3000); return; }
@@ -13504,6 +13683,291 @@ function hhMerch(){
 // keeps its own items and moves (here merch and merchmoves; Summit HQ's feed-trunk-merch {items, moves}) and both add up
 // the two records with the same sums (mmCalc). MISMO Media publishes its moves and its items' totals for The Trunk
 // (feed-merch-inventory) only after Summit HQ's record was read.
+/* ================= New Certifications for LinkedIn (CN-153, approved by Jonna Dec 2, 2026, at Amy Moses's request) =================
+   A LinkedIn graphic ready to schedule for every new certification. The source is the CMS's
+   resources.mismo.org/certified/new-certifications.json, the same feed MISMO Matters reads (app29.js, cnSync reads it
+   and hands the list to cpSync). Contract: Connections Map row "CMS (Certification Completions) → MISMO Media".
+   Since CN-152 the CMS also emails Amy and Kelly when a certification is marked Certified, linking to this list.
+   - One record per CMS entry, first certifications and renewals alike, in the collection certposts (marketing-hq-data
+     data/certposts.json), id cp-… from the CMS's key (slug + program + product + certifiedOn, cnKey), so nothing
+     appears twice. Only entries certified in the last CP_DAYS days when first read are added (the feed holds 180 days;
+     older ones are too late to post). {key, org, slug, program, product, first, newProvider, type, certifiedOn, feed,
+     status: waiting | scheduled | skipped, scheduledOn, post (Amy's words; empty = the suggested post), logoUrl and
+     badgeUrl (pictures Amy added by hand), addedAt, decidedBy, decidedAt}.
+   - The graphic, in two sizes (1200 x 627 for a post, 1080 x 1080 square), drawn on a canvas in MISMO's brand: the
+     MISMO logo on a white plate, "Congratulations", the company, the product if any and the certification, with the
+     company's logo and the program's badge on a white panel (logos need a light ground).
+     Company logo: logoUrl (by hand), else the feed's own logo field when the CMS adds one, else MyMISMO's copy of the
+     company's provider page www.mismo.org/standards-resources/<slug> (resources.mismo.org/mymismo/data/providers.json,
+     providers[slug].logo, read only; Connections Map row "MyMISMO (provider logos) → MISMO Media").
+     Badge: badgeUrl (by hand), else the feed's badge field, else CP_BADGE: the 400 x 400 certification badges in our
+     Image Library at the Higher Logic addresses the CMS sends as service marks (CN-151). Product has no badge yet.
+     A picture that's missing or won't load holds the item as Needs Pictures, saying which; no graphic is made without
+     both. Amy can add it by hand (a link, saved; or a file from her computer, kept in this tab only).
+   - Amy marks it Scheduled (with the date) or Skipped; either leaves the waiting list. Nothing is posted or sent from
+     here. The waiting count shows on the LinkedIn page; System Health has the row "LinkedIn: New Certifications". */
+const CP={busy:false, at:0, err:"", prov:null, provAt:0, provErr:"", img:{}, pic:{}, local:{}, show:"waiting"};
+const CP_DAYS=45;
+const CP_PROV="/mymismo/data/providers.json";
+const CP_HL="https://higherlogicdownload.s3.amazonaws.com/MISMO/02543d2e-502a-4e6e-91e0-38c2c168f75a/UploadedImages/MISMO_Brand_2026/";
+/* program → the Image Library badge (id) and its Higher Logic address (the same files the CMS sends, CN-151) */
+const CP_BADGE={
+  RON:{id:"imgsp-47", url:CP_HL+"Certification-Badge-RON-Provider-400x400.png", cert:"MISMO Certified RON Provider"},
+  eVault:{id:"imgsp-49", url:CP_HL+"Certification-Badge-eVault-System-400x400.png", cert:"MISMO Certified eVault System"},
+  eClosing:{id:"imgsp-51", url:CP_HL+"Certification-Badge-eClose-Provider-400x400.png", cert:"MISMO Certified eClose Provider"},
+  FRAME:{id:"imgsp-50", url:CP_HL+"Certification-Badge-FRAME-Advisory-Partner-400x400.png", cert:"MISMO Certified FRAME Advisory Partner"},
+  Consultant:{id:"imgsp-52", url:CP_HL+"Certification-Badge-Certified-Consultant-400x400.png", cert:"MISMO Certified Consultant"},
+  "SMART Doc":{id:"imgsp-46", url:CP_HL+"Certification-Badge-SMART-Doc-System-400x400.png", cert:"MISMO Certified SMART Doc System"},
+  "AI Governance":{id:"imgsp-53", url:CP_HL+"Certification-Badge-AI-Governance-400x400.png", cert:"MISMO Certified AI Governance"},
+  Product:{id:"", url:"", cert:"MISMO Certified Product"}
+};
+const CP_SIZES={wide:{w:1200, h:627, label:"1200 × 627", name:"Post"}, square:{w:1080, h:1080, label:"1080 × 1080", name:"Square"}};
+const cpId=c=>cnId(c).replace(/^cn-/,"cp-");
+const cpCert=p=>(CP_BADGE[p]||{}).cert || "MISMO "+String(p||"")+" Certification";
+const cpPage=x=>"https://www.mismo.org/standards-resources/"+encodeURIComponent(String(x.slug||"").trim());
+const cpHttps=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||"").trim());
+const cpPicOk=u=>cpHttps(u) || /^data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]/i.test(String(u||""));   /* a picture link the canvas may draw */
+function cpAll(){ return vals("certposts").filter(x=>x && x.key).sort((a,b)=>String(b.certifiedOn||"").localeCompare(String(a.certifiedOn||"")) || String(a.org||"").localeCompare(String(b.org||""))); }
+const cpWaiting=()=>cpAll().filter(x=>(x.status||"waiting")==="waiting");
+
+/* ---------- new entries from the CMS feed (called by cnSync in app29.js with the list it just read) ---------- */
+async function cpSync(list, tries){
+  if(!Array.isArray(list) || TOUR) return;
+  if(!LOADED.has("certposts") && LIVE){ if((tries||0)<20) setTimeout(()=>cpSync(list, (tries||0)+1), 3000); return; }   /* the records aren't in yet */
+  if(CP.busy || STALE.on || !CANWRITE) return;
+  CP.busy=true;
+  try{
+    const have=new Set(vals("certposts").map(x=>x.key)), since=add(T(),-CP_DAYS);
+    for(const c of list){
+      if(!c || !c.slug || !c.program || !/^\d{4}-\d{2}-\d{2}/.test(String(c.certifiedOn||""))) continue;
+      const key=cnKey(c), id=cpId(c);
+      if(have.has(key) || S.certposts[id] || String(c.certifiedOn)<since) continue;
+      await put("certposts", id, {key, org:String(c.org||""), slug:String(c.slug), program:String(c.program), product:c.product||null, first:c.first===true,
+        newProvider:typeof c.newProvider==="boolean"?c.newProvider:null, type:String(c.type||""), certifiedOn:String(c.certifiedOn).slice(0,10),
+        feed:c, status:"waiting", scheduledOn:"", post:"", logoUrl:"", badgeUrl:"", addedAt:new Date().toISOString()});
+      have.add(key);
+    }
+    /* the CMS's newer copy of an entry (a logo it added, say) replaces the one kept, so the graphic follows it */
+    for(const x of vals("certposts")){
+      const now=list.find(c=>c && cnKey(c)===x.key);
+      if(now && JSON.stringify(now)!==JSON.stringify(x.feed||{})) await put("certposts", x.id, Object.assign({}, x, {feed:now, org:String(now.org||x.org), type:String(now.type||x.type||"")}));
+    }
+    CP.at=Date.now(); CP.err="";
+  }catch(e){ CP.err=(e&&e.code==="TOUR")?"":(e&&e.message)||"couldn't add the new certifications"; }
+  finally{ CP.busy=false; }
+  if(TAB==="linkedin") renderLinkedin();
+}
+
+/* ---------- the pictures ---------- */
+async function cpProviders(){
+  if(CP.prov && Date.now()-CP.provAt<30*60000) return CP.prov;
+  if(TOUR) return {};
+  try{ const r=await fetch(CP_PROV, {cache:"no-store"}); if(!r.ok) throw new Error("MyMISMO's provider list answered "+r.status);
+    const j=await r.json(); CP.prov=(j && j.providers) || {}; CP.provErr=""; }
+  catch(e){ CP.provErr=(e&&e.message)||"couldn't read MyMISMO's provider list"; CP.prov=CP.prov||{}; }
+  CP.provAt=Date.now(); return CP.prov;
+}
+function cpBadgeSrc(x){
+  const f=x.feed||{};
+  if(cpHttps(x.badgeUrl)) return {src:x.badgeUrl.trim(), from:"added by hand"};
+  if(cpPicOk(f.badge||f.badgeUrl)) return {src:String(f.badge||f.badgeUrl).trim(), from:"the CMS"};
+  const b=CP_BADGE[x.program]; if(!b || !b.url) return null;
+  const im=b.id && S.images && S.images[b.id];
+  const hl=im && !im.archived && /^https:\/\/higherlogicdownload\.s3\.amazonaws\.com\//.test(im.hlUrl||"") ? im.hlUrl : b.url;
+  return {src:hl, from:"the Image Library (the badge the CMS sends)"};
+}
+async function cpLogoSrc(x){
+  const f=x.feed||{};
+  if(cpHttps(x.logoUrl)) return {src:x.logoUrl.trim(), from:"added by hand"};
+  if(cpPicOk(f.logo||f.logoUrl)) return {src:String(f.logo||f.logoUrl).trim(), from:"the CMS"};
+  const pv=(await cpProviders())[String(x.slug||"").toLowerCase()] || (await cpProviders())[x.slug];
+  if(pv && cpPicOk(pv.logo)) return {src:pv.logo, from:"the company's page on mismo.org"};
+  return null;
+}
+/* both pictures, loaded and checked (a picture that can't be drawn onto the canvas counts as missing) */
+async function cpPics(x){
+  const loc=CP.local[x.id]||{};
+  const L=loc.logo?{src:loc.logo, from:"a file on this computer (this tab only)"}:await cpLogoSrc(x);
+  const B=loc.badge?{src:loc.badge, from:"a file on this computer (this tab only)"}:cpBadgeSrc(x);
+  const sig=[L&&L.src, B&&B.src].join("|");
+  const have=CP.pic[x.id]; if(have && have.sig===sig) return have.p;
+  const p=Promise.all([L?mlLoadImg(L.src):null, B?mlLoadImg(B.src):null]).then(([li,bi])=>{
+    const miss=[]; if(!li) miss.push(L?"the company logo (it couldn't be loaded)":"the company logo"); if(!bi) miss.push(B?"the certification badge (it couldn't be loaded)":"the certification badge"+(x.program==="Product"?" (there's no Product badge yet)":""));
+    return {logo:li, badge:bi, L, B, miss, sig};
+  });
+  CP.pic[x.id]={sig, p}; return p;
+}
+
+/* ---------- the graphic ---------- */
+function cpFit(g, text, w, size, min, weight, maxLines){
+  let s=size, lines;
+  for(;;){ g.font=cpF(weight,s); lines=sgWrap(g, text, w); if((lines.length<=maxLines && lines.every(l=>g.measureText(l).width<=w)) || s<=min) break; s-=2; }
+  return {s, lines:lines.slice(0,maxLines)};
+}
+const cpF=(w,s)=>w+" "+s+'px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
+function cpContain(g, im, x, y, w, h){ if(!im) return; const s=Math.min(w/im.width, h/im.height), iw=im.width*s, ih=im.height*s; g.drawImage(im, x+(w-iw)/2, y+(h-ih)/2, iw, ih); }
+function cpPanel(g, x, y, w, h, r){ g.fillStyle="#ffffff"; g.beginPath(); g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h); g.fill(); }
+async function cpDraw(x, size, pics){
+  const Z=CP_SIZES[size], W=Z.w, H=Z.h, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
+  try{ await Promise.all(["700","600","500","400"].map(w=>document.fonts.load(w+' 40px "IBM Plex Sans"'))); }catch(e){}
+  const grd=g.createLinearGradient(0,0,W,H); grd.addColorStop(0,"#0d314c"); grd.addColorStop(1,"#06202f"); g.fillStyle=grd; g.fillRect(0,0,W,H);
+  const glow=g.createRadialGradient(W*0.15,H*0.9,20,W*0.15,H*0.9,W*0.6); glow.addColorStop(0,"rgba(116,191,235,.22)"); glow.addColorStop(1,"rgba(116,191,235,0)"); g.fillStyle=glow; g.fillRect(0,0,W,H);
+  g.fillStyle="#74bfeb"; g.fillRect(0,0,W,8);
+  const logo=await sgLogo(), sq=size==="square", m=sq?64:56;
+  /* MISMO's logo on a white plate */
+  const pw=sq?260:230, ph=sq?68:60; cpPanel(g, m, m, pw, ph, 8);
+  if(logo){ const lw=pw-40; g.drawImage(logo, m+20, m+(ph-lw*108/708)/2, lw, lw*108/708); }
+  const prod=cnProduct(x), cert=cpCert(x.program), kind=x.first?"First Certification":"Certification Renewed";
+  g.textBaseline="alphabetic"; g.textAlign="left";
+  if(!sq){
+    /* the company's logo and the badge on a white panel at the right */
+    const px=744, py=56, pW=W-px-56, pH=H-py-80; cpPanel(g, px, py, pW, pH, 14);
+    cpContain(g, pics.logo, px+32, py+30, pW-64, 150);
+    g.fillStyle="#dde9f2"; g.fillRect(px+32, py+204, pW-64, 2);
+    cpContain(g, pics.badge, px+(pW-250)/2, py+226, 250, pH-226-26);
+    /* the words at the left */
+    let y=200; const tw=px-m-40;
+    g.fillStyle="#74bfeb"; g.font=cpF(600,34); g.fillText("Congratulations", m, y);
+    g.fillRect(m, y+18, 64, 5); y+=86;
+    const nm=cpFit(g, x.org||"", tw, 58, 34, 700, 2); g.fillStyle="#ffffff"; nm.lines.forEach(l=>{ g.font=cpF(700,nm.s); g.fillText(l, m, y); y+=nm.s*1.1; });
+    if(prod){ const pr=cpFit(g, prod, tw, 28, 20, 500, 2); g.fillStyle="#a9d8f3"; pr.lines.forEach(l=>{ g.font=cpF(500,pr.s); g.fillText(l, m, y); y+=pr.s*1.25; }); }
+    y+=14; const ce=cpFit(g, cert, tw, 30, 20, 600, 2); g.fillStyle="#ffffff"; ce.lines.forEach(l=>{ g.font=cpF(600,ce.s); g.fillText(l, m, y); y+=ce.s*1.25; });
+    g.fillStyle="#74bfeb"; g.font=cpF(700,19); g.fillText(kind.toUpperCase(), m, y+12);
+  }else{
+    /* the company's logo and the badge side by side on a white panel, the words under it */
+    const px=m, py=176, pW=W-2*m, pH=380; cpPanel(g, px, py, pW, pH, 16);
+    cpContain(g, pics.logo, px+40, py+40, pW-40-340-40, pH-80);
+    g.fillStyle="#dde9f2"; g.fillRect(px+pW-340-20, py+40, 2, pH-80);
+    cpContain(g, pics.badge, px+pW-340+10, py+30, 300, pH-60);
+    let y=py+pH+96; const tw=W-2*m;
+    g.fillStyle="#74bfeb"; g.font=cpF(600,44); g.fillText("Congratulations", m, y);
+    g.fillRect(m, y+20, 72, 6); y+=100;
+    const nm=cpFit(g, x.org||"", tw, 72, 40, 700, 2); g.fillStyle="#ffffff"; nm.lines.forEach(l=>{ g.font=cpF(700,nm.s); g.fillText(l, m, y); y+=nm.s*1.1; });
+    if(prod){ const pr=cpFit(g, prod, tw, 34, 24, 500, 1); g.fillStyle="#a9d8f3"; g.font=cpF(500,pr.s); g.fillText(pr.lines[0]||"", m, y); y+=pr.s*1.3; }
+    y+=12; const ce=cpFit(g, cert, tw, 38, 24, 600, 2); g.fillStyle="#ffffff"; ce.lines.forEach(l=>{ g.font=cpF(600,ce.s); g.fillText(l, m, y); y+=ce.s*1.25; });
+    g.fillStyle="#74bfeb"; g.font=cpF(700,22); g.fillText(kind.toUpperCase(), m, y+14);
+  }
+  g.fillStyle="rgba(116,191,235,.55)"; g.fillRect(m, H-(sq?60:48), W-2*m, 2);
+  g.fillStyle="rgba(169,216,243,.85)"; g.font=cpF(500,sq?20:17); g.fillText("MISMO® · The Mortgage Industry Standards Maintenance Organization", m, H-(sq?26:20));
+  return c.toDataURL("image/png");
+}
+/* the graphic for one size, or null with the pictures that are missing */
+async function cpImage(x, size){
+  const pics=await cpPics(x); if(pics.miss.length) return {url:null, miss:pics.miss, pics};
+  const sig=[pics.sig, x.org, x.product, x.program, x.first, size].join("|"), k=x.id+"|"+size, have=CP.img[k];
+  if(have && have.sig===sig) return {url:await have.p, miss:[], pics};
+  const p=cpDraw(x, size, pics).catch(()=>null); CP.img[k]={sig, p};
+  return {url:await p, miss:[], pics};
+}
+const cpFile=(x,size)=>("MISMO Certification - "+(x.org||"Company")+" - "+(x.program||"")+" - "+CP_SIZES[size].label.replace(" × ","x")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,120)+".png";
+async function cpDownload(x, size){
+  const r=await cpImage(x, size); if(!r.url){ toast(r.miss.length?"Missing "+r.miss.join(" and ")+".":"The graphic couldn't be drawn.", 4000); return; }
+  const blob=await (await fetch(r.url)).blob(); await saveBlob(blob, cpFile(x,size));
+}
+
+/* ---------- the suggested post ---------- */
+function cpSuggest(x){
+  const pr=cnProg(x.program), prod=cnProduct(x), org=String(x.org||"").trim();
+  const what=x.first
+    ? "Congratulations to "+org+" on earning its first MISMO "+pr.label+" certification"+(prod?" for "+prod:"")+"! "+org+" is now "+pr.role+"."
+    : "Congratulations to "+org+" on renewing its MISMO "+pr.label+" certification"+(prod?" for "+prod:"")+". "+org+" remains "+pr.role+".";
+  return what+"\n\nMISMO certification recognizes companies whose products and services meet MISMO's industry standards. Learn more about "+org+": "+cpPage(x)+"\n\n#MISMO";
+}
+const cpPost=x=>String(x.post||"").trim() || cpSuggest(x);
+
+/* ---------- the card on the LinkedIn page ---------- */
+function cpState(x){
+  const st=x.status||"waiting";
+  if(st==="scheduled") return {k:"scheduled", label:"Scheduled "+fS(x.scheduledOn), cls:"ok"};
+  if(st==="skipped") return {k:"skipped", label:"Skipped", cls:"changes"};
+  return {k:"waiting", label:"Waiting", cls:"review"};
+}
+function cpCardHtml(){
+  if(!LOADED.has("certposts") && LIVE) return '';
+  const all=cpAll(), wait=all.filter(x=>cpState(x).k==="waiting"), done=all.filter(x=>cpState(x).k!=="waiting");
+  const shown=CP.show==="done" ? done : wait;
+  const item=x=>{ const st=cpState(x);
+    return '<div class="sg-i cp-i" data-cp="'+esc(x.id)+'">'+
+      '<button type="button" class="sg-th cp-th" data-cpopen="'+esc(x.id)+'" title="Open it"><img alt="LinkedIn graphic for '+esc(x.org||"")+'" data-cpimg="'+esc(x.id)+'"><span class="cp-miss" hidden></span></button>'+
+      '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.org||"")+'</b><span>'+esc([cnProg(x.program).label, cnProduct(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.first?"First certification":(x.type||"Renewal"))+" · certified "+fS(x.certifiedOn))+'</span></div>'+
+      '<div class="sg-b"><button class="btn sm" type="button" data-cpopen="'+esc(x.id)+'">Open</button>'+(st.k==="waiting"?'<button class="btn sm" type="button" data-cpdl="'+esc(x.id)+'|wide">PNG 1200 × 627</button>':'')+'</div></div>'; };
+  return '<div class="card cpc" id="cp-card" style="margin-top:22px"><div class="ch"><h2>New Certifications</h2><span class="cnt">'+wait.length+'</span>'+
+      '<span class="note">'+(wait.length?wait.length+' waiting to be scheduled':'nothing waiting')+' · from the CMS</span><span class="sp"></span>'+
+      '<div class="subtabs cp-tabs" role="group" aria-label="Show"><button type="button" data-cpshow="waiting" aria-pressed="'+(CP.show!=="done")+'">Waiting · '+wait.length+'</button><button type="button" data-cpshow="done" aria-pressed="'+(CP.show==="done")+'">Scheduled or Skipped · '+done.length+'</button></div></div>'+
+    (shown.length ? '<div class="sg-grid cp-grid">'+shown.slice(0,CP.show==="done"?30:200).map(item).join("")+'</div>'
+      : '<div class="empty">'+(CP.show==="done"?'Nothing has been scheduled or skipped yet.':'Every new certification has been scheduled or skipped. When the CMS adds one (Amy and Kelly get an email when it\'s marked Certified), its graphic and a suggested post appear here.')+'</div>')+
+    '<p class="rs-note pad">Each new certification from the CMS gets a graphic in two sizes and a suggested post. Download the graphic, copy the post, schedule it in LinkedIn, then mark it <b>Scheduled</b> with the date, or <b>Skipped</b>. Nothing is posted from MISMO Media.</p></div>';
+}
+function cpWire(el){
+  const c=$("#cp-card",el); if(!c) return;
+  $$("[data-cpshow]",c).forEach(b=>b.onclick=()=>{ CP.show=b.dataset.cpshow; renderLinkedin(); });
+  $$("[data-cpimg]",c).forEach(im=>{ const x=S.certposts[im.dataset.cpimg]; if(!x) return;
+    cpImage(x,"wide").then(r=>{ if(r.url){ im.src=r.url; return; } im.hidden=true; const m=im.parentNode.querySelector(".cp-miss"); if(m){ m.hidden=false; m.innerHTML='<b>Needs Pictures</b><span>Missing '+esc(r.miss.join(" and "))+'. Open it to add '+(r.miss.length>1?'them':'it')+' by hand.</span>'; }
+      const d=im.closest(".cp-i") && im.closest(".cp-i").querySelector("[data-cpdl]"); if(d) d.remove(); }); });
+  $$("[data-cpopen]",c).forEach(b=>b.onclick=()=>cpOpen(b.dataset.cpopen));
+  $$("[data-cpdl]",c).forEach(b=>b.onclick=()=>{ const [id,size]=b.dataset.cpdl.split("|"); const x=S.certposts[id]; if(x) cpDownload(x,size); });
+}
+
+/* ---------- the panel ---------- */
+async function cpSet(id, part){
+  const x=S.certposts[id]; if(!x) return false;
+  return put("certposts", id, Object.assign({}, x, part, {decidedBy:WHO()||"", decidedAt:new Date().toISOString()}));
+}
+function cpOpen(id){
+  const x=S.certposts[id]; if(!x) return; const st=cpState(x);
+  const facts='<div class="ro cn-facts"><b>'+esc(x.org)+'</b> · '+esc(cnProg(x.program).label)+(x.product?' · '+esc(x.product):'')+' · '+esc(x.first?"First certification":(x.type||"Renewal"))+' · certified '+esc(fS(x.certifiedOn))+
+    '<div class="hint">From the CMS. If something here looks wrong, ask certifications@mismo.org. Provider page: <a href="'+esc(cpPage(x))+'" target="_blank" rel="noopener">'+esc(cpPage(x).replace(/^https:\/\//,""))+' ↗</a></div></div>';
+  const pics='<div class="cp-pics" id="cp-pics"><span class="hint">Making the graphics…</span></div>';
+  const stLine='<div class="ro"><span class="chip '+st.cls+'">'+esc(st.label)+'</span>'+(x.decidedBy&&st.k!=="waiting"?' <span class="t2">by '+esc(x.decidedBy)+' '+esc(fS(String(x.decidedAt||"").slice(0,10)))+'</span>':'')+'</div>';
+  openPane({eye:"New Certification · LinkedIn", title:x.org||"New Certification", data:Object.assign({}, x, {post:cpPost(x)}), noFocus:true,
+    fields:[{k:"_f",type:"html",html:()=>facts},{k:"_s",type:"html",html:()=>stLine},
+      {sec:"The Graphic"},{k:"_g",type:"html",html:()=>pics},
+      {sec:"The Post"},{k:"post",label:"Suggested Post (edit as you like)",type:"textarea",rows:7,wide:true},
+      {k:"_c",type:"html",html:()=>'<div class="kbtns"><button type="button" class="btn sm" id="cp-copy">Copy the Post</button><button type="button" class="btn sm" id="cp-reset">Back to the Suggested Post</button></div>'},
+      {sec:"Pictures Added by Hand"},
+      {k:"logoUrl",label:"Company Logo Link",type:"url",ph:"https://… (only if the logo is missing or wrong)",wide:true},
+      {k:"badgeUrl",label:"Certification Badge Link",type:"url",ph:"https://… (only if the badge is missing or wrong)",wide:true},
+      {k:"_h",type:"html",html:()=>'<div class="hint">Paste a link to the picture (for example its Higher Logic address from the Image Library) and press Save, or use a file from your computer for this tab only: <label class="btn sm">Logo File<input type="file" accept="image/*" id="cp-flogo" hidden></label> <label class="btn sm">Badge File<input type="file" accept="image/*" id="cp-fbadge" hidden></label></div>'},
+      {sec:"Scheduled or Skipped"},
+      {k:"scheduledOn",label:"Scheduled For",type:"date"}],
+    save: async v=>{ const keep={post:v.post===cpSuggest(x)?"":v.post, logoUrl:v.logoUrl||"", badgeUrl:v.badgeUrl||""};
+      if((keep.logoUrl && !cpHttps(keep.logoUrl)) || (keep.badgeUrl && !cpHttps(keep.badgeUrl))){ const m=$("#pf-msg"); if(m) m.textContent="A picture link must start with https://."; throw new Error("link"); }
+      if(v.scheduledOn && cpState(x).k==="scheduled") keep.scheduledOn=v.scheduledOn;
+      await put("certposts", id, Object.assign({}, S.certposts[id], keep)); if(TAB==="linkedin") renderLinkedin(); },
+    buttons:[
+      st.k!=="scheduled"?{label:"Mark Scheduled", run:async v=>{ if(!v.scheduledOn){ const m=$("#pf-msg"); if(m) m.textContent="Put in the date it's scheduled for first."; return; }
+        if(await cpSet(id, {status:"scheduled", scheduledOn:v.scheduledOn, post:v.post===cpSuggest(x)?"":v.post})===false) return; toast("Scheduled for "+fS(v.scheduledOn)); closePane(true); if(TAB==="linkedin") renderLinkedin(); }}:null,
+      st.k!=="skipped"?{label:"Mark Skipped", run:async v=>{ if(await cpSet(id, {status:"skipped"})===false) return; toast("Skipped"); closePane(true); if(TAB==="linkedin") renderLinkedin(); }}:null,
+      st.k!=="waiting"?{label:"Back to Waiting", run:async v=>{ if(await cpSet(id, {status:"waiting", scheduledOn:""})===false) return; closePane(true); if(TAB==="linkedin") renderLinkedin(); }}:null].filter(Boolean),
+    after:b=>{
+      const paint=async()=>{ const box=$("#cp-pics",b); if(!box) return; const cur=S.certposts[id]||x;
+        const [w,s]=await Promise.all([cpImage(cur,"wide"), cpImage(cur,"square")]); if(!document.contains(box)) return;
+        const src=p=>p?esc(p.from):"none found";
+        if(w.miss.length){ box.innerHTML='<div class="cp-need"><b>Needs Pictures: missing '+esc(w.miss.join(" and "))+'.</b><span>No graphic is made without both. Add '+(w.miss.length>1?'them':'it')+' below by hand.</span></div>'+
+          '<div class="hint">Company logo: '+src(w.pics.L)+'. Badge: '+src(w.pics.B)+'.</div>'; return; }
+        box.innerHTML='<div class="cp-two"><figure><img src="'+w.url+'" alt="1200 by 627 graphic"><figcaption>1200 × 627 for a post <button type="button" class="btn sm" data-cpd="wide">Download PNG</button></figcaption></figure>'+
+          '<figure><img src="'+s.url+'" alt="1080 by 1080 graphic"><figcaption>1080 × 1080 square <button type="button" class="btn sm" data-cpd="square">Download PNG</button></figcaption></figure></div>'+
+          '<div class="hint">Company logo from '+src(w.pics.L)+'. Badge from '+src(w.pics.B)+'.</div>';
+        $$("[data-cpd]",box).forEach(d=>d.onclick=()=>cpDownload(S.certposts[id]||x, d.dataset.cpd)); };
+      paint();
+      const cp=$("#cp-copy",b); if(cp) cp.onclick=()=>copyText($("#f-post",b).value, "The post");
+      const rs=$("#cp-reset",b); if(rs) rs.onclick=()=>{ $("#f-post",b).value=cpSuggest(x); if(PANE) PANE.dirty=true; };
+      [["cp-flogo","logo"],["cp-fbadge","badge"]].forEach(([fid,k])=>{ const f=$("#"+fid,b); if(!f) return; f.onchange=()=>{ const file=f.files&&f.files[0]; if(!file) return;
+        if(file.size>8*1024*1024){ toast("That picture is over 8 MB; pick a smaller one.", 4000); return; }
+        const rd=new FileReader(); rd.onload=()=>{ CP.local[id]=Object.assign({}, CP.local[id], {[k]:String(rd.result)}); paint(); if(TAB==="linkedin") renderLinkedin(); }; rd.readAsDataURL(file); }; });
+    }});
+}
+
+/* ---------- System Health ---------- */
+function hhCertPosts(){
+  if(TOUR || !LOADED.has("certposts")) return null;
+  const wait=cpWaiting().length;
+  if(CN.err) return hhRow("cpfeed","LinkedIn: New Certifications","bad","Couldn't read the CMS's new certifications: "+CN.err+". No new LinkedIn graphics are made until it can be read. Questions go to certifications@mismo.org.");
+  if(CP.err) return hhRow("cpfeed","LinkedIn: New Certifications","bad","Couldn't add the new certifications to the LinkedIn list: "+CP.err+".");
+  if(CP.provErr) return hhRow("cpfeed","LinkedIn: New Certifications","warn","Couldn't read MyMISMO's copy of the provider pages ("+CP.provErr+"), so company logos can't be found; they can be added by hand. "+wait+" waiting.");
+  if(!CN.at) return hhRow("cpfeed","LinkedIn: New Certifications","off","Reads the CMS's new certifications when MISMO Media opens.");
+  return hhRow("cpfeed","LinkedIn: New Certifications","ok","CMS feed read "+hhWhen(CN.at)+(CN.feedAt?" (updated "+fS(CN.feedAt)+")":"")+": "+cpAll().length+" certification"+(cpAll().length===1?"":"s")+" on the LinkedIn list, "+wait+" waiting to be scheduled.");
+}
 
 /* ================= MISMO Mic'd Up ================= */
 function tk(on, due, label){ return '<span class="tk'+(on?" on":(due?" due":""))+'" title="'+esc(label)+'">'+(on?"✓":"·")+'</span>'; }
@@ -13781,14 +14245,17 @@ function renderLinkedin(){
   const postedMonth=all.filter(p=>p.status==="done"&&p.date&&p.date.slice(0,7)===t.slice(0,7)).length;
   const ed=curEdition(); const reuse = ed ? edSections(ed).filter(s=>s.on && s.doc.reuse && s.doc.reuse.linkedin) : [];
   const newsTodo = newsAll().filter(n=>!n.linkedinDone && n.date>=add(t,-30)).sort((a,b)=>a.date<b.date?1:-1);
+  const certWait = typeof cpWaiting==="function" ? cpWaiting().length : 0;   /* new certifications waiting to be scheduled (CN-153) */
   el.innerHTML='<div class="phead"><div><div class="eyebrow">MISMO Company Page</div><h1>LinkedIn</h1><div class="sub">Tuesday Mic\'d Up posts, MISMO in the News, summit pushes and anything reused from MISMO Matters.</div></div><div class="tools"><button class="btn pri" type="button" id="li-new">+ New Post</button></div></div>'+mnCard("li")+
-    '<div class="band">'+linkedinHero(all)+'<div class="say">'+(thisWeek?'<em>'+thisWeek+' post'+(thisWeek>1?"s":"")+'</em> going up this week. ':'Nothing is set for this week yet. ')+(newsTodo.length?newsTodo.length+' news mention'+(newsTodo.length>1?"s haven't":" hasn't")+' been shared yet.':'')+'</div><div class="tiles">'+
+    '<div class="band">'+linkedinHero(all)+'<div class="say">'+(thisWeek?'<em>'+thisWeek+' post'+(thisWeek>1?"s":"")+'</em> going up this week. ':'Nothing is set for this week yet. ')+(newsTodo.length?newsTodo.length+' news mention'+(newsTodo.length>1?"s haven't":" hasn't")+' been shared yet. ':'')+(certWait?certWait+' new certification'+(certWait>1?'s are':' is')+' waiting to be scheduled.':'')+'</div><div class="tiles">'+
       '<div class="tile"><div class="v sky">'+thisWeek+'</div><div class="k">Posting This Week</div><div class="s">through '+esc(fS(wk))+'</div></div>'+
       '<div class="tile"><div class="v">'+upcoming.length+'</div><div class="k">Coming Up</div><div class="s">next six weeks</div></div>'+
       '<div class="tile"><div class="v'+(noCopy?" hot":"")+'">'+noCopy+'</div><div class="k">Waiting on Copy</div><div class="s">still at the idea stage</div></div>'+
       '<div class="tile"><div class="v">'+postedMonth+'</div><div class="k">Posted This Month</div><div class="s">'+esc(MONL[today().getMonth()])+'</div></div>'+
+      '<div class="tile"><div class="v'+(certWait?" hot":"")+'">'+certWait+'</div><div class="k">New Certifications</div><div class="s">waiting to be scheduled</div></div>'+
     '</div></div>'+
     '<div class="card"><div class="ch"><h2>Coming Up</h2><span class="cnt">'+upcoming.length+'</span></div>'+(upcoming.length?'<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Post</th><th>Kind</th><th>Owner</th><th>Status</th></tr></thead><tbody>'+pieceRows(upcoming,["kind"])+'</tbody></table></div>':'<div class="empty">Nothing scheduled. Mic\'d Up posts appear here by themselves once an episode is added.</div>')+'</div>'+
+    (typeof cpCardHtml==="function"?cpCardHtml():"")+   /* New Certifications from the CMS, with their graphics (CN-153) */
     (typeof mlCardHtml==="function"?mlCardHtml():"")+
     '<div class="grid2" style="margin-top:22px"><div class="card"><div class="ch"><h2>Ready to Reuse from MISMO Matters</h2><span class="cnt">'+reuse.length+'</span></div>'+(reuse.length?'<div class="checks">'+reuse.map(s=>'<div class="chk"><span class="ct"><b>'+esc(s.doc.headline||s.meta.name)+'</b><small>'+esc(s.meta.name)+' · '+esc(monthName(ed.month))+'</small></span><button class="btn sm" type="button" data-mk="'+esc(s.id)+'">Make a Post</button></div>').join("")+'</div>':'<div class="empty">Tick <b>LinkedIn</b> under "Also Use It In" on a MISMO Matters section and it lands here.</div>')+'</div>'+
     '<div class="card"><div class="ch"><h2>News to Share</h2><span class="cnt">'+newsTodo.length+'</span></div>'+(newsTodo.length?'<div class="checks">'+newsTodo.map(n=>'<div class="chk"><span class="ct"><b>'+esc(n.headline||"")+'</b><small>'+esc((n.outlet||"")+" · "+fS(n.date))+'</small></span><button class="btn sm" type="button" data-nw="'+esc(n.id)+'">Make a Post</button></div>').join("")+'</div>':'<div class="empty">Articles added on the In the News page that haven\'t been shared show up here.</div>')+'</div></div>'+
@@ -13798,6 +14265,7 @@ function renderLinkedin(){
   wireLinkedinHero(el);
   wirePieceRows(el);
   if(typeof mlWire==="function") mlWire(el);
+  if(typeof cpWire==="function") cpWire(el);
   $$("[data-mk]",el).forEach(b=>b.onclick=()=>{ const sd=S.sections[b.dataset.mk]||{}; newPiece("linkedin",{title:sd.headline||"", copy:sd.body?mdPlain(sd.body).slice(0,600):"", kind:(SEC[sd.key]||{}).name||"MISMO Matters", imageNote:sd.imageNote||"", date:add(T(),1), touch:{matters:true}}); });
   $$("[data-nw]",el).forEach(b=>b.onclick=()=>{ const n=newsGet(b.dataset.nw); newPiece("linkedin",{title:(n.outlet?n.outlet+": ":"")+(n.headline||""), link:n.url||"", kind:"In the News", date:add(T(),1), touch:{matters:true}, notes:"news:"+n.id}); });
 }

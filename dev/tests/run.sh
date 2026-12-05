@@ -16,6 +16,9 @@ fail=0
 out=$(node fulltest.js 2>&1) || true; echo "$out" | tail -3; echo "$out" | grep -q "ALL TABS CLEAN" || fail=1
 out=$(node interact.js 2>&1) || true; echo "$out" | grep -c "^PASS" | sed 's/$/ interaction checks passed/'; if echo "$out" | grep -q "^FAIL"; then echo "$out" | grep "^FAIL"; fail=1; fi
 out=$(node save.js 2>&1) || true; echo "$out"; if echo "$out" | grep -q '": false'; then fail=1; fi; echo "$out" | grep -q "errors \[\]" || fail=1
+out=$(node stalesave.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node recurring.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node thursday.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node unsub.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node remind.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node sponsors.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
@@ -74,4 +77,7 @@ out=$(node guest.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true
 out=$(node cmsbadges.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node sessiongfx.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node merch.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node certposts.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node picsizes.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node newmembers.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 exit $fail

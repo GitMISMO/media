@@ -12,7 +12,9 @@ on:
 permissions:
   contents: read
 env:
-  HAS_DATA_TOKEN: ${{ secrets.MARKETING_HQ_DATA_TOKEN != '' }}
+  # The browser tests' read-only key (Jonna, Dec 3, 2026): reads marketing-hq-data, can't write. The jobs that save
+  # data keep MARKETING_HQ_DATA_TOKEN; the tests never borrow it.
+  HAS_DATA_TOKEN: ${{ secrets.MARKETING_HQ_DATA_READ_TOKEN != '' }}
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -79,11 +81,11 @@ jobs:
           npx --yes eslint@9.14.0 -c dev/eslint.config.mjs dev/out/app.js
       # The browser tests run on every change. They use the made-up records in dev/tests/fixture.html,
       # or MISMO's real sample from the private data repo once this repo has a read-only token for it
-      # (secret MARKETING_HQ_DATA_TOKEN).
+      # (secret MARKETING_HQ_DATA_READ_TOKEN).
       - name: Fetch the sample records for the tests
         if: ${{ env.HAS_DATA_TOKEN == 'true' }}
         env:
-          GH_TOKEN: ${{ secrets.MARKETING_HQ_DATA_TOKEN }}
+          GH_TOKEN: ${{ secrets.MARKETING_HQ_DATA_READ_TOKEN }}
         run: |
           gh api repos/GitMISMO/marketing-hq-data/contents/dev/sample-data.html -H "Accept: application/vnd.github.raw" > dev/tests/sample-data.html
       - name: Browser tests

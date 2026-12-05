@@ -275,14 +275,17 @@ function renderLinkedin(){
   const postedMonth=all.filter(p=>p.status==="done"&&p.date&&p.date.slice(0,7)===t.slice(0,7)).length;
   const ed=curEdition(); const reuse = ed ? edSections(ed).filter(s=>s.on && s.doc.reuse && s.doc.reuse.linkedin) : [];
   const newsTodo = newsAll().filter(n=>!n.linkedinDone && n.date>=add(t,-30)).sort((a,b)=>a.date<b.date?1:-1);
+  const certWait = typeof cpWaiting==="function" ? cpWaiting().length : 0;   /* new certifications waiting to be scheduled (CN-153) */
   el.innerHTML='<div class="phead"><div><div class="eyebrow">MISMO Company Page</div><h1>LinkedIn</h1><div class="sub">Tuesday Mic\'d Up posts, MISMO in the News, summit pushes and anything reused from MISMO Matters.</div></div><div class="tools"><button class="btn pri" type="button" id="li-new">+ New Post</button></div></div>'+mnCard("li")+
-    '<div class="band">'+linkedinHero(all)+'<div class="say">'+(thisWeek?'<em>'+thisWeek+' post'+(thisWeek>1?"s":"")+'</em> going up this week. ':'Nothing is set for this week yet. ')+(newsTodo.length?newsTodo.length+' news mention'+(newsTodo.length>1?"s haven't":" hasn't")+' been shared yet.':'')+'</div><div class="tiles">'+
+    '<div class="band">'+linkedinHero(all)+'<div class="say">'+(thisWeek?'<em>'+thisWeek+' post'+(thisWeek>1?"s":"")+'</em> going up this week. ':'Nothing is set for this week yet. ')+(newsTodo.length?newsTodo.length+' news mention'+(newsTodo.length>1?"s haven't":" hasn't")+' been shared yet. ':'')+(certWait?certWait+' new certification'+(certWait>1?'s are':' is')+' waiting to be scheduled.':'')+'</div><div class="tiles">'+
       '<div class="tile"><div class="v sky">'+thisWeek+'</div><div class="k">Posting This Week</div><div class="s">through '+esc(fS(wk))+'</div></div>'+
       '<div class="tile"><div class="v">'+upcoming.length+'</div><div class="k">Coming Up</div><div class="s">next six weeks</div></div>'+
       '<div class="tile"><div class="v'+(noCopy?" hot":"")+'">'+noCopy+'</div><div class="k">Waiting on Copy</div><div class="s">still at the idea stage</div></div>'+
       '<div class="tile"><div class="v">'+postedMonth+'</div><div class="k">Posted This Month</div><div class="s">'+esc(MONL[today().getMonth()])+'</div></div>'+
+      '<div class="tile"><div class="v'+(certWait?" hot":"")+'">'+certWait+'</div><div class="k">New Certifications</div><div class="s">waiting to be scheduled</div></div>'+
     '</div></div>'+
     '<div class="card"><div class="ch"><h2>Coming Up</h2><span class="cnt">'+upcoming.length+'</span></div>'+(upcoming.length?'<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Post</th><th>Kind</th><th>Owner</th><th>Status</th></tr></thead><tbody>'+pieceRows(upcoming,["kind"])+'</tbody></table></div>':'<div class="empty">Nothing scheduled. Mic\'d Up posts appear here by themselves once an episode is added.</div>')+'</div>'+
+    (typeof cpCardHtml==="function"?cpCardHtml():"")+   /* New Certifications from the CMS, with their graphics (CN-153) */
     (typeof mlCardHtml==="function"?mlCardHtml():"")+
     '<div class="grid2" style="margin-top:22px"><div class="card"><div class="ch"><h2>Ready to Reuse from MISMO Matters</h2><span class="cnt">'+reuse.length+'</span></div>'+(reuse.length?'<div class="checks">'+reuse.map(s=>'<div class="chk"><span class="ct"><b>'+esc(s.doc.headline||s.meta.name)+'</b><small>'+esc(s.meta.name)+' · '+esc(monthName(ed.month))+'</small></span><button class="btn sm" type="button" data-mk="'+esc(s.id)+'">Make a Post</button></div>').join("")+'</div>':'<div class="empty">Tick <b>LinkedIn</b> under "Also Use It In" on a MISMO Matters section and it lands here.</div>')+'</div>'+
     '<div class="card"><div class="ch"><h2>News to Share</h2><span class="cnt">'+newsTodo.length+'</span></div>'+(newsTodo.length?'<div class="checks">'+newsTodo.map(n=>'<div class="chk"><span class="ct"><b>'+esc(n.headline||"")+'</b><small>'+esc((n.outlet||"")+" · "+fS(n.date))+'</small></span><button class="btn sm" type="button" data-nw="'+esc(n.id)+'">Make a Post</button></div>').join("")+'</div>':'<div class="empty">Articles added on the In the News page that haven\'t been shared show up here.</div>')+'</div></div>'+
@@ -292,6 +295,7 @@ function renderLinkedin(){
   wireLinkedinHero(el);
   wirePieceRows(el);
   if(typeof mlWire==="function") mlWire(el);
+  if(typeof cpWire==="function") cpWire(el);
   $$("[data-mk]",el).forEach(b=>b.onclick=()=>{ const sd=S.sections[b.dataset.mk]||{}; newPiece("linkedin",{title:sd.headline||"", copy:sd.body?mdPlain(sd.body).slice(0,600):"", kind:(SEC[sd.key]||{}).name||"MISMO Matters", imageNote:sd.imageNote||"", date:add(T(),1), touch:{matters:true}}); });
   $$("[data-nw]",el).forEach(b=>b.onclick=()=>{ const n=newsGet(b.dataset.nw); newPiece("linkedin",{title:(n.outlet?n.outlet+": ":"")+(n.headline||""), link:n.url||"", kind:"In the News", date:add(T(),1), touch:{matters:true}, notes:"news:"+n.id}); });
 }

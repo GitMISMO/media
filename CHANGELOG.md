@@ -2,9 +2,24 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
-## 2026-12-02 · Certification badges the CMS sends (CN-151)
+## 2026-12-05 · Certification Badges the CMS Sends (CN-151)
 
 - From CMS & Assessors: when a Mark License Agreement is signed, the CMS now emails the company its service mark with the program's certification badge from our Image Library (Certification Badges, 400 x 400 and high resolution, by their Higher Logic links). Those 13 badges now say so in their panel; changing one's Higher Logic link or archiving it asks first, and System Health warns if any differs from the address the CMS uses or a new certification badge (a Product badge, say) is added, so Jonna can post a Change Notice For CMS & Assessors. Nothing about the records changed. Code: `dev/src/app47.js`; test: `dev/tests/cmsbadges.js`.
+
+## 2026-12-04 · New Members: From the Last Issue to This Issue
+
+- Jonna: New Member Welcome now welcomes everyone who joined after the last issue went out, up to this issue's send day (someone who joins on a send day goes in the next issue), instead of "the month after they joined". Logos already placed in a later issue that hasn't gone out move to the right one (a company already there by hand isn't added twice), and an automatic LinkedIn request left with no logos and still New is set aside (archived, not deleted). Issues that went out never change. Still runs when MISMO Media is opened.
+
+## 2026-12-04 · Picture Sizes, Image Library Filters, Tidier Certifications Card
+
+- Jonna: pictures in body copy now have five sizes, picked from the dark bar on the picture: **Headshot Size** (140 px, the same as a headshot beside the text), **Small** (a third, for logos), **Half Width**, **Large** (three quarters) and **Full Width**. The email draws them 140, 180, 272, 408 and 544 px wide, centered unless full. Saved in the text as `"headshot"`, `"small"`, `"half"`, `"large"` (full has none, so older text reads the same).
+- Jonna: **Pick from Image Library** (body copy, section pictures, Schedule items) has filters with counts: All Pictures, This Edition, each Image Library section, Brand Kit and Member & Sponsor Logos, plus a search. It shows 48 at a time with Show All, and no longer leaves out logos.
+- Jonna ("this is crowded"): the New Certifications card says "nothing waiting" once, in one padded line, instead of three lines saying the same thing.
+- The section list now says Thank You to Our Sponsors fills itself from the Sponsorship Portal's summit sponsors, and New Member Welcome from Member 360's new members (both already did; the labels said otherwise).
+
+## 2026-12-02 · New Certifications on LinkedIn (CN-153)
+
+- Approved by Jonna Dec 2, 2026, at Amy's request: a LinkedIn graphic ready to schedule for every new certification. The LinkedIn page has a new **New Certifications** list, filled by itself from the CMS's new-certifications feed (first certifications and renewals), newest first, each one once; the CMS now emails Amy and Kelly with a link here when a certification is marked Certified (CN-152). Each has a graphic in MISMO's colors, 1200 × 627 and 1080 × 1080, downloadable as PNG: Congratulations, the company, the product and the certification, with the company's logo (from the CMS or the company's page on mismo.org, through MyMISMO's copy) and the program's badge (the one the CMS sends). A missing picture is named and no graphic is made until Amy adds it by hand. A suggested post (who, what, first or renewed, their mismo.org page, #MISMO) can be edited and copied. Amy marks each **Scheduled** (with the date) or **Skipped**; the waiting count shows at the top of the LinkedIn page. Nothing is posted or sent. Saved in `certposts`. System Health has the row LinkedIn: New Certifications.
 
 ## 2026-12-02 · Certification Spotlight, and a Certifications section of its own
 

@@ -9,8 +9,8 @@ const SECTIONS = [
   {"key": "impl", "name": "Implementation Success", "ab": "IS", "owner": "Kelly", "from": "Member organization", "hdr": "https://images.axiosplus.com/7_1nl73SQ9ZVaa21j_vX07PoX64=/0x0:773x181/773x181/2026/10/19/183751-1792435071123.png"},
   {"key": "micdup", "name": "MISMO Mic'd Up", "ab": "MU", "owner": "Vanessa", "from": "Fills itself from the Mic'd Up page", "auto": true},
   {"key": "member", "name": "Member Highlight", "ab": "ME", "owner": "Kelly", "from": "The member (quote and headshot)", "hdr": "https://images.axiosplus.com/fiIFTW8iF2lq4AIuGCnxu0_IxTE=/0x0:779x157/779x157/2026/10/19/184009-1792435209346.png"},
-  {"key": "welcome", "name": "New Member Welcome", "ab": "NM", "owner": "Kelly", "from": "Member 360 new members", "hdr": "https://images.axiosplus.com/Pmi6FFhtav-af2cnxLaHuxIuZUw=/0x0:779x175/779x175/2026/10/19/184053-1792435253598.png"},
-  {"key": "thanks", "name": "Thank You to Our Sponsors", "ab": "TY", "owner": "Kelly", "from": "Sponsor logos from the Image Library"},
+  {"key": "welcome", "name": "New Member Welcome", "ab": "NM", "owner": "Kelly", "from": "Fills itself from Member 360's new members", "hdr": "https://images.axiosplus.com/Pmi6FFhtav-af2cnxLaHuxIuZUw=/0x0:779x175/779x175/2026/10/19/184053-1792435253598.png"},
+  {"key": "thanks", "name": "Thank You to Our Sponsors", "ab": "TY", "owner": "Kelly", "from": "Fills itself from the Sponsorship Portal's summit sponsors"},
   {"key": "education", "name": "Education", "ab": "ED", "owner": "Kelly", "from": "Webinars, Boot Camp, MBA/MISMO series", "hdr": "https://images.axiosplus.com/mSMEcFd40n9ayzLucxjpsbYUrCA=/0x0:780x177/780x177/2026/10/19/184530-1792435530313.png"},
   {"key": "cert", "name": "Certification Spotlight", "ab": "CS", "owner": "Kelly", "from": "Jonathan Kearns and Perry Williams"},
   {"key": "newcert", "name": "Certifications", "ab": "CH", "owner": "Jonna", "from": "Fills itself from the new certifications approved here", "auto": true, "hdr": "https://images.axiosplus.com/5TpRg7bAfi95_AD5WwjRncH69dk=/0x0:780x174/780x174/2026/10/19/184616-1792435576775.png"},
@@ -35,7 +35,10 @@ const MILES = [
   ["publish","Sent","Through Higher Logic"],
   ["stats","Stats Recorded","A week after sending"]
 ];
-const MILE_OFFS = {content:-14, draft:-13, review:-6, build:-5, test:-2, approve:-1, publish:0, stats:7};
+/* with a Thursday send: content Thursday two weeks before, sections in Friday, Amy's review the Thursday before, built the
+   Friday, test send Tuesday, final approval Wednesday (Dec 4, 2026: review and build moved a day earlier so the build
+   doesn't land on a Saturday) */
+const MILE_OFFS = {content:-14, draft:-13, review:-7, build:-6, test:-2, approve:-1, publish:0, stats:7};
 const SEND_SIDE = ["test","approve","publish","stats"];  // the steps that move when the send date moves
 const HOLIDAYS = {"2026-11-11":"Veterans Day","2026-11-26":"Thanksgiving","2026-11-27":"the day after Thanksgiving",
   "2026-12-25":"Winter Break","2026-12-28":"Winter Break","2026-12-29":"Winter Break","2026-12-30":"Winter Break","2026-12-31":"Winter Break","2027-01-01":"Winter Break",
@@ -132,7 +135,8 @@ const fD = s=>{ const d=P(s); return d?DOW[d.getDay()]+", "+MON[d.getMonth()]+" 
 const fL = s=>{ const d=P(s); return d?DOWL[d.getDay()]+", "+MONL[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear():"—"; };
 const fMD = s=>{ const d=P(s); return d?(d.getMonth()+1)+"/"+d.getDate()+"/"+String(d.getFullYear()).slice(2):""; };
 const monthName = m=>{ const [y,mm]=m.split("-").map(Number); return MONL[mm-1]+" "+y; };
-const thirdWed = (y,m)=>{ const d=new Date(y,m,1); const off=(3-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
+/* MISMO Matters goes out on the third Thursday of the month (Jonna, Dec 4, 2026; it was the third Wednesday) */
+const thirdThu = (y,m)=>{ const d=new Date(y,m,1); const off=(4-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
 const nextDow = (s,dow)=>{ const d=P(s); const off=(dow-d.getDay()+7)%7; d.setDate(d.getDate()+off); return iso(d); };
 const rel = s=>{ if(!s) return ""; const n=diff(s,T()); if(n===0) return "today"; if(n===1) return "tomorrow"; if(n===-1) return "yesterday"; return n>0?("in "+n+" days"):(-n+" days ago"); };
 function parseDateIn(v){
@@ -155,7 +159,7 @@ function toast(msg, ms){ const t=$("#toast"); t.textContent=msg; t.hidden=false;
 const words = s=>mdPlain(s).replace(/^• /gm,"").trim().split(/\s+/).filter(Boolean).length;
 
 /* ================= the shared records ================= */
-const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, nextsummit:{}, mailchimp:{}, frameregs:{}, merch:{}, merchmoves:{}};
+const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, nextsummit:{}, mailchimp:{}, frameregs:{}, merch:{}, merchmoves:{}, certposts:{}};
 /* Tour mode (CN-059): the MMS's Work Request Journey runs MISMO Media on practice records; see app36.js and dev/shim.html */
 const TOUR=!!window.__mmTourOn;
 let DB=null, ASSETS=null, SAMPLE=null, LIVE=false, LOADED=new Set(), CONNECTED=false, FIRST_LOAD=0; const HOST_AT_BOOT=!!(window.claude && window.claude.use);
@@ -304,12 +308,39 @@ function edSections(ed){
   const order = saved ? saved.slice() : SECTIONS.map(s=>s.key);
   /* a standard section added after this edition's order was saved: slot it in after its neighbor, switched off until ticked */
   if(saved) SECTIONS.forEach((s,i)=>{ if(order.includes(s.key)) return; const before=SECTIONS.slice(0,i).reverse().find(x=>order.includes(x.key)); order.splice(before?order.indexOf(before.key)+1:order.length,0,s.key); });
-  return order.map(k=>{
+  recFor(ed.month).forEach(r=>recSlot(order, r.key, ed.month));
+  /* a recurring section that was stopped leaves the editions after its last month, unless that edition has its copy */
+  return order.filter(k=>{ const r=recOf(k); return !r || recIn(r, ed.month) || !!S.sections[ed.month+"__"+k]; }).map(k=>{
     const id = ed.month+"__"+k; const doc = S.sections[id] || {id, month:ed.month, key:k, status:"waiting"};
-    const meta = SEC[k] || {key:k, name: doc.name || "One-Off Section", ab:"+", owner:"Kelly", from:""};
-    const on = !(ed.excluded && ed.excluded[k]) && (!saved || saved.includes(k) || !!S.sections[id]);
+    const r = recOf(k);
+    const meta = SEC[k] || (r ? recMeta(r) : {key:k, name: doc.name || "One-Off Section", ab:"+", owner:"Kelly", from:""});
+    const on = !(ed.excluded && ed.excluded[k]) && (!saved || saved.includes(k) || !!S.sections[id] || (!!r && recIn(r, ed.month)));
     return {id, k, doc, meta, on};
   });
+}
+/* Recurring sections (Jonna, Dec 4, 2026: "add ability for them to add a recurring monthly section like the one off
+   section but will stay there until they decide they don't want to do the section anymore"). Kept in
+   settings/recurring-sections as {list:[{key:"r…", name, owner, from, start:"YYYY-MM", end:"YYYY-MM" or ""}]}. A recurring
+   section is in every edition from the month it was added through its last month (no end: every month from then on),
+   empty each month like the standard sections. Stop After This Edition sets its last month; its copy in earlier
+   editions stays as it was. */
+function recList(){ return (((S.settings||{})["recurring-sections"]||{}).list)||[]; }
+function recOf(k){ return recList().find(r=>r && r.key===k) || null; }
+function recIn(r, month){ return !!r && String(r.start||"")<=String(month) && (!r.end || String(month)<=r.end); }
+function recFor(month){ return recList().filter(r=>recIn(r, month)); }
+function recMeta(r){ return {key:r.key, name:r.name||"Recurring Section", ab:"R", owner:r.owner||"Kelly", from:r.from||"", recurring:true}; }
+/* where a recurring section goes in an edition that doesn't list it yet: after the section it followed in the latest
+   earlier edition that ran it, so a section dragged into place stays there month after month */
+function recSlot(order, k, month){
+  if(order.includes(k)) return;
+  const prev=editionsSorted().filter(e=>e.month<month && (e.order||[]).includes(k)).pop(), o=prev?prev.order:[];
+  let after=null; for(let j=o.indexOf(k)-1; j>=0; j--){ if(order.includes(o[j])){ after=o[j]; break; } }
+  order.splice(after ? order.indexOf(after)+1 : order.length, 0, k);
+}
+async function recSave(k, part){
+  const list=recList().map(r=>Object.assign({}, r)), i=list.findIndex(r=>r.key===k);
+  if(i<0) list.push(Object.assign({key:k}, part)); else Object.assign(list[i], part);
+  return put("settings","recurring-sections",{list});
 }
 function editionFor(dateIso){
   return editionsSorted().find(e=>e.dates && e.dates.publish && dateIso<=e.dates.publish && dateIso>prevPublish(e)) || null;
@@ -414,7 +445,9 @@ function openPane(cfg){
   if(did) for(const c of Object.keys(SEEN)){ if(SEEN[c] && SEEN[c][did]){ PANE.rec = {col:c, id:did}; break; } }
   $("#pane-eye").textContent = cfg.eye||"";
   $("#pane-title").textContent = cfg.title||"";
-  const b=$("#pane-body"); b.innerHTML = buildFields(cfg.fields, cfg.data||{}) + (cfg.extra||"");
+  /* what was typed in this panel before a refresh it couldn't save through comes back (paneBlocked, below) */
+  const back = paneDraft(cfg);
+  const b=$("#pane-body"); b.innerHTML = buildFields(cfg.fields, back ? Object.assign({}, cfg.data||{}, back) : (cfg.data||{})) + (cfg.extra||"");
   const f=$("#pane-foot");
   f.innerHTML = (cfg.save?'<button class="btn pri" id="pf-save" type="button">Save</button>':"") +
     (cfg.buttons||[]).map((x,i)=>'<button class="btn" type="button" data-pb="'+i+'">'+esc(x.label)+'</button>').join("") +
@@ -422,10 +455,11 @@ function openPane(cfg){
     (cfg.del?'<button class="btn danger" id="pf-del" type="button">'+(cfg.delLabel||"Delete")+'</button>':"");
   wireFields(b);
   b.addEventListener("input",()=>{ if(PANE) PANE.dirty=true; },{once:false});
-  if(cfg.save) $("#pf-save").onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; try{ await cfg.save(v); PANE.dirty=false; toast("Saved"); closePane(true); }catch(e){} };
-  (cfg.buttons||[]).forEach((x,i)=>{ f.querySelector('[data-pb="'+i+'"]').onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; try{ await x.run(v); PANE.dirty=false; }catch(e){} }; });
+  if(cfg.save) $("#pf-save").onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; if(paneBlocked(cfg,v)) return; try{ if(await cfg.save(v)===false) return; PANE.dirty=false; toast("Saved"); closePane(true); }catch(e){} };
+  (cfg.buttons||[]).forEach((x,i)=>{ f.querySelector('[data-pb="'+i+'"]').onclick=async()=>{ const v=readFields(cfg.fields); if(v===null) return; if(paneBlocked(cfg,v)) return; try{ await x.run(v); PANE.dirty=false; }catch(e){} }; });
   if(cfg.del){ const d=$("#pf-del"); d.onclick=async()=>{ if(d.dataset.sure){ await cfg.del(); toast(cfg.delLabel==="Archive"?"Archived":"Deleted"); closePane(true); } else { d.dataset.sure="1"; d.textContent="Press Again to "+(cfg.delLabel||"Delete"); setTimeout(()=>{ if(d){ delete d.dataset.sure; d.textContent=cfg.delLabel||"Delete"; } },3500); } }; }
   if(cfg.after) cfg.after(b);
+  if(back){ PANE.dirty=true; $("#pf-msg").textContent="What you wrote before the refresh is back. Press Save to keep it."; }
   const p=$("#pane"); p.classList.add("open"); p.setAttribute("aria-hidden","false"); p.inert=false;
   b.scrollTop=0;
   setTimeout(()=>{ const first=b.querySelector("input:not([type=url]),textarea,select,.rt-ed"); if(first && !cfg.noFocus) try{ first.focus({preventScroll:true}); }catch(e){} },230);
@@ -448,6 +482,26 @@ function closePane(force){
   const from=PANE_FROM; PANE_FROM=null; if(from && document.contains(from) && from.focus) try{ from.focus({preventScroll:true}); }catch(e){}
 }
 let PANE_FROM=null;
+/* A tab that can't save (MISMO Media was updated after it opened, or a view-only sign-in) keeps the panel open and
+   never says "Saved". What was typed is kept in this browser tab and comes back the next time the same panel opens,
+   after the refresh (Kelly, Dec 4, 2026: Summit Spotlight said "Saved" and closed, but nothing had been kept). */
+const PD_KEY="mm.paneDraft";
+function paneKey(cfg){ return String((cfg && cfg.data && cfg.data.id) || ((cfg&&cfg.eye||"")+"|"+(cfg&&cfg.title||""))); }
+function paneBlocked(cfg, v){
+  if(!DB || (!STALE.on && CANWRITE)) return false;
+  const m=$("#pf-msg");
+  if(STALE.on){
+    try{ sessionStorage.setItem(PD_KEY, JSON.stringify({key:paneKey(cfg), v, at:Date.now()})); }catch(e){}
+    if(m) m.textContent="Not saved: MISMO Media was updated after this page opened. Press Refresh at the top, then open this again. What you wrote comes back.";
+  } else if(m) m.textContent="Not saved: you can view MISMO Media but not save changes.";
+  saveBlocked();   /* its toast says the same */
+  return true;
+}
+function paneDraft(cfg){
+  try{ const d=JSON.parse(sessionStorage.getItem(PD_KEY)||"null");
+    if(!d || d.key!==paneKey(cfg) || Date.now()-(+d.at||0)>12*36e5 || !d.v) return null;
+    sessionStorage.removeItem(PD_KEY); return d.v; }catch(e){ return null; }
+}
 const CAL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 function buildFields(fields, d){
   let h='', open=false;
@@ -548,7 +602,7 @@ function renderAll(){ applyPosted(); if(typeof applySettings==="function") apply
   if(typeof a11yRows==="function") a11yRows(); }
 /* what each page needs before it can draw truthfully; until then it shows a quiet "loading" panel
    instead of a wrong picture (an open slot, zero counts) that then corrects itself */
-const TAB_NEEDS = {home:["episodes","editions","sections","pieces","kits","guests"], overview:["episodes","editions","pieces"], matters:["editions","sections"], micdup:["episodes","kits","guests"],
+const TAB_NEEDS = {home:["episodes","editions","sections","pieces","kits","guests"], overview:["episodes","editions","pieces"], matters:["editions","sections","settings"], micdup:["episodes","kits","guests"],
   youtube:["episodes"], linkedin:["pieces","episodes"], mailchimp:["pieces"], summits:["pieces"], news:["news","newsin","newsweb"], results:["episodes","pieces","editions"], requests:["inbox","requests"], press:["releases","approvals"],
   orders:["orders","merch","merchmoves"], branding:["branding"], images:["images"], people:["audience","signups","wpdl"], lists:["lists","wpdl"], library:["wpdl","frameregs"], framereg:["frameregs"]};
 /* the 8-second "draw anyway" allowance starts when records begin arriving (after sign-in), not when the page opens */

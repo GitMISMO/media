@@ -75,9 +75,9 @@ function sectionsView(ed,secs){
     if(s.k==="cert" && !newcertOn(ed) && typeof cnFor==="function" && cnFor(ed).length){ const n=cnFor(ed).length; snip+=' <i>· '+n+' new certification'+(n===1?'':'s')+' from the CMS</i>'; }
     const reuse = REUSE.map(([k,l,a])=>'<span class="rz k-'+(k==="website"?"other":k)+(d.reuse&&d.reuse[k]?" on":"")+'" title="'+esc(l)+'">'+a+'</span>').join("");
     const st = s.meta.auto ? '<span class="chip in">Automatic</span>' : chip(SSTAT, d.status||"waiting");
-    return '<div class="secrow'+(s.on?"":" off")+'" draggable="true" data-k="'+esc(s.k)+'"><span class="grip" title="Drag to reorder">'+GRIP+'</span><input type="checkbox" data-inc="'+esc(s.k)+'"'+(s.on?" checked":"")+' aria-label="Include '+esc(s.meta.name)+' this month" title="Running this month"><div class="sn"><b>'+esc(d.name||s.meta.name)+'</b><small>'+esc(d.owner||s.meta.owner)+' · '+esc(s.meta.from||"")+(d.imageId||d.imageNote||d.imageUrl?" · image ✓":"")+'</small></div><div class="sx">'+snip+'</div><div class="reuse">'+reuse+'</div><div>'+st+'</div></div>';
+    return '<div class="secrow'+(s.on?"":" off")+'" draggable="true" data-k="'+esc(s.k)+'"><span class="grip" title="Drag to reorder">'+GRIP+'</span><input type="checkbox" data-inc="'+esc(s.k)+'"'+(s.on?" checked":"")+' aria-label="Include '+esc(s.meta.name)+' this month" title="Running this month"><div class="sn"><b>'+esc(d.name||s.meta.name)+'</b><small>'+esc(d.owner||s.meta.owner)+' · '+esc(s.k==="thanks" && d.sponsorsAuto===false ? "Picked by hand this month (Sponsorship Portal switched off)" : s.meta.recurring ? "Every month"+(s.meta.from?" · "+s.meta.from:"") : s.meta.from||"")+(d.imageId||d.imageNote||d.imageUrl?" · image ✓":"")+'</small></div><div class="sx">'+snip+'</div><div class="reuse">'+reuse+'</div><div>'+st+'</div></div>';
   }).join("");
-  return '<div class="card"><div class="ch"><h2>Sections, in Running Order</h2><span class="cnt">'+secs.filter(s=>s.on).length+' running</span><div class="r"><button class="btn sm" type="button" id="ms-oneoff">+ One-Off Section</button></div></div>'+
+  return '<div class="card"><div class="ch"><h2>Sections, in Running Order</h2><span class="cnt">'+secs.filter(s=>s.on).length+' running</span><div class="r"><button class="btn sm" type="button" id="ms-oneoff" title="Just this edition">+ One-Off Section</button><button class="btn sm" type="button" id="ms-recur" title="In every edition until you stop it">+ Recurring Section</button></div></div>'+
     '<div class="cb flush" id="ms-rows">'+rows+'</div></div>'+
     '<p class="foot">Drag a row by its grip to change the order. Untick a section that isn\'t running this month. The small boxes show where else a section\'s copy and image are going: LI LinkedIn, MC Mailchimp, WB website, YT YouTube, SU summit.</p>';
 }
@@ -94,13 +94,16 @@ function wireSections(el,ed){
   $$("[data-inc]",el).forEach(c=>c.onchange=async()=>{ const ex=Object.assign({},ed.excluded||{}); if(c.checked) delete ex[c.dataset.inc]; else ex[c.dataset.inc]=true;
     const v={excluded:ex}; if(c.checked && ed.order && ed.order.length && !ed.order.includes(c.dataset.inc)) v.order=edSections(ed).map(s=>s.k); await patch("editions",ed.id,v); toast(c.checked?"Running this month":"Left out this month"); });
   $("#ms-oneoff",el).onclick=()=>{ const k="x"+Date.now().toString(36); openSection(ed,k,true); };
+  $("#ms-recur",el).onclick=()=>{ const k="r"+Date.now().toString(36); openSection(ed,k,true,true); };
 }
-function openSection(ed,k,isNew){
-  const meta = SEC[k] || {key:k, name:"One-Off Section", owner:"Kelly", from:""};
+function openSection(ed,k,isNew,recurring){
+  const rec = recOf(k), isRec = !!rec || !!recurring;   /* a recurring section (Dec 4, 2026; recList in app1) */
+  const meta = SEC[k] || (rec ? recMeta(rec) : isRec ? {key:k, name:"New Recurring Section", owner:"Kelly", from:"", recurring:true} : {key:k, name:"One-Off Section", owner:"Kelly", from:""});
   const id=ed.month+"__"+k; const doc=Object.assign({month:ed.month,key:k,status:"waiting",owner:meta.owner,from:meta.from}, S.sections[id]||{});
   const auto = !!meta.auto;
   let fields=[];
-  if(!SEC[k]) fields.push({k:"name",label:"Section Name",ph:"e.g. Summit Sponsor Spotlight",wide:true});
+  if(!SEC[k]) fields.push(isRec ? {k:"name",label:"Section Name",ph:"e.g. Tech Tip of the Month",wide:true,get:()=>rec?rec.name||"":"",hint:"Renaming it renames it in this edition and every one after."}
+    : {k:"name",label:"Section Name",ph:"e.g. Summit Sponsor Spotlight",wide:true});
   if(auto){
     const list = k==="newcert" ? (typeof cnFor==="function"?cnFor(ed).map(x=>x.text):[]) : k==="micdup" ? epsInWindow(ed).map(e=>epWord(e)+": "+(e.title||"")+(e.youtubeDone?"":" (not on YouTube yet)")) : newsInWindow(ed).map(n=>(n.kind==="press"?"Press release · ":"")+(n.outlet?n.outlet+" – ":"")+(n.headline||""));
     fields.push({sec:"What Goes In"},{k:"_auto",type:"html",html:()=>'<div class="ro">'+(list.length?esc(list.join("\n")).replace(/\n/g,"<br>"):(k==="newcert"?"No new certifications approved for this edition yet. They come from the CMS: approve them under New Certifications from the CMS on this page.":"Nothing yet for this window ("+esc(fS(add(prevPublish(ed),1)))+" to "+esc(fS(ed.dates.publish))+"). Add it on the "+(k==="micdup"?"Mic'd Up":"In the News")+" page and it shows up here."))+'</div>'},
@@ -138,25 +141,44 @@ function openSection(ed,k,isNew){
     {k:"imageAlt",label:"Image Description",ph:"For screen readers, e.g. Deborah Jones headshot"},
     {k:"imageSize",label:"Picture Size",type:"select",opts:[["","Automatic (headshots go small)"],["full","Full Width"],["half","Half Width, Centered"],["small","Small, Beside the Text"]],hint:"Small puts the picture at the left with the text running beside it. Good for headshots."},
     {k:"hdrUrl",label:"Section Header Graphic",type:"url",ph:meta.hdr?"Using the October header graphic":"Plain text header",hint:meta.hdr?"Leave blank to use the header graphic from the October edition":"Paste a header graphic link, or leave blank for a text header"});
+  if(isRec) fields.push({sec:"Every Month"},{k:"_rec",type:"html",wide:true,html:()=>recPaneHtml(ed,k)});
   fields.push({sec:"Who and Status"},
     {k:"owner",label:"Collecting It",type:"select",opts:PEOPLE},
     {k:"from",label:"Comes From"},
     {k:"status",label:"Status",type:"select",opts:Object.entries(SSTAT).map(([v,[l]])=>[v,l])},
     {k:"amyNotes",label:"Amy's Notes",type:"rich",rows:3,ph:"Edits, questions or a request for a different graphic"});
   fields.push({sec:"Also Use It In"},{k:"reuse",label:"Where else this copy and image go",type:"checks",opts:REUSE.map(([v,l])=>[v,l])});
-  const save = async v=>{ if(isNew){ const order=edSections(ed).map(s=>s.k); if(!order.includes(k)){ order.push(k); await patch("editions",ed.id,{order}); } } await put("sections",id,Object.assign({},doc,v,{month:ed.month,key:k})); if(isLogoSec(k) && v.logos) rememberLogos(v.logos);
+  const save = async v=>{
+    if(isRec){ const r=recOf(k); const name=String(v.name||"").trim()||(r&&r.name)||"Recurring Section"; delete v.name;
+      if(await recSave(k, {name, owner:v.owner||(r&&r.owner)||"Kelly", from:v.from||"", start:(r&&r.start)||ed.month})===false) return false; }
+    if(isNew){ const order=edSections(ed).map(s=>s.k); if(!order.includes(k)){ order.push(k); await patch("editions",ed.id,{order}); } } await put("sections",id,Object.assign({},doc,v,{month:ed.month,key:k})); if(isLogoSec(k) && v.logos) rememberLogos(v.logos);
     if(k==="cert" && certProg(v.certProgram) && (doc.certProgram!==v.certProgram || !(S.sections[id]||{}).certItems)){ certRefresh(ed).catch(e=>toast("Saved. Couldn't read the website yet: "+(e.message||"try again"), 6000)); } };
-  openPane({eye:monthName(ed.month)+" · MISMO Matters", title:doc.name||meta.name, fields, data:doc, save,
+  openPane({eye:monthName(ed.month)+" · MISMO Matters", title:isRec?meta.name:(doc.name||meta.name), fields, data:doc, save,
     buttons: auto?[]:[
       {label:"Save & Send to Amy", run:async v=>{ await save(Object.assign(v,{status:"review"})); toast("Sent to Amy for review"); closePane(true); }},
       {label:"Approve", run:async v=>{ await save(Object.assign(v,{status:"approved"})); toast("Approved"); closePane(true); }},
       {label:"Request Changes", run:async v=>{ await save(Object.assign(v,{status:"changes"})); toast("Back to Kelly with notes"); closePane(true); }}
     ],
-    del: (!SEC[k] && S.sections[id]) ? async()=>{ await remove("sections",id); await patch("editions",ed.id,{order:edSections(ed).map(s=>s.k).filter(x=>x!==k)}); } : null,
-    after: b=>{ if(isLogoSec(k)) wireLogos(b, doc, ed, k); else wireImage(b, doc, v=>{ doc.imageId=v; }); if(k==="cert") wireCert(b, doc, ed); }
+    del: (!SEC[k] && !isRec && S.sections[id]) ? async()=>{ await remove("sections",id); await patch("editions",ed.id,{order:edSections(ed).map(s=>s.k).filter(x=>x!==k)}); } : null,
+    after: b=>{ if(isLogoSec(k)) wireLogos(b, doc, ed, k); else wireImage(b, doc, v=>{ doc.imageId=v; }); if(k==="cert") wireCert(b, doc, ed); if(isRec) wireRec(b, ed, k); }
   });
   PANE.set = out=>{ if(doc.imageId!==undefined) out.imageId=doc.imageId||""; if(doc.imageLib!==undefined) out.imageLib=doc.imageLib||"";
     if(isLogoSec(k) && PANE.logos){ out.logos=PANE.logos().filter(l=>l.id).map(l=>({id:l.id, name:(l.name||"").trim(), group:(l.group||"").trim(), url:(l.url||"").trim()})); } if(k==="thanks" && PANE.sponsorsAuto){ out.sponsorsAuto=!!PANE.sponsorsAuto(); } if(k==="cert" && PANE.certAuto){ out.certAuto=!!PANE.certAuto(); } };
+}
+/* the Every Month box on a recurring section: how long it runs, and the button that stops it */
+function recPaneHtml(ed,k){
+  const r=recOf(k);
+  if(!r) return '<div class="ro">Once you press Save, this section is in every edition from '+esc(monthName(ed.month))+' on, empty each month for its new copy, until you stop it.</div>';
+  const ends=r.end && r.end>=ed.month;
+  return '<div class="ro">'+(r.end ? (ends ? 'Runs through the '+esc(monthName(r.end))+' edition, then stops.' : 'Stopped after the '+esc(monthName(r.end))+' edition.')
+      : 'In every edition since '+esc(monthName(r.start))+', until you stop it.')+'</div><div class="kbtns" style="margin-top:8px">'+
+    (r.end && r.end<=ed.month ? '<button class="btn sm" type="button" id="rec-keep">Keep Running It Every Month</button>' : '<button class="btn sm" type="button" id="rec-stop">Stop After This Edition</button>')+
+    '<span class="hint">'+(r.end && r.end<=ed.month ? 'It comes back in the editions after this one.' : 'It stays in this edition and leaves the ones after. To leave it out of this edition too, untick it in the list.')+'</span></div>';
+}
+function wireRec(b, ed, k){
+  const redraw=()=>{ const f=$("#f-_rec",b); if(f){ f.innerHTML=recPaneHtml(ed,k); wireRec(b,ed,k); } if(TAB==="matters") renderMatters(); };
+  const st=$("#rec-stop",b); if(st) st.onclick=async()=>{ if(await recSave(k,{end:ed.month})===false) return; toast(recOf(k).name+" stops after the "+monthName(ed.month)+" edition"); redraw(); };
+  const kp=$("#rec-keep",b); if(kp) kp.onclick=async()=>{ if(await recSave(k,{end:""})===false) return; toast(recOf(k).name+" runs every month again"); redraw(); };
 }
 /* lead picture size: what the section says, else headshot-shaped pictures (taller than wide) go small */
 function leadSize(d, lib){ if(d.imageSize) return d.imageSize; return lib && +lib.w && +lib.h > +lib.w*1.1 ? "small" : "full"; }
@@ -178,7 +200,7 @@ function wireImage(b, doc, setId, opts){
   const use=im=>{ const changed=doc.imageLib!==im.id; doc.imageLib=im.id; setId(im.assetId||""); const u=$("#f-imageUrl",b); if(u && (changed || !u.value)) u.value=im.hlUrl||""; const a=$("#f-imageAlt",b); if(a && !a.value && im.alt) a.value=im.alt; redraw(); };
   if(up) up.onclick=()=>f.click();
   if(f) f.onchange=async()=>{ const file=f.files[0]; if(!file) return; const made=await addImages([file],opts.tags||{campaign:"matters", edition:doc.month||""}); if(made[0]){ use(made[0]); toast("Image added to "+(opts.what||"the section")+" and the Image Library. Press Save to keep it."); } };
-  if(lb) lb.onclick=()=>{ strip.hidden=!strip.hidden; if(!strip.hidden){ strip.innerHTML=libraryStrip(S.editions[doc.month]||curEdition()); $$("[data-pick]",strip).forEach(p=>p.onclick=()=>{ const im=S.images[p.dataset.pick]; if(im) use(im); }); } };
+  if(lb) lb.onclick=()=>{ strip.hidden=!strip.hidden; if(!strip.hidden) libPicker(strip, S.editions[doc.month]||curEdition(), use); };
   if(rm) rm.onclick=()=>{ doc.imageLib=""; setId(""); const u=$("#f-imageUrl",b); if(u) u.value=""; redraw(); };
 }
 function openEdition(ed){
@@ -198,10 +220,12 @@ function openEdition(ed){
 async function startNextEdition(){
   const list=editionsSorted(); const last=list[list.length-1];
   let y,m; if(last){ [y,m]=last.month.split("-").map(Number); m++; if(m>12){m=1;y++;} } else { const d=today(); y=d.getFullYear(); m=d.getMonth()+2; if(m>12){m=1;y++;} }
-  const month=y+"-"+pad(m); const p=thirdWed(y,m-1);
+  const month=y+"-"+pad(m); const p=thirdThu(y,m-1);
   const dates=cadenceFrom(workday(p,1));
-  await put("editions",month,{month, dates, done:{}, checks:{}, order:SECTIONS.map(s=>s.key), excluded:{}, stats:{}});
+  const order=SECTIONS.map(s=>s.key); recFor(month).forEach(r=>recSlot(order, r.key, month));   /* recurring sections come along */
+  await put("editions",month,{month, dates, done:{}, checks:{}, order, excluded:{}, stats:{}});
   for(const s of SECTIONS){ if(!S.sections[month+"__"+s.key]) await put("sections",month+"__"+s.key,{month,key:s.key,status:"waiting",owner:s.owner,from:s.from}); }
+  for(const r of recFor(month)){ if(!S.sections[month+"__"+r.key]) await put("sections",month+"__"+r.key,{month,key:r.key,status:"waiting",owner:r.owner||"Kelly",from:r.from||""}); }
   MS.ed=month; MS.sub="sections"; go("matters"); renderMatters(); toast(monthName(month)+" edition started · goes out "+fS(p));
 }
 function checksView(ed){
@@ -281,8 +305,8 @@ function buildEmail(ed, preview, opt){
   const A='color:'+link+';font-weight:600;text-decoration:underline';
   /* subheads flow beside a small picture like the rest of the text, so there's no empty space beside a headshot (Nov 13, 2026) */
   const H3=F+'font-size:17.5px;line-height:1.35;color:'+navy+';margin:24px 0 10px;font-weight:700;padding-top:6px';
-  const pic=b=>{ const r=rtImgInfo(b.ref), half=b.size==="half", w=half?272:544;
-    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+(half?'50%':'100%')+';max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
+  const pic=b=>{ const r=rtImgInfo(b.ref), z=RT_SIZE[rtSize(b.size)], half=z[0]!=="full", w=z[3];
+    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+z[2]+'%;max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
     /* a picture in the text starts below a small picture beside the text, so a centered one is centered on the
        whole column, not squeezed into the space beside the headshot (Nov 13, 2026) */
     const wrap=x=>'<!--[if mso]><br clear="all"><![endif]--><div style="clear:both'+(half?';text-align:center':'')+'">'+x+'</div>';
