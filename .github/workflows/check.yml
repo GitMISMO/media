@@ -1,8 +1,10 @@
-# Checks every change to MISMO Media (added Nov 7, 2026, after the application review), then publishes it
-# (added Nov 21, 2026). The "publish" job builds index.html from dev/ only after every check and browser test
-# has passed, and commits it to main; GitHub Pages then serves it. Nobody uploads index.html by hand any more.
-# A red X here means "look before trusting this version"; the reason is in the step that failed, and nothing
-# was published.
+# Checks every change to MISMO Media (added Nov 7, 2026, after the application review), then puts it in the test
+# copy (CN-213, Dec 5, 2026; before that it went straight live, from Nov 21, 2026). The "publish" job builds
+# test/index.html (resources.mismo.org/media/test/: the real records, nothing saved or sent) from dev/ only after
+# every check and browser test has passed, and commits it to main. The live page (index.html) changes only through
+# Actions > Publish a Version (.github/workflows/publish.yml), which makes the test copy live or rolls back.
+# Nobody uploads index.html or test/index.html by hand. A red X here means "look before trusting this version";
+# the reason is in the step that failed, and nothing was put in the test copy.
 name: Check MISMO Media
 on:
   push:
@@ -27,18 +29,38 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Every script in the live page is valid JavaScript
+      - name: Every script in the live page and the test copy is valid JavaScript
         run: |
           python3 - <<'PY'
           import re, subprocess, sys, pathlib
-          s = pathlib.Path('index.html').read_text()
-          blocks = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S)
           bad = 0
-          for i, b in enumerate(blocks):
-              p = pathlib.Path(f'/tmp/block{i}.js'); p.write_text(b)
-              r = subprocess.run(['node', '--check', str(p)], capture_output=True, text=True)
-              if r.returncode: bad += 1; print(f'Script block {i}:', r.stderr[:2000])
-          print(f'{len(blocks)} script blocks checked, {bad} with errors'); sys.exit(1 if bad else 0)
+          for f in ['index.html', 'test/index.html']:
+              if not pathlib.Path(f).exists(): continue
+              s = pathlib.Path(f).read_text()
+              blocks = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S)
+              for i, b in enumerate(blocks):
+                  p = pathlib.Path(f'/tmp/block{i}.js'); p.write_text(b)
+                  r = subprocess.run(['node', '--check', str(p)], capture_output=True, text=True)
+                  if r.returncode: bad += 1; print(f'{f} script block {i}:', r.stderr[:2000])
+              print(f'{f}: {len(blocks)} script blocks checked')
+          print(f'{bad} with errors'); sys.exit(1 if bad else 0)
+          PY
+      - name: The live page is a published version and the test copy is a test copy (CN-213)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess, sys
+          live = pathlib.Path('index.html').read_text()
+          if 'window.MM_TEST=true' in live or 'var PREVIEW = true;' in live:
+              print('::error::index.html has a test-only part in it, so it would not save'); sys.exit(1)
+          idx = pathlib.Path('releases/index.json')
+          if idx.exists():
+              shas = {v['sha256'] for v in json.loads(idx.read_text())['versions']}
+              if hashlib.sha256(live.encode()).hexdigest() not in shas:
+                  print('::error::index.html is not one of the versions in releases/index.json. Only Actions > Publish a Version changes it.'); sys.exit(1)
+          else:
+              print('Publish a Version has not run yet, so there is no releases/index.json to check index.html against.')
+          if pathlib.Path('test/index.html').exists():
+              sys.exit(subprocess.run(['python3', 'dev/test_copy.py', 'check', 'test/index.html']).returncode)
           PY
       - name: No tokens or keys in the public files
         run: |
@@ -47,12 +69,15 @@ jobs:
       - name: No subscriber exports in the repo
         run: |
           if ls export seed data-repo 2>/dev/null; then echo "::error::export/, seed/ or data-repo/ must stay out of this public repo"; exit 1; fi
-      - name: The live page matches a build of dev/src
+      - name: The test copy matches a build of dev/src
         run: |
           python3 dev/build.py
           norm() { sed 's/const BUILD = "[^"]*"/const BUILD = ""/' "$1"; }
+          if [ ! -f test/index.html ] || ! cmp -s <(norm test/index.html) <(norm dev/out/test.html); then
+            echo "::notice::test/index.html is not yet what dev/src builds. On main, the publish job below brings the test copy up to date once every check passes; then Actions > Publish a Version makes it live."
+          fi
           if ! cmp -s <(norm index.html) <(norm dev/out/site.html); then
-            echo "::notice::index.html is not yet what dev/src builds. On main, the publish job below brings it up to date once every check passes."
+            echo "::notice::The live page is not yet what dev/src builds: run Actions > Publish a Version once the test copy is up to date."
           fi
       - name: The announcements-done list for the MMS (CN-078)
         run: |
@@ -94,7 +119,8 @@ jobs:
           npx playwright install --with-deps chromium
           bash dev/tests/run.sh
 
-  # Publishing (Nov 21, 2026): only on main, only after the check job above passed, one run at a time.
+  # The test copy (CN-213, Dec 5, 2026; this job published index.html straight away from Nov 21, 2026): only on main,
+  # only after the check job above passed, one run at a time (with Publish a Version, which shares the group).
   publish:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -120,41 +146,57 @@ jobs:
         id: newest
         run: |
           # Commits by the Announcements done workflow (CN-078), the Next summit workflow (CN-098) and the LinkedIn feed
-          # workflow (CN-105) touch only announcements-done.json, next-summit.json or linkedin.json and start no run of
-          # their own, so they don't count as a newer change.
-          other=$(git diff --name-only "$GITHUB_SHA" HEAD | grep -vx -e 'announcements-done.json' -e 'next-summit.json' -e 'linkedin.json' || true)
+          # workflow (CN-105) touch only announcements-done.json, next-summit.json or linkedin.json, and Publish a Version
+          # (CN-213) only index.html, test/index.html and releases/; none starts a run of its own, so they don't count as
+          # a newer change.
+          other=$(git diff --name-only "$GITHUB_SHA" HEAD | grep -vx -e 'announcements-done.json' -e 'next-summit.json' -e 'linkedin.json' -e 'inthenews.json' -e 'index.html' -e 'test/index.html' -e 'releases/.*' || true)
           if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ] && [ -n "$other" ]; then
             echo "main has moved on since this change was checked; the run for the newer change publishes instead."
             echo "go=no" >> "$GITHUB_OUTPUT"
           else
             echo "go=yes" >> "$GITHUB_OUTPUT"
           fi
-      - name: Nobody changed index.html by hand
+      - name: Nobody changed test/index.html by hand
         if: steps.newest.outputs.go == 'yes'
         run: |
           norm() { sed 's/const BUILD = "[^"]*"/const BUILD = ""/' "$1"; }
-          last=$(git log -1 --format=%H -- index.html)
+          if [ ! -f test/index.html ]; then echo "No test copy yet; this run makes the first one."; exit 0; fi
+          python3 dev/build.py >/dev/null
+          if cmp -s <(norm test/index.html) <(norm dev/out/test.html); then echo "The test copy is already what dev/ builds."; exit 0; fi
+          # put there by Publish a Version's roll back: the test copy of a saved version
+          if python3 - <<'PY'
+          import hashlib, json, pathlib, sys
+          sys.path.insert(0, 'dev'); import test_copy
+          idx = pathlib.Path('releases/index.json')
+          shas = {v['sha256'] for v in json.loads(idx.read_text())['versions']} if idx.exists() else set()
+          try: live = test_copy.strip(pathlib.Path('test/index.html').read_text())
+          except test_copy.Bad: sys.exit(1)
+          sys.exit(0 if hashlib.sha256(live.encode()).hexdigest() in shas else 1)
+          PY
+          then echo "The test copy is a saved version (put back by Publish a Version), so replacing it undoes nothing."; exit 0; fi
+          last=$(git log -1 --format=%H -- test/index.html)
           git worktree add -q /tmp/last "$last"
           python3 /tmp/last/dev/build.py >/dev/null
-          python3 dev/build.py >/dev/null
-          if cmp -s <(norm index.html) <(norm /tmp/last/dev/out/site.html) || cmp -s <(norm index.html) <(norm dev/out/site.html); then
-            echo "index.html is exactly what dev/ built (as of ${last:0:7}), so publishing undoes nothing."
+          if [ -f /tmp/last/dev/out/test.html ] && cmp -s <(norm test/index.html) <(norm /tmp/last/dev/out/test.html); then
+            echo "test/index.html is exactly what dev/ built (as of ${last:0:7}), so replacing it undoes nothing."
           else
-            echo "::error::index.html was changed by hand after it was last built (commit ${last:0:7}). Publishing now would undo that change, so nothing was published. Bring the change into dev/src, then run this workflow again."
+            echo "::error::test/index.html was changed by hand after it was last built (commit ${last:0:7}). Replacing it now would undo that change, so nothing was put in the test copy. Bring the change into dev/src, then run this workflow again."
             exit 1
           fi
-      - name: Build and publish
+      - name: Build the test copy and put it there
         if: steps.newest.outputs.go == 'yes'
         run: |
           norm() { sed 's/const BUILD = "[^"]*"/const BUILD = ""/' "$1"; }
           python3 dev/build.py
-          if cmp -s <(norm index.html) <(norm dev/out/site.html); then
-            echo "index.html is already what dev/ builds; nothing to publish."; exit 0
+          if [ -f test/index.html ] && cmp -s <(norm test/index.html) <(norm dev/out/test.html); then
+            echo "test/index.html is already what dev/ builds; nothing to put in the test copy."; exit 0
           fi
-          cp dev/out/site.html index.html
+          mkdir -p test
+          cp dev/out/test.html test/index.html
+          python3 dev/test_copy.py check test/index.html
           python3 - <<'PY'
           import re, subprocess, sys, pathlib
-          s = pathlib.Path('index.html').read_text()
+          s = pathlib.Path('test/index.html').read_text()
           blocks = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S)
           bad = 0
           for i, b in enumerate(blocks):
@@ -167,9 +209,9 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -q -m "Publish MISMO Media (built from ${GITHUB_SHA:0:7})" -m "Built from dev/ by the Check MISMO Media action after every check and browser test passed."
+          git add test/index.html
+          git commit -q -m "Update MISMO Media's test copy (built from ${GITHUB_SHA:0:7})" -m "Built from dev/ by the Check MISMO Media action after every check and browser test passed. Actions > Publish a Version makes it live."
           if ! git push origin HEAD:main; then
-            echo "::warning::main moved on while this was publishing; the run for the newer change publishes instead."; exit 0
+            echo "::warning::main moved on while this was being put in the test copy; the run for the newer change does it instead."; exit 0
           fi
-          echo "Published. GitHub Pages serves it at resources.mismo.org/media/ within a couple of minutes."
+          echo "In the test copy. GitHub Pages serves it at resources.mismo.org/media/test/ within a couple of minutes; Actions > Publish a Version makes it live."

@@ -11,13 +11,17 @@ This page is for whoever changes its code. For how to *use* it, see Help inside 
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The live page. The **publish** job in `.github/workflows/check.yml` builds it from `dev/` and commits it; GitHub Pages serves it. Never upload or hand-edit it. |
+| `index.html` | The live page. Only **Publish a Version** (`.github/workflows/publish.yml`, run from Actions) changes it, by making the test copy live or putting back a saved version; GitHub Pages serves it. Never upload or hand-edit it. |
+| `test/index.html` | The **test copy** (CN-213, approved by Jonna Dec 5, 2026), at <https://resources.mismo.org/media/test/>: the same page built from the same `dev/`, reading the real records, saving nothing and sending nothing. The **publish** job in `.github/workflows/check.yml` builds it after every check passes and commits it. Never upload or hand-edit it. |
+| `releases/` | Every version Publish a Version has made live (`<version>.html`, never deleted) and `releases/index.json` (version, sha256, when, who, how, and the history of publishes and rollbacks). The check job refuses an `index.html` that isn't one of them. |
+| `dev/test_copy.py`, `dev/test-copy-head.txt`, `dev/test-copy-tail.txt` | The test copy's three test-only parts (below), added by `make()` and taken out by `strip()`; `strip(make(page))` is always the page itself. |
+| `dev/publish.py` | Publish a Version's steps: `publish` (test copy → live, checked, saved in `releases/`) and `rollback <version>`. |
 | `dev/src/app*.js` | The code, in the files that are joined in a fixed order (see `ORDER` in `dev/build.py`). |
 | `dev/src/head.html`, `dev/src/body.html` | Styles and page skeleton. |
 | `dev/shim.html` | The door to the save relay: sign-in, loading, saving, conflict handling. |
 | `dev/gate.html` | The shared resources.mismo.org sign-in gate (copied from Member 360). |
 | `dev/logo.txt` | The MISMO logo symbol. |
-| `dev/build.py` | Builds `dev/out/site.html` (the live page) and `dev/out/plain.html` (no sign-in, for tests). The live page carries a safety list (Content-Security-Policy, `CSP` in build.py) of the only sites it may load code from or send data to; add a new service there first. |
+| `dev/build.py` | Builds `dev/out/site.html` (the live page), `dev/out/test.html` (the test copy: the live page with the test-only parts) and `dev/out/plain.html` (no sign-in, for tests). The live page carries a safety list (Content-Security-Policy, `CSP` in build.py) of the only sites it may load code from or send data to; add a new service there first. |
 | `dev/src/app31.js` | Industry Events graphics: reads Team HQ's events (read only, relay project `team-hq`, through `__hqTeamEvents` and `__hqTeamFile` in `dev/shim.html`) and keeps a SharePoint copy of each graphic in the Image Library (campaign `events`, record ids `imte-…`). Contract: Connections Map row "Team HQ (Industry Events) → MISMO Media (Image Library)". |
 | `dev/src/app34.js` | Push to MyMISMO (CN-049, Nov 26, 2026; optional message and the MISMO News and Updates wording since CN-086, Nov 28, 2026, see app40.js): the button on each MISMO Matters edition that has gone out (Stats › This Edition, from `statsView` in app2.js) and each Mic'd Up episode on YouTube (YouTube Kit, Post on YouTube, app11.js), the box (title 80, message 300, preview, wording rules), and the System Health row. Sends only when a person presses Send to MyMISMO: POST `/mymismo/push/news` on the save relay (relay request 16) with the person's own sign-in; alertSenders only. Never call it on publish, on a schedule or on a timer. The result is saved on the record as `mymismo` {at, by, n, title, body, again}. Its Back layer is registered in app34.js. Contract: Connections Map row "MISMO Media (Push to MyMISMO) → MyMISMO". `dev/tests/mypush.js` checks it. |
 | `dev/src/app35.js` | Summit Photos from MyMISMO (CN-057, Nov 27, 2026). Amy's picks arrive in `marketing-hq-data` as `incoming/summit-photos/<summit>/<batch>.json` with the JPEGs beside it (written by the save relay's MyMISMO route, not by us). The relay can't list a folder, so the **Summit Photos** workflow there (`.github/summit-photos.mjs`, checked by `.github/summit-photos.test.mjs`) lists every batch in the read-only collection `summitphotos` (`data/summitphotos.json`; only photos with consent and a JPEG that is there). MISMO Media never writes that collection. The Summits tab shows the batches for the chosen summit, newest first; the background job "Summit Photos" reads each JPEG through `window.__hqIncoming` in `dev/shim.html` (the relay's file route, `incoming/summit-photos/` JPEGs only), keeps a SharePoint copy (images `imsp-…`, campaign summit) and makes one draft summit post per batch (pieces `psp-…`, status review, owner Amy). Never post, send or email from it; a draft that was deleted is not made again. Contract: Connections Map row "MyMISMO (Summit Photos: Amy's picks) → MISMO Media". `dev/tests/sumphotos.js` checks it. |
@@ -56,27 +60,68 @@ through the relay after sign-in. Never put a token, a subscriber list or any rec
 
 ## Making a change
 
+Every change goes to the **test copy** first and goes live only through **Publish a Version** (CN-213, approved by
+Jonna Dec 5, 2026, the way Member 360 does it; it replaced the separate staging repository idea, marketing-hq-staging,
+so there is no second repository and no relay change).
+
 1. Start from the latest `main`. Two people (or Claude sessions) may work on MISMO Media; always build on
    what is live now, never on an older copy.
 2. Change `dev/src/` (and `dev/shim.html` if saving is involved).
 3. `python3 dev/build.py` then `bash dev/tests/run.sh`. Every test set must pass: every tab opens cleanly
-   at desktop, dark and phone sizes; the interaction checks; the save checks; and one test file per feature
-   (all listed in `run.sh`).
-4. Commit `dev/` and a line in `CHANGELOG.md`. **Do not touch `index.html`.**
-5. Publishing is automatic (since Nov 21, 2026). On every push to `main`, the **Check MISMO Media** action
-   checks the code (valid scripts, no tokens, code check) and runs the browser tests. Only if all of that
-   passes does its **publish** job build `index.html` from `dev/` and commit it ("Publish MISMO Media (built
-   from …)"). GitHub Pages serves it a minute or two later. A red X means nothing was published; the reason
-   is in the step that failed.
-   - Only the newest change publishes: if `main` moved on while a run was checking, the newer run publishes.
-   - If someone hand-edited `index.html` since it was last built, the publish job stops rather than undo
-     that edit. Bring the edit into `dev/src`, then run the workflow again (Actions > Check MISMO Media >
-     Run workflow).
-   - To republish without a code change, use Run workflow; it publishes only if `index.html` is out of date.
-6. Open tabs notice the new version within 3 minutes, show "MISMO Media has been updated", and stop saving
+   at desktop, dark and phone sizes; the interaction checks; the save checks; one test file per feature
+   (all listed in `run.sh`); and `dev/tests/testcopy.js`, which opens the test copy and tries every way of saving
+   and sending.
+4. Commit `dev/` and a line in `CHANGELOG.md`. **Do not touch `index.html` or `test/index.html`.**
+5. **Into the test copy (automatic).** On every push to `main`, the **Check MISMO Media** action checks the code
+   (valid scripts, no tokens, the live page is a published version, code check) and runs the browser tests. Only
+   if all of that passes does its **publish** job build `test/index.html` from `dev/` and commit it ("Update
+   MISMO Media's test copy (built from …)"). A red X means nothing changed in the test copy; the reason is in the
+   step that failed.
+   - Only the newest change goes in: if `main` moved on while a run was checking, the newer run does it.
+   - If someone hand-edited `test/index.html` since it was last built, the job stops rather than undo that edit.
+6. **Try it** at <https://resources.mismo.org/media/test/> (GitHub Pages takes a minute or two). Click through the
+   part you changed and look at the browser console. It reads the real records, so what you see is what the live
+   page will show.
+7. **Make it live:** **Actions › Publish a Version › Run workflow**, leaving "test copy" as it is (Claude runs it with
+   `gh workflow run publish.yml -R GitMISMO/media` once the checks are green, when the change is approved). It:
+   - stops unless the test copy is the newest change on `main` (Check MISMO Media finished with a green tick)
+   - runs every browser test again, then `dev/tests/testcopy.js` on `test/index.html` itself, and stops if one fails
+   - takes the three test-only parts out (`dev/test_copy.py`), checks the result (every script parses, no token,
+     no test-only part left, `PREVIEW` false), and stops with the live page unchanged if anything fails
+   - saves it as `releases/<version>.html` (for example `20261205-1530`, Eastern time), lists it in
+     `releases/index.json` and makes it `index.html`; GitHub Pages serves it within a couple of minutes.
+   The first run also saves the live page as it stood as a version (`…-before`), so there's always something to
+   roll back to.
+8. **Rolling back:** run Publish a Version again and type an earlier version from `releases/index.json` instead of
+   "test copy". That version becomes live again and the test copy is reset to match it; the next push to `main`
+   rebuilds the test copy from `dev/`.
+9. Open tabs notice the new version within 3 minutes, show "MISMO Media has been updated", and stop saving
    until refreshed, so an old tab can't save over new data.
 
 The version (build time and code fingerprint) shows on **Help > System Health**.
+
+**The test copy's three test-only parts** (`dev/test_copy.py` adds and removes them; change the matching file in the
+same commit if one ever needs to change, or the test copy can't be published):
+
+1. Right after `<meta charset="utf-8">` comes `dev/test-copy-head.txt`. It keeps search engines out, sets
+   `window.MM_TEST`, and before any other script (session.js included) wraps `fetch`, `XMLHttpRequest`,
+   `sendBeacon`, `WebSocket`, `EventSource`, form posts, `window.open` and link clicks. Only reads (GET and HEAD),
+   signing in (the relay's `/<project>/auth/…` routes and session.js's access check, a bodiless PUT on
+   `/data/facilitators` that the relay always refuses) and the pictures flow's read actions (`get`, `list`,
+   `drivelist`, `driveget`) get out. Everything else is refused in the tab and listed in `window.__mmTestBlocked`:
+   relay saves and file writes (`__hqFile.put`, the health report), uploads, emails (`__hqImages.notify`, the press
+   release send flow, the FRAME draft), the writer prompts, SharePoint folders, the MyMISMO pushes, Summit Alerts,
+   updates and staff posts, Teams and mailto links, and the Higher Logic uploader.
+2. `var PREVIEW = true;` replaces `var PREVIEW = false;` in `dev/shim.html`: nothing is queued to save, nothing
+   uploads, other people's changes aren't polled, and the page treats everyone as view-only (`CANWRITE` false).
+3. Right before the last `</body></html>` comes `dev/test-copy-tail.txt`, the TEST COPY ribbon and tab title.
+
+In the code, `TEST` (app1.js, from `window.MM_TEST`) stops the background jobs (`runJob`), keeps the test copy from
+taking the job lock (`mismo-media-autopilot`) from the live tabs (it shares their browser storage), stops the Higher
+Logic uploader (`hlRun`) and the Failure Watcher health report (`hhHandOff`), reads the spelling dictionary from
+`../spell/`, and shows "Test Copy" in the save note and banner (`banner()` in `dev/shim.html`). Anything new that
+saves, sends, posts or emails must go through `fetch`, `window.claude` or `window.__hq*` so the guard sees it; if it
+uses something else, add it to `dev/test-copy-head.txt` and `dev/tests/testcopy.js`.
 
 ## How saving works (short)
 

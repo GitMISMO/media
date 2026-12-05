@@ -1,0 +1,91 @@
+# Publish a Version (CN-213, approved by Jonna Dec 5, 2026), the Member 360 way. Every change goes to the test copy
+# first: on every push to main, Check MISMO Media runs every check and browser test and only then builds
+# test/index.html (resources.mismo.org/media/test/: the real records, nothing saved or sent). This makes the test copy
+# live, or puts an earlier version back.
+#
+#   Actions > Publish a Version > Run workflow
+#     - leave "test copy" to make the test copy live
+#     - or type an earlier version (from releases/index.json, for example 20261205-1530) to roll back to it
+#
+# Each version made live is kept in releases/ (never deleted) and listed in releases/index.json.
+# Details: DEVELOPING.md, "Making a change".
+name: Publish a Version
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Leave as "test copy" to make the test copy live. To roll back, type an earlier version from releases/index.json (for example 20261205-1530).'
+        required: true
+        default: "test copy"
+      note:
+        description: "What changed, in a few words (optional; kept with the version)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: publish-mismo-media
+  cancel-in-progress: false
+env:
+  HAS_DATA_TOKEN: ${{ secrets.MARKETING_HQ_DATA_READ_TOKEN != '' }}
+  PUBLISH: ${{ inputs.version == '' || inputs.version == 'test copy' }}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: The test copy is the newest change, already checked
+        if: ${{ env.PUBLISH == 'true' }}
+        run: |
+          norm() { sed 's/const BUILD = "[^"]*"/const BUILD = ""/' "$1"; }
+          python3 dev/test_copy.py check test/index.html
+          python3 dev/build.py >/dev/null
+          if ! cmp -s <(norm test/index.html) <(norm dev/out/test.html); then
+            echo "::error::The test copy isn't yet the newest change on main: Check MISMO Media is still checking it, or one of its checks failed (then the reason is there). Nothing was published. Run this again once Check MISMO Media has a green tick."
+            exit 1
+          fi
+      - name: Fetch the sample records for the tests
+        if: ${{ env.PUBLISH == 'true' && env.HAS_DATA_TOKEN == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.MARKETING_HQ_DATA_READ_TOKEN }}
+        run: |
+          gh api repos/GitMISMO/marketing-hq-data/contents/dev/sample-data.html -H "Accept: application/vnd.github.raw" > dev/tests/sample-data.html
+      - name: Browser checks, then the test copy itself (saves and sends nothing), before it goes live
+        if: ${{ env.PUBLISH == 'true' }}
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.48.2
+          npx playwright install --with-deps chromium
+          bash dev/tests/run.sh
+          cd dev/tests && MM_TEST_PAGE=../../test/index.html node testcopy.js
+      - name: Check, then publish or roll back
+        env:
+          V: ${{ inputs.version }}
+          NOTE: ${{ inputs.note }}
+          BY: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          if [ "$PUBLISH" = "true" ]; then
+            python3 dev/publish.py publish --by "$BY" --note "$NOTE"
+          else
+            python3 dev/publish.py rollback --version "$V" --by "$BY"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add index.html test/index.html releases
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -q -F dev/out/commit-message.txt -m "Made by the Publish a Version action (run by $BY)."
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then echo "Done. GitHub Pages serves it at resources.mismo.org/media/ within a couple of minutes."; exit 0; fi
+            git pull -q --rebase origin main
+          done
+          echo "::error::Couldn't push to main after three tries; nothing was published."; exit 1

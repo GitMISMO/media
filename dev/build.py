@@ -2,6 +2,8 @@
   - the copy served at resources.mismo.org/media/ (the repo's index.html; /marketing-hq/ until Nov 22, 2026), with the sign-in gate and the
     save-relay door (shim.html) wrapped around it
   - a plain copy with no sign-in, which the tests open with sample data
+  - the test copy (out/test.html; test/index.html at resources.mismo.org/media/test/ once published), the live page
+    with the test-only parts from test_copy.py (CN-213): it reads the real records and saves and sends nothing
 Run: python3 build.py   (in the repo it lives in dev/; see DEVELOPING.md at the top of the repo)"""
 import os, re, hashlib, datetime
 from zoneinfo import ZoneInfo
@@ -81,4 +83,7 @@ top='''<!doctype html>
 out=top+gate+'\n'+shim+'\n'+h2+'\n'+extra+'\n</head><body>\n'+logo+'</defs></svg>'+b2+'<script>'+app+'</script>\n</body></html>\n'
 for bad in ['ghp_','github_pat_','Bearer ey']: assert bad not in out
 open(OUT_SITE,'w').write(out)
+# the test copy (CN-213, Dec 5, 2026): the same page with the test-only parts, made and checked by test_copy.py
+import sys; sys.dont_write_bytecode = True; sys.path.insert(0, B); import test_copy
+open(os.path.join(os.path.dirname(OUT_SITE), 'test.html'),'w').write(test_copy.make(out))
 print(len(out), BUILD)

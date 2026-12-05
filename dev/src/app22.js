@@ -11,7 +11,7 @@ const BUILD = "__BUILD__";
    to Amy). The browser hands this lock to one tab at a time; the others wait until that tab closes. */
 let LEADER = !(navigator.locks && navigator.locks.request);
 /* a tour (CN-059) never takes the background jobs from a real MISMO Media tab */
-try{ if(!TOUR && navigator.locks && navigator.locks.request) navigator.locks.request("mismo-media-autopilot", ()=>{ LEADER=true; if(typeof schedule==="function") schedule(); return new Promise(()=>{}); }); }catch(e){ LEADER=true; }
+try{ if(!TOUR && !TEST && navigator.locks && navigator.locks.request) navigator.locks.request("mismo-media-autopilot", ()=>{ LEADER=true; if(typeof schedule==="function") schedule(); return new Promise(()=>{}); }); }catch(e){ LEADER=true; }
 
 /* ---------- background jobs ----------
    At most once a minute each, only in the autopilot tab, and after a failure a pause that doubles each
@@ -20,7 +20,7 @@ const JOBS = {};
 function job(name){ return JOBS[name] || (JOBS[name]={name, runs:0, fails:0, lastRun:0, lastOk:0, lastErr:"", lastErrAt:0, next:0, busy:false}); }
 function jobNote(name, err){ const j=job(name); j.fails++; j.lastErr=String((err&&(err.message||err.code))||err||"failed").slice(0,200); j.lastErrAt=Date.now(); j.next=Date.now()+Math.min(60, Math.pow(2, Math.min(6, j.fails-1)))*60000; }
 function runJob(name, fn, minMs){
-  if(!fn || TOUR || !LEADER || (typeof STALE!=="undefined" && STALE.on)) return;
+  if(!fn || TOUR || TEST || !LEADER || (typeof STALE!=="undefined" && STALE.on)) return;
   const j=job(name), now=Date.now();
   if(j.busy || now<j.next || now-j.lastRun<(minMs||60000)) return;
   j.busy=true; j.lastRun=now; j.runs++;
@@ -236,7 +236,7 @@ function hhDates(){
   const w=dateWarnings(); if(!w.length) return null;
   return hhRow("dates","Holidays and Key Dates","warn",w.join(" "));
 }
-function hhVersion(){ return hhRow("ver","This Copy","ok",BUILD.indexOf("__")===0 ? "Version: development copy." : "Version "+BUILD+". Published automatically by GitHub from the source, only after every check and browser test passed."); }
+function hhVersion(){ return hhRow("ver","This Copy","ok",BUILD.indexOf("__")===0 ? "Version: development copy." : "Version "+BUILD+(TEST?". This is the test copy: it reads the real records and saves and sends nothing. Publish a Version makes it live.":". Built by GitHub from the source after every check and browser test passed, tried in the test copy (resources.mismo.org/media/test/), then made live with Publish a Version.")); }
 function hhErrors(){
   const L=window.__mmErrs||[];
   if(!L.length) return hhRow("err","Errors on This Page","ok","None since this page was opened.");
@@ -262,7 +262,7 @@ function hhProblems(rows){
 }
 const hhProbSig=ps=>JSON.stringify((ps||[]).map(p=>[p.key,p.level,p.note,p.details]).sort());
 async function hhHandOff(){
-  if(!HH.last || HH.handing || TOUR || !LIVE || STALE.on || !CANWRITE || !window.__hqFile || !FIRST_LOAD || Date.now()-FIRST_LOAD<120000) return;
+  if(!HH.last || HH.handing || TOUR || TEST || !LIVE || STALE.on || !CANWRITE || !window.__hqFile || !FIRST_LOAD || Date.now()-FIRST_LOAD<120000) return;
   const problems=hhProblems(HH.last.rows), sig=hhProbSig(problems);
   if(HH.handedSig===sig && Date.now()-(HH.handedAt||0)<30*6e4) return;
   HH.handing=true;

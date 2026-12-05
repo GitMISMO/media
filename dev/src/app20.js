@@ -71,7 +71,7 @@ function hlSend(msg){ return new Promise(res=>{ const id="u"+(++HLB.n); const t=
   const w=hlTarget(); if(!w){ clearTimeout(t); res({error:"closed"}); return; } w.postMessage(Object.assign({id},msg), HL_ORIGIN); }); }
 
 async function hlRun(popup){
-  if(!HL_BRIDGE || HLB.busy || !LIVE) return;
+  if(!HL_BRIDGE || HLB.busy || !LIVE || TEST) return;
   const todo=hlNeeded(); if(!todo.length){ HLB.state="done"; return; }
   HLB.busy=true; HLB.state="working"; hlPaint();
   try{

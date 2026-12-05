@@ -161,7 +161,7 @@ const words = s=>mdPlain(s).replace(/^• /gm,"").trim().split(/\s+/).filter(Boo
 /* ================= the shared records ================= */
 const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, nextsummit:{}, mailchimp:{}, frameregs:{}, merch:{}, merchmoves:{}, certposts:{}};
 /* Tour mode (CN-059): the MMS's Work Request Journey runs MISMO Media on practice records; see app36.js and dev/shim.html */
-const TOUR=!!window.__mmTourOn;
+const TOUR=!!window.__mmTourOn; /* CN-213 (Dec 5, 2026): the test copy at resources.mismo.org/media/test/ (dev/test_copy.py sets MM_TEST): reads the real records, saves and sends nothing, runs no background job */ const TEST=window.MM_TEST===true;
 let DB=null, ASSETS=null, SAMPLE=null, LIVE=false, LOADED=new Set(), CONNECTED=false, FIRST_LOAD=0; const HOST_AT_BOOT=!!(window.claude && window.claude.use);
 function vals(c){ return Object.values(S[c]); }
 async function getClaude(){
@@ -190,7 +190,7 @@ async function connect(){
     let can=true; try{ const u=await c.use("user"); if(u && u.can) can = await u.can(); if(u && u.me){ const m=await u.me(); window.__hqWho = (m && (m.name||m.displayName)) || ""; } }catch(e){}
     const sb=$("#savebanner"); if(sb && can===false) sb.hidden=false;
     CANWRITE = can!==false;
-    const n=$("#rail-save"); if(n && TOUR) n.innerHTML='<b>Practice Mode</b><span class="ok">Made-up records · nothing is saved or sent</span>'; else if(n) n.innerHTML = CANWRITE ? '<b>Saving</b><span class="ok">To MISMO\'s records · saves as you press Save</span>' : '<b>Saving</b><span class="no">'+(document.querySelector("#savebanner b")||{}).textContent+'</span>';
+    const n=$("#rail-save"); if(n && TOUR) n.innerHTML='<b>Practice Mode</b><span class="ok">Made-up records · nothing is saved or sent</span>'; else if(n && TEST) n.innerHTML='<b>Test Copy</b><span class="ok">Real records · nothing is saved or sent</span>'; else if(n) n.innerHTML = CANWRITE ? '<b>Saving</b><span class="ok">To MISMO\'s records · saves as you press Save</span>' : '<b>Saving</b><span class="no">'+(document.querySelector("#savebanner b")||{}).textContent+'</span>';
   }
   syncFeed();
 }

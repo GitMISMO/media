@@ -2,6 +2,12 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-05 · A Test Copy, and Publish a Version (CN-213)
+
+- Approved by Jonna Dec 5, 2026: MISMO Media now has a test copy the way Member 360 has one, at **resources.mismo.org/media/test/**, instead of a separate staging repository (marketing-hq-staging) with its own relay settings, so there is no new repository and no relay change. It is the same page built from the same source and reads the real records, but it saves nothing and sends nothing: no email, Teams post, MyMISMO push or alert, flow or file, no upload and no background job; it says **Test Copy** in the banner, the save note, a corner ribbon and the tab title, and keeps search engines out.
+- Every change now goes to the test copy first: Check MISMO Media builds `test/index.html` only after every check and browser test passes (it used to publish `index.html` straight away). **Actions › Publish a Version** makes the test copy live once the browser checks pass again on it, keeps each live version in `releases/`, and can put an earlier version back. The first run keeps the page that was live before as `…-before`.
+- Nothing about the records changed. Code: `dev/test_copy.py`, `dev/test-copy-head.txt`, `dev/test-copy-tail.txt`, `dev/publish.py`, `.github/workflows/publish.yml`, `.github/workflows/check.yml`, `TEST` in `dev/src/app1.js`; test: `dev/tests/testcopy.js` (tries every way of saving and sending). Help › Saving, Access and Where Things Live and DEVELOPING.md say how.
+
 ## 2026-12-05 · MISMO Matters Email Numbers Typed In by Hand for Now (CN-187)
 
 - Approved by Jonna Dec 5, 2026: the automatic read of MISMO Matters email numbers from Higher Logic (Informz) is paused until Higher Logic fixes MISMO's API access; its workflow in marketing-hq-data is turned off and left as it is. System Health now says "Updated by hand while the Higher Logic connection is paused" instead of flagging the read as late or failing, so nothing goes to the Failure Watcher. Numbers Jonna types in with Record Stats show on the MISMO Matters page and Results, ahead of anything read before the pause, with the same quiet note. Nothing typed was removed and no records changed. Code: `IZ_PAUSED` in `dev/src/app30.js`; test: `dev/tests/informz.js`.

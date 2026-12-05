@@ -11,3 +11,4 @@ dev/tests/live.html
 dev/tests/merge.html
 dev/tests/sample-data.html
 node_modules/
+__pycache__/

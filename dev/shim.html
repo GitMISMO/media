@@ -38,6 +38,9 @@
   var RELAY_URL = 'https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws';
   var PROJECT = 'marketing-hq', TOOL = 'MISMO Media';
   var PREVIEW = false;          /* see the header: false once MISMO Media is switched on */
+  /* CN-213 (Dec 5, 2026): the test copy at resources.mismo.org/media/test/ is this page with PREVIEW true and the guard in
+     dev/test-copy-head.txt, which sets MM_TEST (dev/test_copy.py adds both; never set them by hand) */
+  var TEST = window.MM_TEST === true;
   /* CN-014 (Nov 23, 2026): every app on the relay shares one GitHub allowance of 5,000 calls an hour, so busy files are
      read every 2 minutes (3 when nobody has touched the page for 10), the rest every 30, nothing in a hidden tab, and
      after a rate-limit answer nothing is read for 5 minutes (or until GitHub's reset time, if later). */
@@ -478,7 +481,7 @@
   /* ---------- saving ---------- */
   function queue(path, kind, data, base) {
     if (PREVIEW) {
-      if (now() - previewWarned > 4000) { previewWarned = now(); toast('This is the preview of MISMO Media on resources.mismo.org \u2014 nothing here is saved. Keep using the Claude version until it\u2019s switched on.', 'bad'); }
+      if (now() - previewWarned > 4000) { previewWarned = now(); toast(TEST ? 'This is the test copy of MISMO Media \u2014 nothing here is saved or sent.' : 'This is the preview of MISMO Media on resources.mismo.org \u2014 nothing here is saved. Keep using the Claude version until it\u2019s switched on.', 'bad'); }
       return Promise.reject(err('invalid_argument', 'Preview: not saved'));
     }
     var p = place(path), f = file(p.file, p.own);
@@ -1065,7 +1068,9 @@
   /* the notice at the top of the page: preview, or view-only access */
   function banner() {
     var b = document.getElementById('savebanner'); if (!b) return;
-    b.innerHTML = PREVIEW
+    b.innerHTML = TEST
+      ? '<b>Test Copy of MISMO Media.</b> It reads the real records but saves nothing and sends nothing (no email, Teams post, MyMISMO push, flow or file). Changes are tried here before they go live.'
+      : PREVIEW
       ? '<b>Preview: MISMO Media on resources.mismo.org.</b> Nothing here is saved yet. Keep using the Claude version until it\u2019s switched on.'
       : '<b>You have view-only access to MISMO Media.</b> You can look around; ask Jonna Critchley if you need to make changes.';
   }

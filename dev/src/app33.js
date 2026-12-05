@@ -49,7 +49,7 @@ function spellLoad(){
   /* a saved copy opened from disk can't read the dictionary; Chrome's own underline still works there */
   if(location.protocol==="file:"){ SPELL.state="off"; SPELL.err="this copy was opened from a file"; return (SPELL.loading=Promise.resolve()); }
   SPELL.state="loading";
-  SPELL.loading=Promise.all(["spell/en_US.aff","spell/en_US.dic"].map(u=>fetch(u,{cache:"force-cache"}).then(r=>{ if(!r.ok) throw new Error("the dictionary didn't load ("+r.status+")"); return r.text(); })))
+  SPELL.loading=Promise.all(["spell/en_US.aff","spell/en_US.dic"].map(u=>fetch((TEST?"../":"")+u,{cache:"force-cache"}).then(r=>{ if(!r.ok) throw new Error("the dictionary didn't load ("+r.status+")"); return r.text(); })))
     .then(([aff,dic])=>{ SPELL.words=spellBuild(aff,dic); SPELL.state="ready"; spellAll(); })
     .catch(e=>{ SPELL.state="off"; SPELL.err=String((e&&e.message)||e); });
   return SPELL.loading;
