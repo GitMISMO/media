@@ -137,7 +137,6 @@ const fMD = s=>{ const d=P(s); return d?(d.getMonth()+1)+"/"+d.getDate()+"/"+Str
 const monthName = m=>{ const [y,mm]=m.split("-").map(Number); return MONL[mm-1]+" "+y; };
 /* MISMO Matters goes out on the third Thursday of the month (Jonna, Dec 4, 2026; it was the third Wednesday) */
 const thirdThu = (y,m)=>{ const d=new Date(y,m,1); const off=(4-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
-const thirdWed = (y,m)=>{ const d=new Date(y,m,1); const off=(3-d.getDay()+7)%7; return iso(new Date(y,m,1+off+14)); };
 const nextDow = (s,dow)=>{ const d=P(s); const off=(dow-d.getDay()+7)%7; d.setDate(d.getDate()+off); return iso(d); };
 const rel = s=>{ if(!s) return ""; const n=diff(s,T()); if(n===0) return "today"; if(n===1) return "tomorrow"; if(n===-1) return "yesterday"; return n>0?("in "+n+" days"):(-n+" days ago"); };
 function parseDateIn(v){
