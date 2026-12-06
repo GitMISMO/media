@@ -209,10 +209,11 @@ function hhPress(){
   if(typeof PR==="undefined") return null;
   if(PR.feedErr) return hhRow("press","MMS Announcements Feed","bad","Can't read resources.mismo.org/mms/announcements.json ("+PR.feedErr+"). New press releases won't start until it's back; the MMS Robot rebuilds it every 30 minutes.");
   if(!PR.feed) return hhRow("press","MMS Announcements Feed","off","Read when Press Releases opens, and every few minutes while MISMO Media is open.");
-  const u=PR.feed.updated, hrs=u?(Date.now()-Date.parse(u))/36e5:99, n=PR.feed.list.length, bad=prAll().filter(r=>r.draftErrAt && !(r.draft&&r.draft.body));
-  if(hrs>3) return hhRow("press","MMS Announcements Feed","bad","The feed was last rebuilt "+(u?hhWhen(u):"never")+". The MMS Robot normally rebuilds it every 30 minutes, so it may be stopped.");
+  const u=PR.feed.updated, n=PR.feed.list.length, bad=prAll().filter(r=>r.draftErrAt && !(r.draft&&r.draft.body));
+  /* the robot checks every 30 minutes but rewrites the file only when its contents change, so an old "updated" is normal (false alarm Dec 6, 2026); a stopped robot shows on the MMS's own System Health */
+  if(!u) return hhRow("press","MMS Announcements Feed","bad","The feed has no update time, so it may not have been built properly yet.");
   if(bad.length) return hhRow("press","MMS Announcements Feed","warn",bad.length+" release"+(bad.length>1?"s":"")+" couldn't get a first draft. Open Press Releases and press Write It Again.", bad.map(r=>prTitle(r)+": "+(r.draftErr||"")));
-  return hhRow("press","MMS Announcements Feed","ok","Rebuilt "+hhWhen(u)+", "+n+" entr"+(n===1?"y":"ies")+". Each new one starts a press release with a first draft.");
+  return hhRow("press","MMS Announcements Feed","ok","Last changed "+hhWhen(u)+" (it only changes when an announcement does), "+n+" entr"+(n===1?"y":"ies")+". Each new one starts a press release with a first draft.");
 }
 function hhChatLinks(){
   if(!LOADED.has("chat")) return null;
