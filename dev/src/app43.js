@@ -6,6 +6,10 @@
    {month, updated, from, to, cols, rows:[[accessedOn, library, folder, title, files, createdOn, name, company, aptifyId,
    action, count]]} and index.json {updated, from, to, cols, months:[{month, rows, downloads, from, to}]}. Read here
    through window.__hqLibrary (dev/shim.html): the index first, then only the months in the dates picked. Read only.
+   Month parts (CN-333, approved by Jonna Dec 6, 2026): each index months[] entry has parts, the files to read for that
+   month (['<YYYY-MM>.json'] when it fits, else ['<YYYY-MM>-1.json', '<YYYY-MM>-2.json', ...], each under 600,000
+   bytes, same shape plus part and parts, rows oldest first). lbMonth reads every part and joins their rows in order;
+   an entry without parts falls back to <YYYY-MM>.json.
    FRAME shows the library's FRAME entries (titles with FRAME in capitals, not "Framework"), the website's FRAME
    downloads (wpdl) and the FRAME Regulator Requests together, each marked with where it came from.
    FRAME Regulators: the MISMO FRAME for Regulators form (resources.mismo.org/forms/frame-regulators/), filed by the
@@ -38,10 +42,19 @@ async function lbIndex(force){
     e=>{ LB.err=(e&&e.message)||"couldn't read the library report"; return null; }).then(v=>{ delete LB.loading.index; return v; });
   return LB.loading.index;
 }
+/* the files to read for a month: index months[].parts (CN-333), else the whole month file */
+function lbParts(m){
+  const e=((LB.idx&&LB.idx.months)||[]).find(x=>x&&x.month===m), ps=e&&Array.isArray(e.parts)?e.parts.map(String):[];
+  const ok=ps.length && ps.every(p=>/^\d{4}-\d{2}(-\d{1,3})?\.json$/.test(p) && p.slice(0,7)===m);
+  return ok?ps.map(p=>p.replace(/\.json$/,"")):[m];
+}
+function lbRowsOf(j){ const cols=(j&&j.cols)||LB_COLS, ix={}; cols.forEach((c,i)=>ix[c]=i);
+  return ((j&&j.rows)||[]).map(r=>{ const o={}; LB_COLS.forEach(c=>{ o[c]=ix[c]==null?"":r[ix[c]]; }); o.count=+o.count||1; return o; }); }
 async function lbMonth(m){
   if(LB.months[m]) return LB.months[m];
-  if(!LB.loading[m]) LB.loading[m]=window.__hqLibrary(m).then(j=>{ const cols=(j&&j.cols)||LB_COLS, ix={}; cols.forEach((c,i)=>ix[c]=i);
-      LB.months[m]=((j&&j.rows)||[]).map(r=>{ const o={}; LB_COLS.forEach(c=>{ o[c]=ix[c]==null?"":r[ix[c]]; }); o.count=+o.count||1; return o; }); return LB.months[m]; },
+  if(!LB.loading[m]) LB.loading[m]=Promise.all(lbParts(m).map(p=>window.__hqLibrary(p))).then(js=>{
+      if(js.length>1 && js.some(j=>!j)) throw new Error("a part of "+m+" is missing");
+      LB.months[m]=[].concat(...js.map(lbRowsOf)); return LB.months[m]; },
     e=>{ LB.err=(e&&e.message)||"couldn't read "+m; return []; }).then(v=>{ delete LB.loading[m]; return v; });
   return LB.loading[m];
 }

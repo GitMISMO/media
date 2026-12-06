@@ -988,11 +988,11 @@
   /* Summit Photos from MyMISMO (CN-057, Nov 27, 2026): one JPEG Amy sent, as the relay filed it in MISMO Media's own data
      (incoming/summit-photos/<summit>/<file>), read through the relay's file route with the person's own sign-in. Only
      JPEGs in that folder; the list of batches is the read-only collection summitphotos. */
-  /* the Higher Logic library report (CN-133, Dec 1, 2026): data/member-360/library/index.json and <YYYY-MM>.json in
-     MISMO Media's own data, written by the Higher Logic Library Report job, read through the relay's file route with the
+  /* the Higher Logic library report (CN-133, Dec 1, 2026): data/member-360/library/index.json, <YYYY-MM>.json and,
+     since CN-333 (Dec 6, 2026), the month parts <YYYY-MM>-<n>.json in MISMO Media's own data, written by the Higher Logic Library Report job, read through the relay's file route with the
      person's own sign-in. Read only; only those names. */
   window.__hqLibrary = function (name) {
-    if (!/^(index|\d{4}-\d{2})$/.test(String(name))) return Promise.reject(err('invalid_argument', 'Not a library report file: ' + name));
+    if (!/^(index|\d{4}-\d{2}(-\d{1,3})?)$/.test(String(name))) return Promise.reject(err('invalid_argument', 'Not a library report file: ' + name));
     var rs = RS(), tok = rs && rs.token();
     if (!tok) return Promise.reject(err('SIGNED_OUT', 'Not signed in', 401));
     return fetch(RELAY_URL + '/' + PROJECT + '/file/data/member-360/library/' + name + '.json', { cache: 'no-store', headers: { 'Authorization': 'Bearer ' + tok } })

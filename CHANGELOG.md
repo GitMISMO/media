@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-06 · Library Downloads Reads Month Parts (CN-333)
+
+- Approved by Jonna Dec 6, 2026 (System-Wide Editor, CN-316): Library Downloads now reads each month of the Higher Logic library report as the parts listed in its index (`<YYYY-MM>-1.json`, `-2`, …, each under 600,000 bytes) and joins their rows, so it no longer needs the whole month files over the save relay's line (November 2026 is 7 parts). A month without parts in the index still reads `<YYYY-MM>.json`. Nothing on the page looks different. The Storage watch in marketing-hq-data now names the whole month files that have parts as no longer read.
+
 ## 2026-12-06 · Storage Watch, Own Keys and Date-Proof Tests (CN-280)
 
 - Approved by Jonna Dec 6, 2026 (Safety Worker): System Health's Storage row now shows a Problem, naming the file and its size, when any saved file passes 70% of the save relay's 1 MB limit (716,800 bytes), so the Failure Watcher picks it up. A new **Storage watch** workflow in marketing-hq-data checks every data file each morning and fails on the same line. No file of ours is over it today (the largest, the FRAME artifacts, is at 91% of the line).

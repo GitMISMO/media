@@ -1,4 +1,4 @@
-// Library Downloads and FRAME Regulators (CN-133, Dec 1, 2026). Library Downloads reads the Higher Logic library report
+// Library Downloads and FRAME Regulators (CN-133, Dec 1, 2026; month parts CN-333, Dec 6, 2026). Library Downloads reads the Higher Logic library report
 // (index first, then only the months in range) and filters by dates, library, folder and action (Download by default),
 // searches, totals and pages it; FRAME brings in the library's FRAME entries (capital FRAME only), the website's FRAME
 // downloads and the regulator requests, each marked with where it came from. FRAME Regulators lists the requests, the
@@ -19,15 +19,19 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   months[mOld]={rows:[row(old,"AWG","Folder B","Old entry","old.pdf","Old Person","Old Co","Download",1)]};
   const reads=[];
   window.__hqLibrary=name=>{ reads.push(name); if(name==="index") return Promise.resolve({updated:new Date().toISOString(), from:old, to:t, cols:["accessedOn","library","folder","title","files","createdOn","name","company","aptifyId","action","count"],
-      months:Object.keys(months).sort().map(m=>({month:m, rows:months[m].rows.length}))});
-    return Promise.resolve(months[name]?{month:name, cols:["accessedOn","library","folder","title","files","createdOn","name","company","aptifyId","action","count"], rows:months[name].rows}:null); };
+      months:Object.keys(months).sort().map(m=>m===m0?{month:m, rows:months[m].rows.length, parts:[m+"-1.json", m+"-2.json"]}:{month:m, rows:months[m].rows.length})});
+    const C=["accessedOn","library","folder","title","files","createdOn","name","company","aptifyId","action","count"], all=months[m0].rows;   /* CN-333: the current month in two parts */
+    if(name===m0+"-1") return Promise.resolve({month:m0, part:1, parts:2, cols:C, rows:all.slice(0,30)});
+    if(name===m0+"-2") return Promise.resolve({month:m0, part:2, parts:2, cols:C, rows:all.slice(30)});
+    if(name===m0) return Promise.resolve({month:m0, cols:C, rows:[]});   /* the whole file must not be read when there are parts */
+    return Promise.resolve(months[name]?{month:name, cols:C, rows:months[name].rows}:null); };
   LB.idx=null; LB.months={}; LB.err=""; LB.range="90"; LB.frame=false; LB.action="Download"; LB.lib=""; LB.folder=""; LB.q=""; LB.page=0;
   S.frameregs.MFFR00031={num:"MFFR00031", agency:"Idaho Department of Finance", firstName:"Kim", lastName:"Doe", email:"kim@idaho.gov", requestedAt:t+"T12:00:00.000Z", status:"new", source:"form", notes:[]};
   S.frameregs.MFFR00030={num:"MFFR00030", agency:"Illinois IDFPR", firstName:"Kari", lastName:"Beyer", email:"kari@illinois.gov", requestedAt:"2026-10-16T00:00:00", status:"sent", sentAt:"2026-10-16", sentBy:"Smartsheet", source:"smartsheet", notes:[{at:"x",by:"Jonna",text:"Bounce note"}]};
   S.wpdl.frtest={id:"frtest", e:"web@x.com", n:"Web Person", o:"WebCo", product:"MISMO FRAME", file:"frame.zip", at:t+"T10:00:00.000Z", times:1};
   go("library"); await wait(400); renderLibrary(); await wait(200);
   const pg=()=>document.getElementById("page-library"), txt=()=>pg().innerText;
-  out.onlyNeeded=reads[0]==="index" && reads.includes(m0) && !reads.includes(mOld);
+  out.onlyNeeded=reads[0]==="index" && reads.includes(m0+"-1") && reads.includes(m0+"-2") && !reads.includes(m0) && !reads.includes(mOld);
   out.downloadsDefault=pg().querySelector(".tile .v").textContent.trim()==="63" && !/Glossary/.test(txt());   /* 2 + 1 + 60, the View left out */
   out.paged=pg().querySelectorAll("tbody tr").length===50 && /Page 1 of 2/.test(txt());
   pg().querySelector("#lb-next").click(); await wait(100); out.page2=pg().querySelectorAll("tbody tr").length===12;
