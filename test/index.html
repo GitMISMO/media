@@ -2853,21 +2853,23 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .rs-rail .rs-kpis,.rs-rail .rs-g2,.rs-rail .rs-g3{padding-left:0;padding-right:0}
 .rs-rail .rs-sec>.rs-box{margin-left:0;margin-right:0}
 .rs-rail .rs-sec>.cb{padding:0}
-.rs-rail .vo-list{padding-left:0;padding-right:0}
-.rs-rail .rs-note.pad{padding-left:0;padding-right:0}
 .rs-rail #rs-voices{gap:16px}
 .rs-src .rs-srow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--rule);font-size:13px}
 .rs-src .rs-srow b{font-size:20px;font-variant-numeric:tabular-nums}
 .rs-sbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
 @media (max-width:800px){ #rs-voices{grid-template-columns:minmax(0,1fr)} }
-.vo-list{list-style:none;margin:0;padding:4px 16px 12px}
-.vo-i{padding:10px 0;border-bottom:1px solid var(--rule)}
+/* room inside the card, in the Results panel too (Jonna, Dec 6, 2026: "text is crowded") */
+.vo-list{list-style:none;margin:0;padding:6px 18px 14px}
+.vo-i{padding:14px 0;border-bottom:1px solid var(--rule)}
 .vo-i:last-child{border-bottom:0}
 .vo-h{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink-3)}
 .vo-h .rs-tag{margin-left:0}
-.vo-q{font-size:14px;font-weight:600;color:var(--ink);margin:4px 0 3px;line-height:1.45;overflow-wrap:anywhere}
-.vo-m{font-size:12.5px;color:var(--ink-2);line-height:1.45;overflow-wrap:anywhere}
+.vo-q{font-size:14px;font-weight:600;color:var(--ink);margin:8px 0 6px;line-height:1.45;overflow-wrap:anywhere}
+.vo-m{font-size:12.5px;color:var(--ink-2);line-height:1.5;overflow-wrap:anywhere;margin-top:3px}
+/* what Mimi or Ask MISMO answered, under the comment */
+.vo-a{margin:8px 0;padding:8px 12px;background:var(--surface-2);border-left:3px solid var(--border-strong);border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}
+.vo-a b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:3px}
 .vo-m a{color:var(--link,var(--navy-mid))}
 /* Summit Photos from MyMISMO (CN-057) */
 .sph-b{border-top:1px solid var(--rule);padding:14px 0 4px}
@@ -8528,9 +8530,15 @@ function mnWire(el, only){
 function mnRedraw(){ if(TAB==="results"||TAB==="linkedin") renderTab(TAB); badges(); }
 
 /* the pop-up: once a day per person while anything is open, on Results and LinkedIn */
+/* It waits until the records that tick the lines off by themselves are in (Jonna, Dec 6, 2026: it popped up listing
+   LinkedIn and Mailchimp, which are automatic, because it was drawn before their automatic reads had loaded), and it
+   takes itself away if everything turns out to be in. */
+const MN_NEEDS=["monthly","linkedin","mailchimp","feeds","editions","pieces"];
 function mnPopup(tab){
+  if(LIVE && !MN_NEEDS.every(c=>LOADED.has(c))) return;
   const per=mnPeriod(), only=tab==="linkedin"?"li":null, open=mnOpen(per, only);
-  if(!open.length || $("#mn-pop") || MN.closed[tab]) return;
+  if(!open.length){ const old=$("#mn-pop"); if(old) old.remove(); return; }
+  if($("#mn-pop") || MN.closed[tab]) return;
   let snooze=""; try{ snooze=localStorage.getItem("mm.monthly.snooze."+tab)||""; }catch(e){}
   if(snooze===T()) return;
   const d=document.createElement("div"); d.id="mn-pop"; d.className="mn-pop"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-labelledby","mn-pop-h");
@@ -9045,7 +9053,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-06 14:16 ET · da32c16";
+const BUILD = "2026-12-06 17:15 ET · d41991f";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -10593,7 +10601,10 @@ function rsVoices(full){
   const drop=(S.websiteproblems||{})._dropped||null;
   const pg=u=>{ u=String(u||""); const s=u.replace(/^https?:\/\/(www\.)?/,"").replace(/[?#].*$/,""); return /^https:\/\//.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(s||u)+'</a>':esc(s); };
   const who=x=>x.e?esc(x.n||x.e)+' · <a href="mailto:'+esc(x.e)+'">'+esc(x.e)+'</a>':'anonymous'+(x.reply?' · left <a href="mailto:'+esc(x.reply)+'">'+esc(x.reply)+'</a>':'');
-  const fbRows=fb.slice(0,lim).map(x=>'<li class="vo-i"><div class="vo-h"><span class="rs-tag">'+esc(x.assistant||"AI")+'</span><span>'+esc(fS(x.at.slice(0,10)))+'</span></div><div class="vo-q">“'+esc(x.comment)+'”</div><div class="vo-m">Asked: '+esc(String(x.question||"").slice(0,180))+'</div><div class="vo-m">'+(x.page?pg(x.page)+' · ':'')+who(x)+'</div></li>').join("");
+  /* the answer they got (Jonna, Dec 6, 2026: "what the result was they received"). The website's feedback box has been
+     saving its own words after the answer ("What was wrong or missing … Skip Send"), so those are left off here. */
+  const ans=x=>{ let a=String(x.answer||"").replace(/\s*What was wrong or missing[\s\S]*$/i,"").replace(/\s*(Skip\s*)?Send\s*$/i,"").trim(); return a.length>700 ? a.slice(0,700).replace(/\s+\S*$/,"")+"…" : a; };
+  const fbRows=fb.slice(0,lim).map(x=>'<li class="vo-i"><div class="vo-h"><span class="rs-tag">'+esc(x.assistant||"AI")+'</span><span>'+esc(fS(x.at.slice(0,10)))+'</span></div><div class="vo-q">“'+esc(x.comment)+'”</div><div class="vo-m">Asked: '+esc(String(x.question||"").slice(0,180))+'</div>'+(ans(x)?'<div class="vo-a"><b>'+esc(x.assistant||"The AI")+' Answered</b>'+esc(ans(x))+'</div>':'')+'<div class="vo-m">'+(x.page?pg(x.page)+' · ':'')+who(x)+'</div></li>').join("");
   const prRows=pr.slice(0,lim).map(x=>'<li class="vo-i"><div class="vo-h"><span class="rs-tag">'+(x.via==="mimi"?"From Mimi":"Page Link")+'</span><span>'+esc(fS(x.at.slice(0,10)))+'</span></div><div class="vo-q">“'+esc(String(x.message).slice(0,400))+'”</div><div class="vo-m">'+(x.page?pg(x.page)+' · ':'')+who(x)+(x.signedIn?' · signed in':'')+'</div></li>').join("");
   const n30=a=>a.filter(x=>x.at>=since).length;
   return '<div class="grid2 rs-row" id="rs-voices"><div class="card"><div class="ch"><h2>AI Answer Feedback</h2><span class="cnt">'+fb.length+'</span><span class="note">"Not helpful" on Mimi and Ask MISMO · '+(full?esc(rsPerIn()):n30(fb)+' in the last 30 days')+'</span></div>'+
