@@ -33,9 +33,9 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   const body=document.querySelector("#hh-modal").textContent;
   out.panel=/Problem/.test(body) && /Since /.test(body) && /couldn't finish 1 kit/.test(body);
   document.querySelector("#hh-modal .hh-hd .btn").click();
-  /* the overdue check: a feed not rebuilt in hours is a Problem, not a Warning */
+  /* the feed only changes when an announcement does, so an old update time is NOT a Problem (false alarm fixed Dec 6, 2026) */
   PR.feedErr=""; PR.feed={updated:new Date(Date.now()-6*36e5).toISOString(), list:[]};
-  const h2=hhRun(); const pr2=h2.rows.find(x=>x && x.key==="press"); out.overdueProblem=!!pr2 && pr2.level==="bad";
+  const h2=hhRun(); const pr2=h2.rows.find(x=>x && x.key==="press"); out.overdueProblem=!!pr2 && pr2.level==="ok";
   delete KIT.bgErr.wtest; PR.feedErr="";
   return out; });
 /* the save note: calm, and never names GitHub or the relay */
