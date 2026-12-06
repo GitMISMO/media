@@ -1732,21 +1732,23 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .rs-rail .rs-kpis,.rs-rail .rs-g2,.rs-rail .rs-g3{padding-left:0;padding-right:0}
 .rs-rail .rs-sec>.rs-box{margin-left:0;margin-right:0}
 .rs-rail .rs-sec>.cb{padding:0}
-.rs-rail .vo-list{padding-left:0;padding-right:0}
-.rs-rail .rs-note.pad{padding-left:0;padding-right:0}
 .rs-rail #rs-voices{gap:16px}
 .rs-src .rs-srow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--rule);font-size:13px}
 .rs-src .rs-srow b{font-size:20px;font-variant-numeric:tabular-nums}
 .rs-sbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
 @media (max-width:800px){ #rs-voices{grid-template-columns:minmax(0,1fr)} }
-.vo-list{list-style:none;margin:0;padding:4px 16px 12px}
-.vo-i{padding:10px 0;border-bottom:1px solid var(--rule)}
+/* room inside the card, in the Results panel too (Jonna, Dec 6, 2026: "text is crowded") */
+.vo-list{list-style:none;margin:0;padding:6px 18px 14px}
+.vo-i{padding:14px 0;border-bottom:1px solid var(--rule)}
 .vo-i:last-child{border-bottom:0}
 .vo-h{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink-3)}
 .vo-h .rs-tag{margin-left:0}
-.vo-q{font-size:14px;font-weight:600;color:var(--ink);margin:4px 0 3px;line-height:1.45;overflow-wrap:anywhere}
-.vo-m{font-size:12.5px;color:var(--ink-2);line-height:1.45;overflow-wrap:anywhere}
+.vo-q{font-size:14px;font-weight:600;color:var(--ink);margin:8px 0 6px;line-height:1.45;overflow-wrap:anywhere}
+.vo-m{font-size:12.5px;color:var(--ink-2);line-height:1.5;overflow-wrap:anywhere;margin-top:3px}
+/* what Mimi or Ask MISMO answered, under the comment */
+.vo-a{margin:8px 0;padding:8px 12px;background:var(--surface-2);border-left:3px solid var(--border-strong);border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}
+.vo-a b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:3px}
 .vo-m a{color:var(--link,var(--navy-mid))}
 /* Summit Photos from MyMISMO (CN-057) */
 .sph-b{border-top:1px solid var(--rule);padding:14px 0 4px}
