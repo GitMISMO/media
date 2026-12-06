@@ -142,6 +142,23 @@ uses something else, add it to `dev/test-copy-head.txt` and `dev/tests/testcopy.
 
 ## Rules that are not optional
 
+- Keeping things running without Jonna (CN-280, approved by Jonna Dec 6, 2026; BUILD-STANDARDS.md):
+  - **Keys.** A workflow that reads and writes only its own repository uses GitHub's own `GITHUB_TOKEN` with the least
+    permissions it needs (every workflow in marketing-hq-data, and check.yml and publish.yml here apart from their
+    read-only fetch of the private sample). The four publishing workflows here (Announcements done, Next summit,
+    LinkedIn feed, In the News feed) keep `MARKETING_HQ_DATA_TOKEN` only to read marketing-hq-data; they save with the
+    built-in token. Don't add a personal key to a job that stays in its own repository.
+  - **Storage watch.** No saved file may pass 70% of the relay's 1 MB limit, `FILE_LINE` = 716,800 bytes
+    (`dev/src/app22.js`). `hhStorage` makes any loaded file over it a Problem (red, so it reaches the Failure Watcher
+    through `hhHandOff`), naming the file and its size in bytes; under it, the old 70% / 90% bars still warn early.
+    The **Storage watch** workflow in marketing-hq-data (`.github/storage-watch.mjs`, every morning) fails on the same
+    line for every `.json` under `data/` (the System-Wide Editor's `data/member-360/library/` is only listed). A log
+    that only grows is rolled into one file per month, readers updated in the same change, old months kept.
+  - **Date-proof tests.** No test may assume today's date, month or year, or which month is open: fix the clock in the
+    test (`page.clock`) or build dates from the test's own date. `dev/tests/run.sh` loads `dev/tests/clock.cjs` into
+    every test; `MM_TEST_NOW=<ISO time> bash dev/tests/run.sh` runs the whole suite as if it were that moment (Node and
+    every page). Before calling a change done, run it once with the clock at a month-end and at Dec 31, for example
+    `MM_TEST_NOW=2026-12-31T16:00:00-05:00` and `MM_TEST_NOW=2027-01-31T16:00:00-05:00`.
 - Browser tab icon (CN-030, Nov 25, 2026): every page this repo serves or builds (the `top` in `dev/build.py`, `buildWebPage` in `dev/src/app2.js`, the web editions under `matters/`, `mm-headers/source.html`) has exactly one icon line, `<link rel="icon" type="image/png" sizes="48x48" href="https://resources.mismo.org/assets/favicon-48x48.png">`, and no other. Never a copy of the image here. `dev/tests/tabicon.js` checks it.
 - Browser Back button (CN-033, Nov 25, 2026): `dev/gate.html` loads the shared `<script src="/assets/back.js"></script>` right after the `session.js` line; never copy back.js here and never add our own `history.pushState` or change the address for it. Each left-menu page (`nav button[data-hq]`, which `show()` marks with aria-current; Help is one of them) is a Back step. Every right-hand panel, pop-up or drawer is registered with `MismoBack.layer({isOpen, close})` at the start of `dev/src/app3.js`, bottom layer first (today: the panel, System Health, the monthly reminder; the Push to MyMISMO box registers its own in app34.js); add any new one there. back.js may call close() several times in a row, so a close must never do more than one press of Close would (the panel's close only warns about unsaved changes). `dev/tests/backbtn.js` checks it against the live back.js (`MISMO_BACK=<file>` tries a local copy).
 - Masthead (CN-053, Nov 26, 2026): Certification Management's, to the pixel, as `standards/mismo-brand.md` in mismo-connections gives it: `--hq-h:68px` (bar padding 13px 22px), logo box padding 9px 13px with 5px corners, logo 24px tall, 1px x 42px divider, name 16px/500 #94c8e9, `body{margin:0}` so the logo box sits at 22px, 13px. Anything that sits below the bar (rail, panel, Help's side list, the top notice bar, scroll-margin) is placed from `var(--hq-h)`, never a fixed number. No December hat here: the shared `/assets/holiday.js` (loaded by session.js) finds the logo by `data-mismo-logo`; don't bring back `.santa`, `#mismo-hat` or `data-season`.

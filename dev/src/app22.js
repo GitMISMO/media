@@ -60,10 +60,15 @@ function dateWarnings(){
    The save relay takes files up to about 940 KB. Each collection (all sections, all posts...) is one
    file (episode kits and the subscriber lists have one file per record), so this watches them and warns at 70%, long before a save could fail. */
 const FILE_MAX = 940000;
+/* Storage watch (CN-280, approved by Jonna Dec 6, 2026): no saved file may pass 70% of the relay's 1 MB limit. A file
+   over FILE_LINE bytes is a Problem on System Health (so it reaches the Failure Watcher); the Storage watch workflow
+   in marketing-hq-data fails on the same line every morning for the files the workflows write. */
+const FILE_LINE = 716800;
+function hhBytes(t){ try{ return new TextEncoder().encode(t).length; }catch(e){ return String(t).length; } }
 function fileSizes(){
   const F=(window.__hqRelay && window.__hqRelay.files) || {};
   return Object.keys(F).filter(k=>F[k].loaded && F[k].server && !/^audience-|^own-index$/.test(k))
-    .map(k=>{ const n=JSON.stringify(F[k].server,null,2).length; return {name:k, kb:Math.round(n/1024), pct:Math.round(n/FILE_MAX*100)}; })
+    .map(k=>{ const t=JSON.stringify(F[k].server,null,2), n=t.length, b=hhBytes(t); return {name:k, kb:Math.round(n/1024), bytes:b, pct:Math.round(n/FILE_MAX*100)}; })
     .sort((a,b)=>b.pct-a.pct);
 }
 
@@ -174,6 +179,8 @@ function hhSaving(){
 }
 function hhStorage(){
   const fs=fileSizes(); if(!fs.length) return hhRow("store","Storage","off","Not loaded yet.");
+  const over=fs.filter(f=>f.bytes>FILE_LINE).sort((a,b)=>b.bytes-a.bytes);
+  if(over.length) return hhRow("store","Storage","bad",hhNice(over[0].name)+" is "+over[0].bytes.toLocaleString("en-US")+" bytes, over 70% of the save relay's 1 MB limit (716,800 bytes). Split it or roll it into one file per month before saves to it stop.", over.map(f=>hhNice(f.name)+": "+f.bytes.toLocaleString("en-US")+" bytes"));
   const top=fs.slice(0,4), w=top[0], lvl=w.pct>=90?"bad":w.pct>=70?"warn":"ok";
   const bars='<div class="hh-bars">'+top.map(f=>'<div><span>'+esc(hhNice(f.name))+'</span><span>'+f.pct+'%</span><i><s class="'+(f.pct>=90?"bad":f.pct>=70?"warn":"")+'" style="width:'+Math.min(100,f.pct)+'%"></s></i></div>').join("")+'</div>';
   const line= lvl==="bad"? hhNice(w.name)+" is "+w.pct+"% full. Tell Perry before it reaches 100%: saves to it would stop."

@@ -24,7 +24,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
     "post-444":{id:"post-444",urn:"urn:li:share:444",url:"https://www.linkedin.com/feed/update/urn:li:share:444/",date:"2026-11-15",at:"2026-11-15T14:00:00Z",text:"MISMO in the news: HousingWire on the MISMO standards #InTheNews",impressions:120,clicks:3,likes:4,comments:0,shares:0},
     "post-555":{id:"post-555",urn:"urn:li:share:555",url:"https://www.linkedin.com/feed/update/urn:li:share:555/",date:"2025-05-01",at:"2025-05-01T14:00:00Z",text:"An old post from last year",impressions:10},
     "day-2026-11-20":{id:"day-2026-11-20",date:"2026-11-20",impressions:900,clicks:20,likes:10,comments:1,shares:2},
-    "_run":{id:"_run",at:now,ok:true,lastOk:now,posts:5,days:1,followers:4321,tokenExpires:"2027-01-20"}
+    "_run":{id:"_run",at:now,ok:true,lastOk:now,posts:5,days:1,followers:4321,tokenExpires:new Date(Date.now()+40*864e5).toISOString().slice(0,10)}
   };
   LOADED.add("linkedin");
   await liSync(); await wait(600);
@@ -41,7 +41,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.healthOk=(hhLinkedIn()||{}).level==="ok" && /4,321 followers/.test(hhLinkedIn().line);
   S.linkedin._run=Object.assign({},S.linkedin._run,{tokenExpires:new Date(Date.now()+5*864e5).toISOString().slice(0,10)}); out.healthToken=(hhLinkedIn()||{}).level==="warn";
   S.linkedin._run=Object.assign({},S.linkedin._run,{ok:false,error:"LinkedIn 401: expired"}); out.healthBad=(hhLinkedIn()||{}).level==="bad";
-  S.linkedin._run=Object.assign({},S.linkedin._run,{ok:true,tokenExpires:"2027-01-20"});
+  S.linkedin._run=Object.assign({},S.linkedin._run,{ok:true,tokenExpires:new Date(Date.now()+40*864e5).toISOString().slice(0,10)});
   go("results"); await wait(300); const mm2=document.getElementById("mn-pop"); if(mm2) mm2.remove();
   out.card=/Followers/.test(document.querySelector('[data-rs-open="li"]').innerText) && /4,321/.test(document.querySelector('[data-rs-open="li"]').innerText);
   out.monthAuto=liApiCovers("2026-10")===true && liApiCovers(new Date().toISOString().slice(0,7))===false;

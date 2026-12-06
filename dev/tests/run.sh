@@ -3,6 +3,10 @@
 #   bash dev/tests/run.sh
 set -euo pipefail
 cd "$(dirname "$0")"
+# Date-proof (CN-280): MM_TEST_NOW=<ISO time> runs every test as if it were that moment (clock.cjs). Prove a change
+# with it set to a month-end and to Dec 31 as well as today.
+export NODE_OPTIONS="${NODE_OPTIONS:-} --require $(pwd)/clock.cjs"
+if [ -n "${MM_TEST_NOW:-}" ]; then echo "Clock set to $MM_TEST_NOW"; fi
 # Test records: MISMO's real sample (sample-data.html, kept in the PRIVATE repo marketing-hq-data/dev/) when it
 # is next to this script; otherwise fixture.html, the same records with every name, note, link and picture
 # made up, so the tests run on every change. Rebuild it with make-fixture.py if the real sample changes shape.

@@ -2,6 +2,12 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-06 · Storage Watch, Own Keys and Date-Proof Tests (CN-280)
+
+- Approved by Jonna Dec 6, 2026 (Safety Worker): System Health's Storage row now shows a Problem, naming the file and its size, when any saved file passes 70% of the save relay's 1 MB limit (716,800 bytes), so the Failure Watcher picks it up. A new **Storage watch** workflow in marketing-hq-data checks every data file each morning and fails on the same line. No file of ours is over it today (the largest, the FRAME artifacts, is at 91% of the line).
+- The browser tests can now run as if it were any day (`MM_TEST_NOW`, `dev/tests/clock.cjs`); they pass with the clock at Dec 31, 2026 and Jan 31, 2027 as well as today. Every job that stays in its own repository already used GitHub's own key, so no workflow changed.
+- Help: the LinkedIn row on Results no longer says it waits for LinkedIn to approve MISMO's app (it has read the page by itself since Nov 25, 2026); Help explains the Storage row (Map Check, CN-258).
+
 ## 2026-12-06 · Accessibility Scan and Data Inventory (CN-231)
 
 - Approved by Jonna Dec 5, 2026 (Safety Worker, To Rock Solid): the browser tests now scan every page in light, dark and phone sizes for accessibility problems (labels, contrast, keyboard use) and fail on any (media-a11y). To pass it, quiet grey text, warning brown, the left menu's group headings and its red count are a little stronger; channel names on the Schedule and the Mic'd Up timing words are darker shades of their colours; sections turned off in a MISMO Matters edition show on a grey row instead of faded; the Mic'd Up kit's text boxes are labelled; the Look Someone Up list picker is named; wide tables and the Requests board can be scrolled from the keyboard; an Image Library card opens from its name (a button), so its select box is no longer inside another button; and Brian's LinkedIn post link sits under its heading. Nothing about the records changed. Test: `dev/tests/a11y.js`.
