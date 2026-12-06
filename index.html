@@ -1137,8 +1137,8 @@ document.addEventListener("securitypolicyviolation",function(e){var u=String(e.b
   --navy:#0d314c; --sky:#74bfeb; --navy-deep:#06202f; --navy-mid:#14486e; --sky-soft:#a9d8f3; --sky-wash:#e4f2fb;
   --ground:#f1f6fa; --surface:#ffffff; --surface-2:#f6fafd; --surface-3:#e9f1f8; --sunk:#f6fafd;
   --border:#d5e2ed; --border-strong:#adc4d6; --rule:#e5eef5; --line:#e5eef5;
-  --ink:#0d314c; --ink-2:#456179; --ink-3:#56718a;
-  --good:#0f7b5c; --bad:#b3372c; --warn:#a2701a;
+  --ink:#0d314c; --ink-2:#456179; --ink-3:#4d677f;
+  --good:#0f7b5c; --bad:#b3372c; --warn:#8a5e12;
   --good-soft:#e3f3ed; --bad-soft:#f8e6e4; --warn-soft:#f7eedc;
   --accent-soft:#e4f2fb;
   --c1:#2477b8; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300;
@@ -1151,7 +1151,7 @@ document.addEventListener("securitypolicyviolation",function(e){var u=String(e.b
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --ground:#061722; --surface:#0d2837; --surface-2:#123143; --surface-3:#173c52; --sunk:#123143;
   --border:#1f4a63; --border-strong:#2f6688; --rule:#173547; --line:#173547;
-  --ink:#e9f4fb; --ink-2:#a6c5d9; --ink-3:#7a9db4;
+  --ink:#e9f4fb; --ink-2:#a6c5d9; --ink-3:#8fb1c7;
   --good:#4fc79b; --bad:#f08579; --warn:#e0a83c;
   --good-soft:#123d33; --bad-soft:#41211f; --warn-soft:#3b3017;
   --accent-soft:#173c52; --sky-wash:#173c52;
@@ -1161,7 +1161,7 @@ document.addEventListener("securitypolicyviolation",function(e){var u=String(e.b
 :root[data-theme="dark"]{
   --ground:#061722; --surface:#0d2837; --surface-2:#123143; --surface-3:#173c52; --sunk:#123143;
   --border:#1f4a63; --border-strong:#2f6688; --rule:#173547; --line:#173547;
-  --ink:#e9f4fb; --ink-2:#a6c5d9; --ink-3:#7a9db4;
+  --ink:#e9f4fb; --ink-2:#a6c5d9; --ink-3:#8fb1c7;
   --good:#4fc79b; --bad:#f08579; --warn:#e0a83c;
   --good-soft:#123d33; --bad-soft:#41211f; --warn-soft:#3b3017;
   --accent-soft:#173c52; --sky-wash:#173c52;
@@ -1255,8 +1255,8 @@ body.railmini .railnote{display:none}
 .hq nav button[aria-current] svg{opacity:1;stroke:var(--sky)}
 .hq nav button:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
 .hq nav .nbadge{margin-left:auto;font-size:10.5px;font-weight:700;min-width:20px;text-align:center;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.12);color:#fff}
-.hq nav .nbadge.hot{background:#c25a4f}
-.hq nav .navsep{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.42);padding:10px 10px 4px}
+.hq nav .nbadge.hot{background:#b3372c}
+.hq nav .navsep{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.66);padding:10px 10px 4px}
 body.railmini .hq nav .navsep{display:none}
 .hq .mast-right{margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:8px 8px 10px;border-top:1px solid rgba(80,164,219,.2);flex:0 0 auto}
 .railnote{font-size:10.5px;color:rgba(255,255,255,.6);padding:4px 10px 6px;line-height:1.35}
@@ -1355,7 +1355,7 @@ em,i,cite,dfn,var,address{font-style:normal}  /* no italics anywhere */
 .subtabs .cnt{font-size:11px;opacity:.75;font-weight:600}
 .imgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:16px}
 .imcard{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface);cursor:pointer;display:flex;flex-direction:column;min-width:0;transition:border-color .15s,box-shadow .15s,transform .15s}
-.imcard:hover,.imcard:focus-visible{border-color:var(--sky);box-shadow:0 8px 22px -14px rgba(7,29,46,.55);transform:translateY(-1px);outline:none}
+.imcard:hover,.imcard:focus-visible,.imcard:has(.imopen:focus-visible){border-color:var(--sky);box-shadow:0 8px 22px -14px rgba(7,29,46,.55);transform:translateY(-1px);outline:none}
 .imcard.arch{opacity:.6}
 .imcard{position:relative}
 .imsel{position:absolute;top:8px;left:8px;z-index:2;background:var(--surface);border:1px solid var(--border);border-radius:5px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -1365,7 +1365,7 @@ em,i,cite,dfn,var,address{font-style:normal}  /* no italics anywhere */
 .imthumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .imload{font-size:12px;color:var(--ink-3)}
 .imbody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.imbody>b{font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imbody>.imopen{all:unset;display:block;cursor:pointer;font-weight:700;font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .immeta{display:flex;gap:5px;flex-wrap:wrap}
 .imsub{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .imact{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
@@ -1519,7 +1519,7 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .cal .d{min-height:104px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:5px 5px 7px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .cal .d:nth-child(7n){border-right:0}
 .cal .d.out{background:var(--surface-2)}
-.cal .d.out .num{color:var(--ink-3);opacity:.6}
+.cal .d.out .num{color:var(--ink-3)}
 .cal .d.today{background:var(--accent-soft)}
 .cal .d.today .num{background:var(--navy);color:#fff;border-radius:4px;padding:0 5px}
 .cal .d.we{background:var(--surface-2)}
@@ -1622,7 +1622,7 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .agcard .agi:hover .tt{text-decoration:none}
 .agcard .agi.big .tt{font-weight:700}
 .agcard .agi.slot{border-style:dashed;border-left-style:solid;background:transparent}
-.agk{font-size:10.5px;font-weight:700;letter-spacing:.02em;color:var(--k,var(--ink-3));background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 6px;white-space:nowrap;min-width:64px;text-align:center}
+.agk{font-size:10.5px;font-weight:700;letter-spacing:.02em;color:color-mix(in srgb,var(--k,var(--ink-3)) 55%,var(--ink));background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 6px;white-space:nowrap;min-width:64px;text-align:center}
 .agcard .agi .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agl{font-size:11px;font-weight:700;color:var(--bad);margin-left:4px}
 .who{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);white-space:nowrap;margin-left:auto}
@@ -1711,6 +1711,7 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .kitcard .ch .note{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kpost{margin:0;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--surface-2);font-size:13px}
 .kpost summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
+.kpost-open{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600}
 .kpost p{margin:8px 0 2px;color:var(--ink-2);line-height:1.5}
 .ksteps{display:flex;flex-direction:column}
 .kstep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-bottom:1px solid var(--rule)}
@@ -1796,7 +1797,7 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .secrow{display:grid;grid-template-columns:22px 22px minmax(0,1.4fr) minmax(0,2fr) 128px 156px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule);cursor:pointer;background:var(--surface)}
 .secrow:last-child{border-bottom:0}
 .secrow:hover{background:var(--accent-soft)}
-.secrow.off{opacity:.55}
+.secrow.off{background:var(--surface-2)}.secrow.off .sn>b{color:var(--ink-3)}.secrow.off img{opacity:.55}
 .secrow.dragging{opacity:.35}
 .secrow.over{box-shadow:inset 0 3px 0 var(--sky)}
 .secrow .grip{cursor:grab;color:var(--ink-3);display:flex;align-items:center;justify-content:center}
@@ -1867,7 +1868,7 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface);margin-bottom:22px}
 .flow .st{padding:12px 14px;border-right:1px solid var(--rule)}
 .flow .st:last-child{border-right:0}
-.flow .st .when{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--c2)}
+.flow .st .when{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:color-mix(in srgb,var(--c2) 60%,var(--ink))}
 .flow .st b{display:block;font-size:13.5px;margin-top:3px}
 .flow .st small{display:block;color:var(--ink-2);font-size:12px;margin-top:2px}
 .mx{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--surface-3);border:1px solid var(--border)}
@@ -1979,7 +1980,7 @@ body.railmini .hq nav .navkids{align-items:center;gap:4px}
 .wk14 .wkd{min-height:56px;padding:6px 1px 7px}.wk14 .wkd b{font-size:15px}.wk14 .wkd span{font-size:9px;letter-spacing:.04em}
 .mbox{background:#fff;color:#1d2226;border-radius:10px;box-shadow:0 26px 50px -18px rgba(0,0,0,.65);overflow:hidden;width:100%;max-width:520px;justify-self:center}
 .mbox-h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f3f5f7;border-bottom:1px solid #e3e7eb}
-.mbox-h b{font-size:13px}.mbox-h small{margin-left:auto;font-size:11.5px;color:#6b7785}
+.mbox-h b{font-size:13px}.mbox-h small{margin-left:auto;font-size:11.5px;color:#5a6571}
 .mdots{display:inline-flex;gap:5px}.mdots i{width:9px;height:9px;border-radius:50%;background:#d6dbe0}.mdots i:first-child{background:#f2c94c}
 .mrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 14px;border-bottom:1px solid #eef1f4;width:100%}
 .mrow:hover{background:#f8fafb}.mrow:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
@@ -2837,6 +2838,7 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .rs-due{color:var(--warn)}
 .rs-cf{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;font-size:12.5px;font-weight:600;color:var(--link,var(--navy-mid))}
 :root[data-theme="dark"] .rs-cf{color:var(--sky)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rs-cf{color:var(--sky)}}
 #pane-title:focus{outline:none}
 .rs-cf svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .res-card:hover .rs-cf svg{transform:translateX(3px)}
@@ -4480,7 +4482,7 @@ function statsView(ed){
     (has && st.fromInformz?'<p class="hint pad">From Higher Logic automatically'+(st.informzSends>1?' ('+st.informzSends+' sends)':'')+(st.informzAt?', read '+esc(hhWhen(st.informzAt)):'')+(typeof IZ_PAUSED!=="undefined"&&IZ_PAUSED?', before the connection was paused. Numbers typed in with Update Stats replace them.':'. Nothing to type in; the top links can still be added with Update Stats.')+'</p>':'')+
     (has && !st.fromInformz && !st.fromFeed && typeof IZ_PAUSED!=="undefined" && IZ_PAUSED?'<p class="hint pad">'+esc(IZ_PAUSED.note)+'</p>':'')+(has?'<div class="cb"><dl class="kv"><dt>Open Rate</dt><dd>'+pct(c.openRate)+'</dd><dt>Click Rate</dt><dd>'+pct(c.ctr)+'</dd><dt>Click to Open</dt><dd>'+pct(c.cto)+'</dd><dt>Unsubscribes</dt><dd>'+c.u.toLocaleString()+'</dd></dl></div>'+fun:'<div class="empty"><b>No stats yet.</b> '+(typeof IZ_PAUSED!=="undefined"&&IZ_PAUSED?'The Higher Logic connection is paused, so they don\'t fill in by themselves for now. Copy':'Once MISMO Media is connected to Higher Logic, they fill in by themselves after the send. Until then, copy')+' the numbers from Higher Logic\'s marketing report into Record Stats a week after sending. Axios never gave us these, so every edition from November on is the first real record.</div>')+
     '</div><div class="card"><div class="ch"><h2>Most-Clicked Links</h2></div>'+(top.length?'<div class="checks">'+top.map(l=>'<div class="chk"><span class="ct">'+linkify(l)+'</span></div>').join("")+'</div>':'<div class="empty">Add the top links when you record the stats.</div>')+'</div></div>'+
-    (rows?'<div class="card"><div class="ch"><h2>Every Edition with Stats</h2></div><div class="tw"><table class="t"><thead><tr><th>Edition</th><th class="n">Sent To</th><th class="n">Open Rate</th><th class="n">Click Rate</th><th class="n">Click to Open</th><th class="n">Unsubscribes</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>':'');
+    (rows?'<div class="card"><div class="ch"><h2>Every Edition with Stats</h2></div><div class="tw" tabindex="0"><table class="t"><thead><tr><th>Edition</th><th class="n">Sent To</th><th class="n">Open Rate</th><th class="n">Click Rate</th><th class="n">Click to Open</th><th class="n">Unsubscribes</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>':'');
 }
 function openStats(ed){
   openPane({eye:monthName(ed.month)+" · MISMO Matters", title:"Edition Stats", data:ed.stats||{},
@@ -4496,7 +4498,7 @@ function openStats(ed){
 }
 function archiveTable(){
   const list=editionsSorted().slice().reverse();
-  return '<div class="card"><div class="ch"><h2>Which Sections Ran</h2><span class="cnt">'+list.length+' editions</span></div><div class="tw"><table class="t"><thead><tr><th>Edition</th><th>Sent</th>'+SECTIONS.map(s=>'<th title="'+esc(s.name)+'" style="text-align:center">'+s.ab+'</th>').join("")+'<th class="n">Words</th></tr></thead><tbody>'+
+  return '<div class="card"><div class="ch"><h2>Which Sections Ran</h2><span class="cnt">'+list.length+' editions</span></div><div class="tw" tabindex="0"><table class="t"><thead><tr><th>Edition</th><th>Sent</th>'+SECTIONS.map(s=>'<th title="'+esc(s.name)+'" style="text-align:center">'+s.ab+'</th>').join("")+'<th class="n">Words</th></tr></thead><tbody>'+
     list.map(e=>{ const ran = e.archived ? (e.sectionsRun||[]) : edSections(e).filter(s=>s.on).map(s=>s.k); return '<tr class="click" data-ed="'+esc(e.id)+'"><td><b>'+esc(monthName(e.month))+'</b>'+(e.archived?'<span class="t2">Axios</span>':'<span class="t2">Higher Logic</span>')+'</td><td>'+esc(fD(e.dates&&e.dates.publish))+'</td>'+SECTIONS.map(s=>'<td style="text-align:center"><span class="mx'+(ran.includes(s.key)?" on":"")+'" title="'+esc(s.name)+'"></span></td>').join("")+'<td class="n">'+(e.words?(+e.words).toLocaleString():"—")+'</td></tr>'; }).join("")+
     '</tbody></table></div></div><p class="foot">'+SECTIONS.map(s=>s.ab+" "+s.name).join(" · ")+'</p>';
 }
@@ -4594,7 +4596,7 @@ function downloadsCard(){
         (DLQ.range==="custom"?'<input type="date" id="dl-from" aria-label="From" value="'+esc(DLQ.from)+'"><span class="t2">to</span><input type="date" id="dl-to" aria-label="To" value="'+esc(DLQ.to)+'">':'')+
         '<input type="search" class="plain" id="dl-q" placeholder="Name, email, company or work product" value="'+esc(DLQ.q)+'" style="width:240px"><button class="btn sm" type="button" id="dl-csv">Copy '+(filtered?list.length.toLocaleString()+' as CSV':'as CSV')+'</button>':'')+'</div></div>'+
     (filtered&&all.length?'<div class="dlsum"><b>'+list.length.toLocaleString()+'</b> download'+(list.length===1?'':'s')+' by <b>'+new Set(list.map(d=>d.e)).size.toLocaleString()+'</b> '+(new Set(list.map(d=>d.e)).size===1?'person':'people')+(rf||rt?', '+esc(rf?fS(rf):"start")+' to '+esc(rt?fS(rt):"today"):'')+(DLQ.q.trim()?', matching "'+esc(DLQ.q.trim())+'"':'')+'</div>':'')+
-    (list.length?'<div class="tw"><table class="t"><thead><tr><th>Downloaded</th><th>Name</th><th>Email</th><th>Company</th><th>Work Product</th><th class="n">Times</th></tr></thead><tbody>'+
+    (list.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Downloaded</th><th>Name</th><th>Email</th><th>Company</th><th>Work Product</th><th class="n">Times</th></tr></thead><tbody>'+
       list.slice(0,DLQ.limit).map(d=>'<tr class="click" data-dl="'+esc(d.id)+'"><td><b>'+esc(fS(localDay(d.at)))+'</b></td><td>'+esc(d.n||"—")+(d.t?'<span class="t2">'+esc(d.t)+'</span>':'')+'</td><td>'+esc(d.e)+'</td><td>'+esc(d.o||"")+'</td><td>'+esc(d.product||d.pid||d.file||"")+'</td><td class="n">'+(+d.times||1)+'</td></tr>').join("")+
       '</tbody></table></div>'+(list.length>DLQ.limit?'<div class="cb"><button class="btn sm" type="button" id="dl-more">Show More ('+(list.length-DLQ.limit).toLocaleString()+' left)</button></div>':'')
     :'<div class="empty">'+(all.length?(DLQ.range?"No downloads in those dates"+(DLQ.q.trim()?" that match":"")+".":"Nobody matches that."):"Everyone who fills in the website's Before You Download form (and accepts the licence) lands here the moment they press Accept and Download, with what they downloaded.")+'</div>')+'</div>';
@@ -4615,7 +4617,7 @@ function signupCSV(list){ const q=v=>'"'+String(v||"").replace(/"/g,'""')+'"'; r
 function signupsCard(){
   const list=signupsSorted(), t=T(), wk=list.filter(s=>localDay(s.at)>=add(t,-6)).length, notHL=list.filter(s=>s.hl!=="added");
   return '<div class="card" style="margin-bottom:22px"><div class="ch"><h2>Website Sign-Ups</h2><span class="cnt">'+list.length+'</span><span class="note">'+wk+' this week · from resources.mismo.org/forms/subscribe/</span><div class="r"><a class="btn sm" href="'+SUBSCRIBE_URL+'" target="_blank" rel="noopener">Open Subscribe Form&nbsp;↗</a><button class="btn sm" type="button" id="su-link">Copy Form Link</button>'+(notHL.length?'<button class="btn sm" type="button" id="su-csv">Copy '+notHL.length+' for Higher Logic</button>':'')+'</div></div>'+
-    (list.length?'<div class="tw"><table class="t"><thead><tr><th>Signed Up</th><th>Name</th><th>Email</th><th>Company</th><th>Interests</th><th>Higher Logic</th></tr></thead><tbody>'+
+    (list.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Signed Up</th><th>Name</th><th>Email</th><th>Company</th><th>Interests</th><th>Higher Logic</th></tr></thead><tbody>'+
       list.slice(0,25).map(s=>'<tr class="click" data-pe="'+esc(s.e)+'"><td><b>'+esc(fS(localDay(s.at)))+'</b></td><td>'+esc(s.n||"")+(s.t?'<span class="t2">'+esc(s.t)+'</span>':'')+'</td><td>'+esc(s.e)+'</td><td>'+esc(s.o||"")+'</td><td class="note">'+esc((s.topics||[]).join(", "))+'</td><td>'+chip(HLST,s.hl||"pending")+'</td></tr>').join("")+'</tbody></table></div>'
     :'<div class="empty">Sign-ups from the new Subscribe form land here the moment someone presses Subscribe, marked Pending until they are added to the MISMO Matters list in Higher Logic.</div>')+'</div>';
 }
@@ -4624,7 +4626,7 @@ function unsubsCard(){
   const list=unsubsSorted(), t=T(), wk=list.filter(u=>localDay(u.at)>=add(t,-6)).length, todo=list.filter(u=>unsubHL(u)==="pending");
   return '<div class="card" style="margin-bottom:22px"><div class="ch"><h2>Unsubscribes</h2><span class="cnt">'+list.length+'</span><span class="note">'+wk+' this week · MISMO\'s unsubscribe page, Informz and Mailchimp</span><div class="r"><a class="btn sm" href="'+UNSUB_URL+'" target="_blank" rel="noopener">Open Unsubscribe Page&nbsp;↗</a><button class="btn sm" type="button" id="un-iz" title="For people who used the unsubscribe button in Gmail or Outlook">Bring In Informz Unsubscribes</button><input type="file" id="un-iz-f" accept=".csv,.xlsx,.xls" hidden>'+
       (todo.length?'<button class="btn sm" type="button" id="un-csv">Copy '+todo.length+' for Higher Logic</button><button class="btn sm pri" type="button" id="un-done">Mark Removed in Higher Logic</button>':'')+'</div></div>'+
-    (list.length?'<div class="tw"><table class="t"><thead><tr><th>Unsubscribed</th><th>Email</th><th>Name</th><th>Why</th><th>Higher Logic</th></tr></thead><tbody>'+
+    (list.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Unsubscribed</th><th>Email</th><th>Name</th><th>Why</th><th>Higher Logic</th></tr></thead><tbody>'+
       list.slice(0,25).map(u=>{ const s=vals("signups").find(x=>(x.e||"").toLowerCase()===u.e); return '<tr class="click" data-pe="'+esc(u.e)+'"><td><b>'+esc(fS(localDay(u.at)))+'</b></td><td>'+esc(u.e)+'</td><td>'+esc(s&&s.n||"")+'</td><td class="note">'+esc((u.reasons||[]).join(", ")||(u.source==="Informz"?"Gmail or Outlook button (Informz)":u.source==="Mailchimp"?"Unsubscribed in Mailchimp":"—"))+'</td><td>'+chip(UNST,unsubHL(u))+'</td></tr>'; }).join("")+'</tbody></table></div>'
     :'<div class="empty">Anyone who uses the Unsubscribe link at the bottom of MISMO Matters lands here and comes off the subscriber list right away.</div>')+
     (todo.length?'<div class="cb"><div class="hint">Until Higher Logic\'s marketing API is connected, opt these people out in Informz before the next send: Copy for Higher Logic, import them as unsubscribes, then press Mark Removed.</div></div>':'')+'</div>';
@@ -4668,8 +4670,8 @@ function renderPeople(){
       (()=>{ const un=all.filter(p=>p.lists.unsubscribed), mo=un.filter(p=>p.unsub && String(p.unsub.at||"").slice(0,7)===T().slice(0,7)).length; return '<button class="tile" type="button" data-pl="unsubscribed"><div class="v">'+un.length.toLocaleString()+'</div><div class="k">Unsubscribed</div><div class="s">'+mo+' this month from the unsubscribe page</div></button>'; })()+
     '</div></div>'+
     signupsCard()+unsubsCard()+
-    '<div class="card"><div class="ch"><h2>Look Someone Up</h2><span class="cnt">'+rows.length.toLocaleString()+'</span><div class="r" style="align-items:center"><input type="search" class="plain" id="pp-q" placeholder="Name, email, organization or title" value="'+esc(PL.q)+'" style="width:300px" autocomplete="off"><select id="pp-list" style="width:auto"><option value="all">Everyone</option>'+Object.entries(PEOPLE_LISTS).map(([k,l])=>'<option value="'+k+'"'+(PL.list===k?" selected":"")+'>'+esc(l)+'</option>').join("")+'</select></div></div>'+
-      (rows.length?'<div class="tw"><table class="t"><thead><tr><th>Name</th><th>Email</th><th>Organization</th><th>Title</th><th>Lists</th><th>Last Activity</th></tr></thead><tbody>'+
+    '<div class="card"><div class="ch"><h2>Look Someone Up</h2><span class="cnt">'+rows.length.toLocaleString()+'</span><div class="r" style="align-items:center"><input type="search" class="plain" id="pp-q" placeholder="Name, email, organization or title" value="'+esc(PL.q)+'" style="width:300px" autocomplete="off"><select id="pp-list" style="width:auto" aria-label="Which list"><option value="all">Everyone</option>'+Object.entries(PEOPLE_LISTS).map(([k,l])=>'<option value="'+k+'"'+(PL.list===k?" selected":"")+'>'+esc(l)+'</option>').join("")+'</select></div></div>'+
+      (rows.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Name</th><th>Email</th><th>Organization</th><th>Title</th><th>Lists</th><th>Last Activity</th></tr></thead><tbody>'+
         rows.slice(0,PL.limit).map(p=>'<tr class="click" data-pe="'+esc(p.e)+'"><td><b>'+esc(p.n||"—")+'</b></td><td>'+esc(p.e)+'</td><td>'+esc(p.o)+'</td><td>'+esc(p.t)+'</td><td>'+Object.keys(p.lists).map(l=>'<span class="chip '+(l==="unsubscribed"?"changes":l==="subscribers"?"ok":"in")+'">'+esc((PEOPLE_LISTS[l]||l).replace("Website ",""))+'</span>').join(" ")+'</td><td>'+esc(p.last?fS(p.last):"—")+'</td></tr>').join("")+
         '</tbody></table></div>'+(rows.length>PL.limit?'<div class="cb"><button class="btn" type="button" id="pp-more">Show More ('+(rows.length-PL.limit).toLocaleString()+' left)</button></div>':''):'<div class="empty">'+(all.length?"Nobody matches that.":(LIVE&&!LOADED.has("audience")?"Loading…":"<b>No lists loaded.</b> Load the website subscriber or downloader export to start."))+'</div>')+
     '</div>'+
@@ -4974,7 +4976,7 @@ function rsDMM(x){
       {v:rsN(c.u),k:"Unsubscribes",s:unsubLine||pct(c.dl?c.u/c.dl:0)+" of delivered"}].concat(md.totalOpens?[{v:rsN(md.totalOpens),k:"Total Opens",s:(c.o?(md.totalOpens/c.o).toFixed(2):"0")+" per person who opened"}]:[]).concat(md.forwards?[{v:rsN(md.forwards),k:"Forwards",s:"passed along to someone else"}]:[]))+
     '<div class="rs-g3"><div class="rs-box"><h3>From Send to Click</h3>'+funnel+'</div><div class="rs-box"><h3>The Waves</h3>'+waves+'</div><div class="rs-box"><h3>Who It Reached</h3>'+deliv+'</div></div>'+
     '<div class="rs-g2"><div class="rs-box"><h3>Most-Clicked Links</h3>'+links+'</div><div class="rs-box"><h3>Where People Opened It</h3>'+clients+'</div></div>'+
-    (hist?'<div class="rs-box rs-hist"><h3>Every Edition</h3><div class="tw"><table class="t"><thead><tr><th>Edition</th><th class="n">Sent</th><th class="n">Delivered</th><th class="n">Open Rate</th><th class="n">Click to Open</th><th class="n">Unsubscribes</th></tr></thead><tbody>'+hist+'</tbody></table></div><p class="rs-note">Axios never shared its numbers, so the record starts with November 2026.</p></div>':'')+
+    (hist?'<div class="rs-box rs-hist"><h3>Every Edition</h3><div class="tw" tabindex="0"><table class="t"><thead><tr><th>Edition</th><th class="n">Sent</th><th class="n">Delivered</th><th class="n">Open Rate</th><th class="n">Click to Open</th><th class="n">Unsubscribes</th></tr></thead><tbody>'+hist+'</tbody></table></div><p class="rs-note">Axios never shared its numbers, so the record starts with November 2026.</p></div>':'')+
   '</div>';
 }
 /* Real people versus bots (Jonna, Nov 28, 2026): Mailchimp's own count includes bot opens and link-scanner clicks;
@@ -5009,7 +5011,7 @@ function rsMcWhole(x){
   return '<div class="rs-box rs-whole" id="rs-mcwhole"><h3>Whole List Against Whole List</h3>'+
     '<p class="rs-note rs-lead">Only Mailchimp sends that went to its whole list (at least 80% of its largest send, '+rsN(mx)+' people), beside MISMO Matters, so the audiences are about the same size. Resends and sends to a tag or segment are left out.</p>'+
     '<div class="rs-g2"><div><h4 class="rs-h4">Open Rate</h4>'+bars(orB,or,mmOr)+'</div><div><h4 class="rs-h4">Click Rate</h4>'+bars(crB,cr,mmCr)+'</div></div>'+
-    '<div class="tw"><table class="t"><thead><tr><th>Sent</th><th>Email</th><th class="n">Sent To</th><th class="n">Open, Real</th><th class="n">Open, Counting Bots</th><th class="n">Click, Real</th></tr></thead><tbody>'+
+    '<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Sent</th><th>Email</th><th class="n">Sent To</th><th class="n">Open, Real</th><th class="n">Open, Counting Bots</th><th class="n">Click, Real</th></tr></thead><tbody>'+
     rows.map(r=>'<tr><td class="nw">'+esc(fS(r.d))+'</td><td>'+(r.k==="mm"?'<b>'+esc(r.l)+'</b> <span class="rs-tag">Higher Logic</span>':esc(r.l))+'</td><td class="n">'+rsN(r.r)+'</td><td class="n">'+pct(r.or)+'</td><td class="n">'+(r.all==null?'<span class="t2">—</span>':pct(r.all))+'</td><td class="n">'+pct(r.cr)+'</td></tr>').join("")+'</tbody></table></div></div>';
 }
 function rsDMC(x){
@@ -5031,9 +5033,9 @@ function rsDMC(x){
       :'<p class="rs-note rs-botmode"><b>Without bot traffic:</b> real people only (bot-filtered, as on Mailchimp\'s report screen). <b>Show With Bot Traffic</b> puts Mailchimp\'s own count back.</p>')+
     rsMcBots(x)+rsMcWhole(x)+
     '<div class="rs-box"><h3>Open Rate for Every Send</h3>'+mcChart(mcY.filter(m=>m.real))+'</div>'+
-    '<div class="rs-g2"><div class="rs-box"><h3>By Topic</h3><div class="tw"><table class="t"><thead><tr><th>Topic</th><th class="n" title="original sends, plus resends to people who didn&rsquo;t open">Sends</th><th class="n">Delivered</th><th class="n">Open</th><th class="n">Click</th></tr></thead><tbody>'+tRows+'</tbody></table></div></div>'+
+    '<div class="rs-g2"><div class="rs-box"><h3>By Topic</h3><div class="tw" tabindex="0"><table class="t"><thead><tr><th>Topic</th><th class="n" title="original sends, plus resends to people who didn&rsquo;t open">Sends</th><th class="n">Delivered</th><th class="n">Open</th><th class="n">Click</th></tr></thead><tbody>'+tRows+'</tbody></table></div></div>'+
       '<div class="rs-box"><h3>Most-Clicked Links</h3>'+(topL.length?hbars(topL,v=>v+" clicks"):'<div class="empty sm">No link clicks logged.</div>')+'</div></div>'+
-    '<div class="rs-box rs-hist"><h3>Every Send</h3><div class="tw"><table class="t"><thead><tr><th>Sent</th><th>Campaign</th><th class="n">Delivered</th><th class="n" title="'+(wb?'Mailchimp\'s own count, bots included':'Real people: bot-filtered, as on Mailchimp\'s report screen')+'">Open'+(wb?' <small>with bots</small>':'')+'</th><th class="n" title="'+(wb?'Mailchimp\'s own count, bots included':'Real people: bot-filtered')+'">Click'+(wb?' <small>with bots</small>':'')+'</th><th class="n" title="Opens Mailchimp\'s count includes that came from bots and scanners">Bot Opens</th><th class="n" title="Clicks from bots and link scanners">Bot Clicks</th><th class="n">Unsubs</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="rs-box rs-hist"><h3>Every Send</h3><div class="tw" tabindex="0"><table class="t"><thead><tr><th>Sent</th><th>Campaign</th><th class="n">Delivered</th><th class="n" title="'+(wb?'Mailchimp\'s own count, bots included':'Real people: bot-filtered, as on Mailchimp\'s report screen')+'">Open'+(wb?' <small>with bots</small>':'')+'</th><th class="n" title="'+(wb?'Mailchimp\'s own count, bots included':'Real people: bot-filtered')+'">Click'+(wb?' <small>with bots</small>':'')+'</th><th class="n" title="Opens Mailchimp\'s count includes that came from bots and scanners">Bot Opens</th><th class="n" title="Clicks from bots and link scanners">Bot Clicks</th><th class="n">Unsubs</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       (mcY.length>12?'<div class="rs-more"><button class="btn sm" type="button" id="rs-mcall">'+(RS.mcAll?"Show the Latest 12":"Show All "+mcY.length)+'</button></div>':'')+'</div>'+
   '</div>';
 }
@@ -5052,7 +5054,7 @@ function rsDLI(x){
         .concat(posts.length?[{v:rsN(posts.length),k:"Posts Logged",s:rsN(tot("i"))+" impressions"}]:[])
         .concat(typeof liRun==="function" && liRun() && liRun().followers ? [{v:rsN(liRun().followers),k:"Followers",s:"read "+hhWhen(liRun().at)}] : []))+daily+
       (posts.length?'<div class="rs-box"><h3>Posts That Reached the Most People</h3>'+hbars(x.liAll.slice(0,10))+'</div>'+
-        '<div class="rs-box rs-hist"><h3>Every Post</h3><div class="tw"><table class="t"><thead><tr><th>Posted</th><th>Post</th><th class="n">Impressions</th><th class="n">Clicks</th><th class="n">Reactions</th></tr></thead><tbody>'+
+        '<div class="rs-box rs-hist"><h3>Every Post</h3><div class="tw" tabindex="0"><table class="t"><thead><tr><th>Posted</th><th>Post</th><th class="n">Impressions</th><th class="n">Clicks</th><th class="n">Reactions</th></tr></thead><tbody>'+
           posts.map(p=>'<tr><td class="nw">'+(p.d?esc(fS(p.d)):"—")+'</td><td>'+(/^https:\/\//.test(p.u)?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">'+esc(p.l)+'</a>':esc(p.l))+'</td><td class="n">'+rsN(p.i)+'</td><td class="n">'+rsN(p.c)+'</td><td class="n">'+rsN(p.r)+'</td></tr>').join("")+'</tbody></table></div></div>'
        :'<div class="rs-box"><h3>Which Posts Did Best</h3><div class="empty sm">No single posts are here yet: the export brought in so far only had the daily sheet. Drop the LinkedIn export again in Bring In the Numbers (with its All Posts tab) and each post comes in with its words, link and numbers.</div></div>')
     :'<div class="empty">'+(vals("pieces").some(p=>p.channel==="linkedin" && +p.impressions)?'No LinkedIn numbers '+esc(rsPerIn())+'. Pick another period above, or drop a newer export in Bring In the Numbers.':'Drop the LinkedIn export in Bring In the Numbers, or type impressions on a post.')+'</div>')+'</div>';
@@ -5064,7 +5066,7 @@ function rsDMU(x){
     (eps.length?rsKpis([{v:rsN(x.ytViews),k:"YouTube Views",s:x.yt.length+" episodes"},{v:rsN(Math.round(x.ytViews/Math.max(1,x.yt.length))),k:"Views per Episode",s:"on average"}]
         .concat(x.sp.length?[{v:rsN(x.spPlays),k:"Spotify Plays",s:x.sp.length+" episodes"}]:[]).concat(liT?[{v:rsN(liT),k:"LinkedIn Impressions",s:x.liEp.length+" episode posts"}]:[]))+
       (x.yt.length?'<div class="rs-box"><h3>Most-Watched Episodes</h3>'+hbars(x.yt.slice(0,10).map(e=>({l:"Ep "+e.num+": "+(e.title||""),v:+e.views,c:"--c2",tip:"Ep "+e.num+": "+(e.title||"")+" · "+rsN(e.views)+" views"})))+'</div>':'')+
-      '<div class="rs-box rs-hist"><h3>Every Episode</h3><div class="tw"><table class="t"><thead><tr><th>Aired</th><th>Episode</th><th class="n">YouTube</th><th class="n">Spotify</th><th class="n">LinkedIn</th></tr></thead><tbody>'+
+      '<div class="rs-box rs-hist"><h3>Every Episode</h3><div class="tw" tabindex="0"><table class="t"><thead><tr><th>Aired</th><th>Episode</th><th class="n">YouTube</th><th class="n">Spotify</th><th class="n">LinkedIn</th></tr></thead><tbody>'+
         eps.map(e=>'<tr><td class="nw">'+(e.airDate?esc(fS(e.airDate)):"—")+'</td><td><b>Ep '+esc(e.num||"")+'</b> '+esc(e.title||"")+'</td><td class="n">'+(epViews(e)?rsN(epViews(e)):"—")+'</td><td class="n">'+(+e.spotifyPlays?rsN(e.spotifyPlays):"—")+'</td><td class="n">'+(+e.liImpressions?rsN(e.liImpressions):"—")+'</td></tr>').join("")+'</tbody></table></div></div>'
     :'<div class="empty">'+(vals("episodes").some(e=>epViews(e))?'No episodes aired '+esc(rsPerIn())+'.':'No episode numbers yet. YouTube views fill in once a day once the Results feed is running.')+'</div>')+'</div>';
 }
@@ -6123,9 +6125,9 @@ function renderImages(){
       '<input type="search" class="plain" id="im-q" placeholder="Search names and notes" value="'+esc(IM.q)+'" aria-label="Search images">'+
       '<label class="im-arch"><input type="checkbox" id="im-arch"'+(IM.arch?" checked":"")+'> Show Archived</label>'+
       (list.some(i=>!isFile(i))?'<button class="btn sm" type="button" id="im-zip">'+(IM.sel.size?'Download '+IM.sel.size+' Selected (ZIP)':'Download All '+list.filter(i=>!isFile(i)).length+' Pictures (ZIP)')+'</button>'+(IM.sel.size?'<button class="btn sm" type="button" id="im-arcsel">'+([...IM.sel].every(i=>S.images[i]&&S.images[i].archived)?'Bring Back ':'Archive ')+IM.sel.size+' Selected</button><button class="btn sm" type="button" id="im-clr">Clear Selection</button>':''):'')+'</div></div>'+
-      (bkHits?'<div class="bkhint">'+bkHits+' Brand Kit file'+(bkHits===1?'':'s')+' also match'+(bkHits===1?'es':'')+' "'+esc(IM.q)+'". <button class="btn sm" type="button" id="im-tokit">Show in the Brand Kit</button></div>':'')+(list.length?imSections(list, im=>'<div class="imcard'+(im.archived?" arch":"")+'" data-im="'+esc(im.id)+'" tabindex="0" role="button" aria-label="'+esc(im.name||im.file||"Image")+'">'+
+      (bkHits?'<div class="bkhint">'+bkHits+' Brand Kit file'+(bkHits===1?'':'s')+' also match'+(bkHits===1?'es':'')+' "'+esc(IM.q)+'". <button class="btn sm" type="button" id="im-tokit">Show in the Brand Kit</button></div>':'')+(list.length?imSections(list, im=>'<div class="imcard'+(im.archived?" arch":"")+'" data-im="'+esc(im.id)+'">'+
           '<label class="imsel" title="Select for a ZIP download" onclick="event.stopPropagation()"><input type="checkbox" data-imsel="'+esc(im.id)+'"'+(IM.sel.has(im.id)?" checked":"")+' aria-label="Select '+esc(im.name||im.file||"image")+'"></label><div class="imthumb">'+(isFile(im)?fileTile(im):imgThumb(im)?'<img src="'+esc(imgThumb(im))+'" alt="'+esc(im.alt||"")+'" loading="lazy">':'<span class="imload">'+(im.spPath&&SP_IMG()?"Loading…":"In SharePoint")+'</span>')+'</div>'+
-          '<div class="imbody"><b>'+esc(im.name||im.file||"Untitled")+'</b><div class="immeta"><span class="chip ch">'+esc(IMG_CAMP[im.campaign]||"Other")+'</span>'+(im.edition&&S.editions[im.edition]?'<span class="chip ch">'+esc(MONL[+S.editions[im.edition].month.slice(5)-1])+'</span>':'')+(im.eventName?'<span class="chip ch" title="From Team HQ Industry Events">'+esc(im.eventName)+(im.eventUse&&im.eventUse!=="Other"?' · '+esc(im.eventUse):'')+'</span>':'')+(im.archived?'<span class="chip wait">Archived</span>':'')+'</div>'+
+          '<div class="imbody"><button type="button" class="imopen" title="Open">'+esc(im.name||im.file||"Untitled")+'</button><div class="immeta"><span class="chip ch">'+esc(IMG_CAMP[im.campaign]||"Other")+'</span>'+(im.edition&&S.editions[im.edition]?'<span class="chip ch">'+esc(MONL[+S.editions[im.edition].month.slice(5)-1])+'</span>':'')+(im.eventName?'<span class="chip ch" title="From Team HQ Industry Events">'+esc(im.eventName)+(im.eventUse&&im.eventUse!=="Other"?' · '+esc(im.eventUse):'')+'</span>':'')+(im.archived?'<span class="chip wait">Archived</span>':'')+'</div>'+
           '<div class="imsub">'+[im.w?im.w+" × "+im.h:"", +im.size?imgKB(im.size):"", im.spPath?"SharePoint":"", fS(localDay(im.at))].filter(Boolean).map(esc).join(" · ")+'</div>'+
           '<div class="imact">'+(isFile(im)?'<a class="btn sm" href="'+esc(spFileUrl(im.spPath))+'" target="_blank" rel="noopener" data-stop>Open ↗</a><a class="btn sm" href="'+esc(spFileUrl(im.spPath,true))+'" target="_blank" rel="noopener" data-stop>Download</a><button class="btn sm" type="button" data-imcp="'+esc(im.id)+'">Copy Link</button>':'<button class="btn sm" type="button" data-imdl="'+esc(im.id)+'">Download</button><button class="btn sm" type="button" data-imcp="'+esc(im.id)+'">Copy Link</button>')+'</div></div></div>')
         :'<div class="empty">'+(all.length?"No images match. Clear the search or pick another campaign.":(ASSETS?"Drop pictures here or press Add Images. JPG, PNG, GIF, SVG and WebP all work.":"No images yet."))+'</div>')+
@@ -6162,7 +6164,7 @@ function renderImages(){
     IM.sel.clear(); toast((back?"Brought back ":"Archived ")+ids.length+" picture"+(ids.length===1?"":"s")+(back?"":". Tick Show Archived to see them again.")); renderImages(); };
   $$("[data-imdl]",el).forEach(b=>b.onclick=e=>{ e.stopPropagation(); downloadImage(S.images[b.dataset.imdl]); });
   $$("[data-imcp]",el).forEach(b=>b.onclick=e=>{ e.stopPropagation(); copyImageLink(S.images[b.dataset.imcp]); });
-  $$(".imcard",el).forEach(c=>{ c.onclick=()=>openImage(c.dataset.im); c.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openImage(c.dataset.im); } }; });
+  $$(".imcard",el).forEach(c=>{ c.onclick=()=>openImage(c.dataset.im); }); /* the name is the card's keyboard button (media-a11y): Enter or Space on it opens the picture */
 }
 async function openImage(id){
   let im=S.images[id]; if(!im) return;
@@ -6290,7 +6292,7 @@ function renderBranding(){
     '<div class="card"><div class="ch"><h2>'+(BR.st?esc(BR_STAT[BR.st][0]):"Every Item")+(BR.kind?' · '+esc(BR.kind):'')+'</h2><span class="cnt">'+list.length+'</span><div class="r im-filters">'+
       '<select id="br-kind" aria-label="Type"><option value="">Every Type</option>'+BR_KINDS.map(k=>'<option'+(BR.kind===k?" selected":"")+'>'+esc(k)+'</option>').join("")+'</select>'+
       '<input type="search" class="plain" id="br-q" placeholder="Search items" value="'+esc(BR.q)+'" aria-label="Search rebranding items"></div></div>'+
-      (list.length?'<div class="tw"><table class="t"><thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Owner</th><th>Due</th><th>New Version</th></tr></thead><tbody>'+
+      (list.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Owner</th><th>Due</th><th>New Version</th></tr></thead><tbody>'+
         list.map(b=>{ const st=b.status||"check", over=b.due&&b.due<t&&!["done","retire"].includes(st);
           return '<tr class="click" data-br="'+esc(b.id)+'"><td><b>'+esc(b.name||"Untitled")+'</b>'+(()=>{ const os=orders().filter(o=>o.brandItem===b.id&&orOpen(o)).length; const bits=[b.where, os?os+" order"+(os===1?"":"s")+" open":""].filter(Boolean); return bits.length?'<span class="t2">'+esc(bits.join(" · "))+'</span>':''; })()+'</td><td>'+esc(b.kind||"")+'</td><td>'+chip(BR_STAT,st)+'</td><td>'+esc(b.owner||"")+'</td><td'+(over?' style="color:var(--bad);font-weight:600"':'')+'>'+(b.due?esc(fS(b.due)):"—")+'</td><td>'+(b.newUrl?'<a href="'+esc(b.newUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ↗</a>':(st==="done"&&b.doneOn?esc(fS(b.doneOn)):"—"))+'</td></tr>'; }).join("")+'</tbody></table></div>'
         :'<div class="empty">'+(all.length?"Nothing matches. Pick another status or type, or clear the search.":"Nothing logged yet. Press Add Item for anything with MISMO branding: a document, template, slide deck, banner, sign, web page or social profile.")+'</div>')+
@@ -6347,7 +6349,7 @@ function orRisk(o){ const t=T(); if(!orOpen(o)) return ""; if(o.orderBy && o.ord
 
 function orderRows(list, showEvent){
   const t=T();
-  return '<div class="tw"><table class="t"><thead><tr><th>Item</th><th>Type</th>'+(showEvent?'<th>Event</th>':'')+'<th class="n">Qty</th><th>Status</th><th>Order By</th><th>Needed By</th><th class="n">Cost</th></tr></thead><tbody>'+
+  return '<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Item</th><th>Type</th>'+(showEvent?'<th>Event</th>':'')+'<th class="n">Qty</th><th>Status</th><th>Order By</th><th>Needed By</th><th class="n">Cost</th></tr></thead><tbody>'+
     list.map(o=>{ const st=o.status||"toorder", risk=orRisk(o), need=o.neededBy||orEventDate(o);
       return '<tr class="click" data-or="'+esc(o.id)+'"><td><b>'+esc(o.name||"Untitled")+'</b>'+(o.vendor||risk?'<span class="t2"'+(risk?' style="color:var(--bad);font-weight:600"':'')+'>'+esc(risk||o.vendor)+'</span>':'')+'</td><td>'+esc(o.kind||"")+'</td>'+(showEvent?'<td>'+esc(orEventName(o)||"—")+'</td>':'')+'<td class="n">'+(o.qty?(+o.qty).toLocaleString():"—")+'</td><td>'+chip(OR_STAT,st)+'</td><td'+(o.orderBy&&o.orderBy<t&&["toorder","quote"].includes(st)?' style="color:var(--bad);font-weight:600"':'')+'>'+(o.orderBy?esc(fS(o.orderBy)):"—")+'</td><td>'+(need?esc(fS(need)):"—")+'</td><td class="n">'+(orTotal(o)?orMoney(orTotal(o)):"—")+'</td></tr>'; }).join("")+'</tbody></table></div>';
 }
@@ -6550,7 +6552,7 @@ function renderRequests(){
     '<div class="rqbar"><select id="rq-type" aria-label="Type of request"><option value="">Every Type</option>'+RQ_TYPES.map(x=>'<option value="'+x[0]+'"'+(RQ.type===x[0]?" selected":"")+'>'+esc(x[1])+'</option>').join("")+'</select>'+
       '<input type="search" class="plain" id="rq-q" placeholder="Search requests, people, events" value="'+esc(RQ.q)+'" aria-label="Search requests">'+
       '<button type="button" class="btn sm" id="rq-dec" aria-pressed="'+RQ.declined+'">'+(RQ.declined?"Hide":"Show")+' Declined · '+declined.length+'</button></div>'+
-    '<div class="rqboard">'+cols+'</div>'+
+    '<div class="rqboard" tabindex="0" aria-label="Requests by stage">'+cols+'</div>'+
     (RQ.declined?'<div class="card" style="margin-top:22px"><div class="ch"><h2>Declined</h2><span class="cnt">'+declined.length+'</span></div>'+(declined.length?'<div class="rqdec">'+declined.sort(sortRq).map(card).join("")+'</div>':'<div class="empty">Nothing declined.</div>')+'</div>':'');
   $("#rq-add",el).onclick=()=>openRequest(null);
   $("#rq-copy",el).onclick=()=>copyText(REQUEST_FORM,"The request form link");
@@ -7006,7 +7008,7 @@ function liLiveHtml(e,k,liText,thumbs){
   if(!liText) return '<div class="hint">Written in MISMO\'s voice from Brian\'s LinkedIn post, then reviewed by Amy.</div>';
   const st=k.liStatus||"draft", locked=st==="review"||st==="approved", rev=st==="draft" && !!k.liRevising;
   const cover=thumbs.find(t=>t.img===k.thumbPick)||thumbs[0];
-  const box=(id,label,val,rows)=>'<div class="kcopy"><div class="kcopy-h"><span>'+label+'</span>'+(st==="approved"?'<button class="btn sm" type="button" data-kcopy="'+id+'">Copy</button>':'')+'</div>'+(rows?'<textarea id="'+id+'" rows="'+rows+'"'+(locked?' readonly':'')+'>'+esc(val||"")+'</textarea>':'<input type="text" id="'+id+'" maxlength="75" value="'+esc(val||"")+'"'+(locked?' readonly':'')+'>')+'</div>';
+  const box=(id,label,val,rows)=>'<div class="kcopy"><div class="kcopy-h"><label for="'+id+'">'+label+'</label>'+(st==="approved"?'<button class="btn sm" type="button" data-kcopy="'+id+'">Copy</button>':'')+'</div>'+(rows?'<textarea id="'+id+'" rows="'+rows+'"'+(locked?' readonly':'')+'>'+esc(val||"")+'</textarea>':'<input type="text" id="'+id+'" maxlength="75" value="'+esc(val||"")+'"'+(locked?' readonly':'')+'>')+'</div>';
   let h='<div class="kli-h">'+chip(LI_STAT,st)+'<span class="hint">Streamed from Riverside to MISMO\'s LinkedIn page. No YouTube link.</span></div>'+
     box("kit-liname","Event Name (75 characters at most)",e.liEventName||liEventName((k.written||{}).title,e))+
     '<div class="kli-cmp"><div class="kli-mine">'+box("kit-li","MISMO\'s Event Description"+(st==="edits"?" (put Amy\'s edits in here)":""),liText,9)+'</div>'+liBrianHtml(e,k,liText)+'</div>';
@@ -7042,7 +7044,7 @@ function kitCardHtml(){
   const thumbs=(k.thumbs||[]).filter(t=>S.images[t.img]);
   const sp=!!(e.spFolder||k.spFolder), hasTx=!!(k.transcriptId||k.transcriptPath);
   const step=(n,title,done,body)=>'<div class="kstep'+(done?" done":"")+'"><div class="kn">'+(done?"✓":n)+'</div><div class="kb"><div class="kt">'+title+'</div>'+body+'</div></div>';
-  const copyBox=(id,label,val,rows)=>'<div class="kcopy"><div class="kcopy-h"><span>'+label+'</span><button class="btn sm" type="button" data-kcopy="'+id+'">Copy</button></div>'+(rows?'<textarea id="'+id+'" rows="'+rows+'">'+esc(val||"")+'</textarea>':'<input type="text" id="'+id+'" value="'+esc(val||"")+'">')+'</div>';
+  const copyBox=(id,label,val,rows)=>'<div class="kcopy"><div class="kcopy-h"><label for="'+id+'">'+label+'</label><button class="btn sm" type="button" data-kcopy="'+id+'">Copy</button></div>'+(rows?'<textarea id="'+id+'" rows="'+rows+'">'+esc(val||"")+'</textarea>':'<input type="text" id="'+id+'" value="'+esc(val||"")+'">')+'</div>';
   const liText = (e.linkedinCopy || w.li || "");
   const vidLink = k.video ? (k.video.path ? '<a class="btn sm pri" href="'+esc(spFileUrl(k.video.path,true))+'" target="_blank" rel="noopener">Download ↓</a><a class="btn sm" href="'+esc(spFileUrl(k.video.path,false))+'" target="_blank" rel="noopener">Watch ↗</a>' : '<a class="btn sm pri" href="'+esc(driveView(k.video.id))+'" target="_blank" rel="noopener">Open to Download ↗</a>') : '';
   const fromTx = w.from==="transcript";
@@ -7079,7 +7081,7 @@ function kitCardHtml(){
        (Teams messages aren't read by MISMO Media, by Jonna's decision, so the link is pasted, not picked up.) */
     (k.folderId?'<a class="btn sm" href="'+esc(k.folderUrl||"#")+'" target="_blank" rel="noopener">Brian\'s Drive Folder ↗</a><button class="btn sm" type="button" id="kit-repull">Pull Again</button><button class="btn sm" type="button" id="kit-drive">Change the Drive Link</button>'
       :(sp?'<button class="btn sm pri" type="button" id="kit-drive">Paste Brian\'s Drive Link</button><a class="btn sm" href="'+esc(spFolderUrl(e.spFolder||k.spFolder))+'" target="_blank" rel="noopener">Open the Folder ↗</a><button class="btn sm" type="button" id="kit-sppull">Check the Folder</button>':'<button class="btn sm pri" type="button" id="kit-drive">Paste Brian\'s Drive Link</button>'))+'</div></div>'+
-    (k.brianPost?'<details class="kpost"><summary>Brian\'s LinkedIn post'+(k.brianPostUrl?' · <a href="'+esc(k.brianPostUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">open ↗</a>':'')+'</summary><p>'+esc(k.brianPost).replace(/\n/g,"<br>")+'</p></details>':'')+
+    (k.brianPost?'<details class="kpost"><summary>Brian\'s LinkedIn post</summary>'+(k.brianPostUrl?'<a class="kpost-open" href="'+esc(k.brianPostUrl)+'" target="_blank" rel="noopener">Open on LinkedIn ↗</a>':'')+'<p>'+esc(k.brianPost).replace(/\n/g,"<br>")+'</p></details>':'')+
     '<div class="ksteps">'+body+'</div></div>';
 }
 function wireKit(el){
@@ -9042,7 +9044,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-05 15:58 ET · 23ec76f";
+const BUILD = "2026-12-06 10:20 ET · b05077d";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -9943,7 +9945,7 @@ function renderPress(){
       (cxAll.length?'<button type="button" class="tile pr-vt'+(PR.view==="canceled"?" on":"")+'" data-prv="canceled" aria-pressed="'+(PR.view==="canceled")+'"><div class="v">'+cxAll.length+'</div><div class="k">Canceled</div><div class="s">no press release wanted</div></button>':'')+
     '</div><div class="pr-feedline">'+feedLine+'</div></div>'+
     '<div class="card"><div class="ch"><h2>'+(PR.view==="draftnow"?"Draft Now":PR.view==="ready"?"Ready to Post":PR.view==="canceled"?"Canceled":"Releases")+'</h2><span class="cnt">'+list.length+'</span>'+(PR.view?'<button class="btn sm" type="button" id="pr-all">Show All Releases</button>':'')+'<div class="r" style="align-items:center"><input type="search" class="plain" id="pr-q" placeholder="Search releases" value="'+esc(PR.q)+'" style="width:200px"><button class="btn sm" type="button" id="pr-done" aria-pressed="'+PR.showDone+'">'+(PR.showDone?"Hide":"Show")+' Approved</button></div></div>'+
-      (list.length?'<div class="tw"><table class="t"><thead><tr><th>Release</th><th>Type</th><th>Workgroup</th><th>Started</th><th>Status</th></tr></thead><tbody>'+
+      (list.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Release</th><th>Type</th><th>Workgroup</th><th>Started</th><th>Status</th></tr></thead><tbody>'+
         list.map(r=>'<tr class="click'+(r.id===PR.sel?" sel":"")+'" data-pr="'+esc(r.id)+'"><td><b>'+esc(prTitle(r))+'</b>'+(prTags(r)?'<span class="pr-tags">'+prTags(r)+'</span>':'')+(prCanceled(r)?'<span class="t2">'+esc(prCancelLine(r))+'</span>':r.annChangedAt&&r.status!=="final"?'<span class="t2">The MMS updated the facts '+esc(fS(localDay(r.annChangedAt)))+'</span>':'')+'</td><td>'+esc(PR_TYPE[r.type]||"Release")+'</td><td>'+esc((r.ann&&r.ann.workgroup)||"")+'</td><td>'+esc(fS(localDay(r.createdAt)))+'</td><td>'+prChip(r)+'</td></tr>').join("")+'</tbody></table></div>'
         :'<div class="empty"><b>No releases yet.</b> When the MMS adds an announcement to its feed (it checks every 30 minutes), a release starts here with Claude\'s first draft.</div>')+'</div>'+
     (PR.sel?prDetail(prGet(PR.sel)):'');
@@ -10357,7 +10359,7 @@ function mlCardHtml(){
       (made<secs.length?'<button class="btn pri" type="button" id="ml-make"'+(busy?' disabled':'')+'>'+(made?"Make the "+(secs.length-made)+" Missing Post"+(secs.length-made===1?"":"s"):"Make a Post for Every Section")+'</button>':'')+'</div></div>'+
     '<div id="ml-body"><div class="ml-sub">'+(made?'<b>'+waiting+'</b> waiting for approval, <b>'+approved+'</b> approved'+(posted?', <b>'+posted+'</b> posted':'')+(skipped?', <b>'+skipped+'</b> not posting':'')+'. Click a post to read it, see its graphic, approve it or mark it posted. Nothing posts by itself.'
       :'Each section becomes its own post with a 1080 x 1080 graphic, written from the section\'s own words and links. Nothing posts by itself.')+'</div>'+
-    '<div class="tw"><table class="t"><thead><tr><th style="width:56px"></th><th>Post</th><th>Status</th><th>Date</th></tr></thead><tbody>'+posts.map(row).join("")+'</tbody></table></div></div></div>';
+    '<div class="tw" tabindex="0"><table class="t"><thead><tr><th style="width:56px"></th><th>Post</th><th>Status</th><th>Date</th></tr></thead><tbody>'+posts.map(row).join("")+'</tbody></table></div></div></div>';
 }
 function mlOpenState(){ try{ return localStorage.getItem("mmhq.mlOpen")!=="0"; }catch(e){ return true; } }
 /* the post in the panel on the right: the graphic, the words, and what Amy and the team can do */
@@ -10991,7 +10993,7 @@ function cnCard(ed){
     '<button class="btn sm" type="button" id="cn-all">'+(CN.all?'Show Only Waiting':'Show All '+all.length)+'</button>'+
     (me && wait.length>1?'<button class="btn sm" type="button" id="cn-firsts">Approve All '+wait.length+'</button>':'')+'</div>'+
     /* CN-120: a CMS feed that can't be read is a Problem on System Health (hhCertNews), never a line here */
-    (shown.length?'<div class="tw"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
+    (shown.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
       +'<p class="rs-note pad">Approved lines appear in the edition\'s Certifications section. Click a line to edit the words or move it to another edition. Nothing is sent or posted from here.</p>'
       :'<div class="cn-empty">Nothing waiting. A company\'s first MISMO certification shows up here as a draft by itself.</div>')+'</div>';
 }
@@ -13221,7 +13223,7 @@ function renderLibrary(){
       '<select id="lb-folder" aria-label="Folder">'+opt("","All Folders",LB.folder)+folders.map(l=>opt(l,l,LB.folder)).join("")+'</select>'+
       '<select id="lb-action" aria-label="Action">'+opt("","All Actions",LB.action)+actions.map(l=>opt(l,l,LB.action)).join("")+'</select>'+
       '<input type="search" class="plain" id="lb-q" placeholder="Person, company, entry or file" value="'+esc(LB.q)+'" style="width:220px" autocomplete="off"></div></div>'+
-    (shown.length?'<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Person</th><th>Company</th><th>Library</th><th>Folder</th><th>Entry</th><th>Files</th><th>Action</th><th class="n">Count</th>'+(LB.frame?'<th>From</th>':'')+'</tr></thead><tbody>'+
+    (shown.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Date</th><th>Person</th><th>Company</th><th>Library</th><th>Folder</th><th>Entry</th><th>Files</th><th>Action</th><th class="n">Count</th>'+(LB.frame?'<th>From</th>':'')+'</tr></thead><tbody>'+
       shown.map(r=>'<tr><td><b>'+esc(lbDay(r.accessedOn))+'</b></td><td>'+esc(r.name||"—")+'</td><td>'+esc(r.company||"")+'</td><td>'+esc(r.library||"")+'</td><td>'+esc(r.folder||"")+'</td><td>'+esc(r.title||"")+'</td><td class="lbfiles">'+esc(r.files||"")+'</td><td>'+esc(r.action||"")+'</td><td class="n">'+(+r.count||1).toLocaleString()+'</td>'+(LB.frame?'<td><span class="chip '+(r.from==="Library"?"in":r.from==="Website"?"ok":"review")+'">'+esc(r.from)+'</span></td>':'')+'</tr>').join("")+
       '</tbody></table></div>'+(pages>1?'<div class="cb lbpager"><button class="btn sm" type="button" id="lb-prev"'+(LB.page?"":" disabled")+'>&larr; Previous</button><span class="t2">Page '+(LB.page+1)+' of '+pages.toLocaleString()+'</span><button class="btn sm" type="button" id="lb-next"'+(LB.page<pages-1?"":" disabled")+'>Next &rarr;</button></div>':'')
     :'<div class="empty">Nothing in these dates'+(LB.q.trim()||LB.lib||LB.folder?" that matches":"")+'.</div>')+'</div>'+
@@ -13277,7 +13279,7 @@ function renderFrameReg(){
       '<div class="tile"><div class="v">'+agencies+'</div><div class="k">Agencies</div><div class="s">all time</div></div></div></div>'+
     '<div class="card"><div class="ch"><h2>Requests</h2><span class="cnt">'+rows.length+'</span><div class="r"><select id="fr-show" aria-label="Show">'+[["all","All Requests"],["todo","To Send"],["sent","Sent"]].map(([v,l])=>'<option value="'+v+'"'+(FR.show===v?" selected":"")+'>'+l+'</option>').join("")+'</select>'+
       '<input type="search" class="plain" id="fr-q" placeholder="Name, email, agency or number" value="'+esc(FR.q)+'" style="width:240px" autocomplete="off"></div></div>'+
-    (rows.length?'<div class="tw"><table class="t"><thead><tr><th>Request</th><th>Requested</th><th>Name</th><th>Agency</th><th>Email</th><th>Status</th></tr></thead><tbody>'+
+    (rows.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Request</th><th>Requested</th><th>Name</th><th>Agency</th><th>Email</th><th>Status</th></tr></thead><tbody>'+
       rows.map(r=>'<tr class="click" data-fr="'+esc(r.num)+'"><td><b>'+esc(r.num)+'</b></td><td>'+esc(lbDay(r.requestedAt))+'</td><td>'+esc(frName(r))+(r.title?'<span class="t2">'+esc(r.title)+'</span>':'')+'</td><td>'+esc(r.agency||"")+'</td><td>'+esc(r.email||"")+'</td><td>'+
         (r.status==="sent"?'<span class="chip ok">Sent '+esc(lbDay(r.sentAt))+'</span>':r.draftedAt?'<span class="chip in">Drafted</span>':'<span class="chip review">To Send</span>')+'</td></tr>').join("")+'</tbody></table></div>'
       :'<div class="empty">'+(LIVE&&!LOADED.has("frameregs")?"Loading…":all.length?"Nobody matches that.":"No requests yet. They arrive from the MISMO FRAME for Regulators form.")+'</div>')+'</div>'+
@@ -13363,7 +13365,7 @@ function gsCard(){
       '<span class="note">'+open.length+' coming up · '+done+' done in '+yr+'</span>'+
       '<div class="r" style="flex-wrap:nowrap;gap:8px"><select id="gs-show" aria-label="Show" style="width:auto">'+[["open","Coming Up"],["all","All Invitations"]].map(([v,l])=>'<option value="'+v+'"'+(GS.show===v?" selected":"")+'>'+l+'</option>').join("")+'</select>'+
       '<button class="btn sm" type="button" id="gs-add">+ Add an Invitation</button></div></div>'+
-    (rows.length?'<div class="tw"><table class="t"><thead><tr><th>Recording</th><th>Show or Webinar</th><th>Kind</th><th>Who From MISMO</th><th>Goes Live</th><th>Status</th></tr></thead><tbody>'+
+    (rows.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Recording</th><th>Show or Webinar</th><th>Kind</th><th>Who From MISMO</th><th>Goes Live</th><th>Status</th></tr></thead><tbody>'+
       rows.map(p=>'<tr class="click'+(gsOpen(p)?"":" past")+'" data-gs="'+esc(p.id)+'"><td><b>'+esc(p.date?fD(p.date):"Not set")+'</b>'+(p.time?'<span class="t2">'+esc(p.time)+'</span>':'')+(p.date&&gsOpen(p)&&p.date<t&&gsStat(p)!=="recorded"?'<span class="t2" style="color:var(--bad)">past</span>':'')+'</td>'+
         '<td>'+esc(p.title||"Untitled")+(p.hostOrg||p.topic?'<span class="t2">'+esc([p.hostOrg,p.topic].filter(Boolean).join(" · "))+'</span>':'')+'</td><td>'+esc(p.kind||"Podcast")+'</td><td>'+esc(p.speakers||"—")+'</td><td>'+esc(p.airDate?fD(p.airDate):"—")+'</td><td>'+chip(GSTAT,gsStat(p))+'</td></tr>').join("")+'</tbody></table></div>'
       :'<div class="empty">'+(GS.show==="open"&&all.length?"Nothing coming up. Choose All Invitations to see the ones that are done.":"No invitations yet. Press + Add an Invitation when MISMO is asked onto a podcast or webinar.")+'</div>')+'</div>';
@@ -13663,7 +13665,7 @@ function merchCard(){
   return '<div class="card mmc" style="margin-bottom:22px"><div class="ch"><h2>Merch Inventory</h2><span class="cnt">'+list.length+'</span>'+
       '<span class="note">'+total.toLocaleString()+' on hand · '+trunk.toLocaleString()+' in the trunk'+(low?' · <span style="color:var(--bad);font-weight:600">'+low+' to reorder</span>':'')+(MM.err?' · <span style="color:var(--bad)">The Trunk couldn\'t be read: '+esc(MM.err)+'</span>':'')+'</span>'+
       '<div class="r"><button class="btn sm" type="button" id="mm-add">+ Add Merch Item</button></div></div>'+
-    (rows.length?'<div class="tw"><table class="t"><thead><tr><th>Item</th><th>Type</th><th class="n">On Hand</th><th class="n">In Storage</th><th class="n">In the Trunk</th><th class="n">Reorder At</th><th>Status</th></tr></thead><tbody>'+
+    (rows.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Item</th><th>Type</th><th class="n">On Hand</th><th class="n">In Storage</th><th class="n">In the Trunk</th><th class="n">Reorder At</th><th>Status</th></tr></thead><tbody>'+
       rows.map(r=>{ const ro=mmReorder(r.it); return '<tr class="click" data-mm="'+esc(r.it.id)+'"><td><b>'+esc(r.it.name||"Untitled")+'</b>'+(r.it.size?'<span class="t2">'+esc(r.it.size)+'</span>':'')+(r.it._hq?'<span class="t2">Added in Summit HQ'+(r.it.by?' by '+esc(r.it.by):'')+'</span>':'')+'</td><td>'+esc(r.it.kind||"")+'</td><td class="n"><b>'+r.onHand.toLocaleString()+'</b></td><td class="n">'+r.inStorage.toLocaleString()+'</td><td class="n">'+r.inTrunk.toLocaleString()+'</td><td class="n">'+(ro==null?'—':ro.toLocaleString())+'</td><td>'+(r.low?'<span class="chip changes">Reorder</span>':'<span class="chip ok">In Stock</span>')+'</td></tr>'; }).join("")+'</tbody></table></div>'
       :'<div class="empty">No merch listed yet. Press + Add Merch Item for each thing MISMO keeps on hand (shirts, pins, pens, bags), with how many there are now. Items Bernie adds in Summit HQ show here too.</div>')+
     '<p class="mm-foot">Bernie sees the same numbers in Summit HQ\'s The Trunk. What he adds, counts, takes out, packs, gives out at a summit and brings back shows here, and what you change here shows there.</p></div>';
@@ -14117,8 +14119,8 @@ function renderMicdup(){
       '<div class="st"><div class="when">Tuesday · 1:00 PM ET</div><b>MISMO LinkedIn Live</b><small>Streamed from Riverside to MISMO\'s page, once Amy approves the wording</small></div>'+
       '<div class="st"><div class="when">Next MISMO Matters</div><b>Mic\'d Up Section</b><small>Listed automatically once it\'s on YouTube</small></div></div>'+
     kitCardHtml()+
-    '<div class="card"><div class="ch"><h2>The Weekly Run</h2><span class="note">Recorded · Captions · '+(MU_PAUSED.spotify?'':'Spotify · ')+'YouTube · LinkedIn · Website</span></div><div class="tw"><table class="t"><thead><tr><th>Friday</th><th>Episode</th><th>Guest</th><th class="ck">Recorded</th><th class="ck">Captions</th>'+(MU_PAUSED.spotify?'':'<th class="ck">Spotify</th>')+'<th class="ck">YouTube</th><th class="ck">LinkedIn</th><th class="ck">Website</th><th>MISMO Matters</th></tr></thead><tbody>'+run+'</tbody></table></div></div>'+
-    '<div class="card"><div class="ch"><h2>All Episodes</h2><span class="cnt">'+eps.length+'</span></div>'+(all?'<div class="tw"><table class="t"><thead><tr><th class="n">Ep</th><th>Title</th><th>Guest</th><th>Friday</th><th class="ck">YouTube</th><th class="ck">LinkedIn</th><th class="ck">Website</th></tr></thead><tbody>'+all+'</tbody></table></div>':'<div class="empty">'+(LIVE&&!LOADED.has("episodes")?"Loading episodes…":"No episodes logged yet. Add the first one above.")+'</div>')+'</div>';
+    '<div class="card"><div class="ch"><h2>The Weekly Run</h2><span class="note">Recorded · Captions · '+(MU_PAUSED.spotify?'':'Spotify · ')+'YouTube · LinkedIn · Website</span></div><div class="tw" tabindex="0"><table class="t"><thead><tr><th>Friday</th><th>Episode</th><th>Guest</th><th class="ck">Recorded</th><th class="ck">Captions</th>'+(MU_PAUSED.spotify?'':'<th class="ck">Spotify</th>')+'<th class="ck">YouTube</th><th class="ck">LinkedIn</th><th class="ck">Website</th><th>MISMO Matters</th></tr></thead><tbody>'+run+'</tbody></table></div></div>'+
+    '<div class="card"><div class="ch"><h2>All Episodes</h2><span class="cnt">'+eps.length+'</span></div>'+(all?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th class="n">Ep</th><th>Title</th><th>Guest</th><th>Friday</th><th class="ck">YouTube</th><th class="ck">LinkedIn</th><th class="ck">Website</th></tr></thead><tbody>'+all+'</tbody></table></div>':'<div class="empty">'+(LIVE&&!LOADED.has("episodes")?"Loading episodes…":"No episodes logged yet. Add the first one above.")+'</div>')+'</div>';
   $("#mu-new",el).onclick=()=>newEpisode(nextMicFri(fri));
   $$("[data-ep]",el).forEach(r=>r.onclick=()=>openEpisode(r.dataset.ep));
   $$("[data-new]",el).forEach(r=>r.onclick=()=>newEpisode(r.dataset.new));
@@ -14367,12 +14369,12 @@ function renderLinkedin(){
       '<div class="tile"><div class="v">'+postedMonth+'</div><div class="k">Posted This Month</div><div class="s">'+esc(MONL[today().getMonth()])+'</div></div>'+
       '<div class="tile"><div class="v'+(certWait?" hot":"")+'">'+certWait+'</div><div class="k">New Certifications</div><div class="s">waiting to be scheduled</div></div>'+
     '</div></div>'+
-    '<div class="card"><div class="ch"><h2>Coming Up</h2><span class="cnt">'+upcoming.length+'</span></div>'+(upcoming.length?'<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Post</th><th>Kind</th><th>Owner</th><th>Status</th></tr></thead><tbody>'+pieceRows(upcoming,["kind"])+'</tbody></table></div>':'<div class="empty">Nothing scheduled. Mic\'d Up posts appear here by themselves once an episode is added.</div>')+'</div>'+
+    '<div class="card"><div class="ch"><h2>Coming Up</h2><span class="cnt">'+upcoming.length+'</span></div>'+(upcoming.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Date</th><th>Post</th><th>Kind</th><th>Owner</th><th>Status</th></tr></thead><tbody>'+pieceRows(upcoming,["kind"])+'</tbody></table></div>':'<div class="empty">Nothing scheduled. Mic\'d Up posts appear here by themselves once an episode is added.</div>')+'</div>'+
     (typeof cpCardHtml==="function"?cpCardHtml():"")+   /* New Certifications from the CMS, with their graphics (CN-153) */
     (typeof mlCardHtml==="function"?mlCardHtml():"")+
     '<div class="grid2" style="margin-top:22px"><div class="card"><div class="ch"><h2>Ready to Reuse from MISMO Matters</h2><span class="cnt">'+reuse.length+'</span></div>'+(reuse.length?'<div class="checks">'+reuse.map(s=>'<div class="chk"><span class="ct"><b>'+esc(s.doc.headline||s.meta.name)+'</b><small>'+esc(s.meta.name)+' · '+esc(monthName(ed.month))+'</small></span><button class="btn sm" type="button" data-mk="'+esc(s.id)+'">Make a Post</button></div>').join("")+'</div>':'<div class="empty">Tick <b>LinkedIn</b> under "Also Use It In" on a MISMO Matters section and it lands here.</div>')+'</div>'+
     '<div class="card"><div class="ch"><h2>News to Share</h2><span class="cnt">'+newsTodo.length+'</span></div>'+(newsTodo.length?'<div class="checks">'+newsTodo.map(n=>'<div class="chk"><span class="ct"><b>'+esc(n.headline||"")+'</b><small>'+esc((n.outlet||"")+" · "+fS(n.date))+'</small></span><button class="btn sm" type="button" data-nw="'+esc(n.id)+'">Make a Post</button></div>').join("")+'</div>':'<div class="empty">Articles added on the In the News page that haven\'t been shared show up here.</div>')+'</div></div>'+
-    '<div class="card" style="margin-top:22px"><div class="ch"><h2>'+(posted.some(p=>p.status==="canceled")?"Posted and Canceled":"Posted")+'</h2><span class="cnt">'+posted.length+'</span></div>'+(posted.length?'<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Post</th><th>Kind</th><th>Owner</th><th>Status</th></tr></thead><tbody>'+pieceRows(posted,["kind"])+'</tbody></table></div>':'<div class="empty">Nothing marked posted yet.</div>')+'</div>';
+    '<div class="card" style="margin-top:22px"><div class="ch"><h2>'+(posted.some(p=>p.status==="canceled")?"Posted and Canceled":"Posted")+'</h2><span class="cnt">'+posted.length+'</span></div>'+(posted.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Date</th><th>Post</th><th>Kind</th><th>Owner</th><th>Status</th></tr></thead><tbody>'+pieceRows(posted,["kind"])+'</tbody></table></div>':'<div class="empty">Nothing marked posted yet.</div>')+'</div>';
   $("#li-new",el).onclick=()=>newPiece("linkedin");
   mnWire(el,"li"); if(LOADED.has("monthly") || !LIVE) setTimeout(()=>{ if(TAB==="linkedin") mnPopup("linkedin"); },400);
   wireLinkedinHero(el);
@@ -14413,10 +14415,10 @@ function renderYoutube(){
       '<div class="tile"><div class="v">'+rsN(v30)+'</div><div class="k">Views, Last 30 Days</div><div class="s">episodes aired then · '+rsN(vAll)+' in all</div></div>'+
       '<div class="tile"><div class="v">'+onYT.length+'</div><div class="k">Mic\'d Up on YouTube</div><div class="s">episodes up</div></div>'+
     '</div></div>'+
-    '<div class="card"><div class="ch"><h2>Upload Queue</h2><span class="cnt">'+queue.length+'</span></div>'+(queue.length?'<div class="tw"><table class="t"><thead><tr><th>Friday</th><th>Episode</th><th class="ck">Captions</th></tr></thead><tbody>'+queue.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td><b>'+esc(fD(e.airDate))+'</b></td><td>'+esc(epWord(e))+' '+esc(e.title||"")+'</td><td class="ck">'+tk(e.captions, e.airDate<=t, "Captions")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nothing to upload. The next episode shows here the week it airs.</div>')+'</div>'+
-    '<div class="card" style="margin-top:22px"><div class="ch"><h2>Latest on YouTube</h2><span class="cnt">'+onYT.length+'</span><span class="note">views come in once a day</span></div>'+(latest.length?'<div class="tw"><table class="t"><thead><tr><th>Aired</th><th>Episode</th><th class="n">Views</th><th class="n">Likes</th></tr></thead><tbody>'+latest.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td class="nw">'+esc(e.airDate?fS(e.airDate):"—")+'</td><td><a href="'+esc(e.youtubeUrl)+'" target="_blank" rel="noopener" data-stop="1">'+esc(epWord(e))+'</a> '+esc(e.title||"")+'</td><td class="n">'+(ytStat(e,"views")?rsN(ytStat(e,"views")):"—")+'</td><td class="n">'+(ytStat(e,"likes")?rsN(ytStat(e,"likes")):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No episodes on YouTube yet.</div>')+'</div>'+
+    '<div class="card"><div class="ch"><h2>Upload Queue</h2><span class="cnt">'+queue.length+'</span></div>'+(queue.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Friday</th><th>Episode</th><th class="ck">Captions</th></tr></thead><tbody>'+queue.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td><b>'+esc(fD(e.airDate))+'</b></td><td>'+esc(epWord(e))+' '+esc(e.title||"")+'</td><td class="ck">'+tk(e.captions, e.airDate<=t, "Captions")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nothing to upload. The next episode shows here the week it airs.</div>')+'</div>'+
+    '<div class="card" style="margin-top:22px"><div class="ch"><h2>Latest on YouTube</h2><span class="cnt">'+onYT.length+'</span><span class="note">views come in once a day</span></div>'+(latest.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Aired</th><th>Episode</th><th class="n">Views</th><th class="n">Likes</th></tr></thead><tbody>'+latest.map(e=>'<tr class="click" data-ep="'+esc(e.id)+'"><td class="nw">'+esc(e.airDate?fS(e.airDate):"—")+'</td><td><a href="'+esc(e.youtubeUrl)+'" target="_blank" rel="noopener" data-stop="1">'+esc(epWord(e))+'</a> '+esc(e.title||"")+'</td><td class="n">'+(ytStat(e,"views")?rsN(ytStat(e,"views")):"—")+'</td><td class="n">'+(ytStat(e,"likes")?rsN(ytStat(e,"likes")):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No episodes on YouTube yet.</div>')+'</div>'+
     '<div class="card" style="margin-top:22px"><div class="ch"><h2>Other Videos on the Channel</h2><span class="cnt">'+others.length+'</span><span class="note">read from YouTube once a day · posted from a request shows the request</span></div>'+
-      (others.length?'<div class="tw"><table class="t"><thead><tr><th>Posted</th><th>Video</th><th class="n">Views</th><th class="n">Likes</th></tr></thead><tbody>'+oShown.map(o=>'<tr'+(o.rq?' class="click" data-yrq="'+esc(o.rq.id)+'"':'')+'><td class="nw">'+esc(o.date?fS(o.date):"—")+'</td><td><a href="https://www.youtube.com/watch?v='+esc(o.id)+'" target="_blank" rel="noopener" data-stop="1">'+esc(o.title)+'</a>'+(o.rq?' <span class="rs-tag" title="'+esc(o.rq.title||"")+'">From a Request · '+esc(o.rq.n||"")+'</span>':'')+'</td><td class="n">'+rsN(o.views)+'</td><td class="n">'+rsN(o.likes)+'</td></tr>').join("")+'</tbody></table></div>'+
+      (others.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Posted</th><th>Video</th><th class="n">Views</th><th class="n">Likes</th></tr></thead><tbody>'+oShown.map(o=>'<tr'+(o.rq?' class="click" data-yrq="'+esc(o.rq.id)+'"':'')+'><td class="nw">'+esc(o.date?fS(o.date):"—")+'</td><td><a href="https://www.youtube.com/watch?v='+esc(o.id)+'" target="_blank" rel="noopener" data-stop="1">'+esc(o.title)+'</a>'+(o.rq?' <span class="rs-tag" title="'+esc(o.rq.title||"")+'">From a Request · '+esc(o.rq.n||"")+'</span>':'')+'</td><td class="n">'+rsN(o.views)+'</td><td class="n">'+rsN(o.likes)+'</td></tr>').join("")+'</tbody></table></div>'+
         (others.length>8?'<div class="rs-more"><button class="btn sm" type="button" id="yt-oall">'+(YT.all?"Show the Latest 8":"Show All "+others.length)+'</button></div>':'')
       :'<div class="empty">No other videos read from the channel yet. The daily YouTube read lists them here by themselves.</div>')+'</div>';
   wireYoutubeHero(el);
@@ -14440,7 +14442,7 @@ function renderMailchimp(){
       '<div class="tile"><div class="v">'+done.length+'</div><div class="k">Sent</div><div class="s">logged here</div></div>'+
       '<div class="tile"><div class="v">'+(sent.length?pct(avgOpen):"—")+'</div><div class="k">Average Open Rate</div><div class="s">across sends with results</div></div>'+
     '</div></div>'+
-    '<div class="card"><div class="ch"><h2>Campaigns</h2><span class="cnt">'+list.length+'</span></div>'+(list.length?'<div class="tw"><table class="t"><thead><tr><th>Send On</th><th>Campaign</th><th>Audience</th><th>Owner</th><th>Status</th><th class="n">Opens</th><th class="n">Clicks</th></tr></thead><tbody>'+pieceRows(up.concat(done,cxd),["aud","stats","review"])+'</tbody></table></div>':'<div class="empty">No campaigns logged. Mailchimp audiences built so far include the compliance list and the tech list.</div>')+'</div>';
+    '<div class="card"><div class="ch"><h2>Campaigns</h2><span class="cnt">'+list.length+'</span></div>'+(list.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Send On</th><th>Campaign</th><th>Audience</th><th>Owner</th><th>Status</th><th class="n">Opens</th><th class="n">Clicks</th></tr></thead><tbody>'+pieceRows(up.concat(done,cxd),["aud","stats","review"])+'</tbody></table></div>':'<div class="empty">No campaigns logged. Mailchimp audiences built so far include the compliance list and the tech list.</div>')+'</div>';
   $("#mc-new",el).onclick=()=>newPiece("mailchimp");
   wireMailchimpHero(el);
   wirePieceRows(el);
@@ -14497,7 +14499,7 @@ function renderNews(){
   const months=Object.keys(byMo).sort().reverse(), live=months.filter(m=>m==="undated"||!isArch(m)), arch=months.filter(m=>m!=="undated"&&isArch(m));
   const moName=mo=>mo==="undated"?"No Date":monthName(mo);
   const row=n=>{ const e=newsEdition(n); return '<tr class="click" data-nw="'+esc(n.id)+'"><td><b>'+esc(fS(n.date))+'</b></td><td>'+esc(n.headline||"")+(n.auto?' <span class="chip review" title="'+(n.viaWeb&&n.li?"Shared on MISMO’s LinkedIn page. Check it; press Remove in its panel if it isn’t right.":n.viaWeb?"Found by the daily web search ("+esc(n.found||"news search")+"). Check it; press Remove in its panel if it isn’t about MISMO.":"Came in by email. Check it, then untick the box.")+'">'+(n.viaWeb&&n.li?"From LinkedIn":n.viaWeb?"Found on the Web":"Found Automatically")+'</span>':'')+'</td><td>'+esc(n.outlet||"")+'</td><td>'+(n.kind==="press"?'<span class="chip in">Press Release</span>':'<span class="chip">In the News</span>')+'</td><td>'+(n.linkedinDone?'<span class="chip done">Shared</span>':(n.kind==="press"?'':'<span class="chip waiting">Not Yet</span>'))+'</td><td>'+(e?esc(monthName(e.month)):'<span class="t2">no edition</span>')+'</td></tr>'; };
-  const table=items=>'<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Headline</th><th>Outlet</th><th>Kind</th><th>LinkedIn</th><th>MISMO Matters</th></tr></thead><tbody>'+items.map(row).join("")+'</tbody></table></div>';
+  const table=items=>'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Date</th><th>Headline</th><th>Outlet</th><th>Kind</th><th>LinkedIn</th><th>MISMO Matters</th></tr></thead><tbody>'+items.map(row).join("")+'</tbody></table></div>';
   el.innerHTML='<div class="phead"><div><div class="eyebrow">Source for MISMO Matters and LinkedIn</div><h1>In the News</h1><div class="sub">Press releases and articles that mention MISMO, a month at a time. Each one feeds the In the News section of that month’s MISMO Matters and the LinkedIn queue.</div></div><div class="tools"><button class="btn pri" type="button" id="nw-new">+ Add an Article</button></div></div>'+
     '<div class="band"><div class="today">In the News</div><div class="say">'+(ed?'<em>'+forEd.length+'</em> item'+(forEd.length===1?"":"s")+' headed to the '+esc(monthName(ed.month))+' MISMO Matters so far. ':'')+'MISMO Media searches Google News and Bing News for MISMO every morning'+(run&&run.at?' (last search '+esc(fS(localDay(run.at)))+')':'')+', and Brittney’s FYI emails come in by themselves. Check anything marked <b>Found on the Web</b>; Remove what isn’t about MISMO.</div><div class="tiles">'+
       '<div class="tile"><div class="v sky">'+forEd.length+'</div><div class="k">For the Next Edition</div><div class="s">'+(ed?esc(fS(add(prevPublish(ed),1)))+' to '+esc(fS(ed.dates.publish)):"")+'</div></div>'+
@@ -14553,7 +14555,7 @@ function renderLists(){
   el.innerHTML='<div class="phead"><div><div class="eyebrow">Who MISMO Matters Goes To</div><h1>Lists &amp; Unsubscribes</h1><div class="sub">The compound lists behind the MISMO Matters group in Higher Logic, and the one unsubscribe list every send respects.</div></div><div class="tools"><button class="btn" type="button" id="ls-new">+ Add a List</button></div></div>'+
     compoundBand(lists, have, missing, totalRows)+
     downloadsCard()+
-    '<div class="card"><div class="ch"><h2>The Compound</h2><span class="cnt">'+lists.length+'</span></div>'+(lists.length?'<div class="tw"><table class="t"><thead><tr><th>List</th><th>From</th><th class="n">Rows</th><th class="n">Unique Emails</th><th>Covers</th><th>Notes</th></tr></thead><tbody>'+
+    '<div class="card"><div class="ch"><h2>The Compound</h2><span class="cnt">'+lists.length+'</span></div>'+(lists.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>List</th><th>From</th><th class="n">Rows</th><th class="n">Unique Emails</th><th>Covers</th><th>Notes</th></tr></thead><tbody>'+
       lists.map(l=>'<tr class="click" data-ls="'+esc(l.id)+'"><td><b>'+esc(l.name)+'</b></td><td>'+esc(l.source||"")+'</td><td class="n">'+(+l.rows?(+l.rows).toLocaleString():"—")+'</td><td class="n">'+(+l.unique?(+l.unique).toLocaleString():'<span class="chip changes">Not received</span>')+'</td><td>'+esc(l.covers||"")+'</td><td class="note">'+esc(mdPlain(l.notes))+'</td></tr>').join("")+
       '</tbody></table></div>':'<div class="empty">'+(LIVE&&!LOADED.has("lists")?"Loading…":"No lists logged.")+'</div>')+'</div>'+
     '<div class="grid2" style="margin-top:22px"><div class="card"><div class="ch"><h2>The Unsubscribe Rule</h2></div><div class="checks">'+
