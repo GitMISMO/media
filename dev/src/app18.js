@@ -76,9 +76,15 @@ function mnWire(el, only){
 function mnRedraw(){ if(TAB==="results"||TAB==="linkedin") renderTab(TAB); badges(); }
 
 /* the pop-up: once a day per person while anything is open, on Results and LinkedIn */
+/* It waits until the records that tick the lines off by themselves are in (Jonna, Dec 6, 2026: it popped up listing
+   LinkedIn and Mailchimp, which are automatic, because it was drawn before their automatic reads had loaded), and it
+   takes itself away if everything turns out to be in. */
+const MN_NEEDS=["monthly","linkedin","mailchimp","feeds","editions","pieces"];
 function mnPopup(tab){
+  if(LIVE && !MN_NEEDS.every(c=>LOADED.has(c))) return;
   const per=mnPeriod(), only=tab==="linkedin"?"li":null, open=mnOpen(per, only);
-  if(!open.length || $("#mn-pop") || MN.closed[tab]) return;
+  if(!open.length){ const old=$("#mn-pop"); if(old) old.remove(); return; }
+  if($("#mn-pop") || MN.closed[tab]) return;
   let snooze=""; try{ snooze=localStorage.getItem("mm.monthly.snooze."+tab)||""; }catch(e){}
   if(snooze===T()) return;
   const d=document.createElement("div"); d.id="mn-pop"; d.className="mn-pop"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-labelledby","mn-pop-h");
