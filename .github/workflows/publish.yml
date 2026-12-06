@@ -63,7 +63,7 @@ jobs:
       - name: Browser checks, then the test copy itself (saves and sends nothing), before it goes live
         if: ${{ env.PUBLISH == 'true' }}
         run: |
-          npm install --no-save --no-audit --no-fund playwright@1.48.2
+          npm install --no-save --no-audit --no-fund playwright@1.48.2 axe-core@4.10.2
           npx playwright install --with-deps chromium
           bash dev/tests/run.sh
           cd dev/tests && MM_TEST_PAGE=../../test/index.html node testcopy.js

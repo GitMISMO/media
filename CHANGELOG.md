@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-06 · Accessibility Scan and Data Inventory (CN-231)
+
+- Approved by Jonna Dec 5, 2026 (Safety Worker, To Rock Solid): the browser tests now scan every page in light, dark and phone sizes for accessibility problems (labels, contrast, keyboard use) and fail on any (media-a11y). To pass it, quiet grey text, warning brown, the left menu's group headings and its red count are a little stronger; channel names on the Schedule and the Mic'd Up timing words are darker shades of their colours; sections turned off in a MISMO Matters edition show on a grey row instead of faded; the Mic'd Up kit's text boxes are labelled; the Look Someone Up list picker is named; wide tables and the Requests board can be scrolled from the keyboard; an Image Library card opens from its name (a button), so its select box is no longer inside another button; and Brian's LinkedIn post link sits under its heading. Nothing about the records changed. Test: `dev/tests/a11y.js`.
+- `DATA-INVENTORY.md` (media-inventory): what personal data MISMO Media holds, what counts as activity, how long it keeps it (today, for good) and how many people the retention rule would clear now (none yet; counts only). Nothing was changed or cleared.
+
 ## 2026-12-05 · A Test Copy, and Publish a Version (CN-213)
 
 - Approved by Jonna Dec 5, 2026: MISMO Media now has a test copy the way Member 360 has one, at **resources.mismo.org/media/test/**, instead of a separate staging repository (marketing-hq-staging) with its own relay settings, so there is no new repository and no relay change. It is the same page built from the same source and reads the real records, but it saves nothing and sends nothing: no email, Teams post, MyMISMO push or alert, flow or file, no upload and no background job; it says **Test Copy** in the banner, the save note, a corner ribbon and the tab title, and keeps search engines out.

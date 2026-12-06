@@ -115,7 +115,7 @@ jobs:
           gh api repos/GitMISMO/marketing-hq-data/contents/dev/sample-data.html -H "Accept: application/vnd.github.raw" > dev/tests/sample-data.html
       - name: Browser tests
         run: |
-          npm install --no-save --no-audit --no-fund playwright@1.48.2
+          npm install --no-save --no-audit --no-fund playwright@1.48.2 axe-core@4.10.2
           npx playwright install --with-deps chromium
           bash dev/tests/run.sh
 

@@ -167,7 +167,7 @@ function cnCard(ed){
     '<button class="btn sm" type="button" id="cn-all">'+(CN.all?'Show Only Waiting':'Show All '+all.length)+'</button>'+
     (me && wait.length>1?'<button class="btn sm" type="button" id="cn-firsts">Approve All '+wait.length+'</button>':'')+'</div>'+
     /* CN-120: a CMS feed that can't be read is a Problem on System Health (hhCertNews), never a line here */
-    (shown.length?'<div class="tw"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
+    (shown.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
       +'<p class="rs-note pad">Approved lines appear in the edition\'s Certifications section. Click a line to edit the words or move it to another edition. Nothing is sent or posted from here.</p>'
       :'<div class="cn-empty">Nothing waiting. A company\'s first MISMO certification shows up here as a draft by itself.</div>')+'</div>';
 }

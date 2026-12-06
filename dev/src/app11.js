@@ -350,7 +350,7 @@ function liLiveHtml(e,k,liText,thumbs){
   if(!liText) return '<div class="hint">Written in MISMO\'s voice from Brian\'s LinkedIn post, then reviewed by Amy.</div>';
   const st=k.liStatus||"draft", locked=st==="review"||st==="approved", rev=st==="draft" && !!k.liRevising;
   const cover=thumbs.find(t=>t.img===k.thumbPick)||thumbs[0];
-  const box=(id,label,val,rows)=>'<div class="kcopy"><div class="kcopy-h"><span>'+label+'</span>'+(st==="approved"?'<button class="btn sm" type="button" data-kcopy="'+id+'">Copy</button>':'')+'</div>'+(rows?'<textarea id="'+id+'" rows="'+rows+'"'+(locked?' readonly':'')+'>'+esc(val||"")+'</textarea>':'<input type="text" id="'+id+'" maxlength="75" value="'+esc(val||"")+'"'+(locked?' readonly':'')+'>')+'</div>';
+  const box=(id,label,val,rows)=>'<div class="kcopy"><div class="kcopy-h"><label for="'+id+'">'+label+'</label>'+(st==="approved"?'<button class="btn sm" type="button" data-kcopy="'+id+'">Copy</button>':'')+'</div>'+(rows?'<textarea id="'+id+'" rows="'+rows+'"'+(locked?' readonly':'')+'>'+esc(val||"")+'</textarea>':'<input type="text" id="'+id+'" maxlength="75" value="'+esc(val||"")+'"'+(locked?' readonly':'')+'>')+'</div>';
   let h='<div class="kli-h">'+chip(LI_STAT,st)+'<span class="hint">Streamed from Riverside to MISMO\'s LinkedIn page. No YouTube link.</span></div>'+
     box("kit-liname","Event Name (75 characters at most)",e.liEventName||liEventName((k.written||{}).title,e))+
     '<div class="kli-cmp"><div class="kli-mine">'+box("kit-li","MISMO\'s Event Description"+(st==="edits"?" (put Amy\'s edits in here)":""),liText,9)+'</div>'+liBrianHtml(e,k,liText)+'</div>';
@@ -386,7 +386,7 @@ function kitCardHtml(){
   const thumbs=(k.thumbs||[]).filter(t=>S.images[t.img]);
   const sp=!!(e.spFolder||k.spFolder), hasTx=!!(k.transcriptId||k.transcriptPath);
   const step=(n,title,done,body)=>'<div class="kstep'+(done?" done":"")+'"><div class="kn">'+(done?"✓":n)+'</div><div class="kb"><div class="kt">'+title+'</div>'+body+'</div></div>';
-  const copyBox=(id,label,val,rows)=>'<div class="kcopy"><div class="kcopy-h"><span>'+label+'</span><button class="btn sm" type="button" data-kcopy="'+id+'">Copy</button></div>'+(rows?'<textarea id="'+id+'" rows="'+rows+'">'+esc(val||"")+'</textarea>':'<input type="text" id="'+id+'" value="'+esc(val||"")+'">')+'</div>';
+  const copyBox=(id,label,val,rows)=>'<div class="kcopy"><div class="kcopy-h"><label for="'+id+'">'+label+'</label><button class="btn sm" type="button" data-kcopy="'+id+'">Copy</button></div>'+(rows?'<textarea id="'+id+'" rows="'+rows+'">'+esc(val||"")+'</textarea>':'<input type="text" id="'+id+'" value="'+esc(val||"")+'">')+'</div>';
   const liText = (e.linkedinCopy || w.li || "");
   const vidLink = k.video ? (k.video.path ? '<a class="btn sm pri" href="'+esc(spFileUrl(k.video.path,true))+'" target="_blank" rel="noopener">Download ↓</a><a class="btn sm" href="'+esc(spFileUrl(k.video.path,false))+'" target="_blank" rel="noopener">Watch ↗</a>' : '<a class="btn sm pri" href="'+esc(driveView(k.video.id))+'" target="_blank" rel="noopener">Open to Download ↗</a>') : '';
   const fromTx = w.from==="transcript";
@@ -423,7 +423,7 @@ function kitCardHtml(){
        (Teams messages aren't read by MISMO Media, by Jonna's decision, so the link is pasted, not picked up.) */
     (k.folderId?'<a class="btn sm" href="'+esc(k.folderUrl||"#")+'" target="_blank" rel="noopener">Brian\'s Drive Folder ↗</a><button class="btn sm" type="button" id="kit-repull">Pull Again</button><button class="btn sm" type="button" id="kit-drive">Change the Drive Link</button>'
       :(sp?'<button class="btn sm pri" type="button" id="kit-drive">Paste Brian\'s Drive Link</button><a class="btn sm" href="'+esc(spFolderUrl(e.spFolder||k.spFolder))+'" target="_blank" rel="noopener">Open the Folder ↗</a><button class="btn sm" type="button" id="kit-sppull">Check the Folder</button>':'<button class="btn sm pri" type="button" id="kit-drive">Paste Brian\'s Drive Link</button>'))+'</div></div>'+
-    (k.brianPost?'<details class="kpost"><summary>Brian\'s LinkedIn post'+(k.brianPostUrl?' · <a href="'+esc(k.brianPostUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">open ↗</a>':'')+'</summary><p>'+esc(k.brianPost).replace(/\n/g,"<br>")+'</p></details>':'')+
+    (k.brianPost?'<details class="kpost"><summary>Brian\'s LinkedIn post</summary>'+(k.brianPostUrl?'<a class="kpost-open" href="'+esc(k.brianPostUrl)+'" target="_blank" rel="noopener">Open on LinkedIn ↗</a>':'')+'<p>'+esc(k.brianPost).replace(/\n/g,"<br>")+'</p></details>':'')+
     '<div class="ksteps">'+body+'</div></div>';
 }
 function wireKit(el){

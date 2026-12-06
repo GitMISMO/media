@@ -16,7 +16,7 @@ function orRisk(o){ const t=T(); if(!orOpen(o)) return ""; if(o.orderBy && o.ord
 
 function orderRows(list, showEvent){
   const t=T();
-  return '<div class="tw"><table class="t"><thead><tr><th>Item</th><th>Type</th>'+(showEvent?'<th>Event</th>':'')+'<th class="n">Qty</th><th>Status</th><th>Order By</th><th>Needed By</th><th class="n">Cost</th></tr></thead><tbody>'+
+  return '<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Item</th><th>Type</th>'+(showEvent?'<th>Event</th>':'')+'<th class="n">Qty</th><th>Status</th><th>Order By</th><th>Needed By</th><th class="n">Cost</th></tr></thead><tbody>'+
     list.map(o=>{ const st=o.status||"toorder", risk=orRisk(o), need=o.neededBy||orEventDate(o);
       return '<tr class="click" data-or="'+esc(o.id)+'"><td><b>'+esc(o.name||"Untitled")+'</b>'+(o.vendor||risk?'<span class="t2"'+(risk?' style="color:var(--bad);font-weight:600"':'')+'>'+esc(risk||o.vendor)+'</span>':'')+'</td><td>'+esc(o.kind||"")+'</td>'+(showEvent?'<td>'+esc(orEventName(o)||"—")+'</td>':'')+'<td class="n">'+(o.qty?(+o.qty).toLocaleString():"—")+'</td><td>'+chip(OR_STAT,st)+'</td><td'+(o.orderBy&&o.orderBy<t&&["toorder","quote"].includes(st)?' style="color:var(--bad);font-weight:600"':'')+'>'+(o.orderBy?esc(fS(o.orderBy)):"—")+'</td><td>'+(need?esc(fS(need)):"—")+'</td><td class="n">'+(orTotal(o)?orMoney(orTotal(o)):"—")+'</td></tr>'; }).join("")+'</tbody></table></div>';
 }

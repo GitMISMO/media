@@ -254,7 +254,7 @@ function mlCardHtml(){
       (made<secs.length?'<button class="btn pri" type="button" id="ml-make"'+(busy?' disabled':'')+'>'+(made?"Make the "+(secs.length-made)+" Missing Post"+(secs.length-made===1?"":"s"):"Make a Post for Every Section")+'</button>':'')+'</div></div>'+
     '<div id="ml-body"><div class="ml-sub">'+(made?'<b>'+waiting+'</b> waiting for approval, <b>'+approved+'</b> approved'+(posted?', <b>'+posted+'</b> posted':'')+(skipped?', <b>'+skipped+'</b> not posting':'')+'. Click a post to read it, see its graphic, approve it or mark it posted. Nothing posts by itself.'
       :'Each section becomes its own post with a 1080 x 1080 graphic, written from the section\'s own words and links. Nothing posts by itself.')+'</div>'+
-    '<div class="tw"><table class="t"><thead><tr><th style="width:56px"></th><th>Post</th><th>Status</th><th>Date</th></tr></thead><tbody>'+posts.map(row).join("")+'</tbody></table></div></div></div>';
+    '<div class="tw" tabindex="0"><table class="t"><thead><tr><th style="width:56px"></th><th>Post</th><th>Status</th><th>Date</th></tr></thead><tbody>'+posts.map(row).join("")+'</tbody></table></div></div></div>';
 }
 function mlOpenState(){ try{ return localStorage.getItem("mmhq.mlOpen")!=="0"; }catch(e){ return true; } }
 /* the post in the panel on the right: the graphic, the words, and what Amy and the team can do */

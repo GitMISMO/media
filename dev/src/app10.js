@@ -111,7 +111,7 @@ function renderRequests(){
     '<div class="rqbar"><select id="rq-type" aria-label="Type of request"><option value="">Every Type</option>'+RQ_TYPES.map(x=>'<option value="'+x[0]+'"'+(RQ.type===x[0]?" selected":"")+'>'+esc(x[1])+'</option>').join("")+'</select>'+
       '<input type="search" class="plain" id="rq-q" placeholder="Search requests, people, events" value="'+esc(RQ.q)+'" aria-label="Search requests">'+
       '<button type="button" class="btn sm" id="rq-dec" aria-pressed="'+RQ.declined+'">'+(RQ.declined?"Hide":"Show")+' Declined · '+declined.length+'</button></div>'+
-    '<div class="rqboard">'+cols+'</div>'+
+    '<div class="rqboard" tabindex="0" aria-label="Requests by stage">'+cols+'</div>'+
     (RQ.declined?'<div class="card" style="margin-top:22px"><div class="ch"><h2>Declined</h2><span class="cnt">'+declined.length+'</span></div>'+(declined.length?'<div class="rqdec">'+declined.sort(sortRq).map(card).join("")+'</div>':'<div class="empty">Nothing declined.</div>')+'</div>':'');
   $("#rq-add",el).onclick=()=>openRequest(null);
   $("#rq-copy",el).onclick=()=>copyText(REQUEST_FORM,"The request form link");
