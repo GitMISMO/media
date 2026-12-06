@@ -1,5 +1,5 @@
 {
- "live": "20261206-1424",
+ "live": "20261206-1827",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -28,6 +28,13 @@
    "savedAt": "2026-12-06T19:24:31Z",
    "by": "jycritchley",
    "how": "published from the test copy: CN-280 storage watch and date-proof tests; CN-258 Help"
+  },
+  {
+   "version": "20261206-1827",
+   "sha256": "80497676217d22b51272a3b9d41c4b7630ebfd1f781c6901d596a8415d3d01f0",
+   "savedAt": "2026-12-06T23:27:19Z",
+   "by": "jycritchley",
+   "how": "published from the test copy"
   }
  ],
  "history": [
@@ -51,6 +58,13 @@
    "action": "publish",
    "version": "20261206-1424",
    "replaced": "20261206-1029"
+  },
+  {
+   "at": "2026-12-06T23:27:19Z",
+   "by": "jycritchley",
+   "action": "publish",
+   "version": "20261206-1827",
+   "replaced": "20261206-1424"
   }
  ]
 }
