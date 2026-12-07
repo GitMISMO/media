@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-07 · Certification Graphics Load Their Logos Again
+
+- Jonna, Dec 7, 2026: every certification graphic on the LinkedIn tab said the company logo couldn't be loaded. Since Dec 6 MISMO Matters' preview shows those logos, and a logo the browser has already shown that way can't be drawn into a graphic for the rest of the session. A logo that won't draw is now fetched once more as a separate copy, and a picture that fails to load is tried again the next time instead of staying missing.
+
 ## 2026-12-07 · New Member Logos: Member Designation Dropdown, No Count
 
 - Jonna, Dec 7, 2026: in the New Member Welcome section each logo's Member Designation is a real dropdown (Chair Champion, Executive Champion, Associate Champion, Corporate Member; a value a logo already has stays a choice). It fills itself from Member 360: Chair, Executive and Associate are Champions, every Corporate level (TMC and Broker too) is a Corporate Member. Logos Member 360 sends come in that way, and a logo added from the Image Library picks up its designation by name. Sole and the old Affiliate/Government choices are gone (Sole isn't in the welcome). The Thank You to Our Sponsors tier is the same kind of dropdown.
