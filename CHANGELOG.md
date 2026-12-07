@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-06 (evening) · New Member Announcement Post Comes Written; Square Sponsor Logos Match
+
+- Jonna, Dec 6, 2026: the monthly New Member Announcement request (Automatic · Member 360) now has **The Post**, a LinkedIn post already written from that month's MISMO Matters New Member Welcome section: the members in it and the section's words (the email's welcome line unless the section has its own). Copy the Post and Back to the Suggested Post work like the certification posts. Left as written it follows the section; once edited it's kept. Add to the Schedule puts the post on the LinkedIn item. The request's details no longer end in "Inc..".
+- Thank You to Our Sponsors: square and stacked logos (Dara's, an icon over the name) get about the same space as a wide logo of their tier instead of a small box at the wordmark height; that card grows a little to fit. Wide logos are unchanged.
+
 ## 2026-12-06 · Logos in MISMO Matters' Certifications; Certification Posts Show Posted; Done Status
 
 - Jonna, Dec 6, 2026: each company in MISMO Matters' Certifications section now shows its logo in the email (first certifications larger, renewals in place of the bullet). The logo is found the way the LinkedIn certification graphics find it: one added by hand on the company's LinkedIn graphic, else the CMS feed's logo, else the logo on the company's provider page on mismo.org (MyMISMO's provider list). No logo found, no picture; the text version is unchanged. On the LinkedIn tab, the New Certifications card folds up to its header like the MISMO Matters posts card, remembered in each browser.
