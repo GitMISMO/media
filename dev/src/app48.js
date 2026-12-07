@@ -108,6 +108,8 @@ async function cpPics(x){
   const have=CP.pic[x.id]; if(have && have.sig===sig) return have.p;
   const p=Promise.all([L?mlLoadImg(L.src):null, B?mlLoadImg(B.src):null]).then(([li,bi])=>{
     const miss=[]; if(!li) miss.push(L?"the company logo (it couldn't be loaded)":"the company logo"); if(!bi) miss.push(B?"the certification badge (it couldn't be loaded)":"the certification badge"+(x.program==="Product"?" (there's no Product badge yet)":""));
+    /* a picture that didn't load isn't remembered, so the next look tries it again */
+    if(miss.length && CP.pic[x.id] && CP.pic[x.id].p===p) delete CP.pic[x.id];
     return {logo:li, badge:bi, L, B, miss, sig};
   });
   CP.pic[x.id]={sig, p}; return p;
