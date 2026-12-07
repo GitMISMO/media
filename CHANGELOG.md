@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-06 · LinkedIn Feed for MyMISMO Stopped (CN-341)
+
+- Approved by Jonna Dec 6, 2026 (from MyMISMO). MyMISMO's MISMO on LinkedIn tile now opens MISMO's LinkedIn page itself, so nothing reads resources.mismo.org/media/linkedin.json any more. The 15-minute **LinkedIn feed** workflow (`.github/workflows/linkedin-feed.yml`, `.github/linkedin-feed.mjs` and its test) and `linkedin.json` are removed, with their check step. The 3-hourly **LinkedIn page** read in marketing-hq-data stays: MISMO Media still uses it for post matching, numbers and Results. Help (Results sources) updated.
+
 ## 2026-12-06 · Library Downloads Reads Month Parts (CN-333)
 
 - Approved by Jonna Dec 6, 2026 (System-Wide Editor, CN-316): Library Downloads now reads each month of the Higher Logic library report as the parts listed in its index (`<YYYY-MM>-1.json`, `-2`, …, each under 600,000 bytes) and joins their rows, so it no longer needs the whole month files over the save relay's line (November 2026 is 7 parts). A month without parts in the index still reads `<YYYY-MM>.json`. Nothing on the page looks different. The Storage watch in marketing-hq-data now names the whole month files that have parts as no longer read.
