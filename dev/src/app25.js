@@ -45,10 +45,15 @@ function mlHeadline(ed, x){
 }
 
 /* ---------- the graphic ---------- */
-function mlLoadImg(src){
-  return new Promise(res=>{ if(!src){ res(null); return; } const i=new Image(); if(!/^(blob:|data:)/.test(src)) i.crossOrigin="anonymous";
-    i.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=c.height=2; const x=c.getContext("2d"); x.drawImage(i,0,0,2,2); x.getImageData(0,0,1,1); res(i); }catch(e){ res(null); } };
-    i.onerror=()=>res(null); i.src=src; });
+/* A web picture the page already showed as an ordinary picture (MISMO Matters' preview shows company logos, Dec 6, 2026) is
+   kept by the browser in a copy that can't be drawn onto a canvas, so drawing it fails for the rest of the session. When that
+   happens it's fetched once more as a separate copy (a marker added to its address), which can be drawn (Jonna, Dec 7, 2026:
+   every certification graphic said the logo couldn't be loaded). */
+function mlLoadImg(src, again){
+  return new Promise(res=>{ if(!src){ res(null); return; } const web=!/^(blob:|data:)/.test(src), i=new Image(); if(web) i.crossOrigin="anonymous";
+    const retry=()=>{ if(web && !again && /^https:/i.test(src)) mlLoadImg(src+(src.includes("?")?"&":"?")+"mmcanvas=1", true).then(res); else res(null); };
+    i.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=c.height=2; const x=c.getContext("2d"); x.drawImage(i,0,0,2,2); x.getImageData(0,0,1,1); res(i); }catch(e){ retry(); } };
+    i.onerror=retry; i.src=src; });
 }
 function mlLogoSrc(){
   const sym=document.getElementById("mismo-logo"); if(!sym) return "";
