@@ -2640,6 +2640,8 @@ body.railmini #hh-btn .hh-dot{left:24px;top:7px}
 .ml-tog:focus-visible{outline:2px solid var(--sky,#74bfeb);outline-offset:3px}
 #ml-card.closed .ml-tog .chev{transform:rotate(-90deg)}
 #ml-card.closed #ml-body{display:none}
+#cp-card.closed .ml-tog .chev{transform:rotate(-90deg)}
+#cp-card.closed #cp-body,#cp-card.closed .cp-tabs{display:none}
 @media (prefers-reduced-motion:reduce){ .ml-tog .chev{transition:none} }
 
 .pr-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -3163,7 +3165,7 @@ const MAST_IMG = "https://images.axiosplus.com/tzKbRNmynBmTCrGlg0sQ7oUtFc4=/2026
 const SEC = Object.fromEntries(SECTIONS.map(s=>[s.key,s]));
 const PEOPLE = ["Jonna","Vanessa","Kelly","Amy","Brian","Jonathan","Perry","Kathryn"];
 const SSTAT = {waiting:["Waiting on Content","wait"], in:["Content In","in"], review:["With Amy for Review","review"], changes:["Changes Requested","changes"], approved:["Approved","ok"]};
-const PSTAT = {idea:["Idea","wait"], draft:["Drafting","in"], review:["Ready for Review","review"], ready:["Approved","ok"], staged:["Staged to Post","in"], done:["Posted / Sent","ok"], canceled:["Canceled","changes"]};
+const PSTAT = {idea:["Idea","wait"], draft:["Drafting","in"], review:["Ready for Review","review"], ready:["Approved","ok"], staged:["Staged to Post","in"], done:["Done / Posted / Sent","ok"], canceled:["Canceled","changes"]};
 const CH = {events:"Industry Events", matters:"MISMO Matters", micdup:"Mic'd Up", linkedin:"LinkedIn", youtube:"YouTube", mailchimp:"Mailchimp", summit:"Summits", orders:"Orders", community:"Community Posts", news:"In the News", setup:"Setup", request:"Requests", press:"Press Releases", campaign:"Campaigns", guest:"Podcasts & Webinars", other:"Other"};
 const REUSE = [["linkedin","LinkedIn","LI"],["mailchimp","Mailchimp","MC"],["website","Website","WB"],["youtube","YouTube","YT"],["summit","Summit","SU"]];
 const MILES = [
@@ -9054,7 +9056,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-06 21:03 ET · 77660b4";
+const BUILD = "2026-12-06 21:37 ET · 0131857";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -10679,7 +10681,7 @@ function sbPickerHtml(rec, what){
       (rec.sponsorSummit?'<option value="'+esc(rec.sponsorSummit)+'" selected>'+esc(rec.sponsorSummit)+'</option>':'')+'</select></div>'+
     '</div><p class="hint sb-say">'+esc(what==="micdup"
       ? "Ticks the sponsor's Mic'd Up invitation in the Sponsorship Portal: invited now, recorded once there's a Recorded On date, posted once it's on YouTube."
-      : "Ticks the sponsor's dedicated LinkedIn recognition post in the Sponsorship Portal once this is marked Posted / Sent, with the post date and the link to the live post.")+'</p></div>';
+      : "Ticks the sponsor's dedicated LinkedIn recognition post in the Sponsorship Portal once this is marked Done / Posted / Sent, with the post date and the link to the live post.")+'</p></div>';
 }
 async function sbWirePicker(b, rec, defSummit){
   const app=$("#sb-app",b), sum=$("#sb-sum",b), msg=$("#sb-msg",b); if(!app) return;
@@ -11020,15 +11022,28 @@ function cnShown(x){ return x.include===true || !(x.status==="skipped" && cnAuto
 function cnFor(ed){ return vals("certnews").filter(x=>cnShown(x) && x.status==="approved" && x.edition===ed.id).sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)) || String(a.org).localeCompare(String(b.org))); }
 
 /* ---------- in the email and the text version ---------- */
+/* each company's logo in the email (Jonna, Dec 6, 2026: "they need the logos"), found the way the LinkedIn graphics find
+   it (app48): one added by hand on the company's LinkedIn certification graphic, else the CMS feed's logo, else the logo on
+   the company's provider page on mismo.org (MyMISMO's provider list). Only https pictures; none found, no picture. */
+function cnLogo(x){
+  const ok=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||"").trim()), f=x.feed||{};
+  const cp=vals("certposts").find(c=>c && c.key===x.key && ok(c.logoUrl)); if(cp) return cp.logoUrl.trim();
+  if(ok(x.logoUrl)) return x.logoUrl.trim();
+  if(ok(f.logo||f.logoUrl)) return String(f.logo||f.logoUrl).trim();
+  const P=(typeof CP!=="undefined" && CP.prov) || null;
+  if(!P){ if(typeof cpProviders==="function" && !CN.provAsk){ CN.provAsk=true; cpProviders().then(()=>{ if(TAB==="matters") renderMatters(); }).catch(()=>{}); } return ""; }
+  const pv=P[String(x.slug||"").toLowerCase()] || P[x.slug]; return pv && ok(pv.logo) ? String(pv.logo).trim() : "";
+}
 function certNewsEmail(ed){
   const xs=cnFor(ed); if(!xs.length) return "";
+  const logo=(x,w)=>{ const u=cnLogo(x); return u ? '<img src="'+esc(u)+'" width="'+w+'" alt="'+esc(x.org)+' logo" style="display:block;width:'+w+'px;max-width:'+w+'px;height:auto;border:0">' : ""; };
   const F=EM_F, navy="#0d314c", line="#dde9f2", M="font-family:'IBM Plex Mono',Consolas,monospace;";
   const firsts=xs.filter(x=>x.first), renew=xs.filter(x=>!x.first);
   const head='<div style="'+M+'font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#2477b8;font-weight:600;margin:0 0 6px">New MISMO Certifications</div>'+
     '<div style="'+F+'font-size:20px;line-height:1.25;color:'+navy+';font-weight:700;margin:0 0 12px">'+(firsts.length&&renew.length?'Congratulations to the newest MISMO certified providers and to those who renewed':renew.length?'Congratulations to the providers who renewed their MISMO certification':'Congratulations to the newest MISMO certified providers')+'</div>';
-  const first=x=>'<tr><td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
+  const first=x=>'<tr>'+(cnLogo(x)?'<td width="124" valign="middle" style="padding:10px 14px 10px 0;border-bottom:1px solid '+line+'">'+logo(x,110)+'</td>':'')+'<td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
     '<div style="'+F+'font-size:16px;line-height:1.45;color:'+navy+';font-weight:700">'+esc(x.org)+'</div><div style="'+F+'font-size:15px;line-height:1.55;color:#1d2b36">'+esc(x.text)+'</div></td></tr>';
-  const ren=x=>'<tr><td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td><td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
+  const ren=x=>'<tr>'+(cnLogo(x)?'<td width="96" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+logo(x,84)+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
   return emGap('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid '+line+';border-top:4px solid #1a8a5c;border-radius:8px"><tr><td style="padding:20px 22px">'+head+
     (firsts.length?'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+firsts.map(first).join("")+'</table>':'')+
     (renew.length?'<div style="'+F+'font-size:14px;font-weight:700;color:'+navy+';margin:'+(firsts.length?'16px':'0')+' 0 4px">Renewed</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+renew.map(ren).join("")+'</table>':'')+
@@ -14070,8 +14085,20 @@ function cpSuggest(x){
 const cpPost=x=>String(x.post||"").trim() || cpSuggest(x);
 
 /* ---------- the card on the LinkedIn page ---------- */
+/* posted on MISMO's LinkedIn page (Jonna, Dec 6, 2026: Amy posted Aven's; "when will it show it was posted
+   automatically?"): the automatic read of MISMO's page (S.linkedin, every 3 hours) has a post from the certification
+   date to 90 days after that names the company and says certif…. Earliest one wins. Nothing is saved; it's read each time. */
+function cpLinked(x){
+  const org=String(x.org||"").trim().toLowerCase(); if(!org || !S.linkedin) return null;
+  const re=new RegExp("(^|[^a-z0-9])"+org.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])");
+  const from=String(x.certifiedOn||"").slice(0,10), to=from?add(from,90):"";
+  return Object.values(S.linkedin).filter(p=>p && p.id!=="_run" && p.text && (!from || (String(p.date||"")>=from && String(p.date||"")<=to)))
+    .filter(p=>{ const t=String(p.text).replace(/@\[([^\]]+)\]\([^)]*\)/g,"$1").toLowerCase(); return re.test(t) && /certif/.test(t); })
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0] || null;
+}
 function cpState(x){
   const st=x.status||"waiting";
+  if(st!=="skipped"){ const lp=cpLinked(x); if(lp) return {k:"posted", label:"Posted "+fS(String(lp.date).slice(0,10)), cls:"ok", url:lp.url||""}; }
   if(st==="scheduled") return {k:"scheduled", label:"Scheduled "+fS(x.scheduledOn), cls:"ok"};
   if(st==="skipped") return {k:"skipped", label:"Skipped", cls:"changes"};
   return {k:"waiting", label:"Waiting", cls:"review"};
@@ -14084,17 +14111,20 @@ function cpCardHtml(){
     return '<div class="sg-i cp-i" data-cp="'+esc(x.id)+'">'+
       '<button type="button" class="sg-th cp-th" data-cpopen="'+esc(x.id)+'" title="Open it"><img alt="LinkedIn graphic for '+esc(x.org||"")+'" data-cpimg="'+esc(x.id)+'"><span class="cp-miss" hidden></span></button>'+
       '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.org||"")+'</b><span>'+esc([cnProg(x.program).label, cnProduct(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.first?"First certification":cnTypeWords(x))+" · certified "+fS(x.certifiedOn))+'</span></div>'+
-      '<div class="sg-b"><button class="btn sm" type="button" data-cpopen="'+esc(x.id)+'">Open</button>'+(st.k==="waiting"?'<button class="btn sm" type="button" data-cpdl="'+esc(x.id)+'|wide">PNG 1200 × 627</button>':'')+'</div></div>'; };
-  return '<div class="card cpc" id="cp-card" style="margin-top:22px"><div class="ch"><h2>New Certifications</h2><span class="cnt">'+wait.length+'</span>'+
+      '<div class="sg-b"><button class="btn sm" type="button" data-cpopen="'+esc(x.id)+'">Open</button>'+(st.url?'<a class="btn sm" href="'+esc(st.url)+'" target="_blank" rel="noopener">See the Post ↗</a>':'')+(st.k==="waiting"?'<button class="btn sm" type="button" data-cpdl="'+esc(x.id)+'|wide">PNG 1200 × 627</button>':'')+'</div></div>'; };
+  /* folds up to its header like the MISMO Matters posts card; each person's choice is kept in their own browser (Jonna, Dec 6, 2026) */
+  let open=true; try{ open=localStorage.getItem("mmhq.cpOpen")!=="0"; }catch(e){}
+  return '<div class="card cpc'+(open?'':' closed')+'" id="cp-card" style="margin-top:22px"><div class="ch"><button class="ml-tog" type="button" id="cp-tog" aria-expanded="'+(open?'true':'false')+'" aria-controls="cp-body"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>New Certifications</h2></button><span class="cnt">'+wait.length+'</span>'+
       '<span class="note">'+(wait.length?wait.length+' waiting to be scheduled':'nothing waiting')+' · from the CMS</span><span class="sp"></span>'+
-      '<div class="subtabs cp-tabs" role="group" aria-label="Show"><button type="button" data-cpshow="waiting" aria-pressed="'+(CP.show!=="done")+'">Waiting · '+wait.length+'</button><button type="button" data-cpshow="done" aria-pressed="'+(CP.show==="done")+'">Scheduled or Skipped · '+done.length+'</button></div></div>'+
+      '<div class="subtabs cp-tabs" role="group" aria-label="Show"><button type="button" data-cpshow="waiting" aria-pressed="'+(CP.show!=="done")+'">Waiting · '+wait.length+'</button><button type="button" data-cpshow="done" aria-pressed="'+(CP.show==="done")+'">Posted, Scheduled or Skipped · '+done.length+'</button></div></div><div id="cp-body">'+
     (shown.length ? '<div class="sg-grid cp-grid">'+shown.slice(0,CP.show==="done"?30:200).map(item).join("")+'</div>'
-      : '<div class="empty">'+(CP.show==="done"?'Nothing has been scheduled or skipped yet.':'Every new certification has been scheduled or skipped. When the CMS adds one (Amy and Kelly get an email when it\'s marked Certified), its graphic and a suggested post appear here.')+'</div>')+
-    '<p class="rs-note pad">Each new certification from the CMS gets a graphic in two sizes and a suggested post. Download the graphic, copy the post, schedule it in LinkedIn, then mark it <b>Scheduled</b> with the date, or <b>Skipped</b>. Nothing is posted from MISMO Media.</p></div>';
+      : '<div class="empty">'+(CP.show==="done"?'Nothing has been posted, scheduled or skipped yet.':'Every new certification has been scheduled or skipped. When the CMS adds one (Amy and Kelly get an email when it\'s marked Certified), its graphic and a suggested post appear here.')+'</div>')+
+    '<p class="rs-note pad">Each new certification from the CMS gets a graphic in two sizes and a suggested post. Download the graphic, copy the post, schedule it in LinkedIn, then mark it <b>Scheduled</b> with the date, or <b>Skipped</b>. Once it&rsquo;s on MISMO&rsquo;s LinkedIn page it shows <b>Posted</b> by itself (the page is read every 3 hours). Nothing is posted from MISMO Media.</p></div></div>';
 }
 function cpWire(el){
   const c=$("#cp-card",el); if(!c) return;
   $$("[data-cpshow]",c).forEach(b=>b.onclick=()=>{ CP.show=b.dataset.cpshow; renderLinkedin(); });
+  const tog=$("#cp-tog",c); if(tog) tog.onclick=()=>{ const open=c.classList.toggle("closed")===false; tog.setAttribute("aria-expanded", open?"true":"false"); try{ localStorage.setItem("mmhq.cpOpen", open?"1":"0"); }catch(e){} };
   $$("[data-cpimg]",c).forEach(im=>{ const x=S.certposts[im.dataset.cpimg]; if(!x) return;
     cpImage(x,"wide").then(r=>{ if(r.url){ im.src=r.url; return; } im.hidden=true; const m=im.parentNode.querySelector(".cp-miss"); if(m){ m.hidden=false; m.innerHTML='<b>Needs Pictures</b><span>Missing '+esc(r.miss.join(" and "))+'. Open it to add '+(r.miss.length>1?'them':'it')+' by hand.</span>'; }
       const d=im.closest(".cp-i") && im.closest(".cp-i").querySelector("[data-cpdl]"); if(d) d.remove(); }); });
