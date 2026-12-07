@@ -1,5 +1,5 @@
 {
- "live": "20261206-1827",
+ "live": "20261206-2034",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -35,6 +35,13 @@
    "savedAt": "2026-12-06T23:27:19Z",
    "by": "jycritchley",
    "how": "published from the test copy"
+  },
+  {
+   "version": "20261206-2034",
+   "sha256": "d94f1922628f00adc91e86aa7a43f085a4931af9e8fb7957c6085836b15e17fb",
+   "savedAt": "2026-12-07T01:34:55Z",
+   "by": "jycritchley",
+   "how": "published from the test copy"
   }
  ],
  "history": [
@@ -65,6 +72,13 @@
    "action": "publish",
    "version": "20261206-1827",
    "replaced": "20261206-1424"
+  },
+  {
+   "at": "2026-12-07T01:34:55Z",
+   "by": "jycritchley",
+   "action": "publish",
+   "version": "20261206-2034",
+   "replaced": "20261206-1827"
   }
  ]
 }
