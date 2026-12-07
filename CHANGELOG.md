@@ -2,6 +2,12 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-06 · Logos in MISMO Matters' Certifications; Certification Posts Show Posted; Done Status
+
+- Jonna, Dec 6, 2026: each company in MISMO Matters' Certifications section now shows its logo in the email (first certifications larger, renewals in place of the bullet). The logo is found the way the LinkedIn certification graphics find it: one added by hand on the company's LinkedIn graphic, else the CMS feed's logo, else the logo on the company's provider page on mismo.org (MyMISMO's provider list). No logo found, no picture; the text version is unchanged. On the LinkedIn tab, the New Certifications card folds up to its header like the MISMO Matters posts card, remembered in each browser.
+- On the LinkedIn tab, a certification graphic shows **Posted** (with a link to the post) by itself once MISMO's LinkedIn page has a post, from the certification date to 90 days after, that names the company and says certified or certification (the automatic LinkedIn read, every 3 hours; nothing is saved). Amy posted Aven's by hand.
+- Schedule items: the finished status now reads **Done / Posted / Sent**, so work that isn't posted or sent (a campaign video, say) can be marked done. Same status underneath, nothing else changes.
+
 ## 2026-12-06 · Every Certification in MISMO Matters' Certifications (CN-342)
 
 - Approved by Jonna Dec 6, 2026 (CN-342, from the CMS), at Amy Moses's request, replacing the Nov 21, 2026 new-providers-only rule: a company's first certification in another program (for example Snapdocs' first RON while it already renews eVault) is now drafted too, for the edition of the month it was completed in while that edition is being built, with the first certifications on top and highlighted; renewals stay under **Renewed**, worded as renewals ("6th renewal · certified since September 2020"). Lines the old rule set aside come back as drafts if their month's edition hasn't gone out; an undecided draft whose edition has gone out is set aside instead. The CMS's newProvider field now only says whether a line is a new provider. Jonna still approves, edits or skips each line; nothing is sent. Help, the card's note and the System Health line updated; `dev/tests/certnews.js` covers it.
