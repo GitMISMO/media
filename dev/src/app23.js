@@ -19,6 +19,15 @@ function nmSent(month){const e=vals("editions").find(x=>x.month===month);return 
 function nmSame(a,b){const parts=s=>String(s||"").toLowerCase().split(/\s+d\/?b\/?a\s+/).map(p=>p.replace(/&/g," and ").replace(/\b(inc|llc|l\.l\.c|corp|corporation|company|co|the|ltd|lp|na|n\.a)\b\.?/g," ").trim()).filter(Boolean);
   const c=p=>p.replace(/[^a-z0-9]+/g,""),f=p=>(p.match(/[a-z0-9]+/)||[""])[0];
   const A=parts(a),B=parts(b);return A.some(x=>B.some(y=>{const X=c(x),Y=c(y);return X===Y||(X.length>5&&Y.length>5&&(X.indexOf(Y)===0||Y.indexOf(X)===0))||(f(x).length>=6&&f(x)===f(y)&&!/^(american|national|united|federal|mortgage|financial|first|community|citizens)$/.test(f(x)));}));}
+/* The LinkedIn post for the month's New Member Announcement comes already written (Jonna, Dec 6, 2026: "pre-make the post
+   like you did for the certifications ... or put the one from mismo matters in the request"), from that month's MISMO Matters
+   New Member Welcome section: the members in it, and its words (the section's own if Kelly wrote some, else the email's). */
+function nmList(a){a=a.map(s=>String(s||"").trim()).filter(Boolean);return a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+", and "+a[a.length-1];}
+function nmSuggest(month){const d=(S.sections||{})[month+"__welcome"]||{},names=(d.logos||[]).map(l=>l&&l.name).filter(Boolean);
+  if(!names.length)return "";
+  const words=(d.body&&typeof mdPlain==="function"?mdPlain(d.body).trim():"")||((typeof LOGO_SECS!=="undefined"&&LOGO_SECS.welcome.intro)||"");
+  return "Please welcome MISMO's newest member"+(names.length>1?"s":"")+": "+nmList(names)+"!\n\n"+(words?words+"\n\n":"")+
+    "You'll find "+(names.length>1?"them":"it")+" in the "+monthName(month)+" issue of MISMO Matters.\n\n#MISMO";}
 let NM_BUSY=false;
 async function nmImport(){if(NM_BUSY||!DB||typeof addImages!=="function")return;NM_BUSY=true;try{
   const r=await fetch(NM_R+"/data/mm-newmembers",{headers:{Authorization:"Bearer "+nmTok()},cache:"no-store"});if(!r.ok)return;
@@ -56,7 +65,7 @@ async function nmImport(){if(NM_BUSY||!DB||typeof addImages!=="function")return;
     const need=(ed.dates&&(ed.dates.publish||ed.dates.approve))||(month+"-15");
     await put("requests",rid,Object.assign({status:"new",role:"MISMO Staff",type:"linkedin",n:"Member 360",e:"",group:"Membership",owner:"",neededBy:need,at:new Date().toISOString()},cur||{},{
       title:"New Member Announcement: "+monthName(month),
-      details:"LinkedIn post welcoming MISMO's new members, to go with the "+monthName(month)+" MISMO Matters: "+logos.map(l=>l.name).join(", ")+". Their logos are attached below and are in the Image Library under Logos.",
+      details:"LinkedIn post welcoming MISMO's new members, to go with the "+monthName(month)+" MISMO Matters: "+nmList(logos.map(l=>l.name)).replace(/\.$/,"")+". Their logos are attached below and are in the Image Library under Logos.",
       images:logos.map(l=>l.id),links:logos.map(l=>l.name+(l.url?" · "+l.url:"")).join("\n"),auto:"member-360"}));}
   if(Object.keys(touched).length)toast("New member logos from Member 360 are up to date in MISMO Matters and the LinkedIn request.",5000);
 }catch(e){console.error("new member logos",e);}finally{NM_BUSY=false;}}
