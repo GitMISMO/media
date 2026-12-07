@@ -48,7 +48,10 @@ function logoWall(ed, s, preview){
     bronze:{m:5,h:60,lh:32,lw:124,c:"#c4763a"}, other:{m:4,h:66,lh:36,lw:112,c:"#74bfeb"}};
   const tierOf=g=>{ const t=String(g||"").toLowerCase(); return t.includes("platinum")?"platinum":t.includes("gold")?"gold":t.includes("silver")?"silver":t.includes("bronze")?"bronze":"other"; };
   const logoC=(l,T)=>{ const im=S.images[l.id]||{}; const hl=im.hlUrl||"", src=hl||(preview?imgSrc(im):"");
-    const ar=(+im.w && +im.h) ? im.w/im.h : 2.6, w=Math.round(Math.max(36, Math.min(T.lw, T.lh*ar)));
+    /* square and stacked logos (an icon over the name, like Dara's) would be a small box at the tier's wordmark height, so they
+       get about the same space as a wide logo of that tier (Jonna, Dec 6, 2026: "can you make dara match in size?"); the card grows to fit */
+    const ar=(+im.w && +im.h) ? im.w/im.h : 2.6, sq=Math.round(Math.sqrt(T.lw*T.lh)*0.85),
+      w=Math.round(Math.max(36, Math.min(T.lw, T.lh*ar), ar<1.6 ? sq*Math.min(1,ar) : 0));
     const inner = src
       ? '<img src="'+esc(src)+'" alt="'+esc(l.name||im.name||"")+'" width="'+w+'" style="display:block;margin:0 auto;width:'+w+'px;max-width:100%;height:auto;border:0'+(hl?'':';outline:2px dashed #e0a440;outline-offset:3px')+'" border="0">'
       : '<div style="'+F+'font-size:13px;line-height:1.25;font-weight:700;color:'+navy+'">'+esc(l.name||im.name||"")+'</div>';
