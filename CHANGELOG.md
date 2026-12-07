@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-07 · New Member Logos: Member Designation Dropdown, No Count
+
+- Jonna, Dec 7, 2026: in the New Member Welcome section each logo's Member Designation is a real dropdown (Chair Champion, Executive Champion, Associate Champion, Corporate Member; a value a logo already has stays a choice). It fills itself from Member 360: Chair, Executive and Associate are Champions, every Corporate level (TMC and Broker too) is a Corporate Member. Logos Member 360 sends come in that way, and a logo added from the Image Library picks up its designation by name. Sole and the old Affiliate/Government choices are gone (Sole isn't in the welcome). The Thank You to Our Sponsors tier is the same kind of dropdown.
+- The welcome headings in the email no longer show a count, and read singular over one logo, plural over more (EXECUTIVE CHAMPION over one, CORPORATE MEMBERS over several).
+
 ## 2026-12-06 (evening) · New Member Announcement Post Comes Written; Square Sponsor Logos Match
 
 - Jonna, Dec 6, 2026: the monthly New Member Announcement request (Automatic · Member 360) now has **The Post**, a LinkedIn post already written from that month's MISMO Matters New Member Welcome section: the members in it and the section's words (the email's welcome line unless the section has its own). Copy the Post and Back to the Suggested Post work like the certification posts. Left as written it follows the section; once edited it's kept. Add to the Schedule puts the post on the LinkedIn item. The request's details no longer end in "Inc..".
