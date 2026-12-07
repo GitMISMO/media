@@ -28,10 +28,10 @@ function nmSuggest(month){const d=(S.sections||{})[month+"__welcome"]||{},names=
   const words=(d.body&&typeof mdPlain==="function"?mdPlain(d.body).trim():"")||((typeof LOGO_SECS!=="undefined"&&LOGO_SECS.welcome.intro)||"");
   return "Please welcome MISMO's newest member"+(names.length>1?"s":"")+": "+nmList(names)+"!\n\n"+(words?words+"\n\n":"")+
     "You'll find "+(names.length>1?"them":"it")+" in the "+monthName(month)+" issue of MISMO Matters.\n\n#MISMO";}
-let NM_BUSY=false;
+let NM_BUSY=false, NM_ITEMS=[];
 async function nmImport(){if(NM_BUSY||!DB||typeof addImages!=="function")return;NM_BUSY=true;try{
   const r=await fetch(NM_R+"/data/mm-newmembers",{headers:{Authorization:"Bearer "+nmTok()},cache:"no-store"});if(!r.ok)return;
-  const j=await r.json().catch(()=>null);const items=((j&&j.data)||{}).items||[];if(!items.length)return;
+  const j=await r.json().catch(()=>null);const items=((j&&j.data)||{}).items||[];NM_ITEMS=items;if(!items.length)return;
   const have=new Set(vals("images").map(im=>im.m360Logo).filter(Boolean)),touched={};
   /* members Member 360 already sent: each sits in the issue the rule above picks. A logo placed in another issue that
      hasn't gone out is moved there (a company already in that issue by hand isn't added twice). Logos someone took out
@@ -52,7 +52,7 @@ async function nmImport(){if(NM_BUSY||!DB||typeof addImages!=="function")return;
     const fr=await fetch(NM_R+"/file/"+it.logo.path,{headers:{Authorization:"Bearer "+nmTok()},cache:"no-store"});if(!fr.ok)continue;
     const fj=await fr.json().catch(()=>null);if(!fj||!fj.content)continue;const bin=atob(String(fj.content).replace(/\s/g,""));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     const ext=it.logo.path.split(".").pop(),file=new File([u],String(it.name||"Logo").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+"-logo."+ext,{type:it.logo.type});
-    const month=nmEdition(it.joined),group=it.champion?(it.type==="Lender"?"Lender Champions":"Industry Champions"):"Corporate Members";
+    const month=nmEdition(it.joined),group=nmDesig(it.level)||"Corporate Member";
     const made=await addImages([file],{name:it.name+" Logo",company:it.name,group,campaign:"logos",edition:"",alt:it.name+" logo",site:it.website||"",m360Logo:it.logo.path,m360Key:it.k||"",m360Level:it.level||"",m360Joined:it.joined||""});
     if(!made||!made.length)continue;const im=made[0];have.add(it.logo.path);
     if(vals("sections").some(x=>x&&x.key==="welcome"&&(x.logos||[]).some(l=>(l.k&&l.k===it.k)||nmSame(l.name,it.name))))continue;
