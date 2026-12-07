@@ -47,7 +47,7 @@ function sbPickerHtml(rec, what){
       (rec.sponsorSummit?'<option value="'+esc(rec.sponsorSummit)+'" selected>'+esc(rec.sponsorSummit)+'</option>':'')+'</select></div>'+
     '</div><p class="hint sb-say">'+esc(what==="micdup"
       ? "Ticks the sponsor's Mic'd Up invitation in the Sponsorship Portal: invited now, recorded once there's a Recorded On date, posted once it's on YouTube."
-      : "Ticks the sponsor's dedicated LinkedIn recognition post in the Sponsorship Portal once this is marked Posted / Sent, with the post date and the link to the live post.")+'</p></div>';
+      : "Ticks the sponsor's dedicated LinkedIn recognition post in the Sponsorship Portal once this is marked Done / Posted / Sent, with the post date and the link to the live post.")+'</p></div>';
 }
 async function sbWirePicker(b, rec, defSummit){
   const app=$("#sb-app",b), sum=$("#sb-sum",b), msg=$("#sb-msg",b); if(!app) return;
