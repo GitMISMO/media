@@ -191,8 +191,20 @@ function cpSuggest(x){
 const cpPost=x=>String(x.post||"").trim() || cpSuggest(x);
 
 /* ---------- the card on the LinkedIn page ---------- */
+/* posted on MISMO's LinkedIn page (Jonna, Dec 6, 2026: Amy posted Aven's; "when will it show it was posted
+   automatically?"): the automatic read of MISMO's page (S.linkedin, every 3 hours) has a post from the certification
+   date to 90 days after that names the company and says certif…. Earliest one wins. Nothing is saved; it's read each time. */
+function cpLinked(x){
+  const org=String(x.org||"").trim().toLowerCase(); if(!org || !S.linkedin) return null;
+  const re=new RegExp("(^|[^a-z0-9])"+org.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])");
+  const from=String(x.certifiedOn||"").slice(0,10), to=from?add(from,90):"";
+  return Object.values(S.linkedin).filter(p=>p && p.id!=="_run" && p.text && (!from || (String(p.date||"")>=from && String(p.date||"")<=to)))
+    .filter(p=>{ const t=String(p.text).replace(/@\[([^\]]+)\]\([^)]*\)/g,"$1").toLowerCase(); return re.test(t) && /certif/.test(t); })
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0] || null;
+}
 function cpState(x){
   const st=x.status||"waiting";
+  if(st!=="skipped"){ const lp=cpLinked(x); if(lp) return {k:"posted", label:"Posted "+fS(String(lp.date).slice(0,10)), cls:"ok", url:lp.url||""}; }
   if(st==="scheduled") return {k:"scheduled", label:"Scheduled "+fS(x.scheduledOn), cls:"ok"};
   if(st==="skipped") return {k:"skipped", label:"Skipped", cls:"changes"};
   return {k:"waiting", label:"Waiting", cls:"review"};
@@ -205,17 +217,20 @@ function cpCardHtml(){
     return '<div class="sg-i cp-i" data-cp="'+esc(x.id)+'">'+
       '<button type="button" class="sg-th cp-th" data-cpopen="'+esc(x.id)+'" title="Open it"><img alt="LinkedIn graphic for '+esc(x.org||"")+'" data-cpimg="'+esc(x.id)+'"><span class="cp-miss" hidden></span></button>'+
       '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.org||"")+'</b><span>'+esc([cnProg(x.program).label, cnProduct(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.first?"First certification":cnTypeWords(x))+" · certified "+fS(x.certifiedOn))+'</span></div>'+
-      '<div class="sg-b"><button class="btn sm" type="button" data-cpopen="'+esc(x.id)+'">Open</button>'+(st.k==="waiting"?'<button class="btn sm" type="button" data-cpdl="'+esc(x.id)+'|wide">PNG 1200 × 627</button>':'')+'</div></div>'; };
-  return '<div class="card cpc" id="cp-card" style="margin-top:22px"><div class="ch"><h2>New Certifications</h2><span class="cnt">'+wait.length+'</span>'+
+      '<div class="sg-b"><button class="btn sm" type="button" data-cpopen="'+esc(x.id)+'">Open</button>'+(st.url?'<a class="btn sm" href="'+esc(st.url)+'" target="_blank" rel="noopener">See the Post ↗</a>':'')+(st.k==="waiting"?'<button class="btn sm" type="button" data-cpdl="'+esc(x.id)+'|wide">PNG 1200 × 627</button>':'')+'</div></div>'; };
+  /* folds up to its header like the MISMO Matters posts card; each person's choice is kept in their own browser (Jonna, Dec 6, 2026) */
+  let open=true; try{ open=localStorage.getItem("mmhq.cpOpen")!=="0"; }catch(e){}
+  return '<div class="card cpc'+(open?'':' closed')+'" id="cp-card" style="margin-top:22px"><div class="ch"><button class="ml-tog" type="button" id="cp-tog" aria-expanded="'+(open?'true':'false')+'" aria-controls="cp-body"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>New Certifications</h2></button><span class="cnt">'+wait.length+'</span>'+
       '<span class="note">'+(wait.length?wait.length+' waiting to be scheduled':'nothing waiting')+' · from the CMS</span><span class="sp"></span>'+
-      '<div class="subtabs cp-tabs" role="group" aria-label="Show"><button type="button" data-cpshow="waiting" aria-pressed="'+(CP.show!=="done")+'">Waiting · '+wait.length+'</button><button type="button" data-cpshow="done" aria-pressed="'+(CP.show==="done")+'">Scheduled or Skipped · '+done.length+'</button></div></div>'+
+      '<div class="subtabs cp-tabs" role="group" aria-label="Show"><button type="button" data-cpshow="waiting" aria-pressed="'+(CP.show!=="done")+'">Waiting · '+wait.length+'</button><button type="button" data-cpshow="done" aria-pressed="'+(CP.show==="done")+'">Posted, Scheduled or Skipped · '+done.length+'</button></div></div><div id="cp-body">'+
     (shown.length ? '<div class="sg-grid cp-grid">'+shown.slice(0,CP.show==="done"?30:200).map(item).join("")+'</div>'
-      : '<div class="empty">'+(CP.show==="done"?'Nothing has been scheduled or skipped yet.':'Every new certification has been scheduled or skipped. When the CMS adds one (Amy and Kelly get an email when it\'s marked Certified), its graphic and a suggested post appear here.')+'</div>')+
-    '<p class="rs-note pad">Each new certification from the CMS gets a graphic in two sizes and a suggested post. Download the graphic, copy the post, schedule it in LinkedIn, then mark it <b>Scheduled</b> with the date, or <b>Skipped</b>. Nothing is posted from MISMO Media.</p></div>';
+      : '<div class="empty">'+(CP.show==="done"?'Nothing has been posted, scheduled or skipped yet.':'Every new certification has been scheduled or skipped. When the CMS adds one (Amy and Kelly get an email when it\'s marked Certified), its graphic and a suggested post appear here.')+'</div>')+
+    '<p class="rs-note pad">Each new certification from the CMS gets a graphic in two sizes and a suggested post. Download the graphic, copy the post, schedule it in LinkedIn, then mark it <b>Scheduled</b> with the date, or <b>Skipped</b>. Once it&rsquo;s on MISMO&rsquo;s LinkedIn page it shows <b>Posted</b> by itself (the page is read every 3 hours). Nothing is posted from MISMO Media.</p></div></div>';
 }
 function cpWire(el){
   const c=$("#cp-card",el); if(!c) return;
   $$("[data-cpshow]",c).forEach(b=>b.onclick=()=>{ CP.show=b.dataset.cpshow; renderLinkedin(); });
+  const tog=$("#cp-tog",c); if(tog) tog.onclick=()=>{ const open=c.classList.toggle("closed")===false; tog.setAttribute("aria-expanded", open?"true":"false"); try{ localStorage.setItem("mmhq.cpOpen", open?"1":"0"); }catch(e){} };
   $$("[data-cpimg]",c).forEach(im=>{ const x=S.certposts[im.dataset.cpimg]; if(!x) return;
     cpImage(x,"wide").then(r=>{ if(r.url){ im.src=r.url; return; } im.hidden=true; const m=im.parentNode.querySelector(".cp-miss"); if(m){ m.hidden=false; m.innerHTML='<b>Needs Pictures</b><span>Missing '+esc(r.miss.join(" and "))+'. Open it to add '+(r.miss.length>1?'them':'it')+' by hand.</span>'; }
       const d=im.closest(".cp-i") && im.closest(".cp-i").querySelector("[data-cpdl]"); if(d) d.remove(); }); });
