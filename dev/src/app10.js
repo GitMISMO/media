@@ -168,7 +168,13 @@ function openRequest(id){
     {k:"ytDescription",label:"Description",type:"textarea",rows:5,wide:true,ph:"The description as it should appear under the video"},
     {k:"ytPlaylist",label:"Playlist",type:"select",blank:true,opts:YT_PLAYLISTS.map(p=>[p,p]).concat((r.ytPlaylist&&!YT_PLAYLISTS.includes(r.ytPlaylist))?[[r.ytPlaylist,r.ytPlaylist+" (new)"]]:[]).concat([["__other","Other (a new playlist)"]])},
     {k:"ytPlaylistOther",label:"New Playlist Name",ph:"Only if you picked Other"}];
-  const fields=asked.concat([{sec:"Review"},
+  /* the monthly New Member Announcement comes with its LinkedIn post already written, from that month's MISMO Matters
+     New Member Welcome section (app23, Jonna, Dec 6, 2026). Left as written, it follows that section; once edited, it's kept. */
+  const nmMo = (id && r.auto==="member-360" && typeof nmSuggest==="function" && /^rq-newmembers-\d{4}-\d{2}$/.test(id)) ? id.slice(14) : "";
+  const nmPost = v=>{ const s=String((v&&v.post)||"").trim(); return s && s!==nmSuggest(nmMo) ? s : ""; };
+  const postF = nmMo ? [{sec:"The Post"},{k:"post",label:"Suggested Post (edit as you like)",type:"textarea",rows:8,wide:true},
+    {k:"_pc",type:"html",html:()=>'<div class="kbtns"><button type="button" class="btn sm" id="rq-copy">Copy the Post</button><button type="button" class="btn sm" id="rq-reset">Back to the Suggested Post</button></div><div class="hint">Written from the '+esc(monthName(nmMo))+' MISMO Matters New Member Welcome section, so it names the members in that section.</div>'}] : [];
+  const fields=asked.concat(postF, [{sec:"Review"},
     {k:"status",label:"Status",type:"select",opts:RQ_ORDER.map(k=>[k,RQ_STAT[k][0]])},
     {k:"owner",label:"Owner",type:"select",blank:true,opts:PEOPLE},
     {k:"priority",label:"Priority",type:"select",opts:[["normal","Normal"],["high","High"],["low","Low"]]},
@@ -179,13 +185,14 @@ function openRequest(id){
   const linked = id ? rqLinked(id) : [];
   const t=RQ_TYPE[r.type]||RQ_TYPE.other, dest=t[2];
   const makeLabel = dest.order ? "Create an Order" : "Add to the Schedule";
-  openPane({eye:"Request", title:isNew?"Add a Request":(r.title||"Request"), fields:(r.status==="done"||!r.e)?fields.filter(f=>f.k!=="emailDone"):fields, data:Object.assign({priority:"normal"}, r, {emailDone:r.status!=="done" && rqInternal(r.e)}),
+  openPane({eye:"Request", title:isNew?"Add a Request":(r.title||"Request"), fields:(r.status==="done"||!r.e)?fields.filter(f=>f.k!=="emailDone"):fields, data:Object.assign({priority:"normal"}, r, {emailDone:r.status!=="done" && rqInternal(r.e)}, nmMo?{post:String(r.post||"").trim()||nmSuggest(nmMo)}:{}),
     extra:(linked.length?'<div class="fsec">On the Schedule</div><div class="brorders">'+linked.map(x=>'<button type="button" class="lnk" data-rql="'+x.k+':'+esc(x.id)+'"><b>'+esc(x.label)+'</b>'+(x.done?' · Done':'')+'</button>').join("")+'</div>':''),
     save:async v=>{
       if(isNew && !v.title){ toast("Say what's needed."); throw new Error("title"); }
       if(v.ytPlaylist==="__other"){ v.ytPlaylist=String(v.ytPlaylistOther||"").trim(); } delete v.ytPlaylistOther;
       const rid=id||uid("rq");
       const wantDone = !!v.emailDone; delete v.emailDone;
+      if(nmMo) v.post=nmPost(v);
       const nowDone = v.status==="done" && r.status!=="done";
       if(nowDone) v.doneOn=T();
       if(!["new"].includes(v.status) && !r.firstLook) v.firstLook=T();
@@ -202,14 +209,17 @@ function openRequest(id){
     }}]:[]).concat([{label:makeLabel, run:async v=>{
       const rid=id; const seedNote=[r.details, r.n?"Requested by "+r.n+(r.e?" ("+r.e+")":""):"", r.links, r.ytPlaylist?"YouTube playlist: "+r.ytPlaylist:"", (r.files||[]).length?"Pictures sent with the request: "+(r.files||[]).map(x=>x.name).join(", ")+" (Q Drive > MISMO > Active Documents > Marketing > MISMO Media Requests)":""].filter(Boolean).join("\n\n");
       delete v.emailDone;
+      const nmCopy = nmMo ? (String(v.post||"").trim()||nmSuggest(nmMo)) : ""; if(nmMo) v.post=nmPost(v);
       await rqSave(rid, Object.assign({}, v, {status:["new","review","info"].includes(v.status)?"approved":v.status, firstLook:r.firstLook||T()}));
       closePane(true);
       const when = v.target || r.neededBy || T();
       if(dest.order) openOrder(null,{name:r.title||"", kind:dest.order, neededBy:r.neededBy||"", eventName:r.event||"", event:r.event?"other":"", notes:seedNote, owner:v.owner||"", request:rid});
-      else newPiece(dest.piece, {title:(t[0]==="matters"?"MISMO Matters: ":"")+((dest.piece==="youtube"&&r.ytTitle)||r.title||""), date:when, owner:v.owner||"", copy:(dest.piece==="youtube"&&r.ytDescription)?r.ytDescription:(dest.piece==="linkedin"||dest.piece==="youtube")?mdPlain(r.details):(r.details||""), notes:seedNote, request:rid, touch:dest.touch?{[dest.touch]:true}:undefined});
+      else newPiece(dest.piece, {title:(t[0]==="matters"?"MISMO Matters: ":"")+((dest.piece==="youtube"&&r.ytTitle)||r.title||""), date:when, owner:v.owner||"", copy:nmCopy&&dest.piece==="linkedin"?nmCopy:(dest.piece==="youtube"&&r.ytDescription)?r.ytDescription:(dest.piece==="linkedin"||dest.piece==="youtube")?mdPlain(r.details):(r.details||""), notes:seedNote, request:rid, touch:dest.touch?{[dest.touch]:true}:undefined});
     }}]) : [],
     after:b=>{
       if(fromForm){ const box=document.createElement("div"); box.innerHTML=rqAsked(r); b.insertBefore(box.firstChild, b.firstChild); rqPicsLoad(b); }
+      const rc=$("#rq-copy",b); if(rc) rc.onclick=()=>copyText($("#f-post",b).value, "The post");
+      const rr=$("#rq-reset",b); if(rr) rr.onclick=()=>{ $("#f-post",b).value=nmSuggest(nmMo); if(PANE) PANE.dirty=true; };
       $$("[data-rql]",b).forEach(x=>x.onclick=()=>{ const [k,xid]=x.dataset.rql.split(":"); closePane(true); if(k==="order"){ go("orders"); openOrder(xid); } else openPiece(xid); });
     },
     del: id ? async()=>{ await rqSave(id,{archived:true}); } : null, delLabel:"Archive"
