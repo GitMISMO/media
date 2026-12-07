@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-06 · Renewals in MISMO Matters' Certifications, in Words (CN-340, CN-342)
+
+- Approved by Jonna Dec 6, 2026 (CN-342, from the CMS: "yes looks like she wants renewals and make sure it shows renewal"), at Amy Moses's request (CN-340): a renewal now reads in words from the CMS feed's new `renewalNumber` and `certifiedSince`, e.g. "6th renewal · certified since September 2020" instead of "Renewal 6", on the New Certifications from the CMS card and pane (MISMO Matters) and on LinkedIn's New Certifications. Renewals now come in too: each renewal completed in an edition's month (between the previous edition's publish date and this one's) is drafted for that edition while it's being built, for Jonna to approve, and appears under **Renewed** in the Certifications section of the email and text version. Renewals the old new-providers-only rule set aside come back as drafts only if their edition hasn't gone out. First certifications still follow the new-providers rule (Jonna, Nov 21, 2026).
+
 ## 2026-12-06 · LinkedIn Feed for MyMISMO Stopped (CN-341)
 
 - Approved by Jonna Dec 6, 2026 (from MyMISMO). MyMISMO's MISMO on LinkedIn tile now opens MISMO's LinkedIn page itself, so nothing reads resources.mismo.org/media/linkedin.json any more. The 15-minute **LinkedIn feed** workflow (`.github/workflows/linkedin-feed.yml`, `.github/linkedin-feed.mjs` and its test) and `linkedin.json` are removed, with their check step. The 3-hourly **LinkedIn page** read in marketing-hq-data stays: MISMO Media still uses it for post matching, numbers and Results. Help (Results sources) updated.
