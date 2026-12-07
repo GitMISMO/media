@@ -15,7 +15,12 @@
    to another edition or skip it. One already named in an edition that went out is marked Covered instead. Nothing is
    sent or posted automatically: approved lines only appear in the edition, which goes out the usual way.
    Jonna can put in one the rule set aside (include: true, Dec 2, 2026: Docutech's first eVault certification, though it
-   already held eClosing and RON); the new-provider check then leaves that line alone. */
+   already held eClosing and RON); the new-provider check then leaves that line alone.
+   Renewals too (CN-340, Dec 6, 2026, at Amy Moses's request): each renewal completed in an edition's month (between the
+   previous edition's publish date and this one's, editionFor) becomes a draft line for that edition while it is still
+   being built, under Renewed; renewals of an edition already sent are never drafted. The CMS's renewalNumber (0 for a
+   first certification, 6 for "Renewal 6") and certifiedSince (the day the company first earned that certification)
+   read as words everywhere: "6th renewal · certified since September 2020" (cnTypeWords). */
 const CN_FEED="/certified/new-certifications.json";
 const CN={busy:false, at:0, err:"", feedAt:"", n:0, all:false};
 const CN_APPROVERS={"jcritchley@mismo.org":"Jonna Critchley","jcritchley@mba.org":"Jonna Critchley"};
@@ -33,6 +38,18 @@ const CN_PROG={
   Consultant:{label:"Consultant", role:"a MISMO Certified Consultant", k:"consultant"},
   Product:{label:"Product", role:"a MISMO Certified Product Provider", k:"product"}
 };
+/* CN-340: a renewal's type in words, from the CMS's renewalNumber and certifiedSince; "Renewal 6" only as a fallback */
+function cnOrd(n){ const v=n%100, t=["th","st","nd","rd"]; return n+(t[(v-20)%10]||t[v]||t[0]); }
+function cnSinceWords(d){ const m=String(d||"").match(/^(\d{4})-(\d{2})/); if(!m) return "";
+  const mo=["January","February","March","April","May","June","July","August","September","October","November","December"][+m[2]-1]; return mo?mo+" "+m[1]:""; }
+function cnRenewalNo(c){ const f=(c&&c.feed)||{}, n=[c&&c.renewalNumber, f.renewalNumber].find(v=>typeof v==="number" && v>=0);
+  if(n!=null) return n; const m=String((c&&c.type)||"").match(/renewal\s*(\d+)/i); return m?+m[1]:null; }
+function cnTypeWords(c){
+  if(!c) return "";
+  const f=c.feed||{}, since=cnSinceWords(c.certifiedSince||f.certifiedSince), n=cnRenewalNo(c);
+  if(c.first===true || n===0) return "First certification";
+  return (n?cnOrd(n)+" renewal":"Renewal")+(since?" · certified since "+since:"");
+}
 function cnProg(p){ return CN_PROG[p] || {label:String(p||""), role:"MISMO "+String(p||"")+" certified", k:""}; }
 /* a product name worth saying: not empty, not the program's name, not just the company again */
 function cnProduct(c){ const p=String(c.product||"").trim(); if(!p) return ""; const n=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"");
@@ -41,8 +58,14 @@ function cnDraft(c){
   const pr=cnProg(c.program), prod=cnProduct(c);
   if(c.first) return prod ? c.org+" earned its first MISMO "+pr.label+" certification, for "+prod+"."
                           : c.org+" is now "+pr.role+", its first MISMO "+pr.label+" certification.";
-  return c.org+" renewed its MISMO "+pr.label+" certification"+(prod?" for "+prod:"")+(c.type && /\d/.test(c.type)?" ("+c.type.toLowerCase()+")":"")+".";
+  const n=cnRenewalNo(c), since=cnSinceWords(c.certifiedSince||(c.feed||{}).certifiedSince);
+  const more=[n?"its "+cnOrd(n)+" renewal":"", since?"certified since "+since:""].filter(Boolean).join("; ");
+  return c.org+" renewed its MISMO "+pr.label+" certification"+(prod?" for "+prod:"")+(more?" ("+more+")":"")+".";
 }
+/* CN-340: the edition a renewal goes in: the one whose month it was completed in, only while that edition is unsent */
+function cnRenewEdition(c){ const e=typeof editionFor==="function" && c && c.certifiedOn ? editionFor(String(c.certifiedOn).slice(0,10)) : null;
+  return e && !e.archived && !(e.done&&e.done.publish) ? e.id : ""; }
+const cnAuto=x=>/^Renewals aren't announced/.test(String(x.skipReason||""));
 /* the edition a new line goes to: the next one still being built */
 function cnEdition(){ const t=T(); const eds=editionsSorted().filter(e=>e.dates && !e.archived && !(e.done&&e.done.publish));
   return (eds.find(e=>(e.dates.publish||e.month+"-28")>=t) || curEdition() || {}).id || ""; }
@@ -93,6 +116,15 @@ async function cnSync(force){
     CN.list=list;
     for(const c of list){
       if(!c || !c.slug || !c.program || !c.certifiedOn) continue;
+      if(c.first!==true){   /* a renewal (CN-340): drafted for the edition of the month it was completed in, while that edition is unsent */
+        const key=cnKey(c), id=cnId(c); if(have.has(key) || S.certnews[id]) continue;
+        const red=cnRenewEdition(c); if(!red) continue;
+        const cov=cnCoveredBy(c);
+        await put("certnews", id, {key, org:String(c.org||""), slug:c.slug, program:c.program, product:c.product||null, first:false, renewal:true, type:String(c.type||""),
+          renewalNumber:typeof c.renewalNumber==="number"?c.renewalNumber:null, certifiedSince:String(c.certifiedSince||""), certifiedOn:c.certifiedOn,
+          text:cnDraft(c), status:cov?"covered":"draft", coveredBy:cov, edition:cov?"":red, draftedAt:new Date().toISOString(), feed:c});
+        have.add(key); continue;
+      }
       if(!cnNewProvider(c, list)) continue;   /* renewals and companies already certified aren't announced */
       const key=cnKey(c), id=cnId(c); if(have.has(key) || S.certnews[id]) continue;
       const cov=cnCoveredBy(c);
@@ -103,9 +135,15 @@ async function cnSync(force){
     if(typeof cpSync==="function") cpSync(list);   /* the same entries become LinkedIn graphics (CN-153, app48.js) */
     /* lines no one has decided on yet: check again whether a sent edition already covered them */
     for(const x of vals("certnews")){
-      /* renewals drafted before Jonna's Nov 21 call: put aside, not deleted */
-      if(!x.first && x.status==="draft"){ await put("certnews", x.id, Object.assign({}, x, {status:"skipped", newProvider:false, skipReason:"Renewals aren't announced; new providers only (Jonna, Nov 21, 2026)"})); continue; }
-      if(!x.first) continue;
+      /* renewals (CN-340): the CMS's latest words; one set aside by the old rule (Nov 21) comes back while its month's edition is unsent */
+      if(!x.first){
+        const now=list.find(c=>c && cnKey(c)===x.key), part={};
+        if(now && JSON.stringify(now)!==JSON.stringify(x.feed||{})){ Object.assign(part, {feed:now, type:String(now.type||x.type||""), renewalNumber:typeof now.renewalNumber==="number"?now.renewalNumber:(typeof x.renewalNumber==="number"?x.renewalNumber:null), certifiedSince:String(now.certifiedSince||x.certifiedSince||"")});
+          if(!x.decidedBy && x.status==="draft") part.text=cnDraft(Object.assign({}, x, part)); }
+        if(x.status==="skipped" && cnAuto(x) && !x.decidedBy){ const red=cnRenewEdition(x); if(red){ const y=Object.assign({}, x, part); Object.assign(part, {status:"draft", renewal:true, skipReason:"", edition:red, text:cnDraft(y)}); } }
+        if(Object.keys(part).length) await put("certnews", x.id, Object.assign({}, x, part));
+        continue;
+      }
       if(x.include===true) continue;   /* Jonna put it in herself (Docutech's first eVault, Dec 2, 2026): the new-provider check leaves it alone */
       /* a company's first certification in a second program isn't a new provider: put aside, not deleted */
       /* judged on the CMS's current entry, so its newProvider field (added Nov 21, 2026) decides once it's there */
@@ -125,7 +163,8 @@ async function cnSync(force){
 }
 setInterval(()=>{ if(document.visibilityState!=="hidden") cnSync(); }, 10*60000);
 /* the approved lines for an edition, first certifications first, then newest */
-function cnFor(ed){ return vals("certnews").filter(x=>x.first && (x.newProvider!==false || x.include===true) && x.status==="approved" && x.edition===ed.id).sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)) || String(a.org).localeCompare(String(b.org))); }
+function cnShown(x){ return x.first ? (x.newProvider!==false || x.include===true) : !(x.status==="skipped" && cnAuto(x)); }
+function cnFor(ed){ return vals("certnews").filter(x=>cnShown(x) && x.status==="approved" && x.edition===ed.id).sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)) || String(a.org).localeCompare(String(b.org))); }
 
 /* ---------- in the email and the text version ---------- */
 function certNewsEmail(ed){
@@ -133,7 +172,7 @@ function certNewsEmail(ed){
   const F=EM_F, navy="#0d314c", line="#dde9f2", M="font-family:'IBM Plex Mono',Consolas,monospace;";
   const firsts=xs.filter(x=>x.first), renew=xs.filter(x=>!x.first);
   const head='<div style="'+M+'font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#2477b8;font-weight:600;margin:0 0 6px">New MISMO Certifications</div>'+
-    '<div style="'+F+'font-size:20px;line-height:1.25;color:'+navy+';font-weight:700;margin:0 0 12px">Congratulations to the newest MISMO certified providers</div>';
+    '<div style="'+F+'font-size:20px;line-height:1.25;color:'+navy+';font-weight:700;margin:0 0 12px">'+(firsts.length&&renew.length?'Congratulations to the newest MISMO certified providers and to those who renewed':renew.length?'Congratulations to the providers who renewed their MISMO certification':'Congratulations to the newest MISMO certified providers')+'</div>';
   const first=x=>'<tr><td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
     '<div style="'+F+'font-size:16px;line-height:1.45;color:'+navy+';font-weight:700">'+esc(x.org)+'</div><div style="'+F+'font-size:15px;line-height:1.55;color:#1d2b36">'+esc(x.text)+'</div></td></tr>';
   const ren=x=>'<tr><td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td><td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
@@ -152,24 +191,24 @@ function certNewsText(ed){
 
 /* ---------- the card on MISMO Matters, for Jonna ---------- */
 function cnCard(ed){
-  const all=vals("certnews").filter(x=>x.first && (x.newProvider!==false || x.include===true)), wait=all.filter(x=>x.status==="draft").sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)));
+  const all=vals("certnews").filter(cnShown), wait=all.filter(x=>x.status==="draft").sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)));
   const shown=CN.all ? all.slice().sort((a,b)=>String(b.certifiedOn).localeCompare(String(a.certifiedOn))) : wait;
   const me=!!cnMe(), inEd=cnFor(ed).length;
   if(!all.length) return '';
   const st=x=>x.status==="draft"?'<span class="chip review">Waiting for Jonna</span>':x.status==="approved"?'<span class="chip ok">In '+esc(monthName((S.editions[x.edition]||{}).month||""))+'</span>':x.status==="covered"?'<span class="chip wait" title="'+esc(x.coveredBy||"")+'">Covered</span>':'<span class="chip changes">Skipped</span>';
-  const row=x=>'<tr class="click" data-cn="'+esc(x.id)+'"><td>'+(x.first?'<span class="cn-first">First</span>':'<span class="cn-ren">'+esc(x.type||"Renewal")+'</span>')+'</td>'+
+  const row=x=>'<tr class="click" data-cn="'+esc(x.id)+'"><td>'+(x.first?'<span class="cn-first">First</span>':'<span class="cn-ren">'+esc(cnTypeWords(x))+'</span>')+'</td>'+
     '<td><b>'+esc(x.org)+'</b><span class="t2">'+esc(x.text)+'</span></td><td class="nw">'+esc(cnProg(x.program).label)+'</td><td class="nw">'+esc(fS(x.certifiedOn))+'</td><td class="nw">'+st(x)+'</td>'+
     '<td class="nw cn-acts">'+(x.status==="draft"?'<button class="btn sm pri" type="button" data-cna="ok" data-id="'+esc(x.id)+'"'+(me?'':' disabled title="Jonna approves these"')+'>Approve</button><button class="btn sm" type="button" data-cna="skip" data-id="'+esc(x.id)+'"'+(me?'':' disabled title="Jonna approves these"')+'>Skip</button>':'')+'</td></tr>';
   return '<div class="card" id="cn-card" style="margin-top:28px"><div class="ch"><h2>New Certifications from the CMS</h2><span class="cnt">'+wait.length+'</span>'+
     /* Dec 4, 2026 (Jonna: "this is crowded"): the empty view says it once, in one padded line; the header note and
        the footnote no longer repeat it */
-    '<span class="note">'+[wait.length?wait.length+' new provider'+(wait.length===1?'':'s')+' waiting for Jonna':'', shown.length?'renewals and companies already certified aren\'t included':'', inEd?inEd+' approved for '+esc(monthName(ed.month)):''].filter(Boolean).join(' · ')+'</span><span class="sp"></span>'+
+    '<span class="note">'+[wait.length?wait.length+' waiting for Jonna':'', shown.length?'renewals go in the edition for the month they were completed; a company\'s first certification in another program isn\'t included':'', inEd?inEd+' approved for '+esc(monthName(ed.month)):''].filter(Boolean).join(' · ')+'</span><span class="sp"></span>'+
     '<button class="btn sm" type="button" id="cn-all">'+(CN.all?'Show Only Waiting':'Show All '+all.length)+'</button>'+
     (me && wait.length>1?'<button class="btn sm" type="button" id="cn-firsts">Approve All '+wait.length+'</button>':'')+'</div>'+
     /* CN-120: a CMS feed that can't be read is a Problem on System Health (hhCertNews), never a line here */
     (shown.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
       +'<p class="rs-note pad">Approved lines appear in the edition\'s Certifications section. Click a line to edit the words or move it to another edition. Nothing is sent or posted from here.</p>'
-      :'<div class="cn-empty">Nothing waiting. A company\'s first MISMO certification shows up here as a draft by itself.</div>')+'</div>';
+      :'<div class="cn-empty">Nothing waiting. A company\'s first MISMO certification, and each renewal for the edition being built, shows up here as a draft by itself.</div>')+'</div>';
 }
 async function cnSet(id, part){
   if(!cnMe()){ toast("Jonna approves these.", 3000); return; }
@@ -179,7 +218,7 @@ async function cnSet(id, part){
 function cnWire(el, ed){
   const c=$("#cn-card",el); if(!c) return;
   const a=$("#cn-all",c); if(a) a.onclick=()=>{ CN.all=!CN.all; renderMatters(); };
-  const f=$("#cn-firsts",c); if(f) f.onclick=async()=>{ const xs=vals("certnews").filter(x=>x.status==="draft" && x.first && x.newProvider!==false); for(const x of xs) await cnSet(x.id, {status:"approved", edition:x.edition||cnEdition()}); toast(xs.length+" new providers approved.", 3000); renderMatters(); };
+  const f=$("#cn-firsts",c); if(f) f.onclick=async()=>{ const xs=vals("certnews").filter(x=>x.status==="draft" && cnShown(x)); for(const x of xs) await cnSet(x.id, {status:"approved", edition:x.edition||cnEdition()}); toast(xs.length+" certification"+(xs.length===1?"":"s")+" approved.", 3000); renderMatters(); };
   $$("[data-cna]",c).forEach(b=>b.onclick=async ev=>{ ev.stopPropagation(); const x=S.certnews[b.dataset.id]; if(!x) return;
     await cnSet(x.id, b.dataset.cna==="ok" ? {status:"approved", edition:x.edition||cnEdition()} : {status:"skipped"}); renderMatters(); });
   $$("tr[data-cn]",c).forEach(r=>r.onclick=()=>cnOpen(r.dataset.cn));
@@ -187,7 +226,7 @@ function cnWire(el, ed){
 function cnOpen(id){
   const x=S.certnews[id]; if(!x) return; const me=!!cnMe();
   const eds=editionsSorted().filter(e=>!e.archived || e.id===x.edition).slice().reverse().map(e=>[e.id, monthName(e.month)+(e.done&&e.done.publish?" (sent)":"")]);
-  const facts='<div class="ro cn-facts"><b>'+esc(x.org)+'</b> · '+esc(x.program)+(x.product?' · '+esc(x.product):'')+' · '+esc(x.type||"")+' · certified '+esc(fS(x.certifiedOn))+(x.first?' · <span class="cn-first">First</span>':'')+
+  const facts='<div class="ro cn-facts"><b>'+esc(x.org)+'</b> · '+esc(x.program)+(x.product?' · '+esc(x.product):'')+' · '+esc(cnTypeWords(x))+' · certified '+esc(fS(x.certifiedOn))+(x.first?' · <span class="cn-first">First</span>':'')+
     (x.coveredBy?'<div class="hint">Already covered: '+esc(x.coveredBy)+'.</div>':'')+'<div class="hint">From the CMS feed. If something here looks wrong, ask certifications@mismo.org.</div></div>';
   openPane({eye:"New Certification · from the CMS", title:x.org, data:Object.assign({}, x),
     fields:[{k:"_f",type:"html",html:()=>facts},{k:"text",label:"The Line in MISMO Matters",type:"textarea",rows:3,wide:true},{k:"edition",label:"Goes in",type:"select",opts:[["","Next edition being built"]].concat(eds)}],
@@ -200,8 +239,8 @@ function cnOpen(id){
 /* System Health */
 function hhCertNews(){
   if(!LOADED.has("certnews")) return null;
-  const wait=vals("certnews").filter(x=>x.first && x.newProvider!==false && x.status==="draft").length;
+  const wait=vals("certnews").filter(x=>cnShown(x) && x.status==="draft").length;
   if(CN.err) return hhRow("cnfeed","CMS New Certifications","bad","Couldn't read the CMS feed: "+CN.err+". Questions go to certifications@mismo.org.");
   if(!CN.at) return hhRow("cnfeed","CMS New Certifications","off","Reads the CMS's new certifications when MISMO Media opens.");
-  return hhRow("cnfeed","CMS New Certifications","ok","Read "+hhWhen(CN.at)+(CN.feedAt?" (the CMS updated it "+fS(CN.feedAt)+")":"")+": "+CN.n+" certifications in the last 180 days ("+vals("certnews").filter(x=>x.first && x.newProvider!==false).length+" new providers; renewals and companies already certified left out), "+wait+" waiting for Jonna.");
+  return hhRow("cnfeed","CMS New Certifications","ok","Read "+hhWhen(CN.at)+(CN.feedAt?" (the CMS updated it "+fS(CN.feedAt)+")":"")+": "+CN.n+" certifications in the last 180 days ("+vals("certnews").filter(x=>x.first && x.newProvider!==false).length+" new providers, "+vals("certnews").filter(x=>!x.first && cnShown(x)).length+" renewals; companies already certified left out), "+wait+" waiting for Jonna.");
 }

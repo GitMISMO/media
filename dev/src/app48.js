@@ -204,7 +204,7 @@ function cpCardHtml(){
   const item=x=>{ const st=cpState(x);
     return '<div class="sg-i cp-i" data-cp="'+esc(x.id)+'">'+
       '<button type="button" class="sg-th cp-th" data-cpopen="'+esc(x.id)+'" title="Open it"><img alt="LinkedIn graphic for '+esc(x.org||"")+'" data-cpimg="'+esc(x.id)+'"><span class="cp-miss" hidden></span></button>'+
-      '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.org||"")+'</b><span>'+esc([cnProg(x.program).label, cnProduct(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.first?"First certification":(x.type||"Renewal"))+" · certified "+fS(x.certifiedOn))+'</span></div>'+
+      '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.org||"")+'</b><span>'+esc([cnProg(x.program).label, cnProduct(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.first?"First certification":cnTypeWords(x))+" · certified "+fS(x.certifiedOn))+'</span></div>'+
       '<div class="sg-b"><button class="btn sm" type="button" data-cpopen="'+esc(x.id)+'">Open</button>'+(st.k==="waiting"?'<button class="btn sm" type="button" data-cpdl="'+esc(x.id)+'|wide">PNG 1200 × 627</button>':'')+'</div></div>'; };
   return '<div class="card cpc" id="cp-card" style="margin-top:22px"><div class="ch"><h2>New Certifications</h2><span class="cnt">'+wait.length+'</span>'+
       '<span class="note">'+(wait.length?wait.length+' waiting to be scheduled':'nothing waiting')+' · from the CMS</span><span class="sp"></span>'+
@@ -230,7 +230,7 @@ async function cpSet(id, part){
 }
 function cpOpen(id){
   const x=S.certposts[id]; if(!x) return; const st=cpState(x);
-  const facts='<div class="ro cn-facts"><b>'+esc(x.org)+'</b> · '+esc(cnProg(x.program).label)+(x.product?' · '+esc(x.product):'')+' · '+esc(x.first?"First certification":(x.type||"Renewal"))+' · certified '+esc(fS(x.certifiedOn))+
+  const facts='<div class="ro cn-facts"><b>'+esc(x.org)+'</b> · '+esc(cnProg(x.program).label)+(x.product?' · '+esc(x.product):'')+' · '+esc(x.first?"First certification":cnTypeWords(x))+' · certified '+esc(fS(x.certifiedOn))+
     '<div class="hint">From the CMS. If something here looks wrong, ask certifications@mismo.org. Provider page: <a href="'+esc(cpPage(x))+'" target="_blank" rel="noopener">'+esc(cpPage(x).replace(/^https:\/\//,""))+' ↗</a></div></div>';
   const pics='<div class="cp-pics" id="cp-pics"><span class="hint">Making the graphics…</span></div>';
   const stLine='<div class="ro"><span class="chip '+st.cls+'">'+esc(st.label)+'</span>'+(x.decidedBy&&st.k!=="waiting"?' <span class="t2">by '+esc(x.decidedBy)+' '+esc(fS(String(x.decidedAt||"").slice(0,10)))+'</span>':'')+'</div>';

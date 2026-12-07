@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-06 · Renewals in MISMO Matters' Certifications, in Words (CN-340)
+
+- From the CMS (CN-340), at Amy Moses's request: a renewal now reads in words from the CMS feed's new `renewalNumber` and `certifiedSince`, e.g. "6th renewal · certified since September 2020" instead of "Renewal 6", on the New Certifications from the CMS card and pane (MISMO Matters) and on LinkedIn's New Certifications. Renewals now come in too: each renewal completed in an edition's month (between the previous edition's publish date and this one's) is drafted for that edition while it's being built, for Jonna to approve, and appears under **Renewed** in the Certifications section of the email and text version. Renewals the old new-providers-only rule set aside come back as drafts only if their edition hasn't gone out. First certifications still follow the new-providers rule (Jonna, Nov 21, 2026).
+
 ## 2026-12-06 · Library Downloads Reads Month Parts (CN-333)
 
 - Approved by Jonna Dec 6, 2026 (System-Wide Editor, CN-316): Library Downloads now reads each month of the Higher Logic library report as the parts listed in its index (`<YYYY-MM>-1.json`, `-2`, …, each under 600,000 bytes) and joins their rows, so it no longer needs the whole month files over the save relay's line (November 2026 is 7 parts). A month without parts in the index still reads `<YYYY-MM>.json`. Nothing on the page looks different. The Storage watch in marketing-hq-data now names the whole month files that have parts as no longer read.
