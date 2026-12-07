@@ -173,15 +173,28 @@ function cnShown(x){ return x.include===true || !(x.status==="skipped" && cnAuto
 function cnFor(ed){ return vals("certnews").filter(x=>cnShown(x) && x.status==="approved" && x.edition===ed.id).sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)) || String(a.org).localeCompare(String(b.org))); }
 
 /* ---------- in the email and the text version ---------- */
+/* each company's logo in the email (Jonna, Dec 6, 2026: "they need the logos"), found the way the LinkedIn graphics find
+   it (app48): one added by hand on the company's LinkedIn certification graphic, else the CMS feed's logo, else the logo on
+   the company's provider page on mismo.org (MyMISMO's provider list). Only https pictures; none found, no picture. */
+function cnLogo(x){
+  const ok=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||"").trim()), f=x.feed||{};
+  const cp=vals("certposts").find(c=>c && c.key===x.key && ok(c.logoUrl)); if(cp) return cp.logoUrl.trim();
+  if(ok(x.logoUrl)) return x.logoUrl.trim();
+  if(ok(f.logo||f.logoUrl)) return String(f.logo||f.logoUrl).trim();
+  const P=(typeof CP!=="undefined" && CP.prov) || null;
+  if(!P){ if(typeof cpProviders==="function" && !CN.provAsk){ CN.provAsk=true; cpProviders().then(()=>{ if(TAB==="matters") renderMatters(); }).catch(()=>{}); } return ""; }
+  const pv=P[String(x.slug||"").toLowerCase()] || P[x.slug]; return pv && ok(pv.logo) ? String(pv.logo).trim() : "";
+}
 function certNewsEmail(ed){
   const xs=cnFor(ed); if(!xs.length) return "";
+  const logo=(x,w)=>{ const u=cnLogo(x); return u ? '<img src="'+esc(u)+'" width="'+w+'" alt="'+esc(x.org)+' logo" style="display:block;width:'+w+'px;max-width:'+w+'px;height:auto;border:0">' : ""; };
   const F=EM_F, navy="#0d314c", line="#dde9f2", M="font-family:'IBM Plex Mono',Consolas,monospace;";
   const firsts=xs.filter(x=>x.first), renew=xs.filter(x=>!x.first);
   const head='<div style="'+M+'font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#2477b8;font-weight:600;margin:0 0 6px">New MISMO Certifications</div>'+
     '<div style="'+F+'font-size:20px;line-height:1.25;color:'+navy+';font-weight:700;margin:0 0 12px">'+(firsts.length&&renew.length?'Congratulations to the newest MISMO certified providers and to those who renewed':renew.length?'Congratulations to the providers who renewed their MISMO certification':'Congratulations to the newest MISMO certified providers')+'</div>';
-  const first=x=>'<tr><td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
+  const first=x=>'<tr>'+(cnLogo(x)?'<td width="124" valign="middle" style="padding:10px 14px 10px 0;border-bottom:1px solid '+line+'">'+logo(x,110)+'</td>':'')+'<td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
     '<div style="'+F+'font-size:16px;line-height:1.45;color:'+navy+';font-weight:700">'+esc(x.org)+'</div><div style="'+F+'font-size:15px;line-height:1.55;color:#1d2b36">'+esc(x.text)+'</div></td></tr>';
-  const ren=x=>'<tr><td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td><td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
+  const ren=x=>'<tr>'+(cnLogo(x)?'<td width="96" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+logo(x,84)+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
   return emGap('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid '+line+';border-top:4px solid #1a8a5c;border-radius:8px"><tr><td style="padding:20px 22px">'+head+
     (firsts.length?'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+firsts.map(first).join("")+'</table>':'')+
     (renew.length?'<div style="'+F+'font-size:14px;font-weight:700;color:'+navy+';margin:'+(firsts.length?'16px':'0')+' 0 4px">Renewed</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+renew.map(ren).join("")+'</table>':'')+
