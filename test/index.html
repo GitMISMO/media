@@ -5440,7 +5440,7 @@ const HELP = [
   <h3>The Thirteen Sections</h3>
   <p>President's Vieaux Point, Summit Spotlight, MISMO Highlight, Workgroup Highlight, Sponsor Highlight, Implementation Success, MISMO Mic'd Up, Member Highlight, New Member Welcome, Education, Certifications, Engagement &amp; Events, and In the News. The names match the header graphics from the October edition.</p>
   <p><b>New Member Welcome</b> fills itself from Member 360 whenever MISMO Media is open: each issue welcomes everyone who joined after the last issue went out, up to this issue's send day (someone who joins on a send day goes in the next issue). Their logos go into the Image Library under Member &amp; Sponsor Logos, and the month's LinkedIn New Member Announcement request is made or updated. A logo you take out stays out, and an issue that has gone out never changes.</p>
-  <p><b>New Certifications from the CMS</b> (the card under Sections): a company's first MISMO certification, and each renewal completed in this issue's month (since CN-340, Dec 6, 2026, at Amy's request), shows up as a draft line for Jonna to approve. Approved lines go in the Certifications section, first certifications on top and renewals under <b>Renewed</b>. A renewal reads in words from the CMS, for example "6th renewal · certified since September 2020": the 6th time it was renewed, and when the company first earned that certification. Renewals for an issue that has already gone out aren't drafted.</p>
+  <p><b>New Certifications from the CMS</b> (the card under Sections): every certification the CMS lists (since CN-342, Dec 6, 2026, at Amy's request): a company's first MISMO certification, plus each renewal and each company's first certification in another program completed in this issue's month, shows up as a draft line for Jonna to approve. Approved lines go in the Certifications section, first certifications on top and renewals under <b>Renewed</b>. A renewal reads in words from the CMS, for example "6th renewal · certified since September 2020": the 6th time it was renewed, and when the company first earned that certification. Renewals and first certifications in another program for an issue that has already gone out aren't drafted.</p>
   <h3>Inside a Section</h3>
   <ul>
    <li><b>Headline, Body Copy, Quote, Quote Attribution, Button Text and Button Link</b> each have their own box. Under <b>Button</b>, type the button's words (blank means Learn More) and pick <b>Show It As</b>: A Button, A Text Link, or Nothing to leave it out. The Vieaux Point and Workgroup Highlights website button has its own Button Text and a No Button tick. The Body Copy box works like Word: use the toolbar (or Ctrl+B, Ctrl+I, Ctrl+K) for <b>bold</b>, <i>italics</i> and links, and the list buttons for bullets or numbers. Typing “- ” at the start of a line starts bullets. Pasting from Word or Outlook keeps bold, links and bullets and drops the rest. To make a subheading in the email, put a short line on its own and make the whole line bold. To add pictures, put your cursor where the picture should go and press the picture button: upload one or pick from the Image Library. Add as many as you like. Each picture has arrows to move it up or down, a Half Width / Full Width switch, a Description (for screen readers) and Remove. Before the send, each picture needs its Higher Logic link pasted on it in the Image Library; until then the copied HTML shows a placeholder box and the preview marks it. Notes and Details boxes everywhere work the same way.</li>
@@ -9054,7 +9054,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-06 20:39 ET · cc3fd72";
+const BUILD = "2026-12-06 21:03 ET · 77660b4";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -10867,7 +10867,12 @@ function hhLinkedIn(){
    previous edition's publish date and this one's, editionFor) becomes a draft line for that edition while it is still
    being built, under Renewed; renewals of an edition already sent are never drafted. The CMS's renewalNumber (0 for a
    first certification, 6 for "Renewal 6") and certifiedSince (the day the company first earned that certification)
-   read as words everywhere: "6th renewal · certified since September 2020" (cnTypeWords). */
+   read as words everywhere: "6th renewal · certified since September 2020" (cnTypeWords).
+   Every certification (CN-342, approved by Jonna Dec 6, 2026, replacing the Nov 21 new-providers-only rule): a
+   company's first certification in another program (Snapdocs' first RON while it renews eVault) is drafted too, the
+   same way as a renewal: for the edition of the month it was completed in, while unsent, among the first
+   certifications (newProvider false). Ones the old rule set aside (no decidedBy) come back on the same condition, and
+   nothing is set aside for not being a new provider any more. */
 const CN_FEED="/certified/new-certifications.json";
 const CN={busy:false, at:0, err:"", feedAt:"", n:0, all:false};
 const CN_APPROVERS={"jcritchley@mismo.org":"Jonna Critchley","jcritchley@mba.org":"Jonna Critchley"};
@@ -10912,7 +10917,7 @@ function cnDraft(c){
 /* CN-340: the edition a renewal goes in: the one whose month it was completed in, only while that edition is unsent */
 function cnRenewEdition(c){ const e=typeof editionFor==="function" && c && c.certifiedOn ? editionFor(String(c.certifiedOn).slice(0,10)) : null;
   return e && !e.archived && !(e.done&&e.done.publish) ? e.id : ""; }
-const cnAuto=x=>/^Renewals aren't announced/.test(String(x.skipReason||""));
+const cnAuto=x=>/^Renewals aren't announced|isn't a new provider|edition has already gone out/.test(String(x.skipReason||""));
 /* the edition a new line goes to: the next one still being built */
 function cnEdition(){ const t=T(); const eds=editionsSorted().filter(e=>e.dates && !e.archived && !(e.done&&e.done.publish));
   return (eds.find(e=>(e.dates.publish||e.month+"-28")>=t) || curEdition() || {}).id || ""; }
@@ -10972,16 +10977,17 @@ async function cnSync(force){
           text:cnDraft(c), status:cov?"covered":"draft", coveredBy:cov, edition:cov?"":red, draftedAt:new Date().toISOString(), feed:c});
         have.add(key); continue;
       }
-      if(!cnNewProvider(c, list)) continue;   /* renewals and companies already certified aren't announced */
       const key=cnKey(c), id=cnId(c); if(have.has(key) || S.certnews[id]) continue;
+      /* CN-342: a first certification of a company already certified goes in the edition of its month, like a renewal */
+      const np=cnNewProvider(c, list), red=np?ed:cnRenewEdition(c); if(!red) continue;
       const cov=cnCoveredBy(c);
-      await put("certnews", id, {key, org:String(c.org||""), slug:c.slug, program:c.program, product:c.product||null, first:c.first===true, newProvider:true, type:String(c.type||""), certifiedOn:c.certifiedOn,
-        text:cnDraft(c), status:cov?"covered":"draft", coveredBy:cov, edition:cov?"":ed, draftedAt:new Date().toISOString(), feed:c});
+      await put("certnews", id, {key, org:String(c.org||""), slug:c.slug, program:c.program, product:c.product||null, first:c.first===true, newProvider:np, type:String(c.type||""), certifiedOn:c.certifiedOn,
+        text:cnDraft(c), status:cov?"covered":"draft", coveredBy:cov, edition:cov?"":red, draftedAt:new Date().toISOString(), feed:c});
       have.add(key);
     }
     if(typeof cpSync==="function") cpSync(list);   /* the same entries become LinkedIn graphics (CN-153, app48.js) */
     /* lines no one has decided on yet: check again whether a sent edition already covered them */
-    for(const x of vals("certnews")){
+    for(let x of vals("certnews")){
       /* renewals (CN-340): the CMS's latest words; one set aside by the old rule (Nov 21) comes back while its month's edition is unsent */
       if(!x.first){
         const now=list.find(c=>c && cnKey(c)===x.key), part={};
@@ -10991,16 +10997,16 @@ async function cnSync(force){
         if(Object.keys(part).length) await put("certnews", x.id, Object.assign({}, x, part));
         continue;
       }
-      if(x.include===true) continue;   /* Jonna put it in herself (Docutech's first eVault, Dec 2, 2026): the new-provider check leaves it alone */
-      /* a company's first certification in a second program isn't a new provider: put aside, not deleted */
-      /* judged on the CMS's current entry, so its newProvider field (added Nov 21, 2026) decides once it's there */
-      const now=list.find(c=>c && cnKey(c)===x.key), cmsSays=!!now && typeof now.newProvider==="boolean";
+      if(x.include===true) continue;   /* Jonna put it in herself (Docutech's first eVault, Dec 2, 2026): left alone */
+      /* judged on the CMS's current entry, so its newProvider field (added Nov 21, 2026) decides once it's there; since
+         CN-342 (Dec 6, 2026) that only says whether it's highlighted as a new provider, never sets a line aside */
+      const now=list.find(c=>c && cnKey(c)===x.key);
       const np=cnNewProvider(now||x.feed||x, list);
-      if(np!==(x.newProvider!==false) || x.newProvider===undefined){
-        if(!np && !x.decidedBy && ["draft","covered"].includes(x.status)){ await put("certnews", x.id, Object.assign({}, x, now?{feed:now}:{}, {status:"skipped", newProvider:false, skipReason:x.org+(cmsSays?" isn't a new provider by the CMS's newProvider field":" already holds another MISMO certification, so it isn't a new provider")+" (Jonna, Nov 21, 2026)"})); continue; }
-        await put("certnews", x.id, Object.assign({}, x, now?{feed:now}:{}, {newProvider:np})); if(!np) continue;
-      }
-      if(x.newProvider===false) continue;
+      if(np!==(x.newProvider!==false) || x.newProvider===undefined){ x=Object.assign({}, x, now?{feed:now}:{}, {newProvider:np}); await put("certnews", x.id, x); }
+      /* one the old rule (Nov 21) set aside comes back while the edition of its month is unsent */
+      if(x.status==="skipped" && cnAuto(x) && !x.decidedBy){ const red=cnRenewEdition(x); if(red) await put("certnews", x.id, Object.assign({}, x, {status:"draft", skipReason:"", edition:red})); continue; }
+      /* a draft of a company already certified whose month's edition has gone out is set aside, like a renewal */
+      if(!np && x.status==="draft" && !x.decidedBy && !cnRenewEdition(x)){ await put("certnews", x.id, Object.assign({}, x, {status:"skipped", skipReason:"Its month's edition has already gone out, and "+x.org+" already holds another MISMO certification (CN-342)"})); continue; }
       if(x.decidedBy || !["draft","covered"].includes(x.status)) continue;
       const cov=cnCoveredBy(x.feed||x), want=cov?"covered":"draft";
       if(want!==x.status || (cov||"")!==(x.coveredBy||"")) await put("certnews", x.id, Object.assign({}, x, {status:want, coveredBy:cov, edition:cov?"":(x.edition||ed)}));
@@ -11010,7 +11016,7 @@ async function cnSync(force){
 }
 setInterval(()=>{ if(document.visibilityState!=="hidden") cnSync(); }, 10*60000);
 /* the approved lines for an edition, first certifications first, then newest */
-function cnShown(x){ return x.first ? (x.newProvider!==false || x.include===true) : !(x.status==="skipped" && cnAuto(x)); }
+function cnShown(x){ return x.include===true || !(x.status==="skipped" && cnAuto(x)); }
 function cnFor(ed){ return vals("certnews").filter(x=>cnShown(x) && x.status==="approved" && x.edition===ed.id).sort((a,b)=>(b.first?1:0)-(a.first?1:0) || String(b.certifiedOn).localeCompare(String(a.certifiedOn)) || String(a.org).localeCompare(String(b.org))); }
 
 /* ---------- in the email and the text version ---------- */
@@ -11049,13 +11055,13 @@ function cnCard(ed){
   return '<div class="card" id="cn-card" style="margin-top:28px"><div class="ch"><h2>New Certifications from the CMS</h2><span class="cnt">'+wait.length+'</span>'+
     /* Dec 4, 2026 (Jonna: "this is crowded"): the empty view says it once, in one padded line; the header note and
        the footnote no longer repeat it */
-    '<span class="note">'+[wait.length?wait.length+' waiting for Jonna':'', shown.length?'renewals go in the edition for the month they were completed; a company\'s first certification in another program isn\'t included':'', inEd?inEd+' approved for '+esc(monthName(ed.month)):''].filter(Boolean).join(' · ')+'</span><span class="sp"></span>'+
+    '<span class="note">'+[wait.length?wait.length+' waiting for Jonna':'', shown.length?'renewals and a company\'s first certification in another program go in the edition for the month they were completed':'', inEd?inEd+' approved for '+esc(monthName(ed.month)):''].filter(Boolean).join(' · ')+'</span><span class="sp"></span>'+
     '<button class="btn sm" type="button" id="cn-all">'+(CN.all?'Show Only Waiting':'Show All '+all.length)+'</button>'+
     (me && wait.length>1?'<button class="btn sm" type="button" id="cn-firsts">Approve All '+wait.length+'</button>':'')+'</div>'+
     /* CN-120: a CMS feed that can't be read is a Problem on System Health (hhCertNews), never a line here */
     (shown.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th></th><th>Draft for MISMO Matters</th><th>Program</th><th>Certified</th><th>Status</th><th></th></tr></thead><tbody>'+shown.map(row).join("")+'</tbody></table></div>'
       +'<p class="rs-note pad">Approved lines appear in the edition\'s Certifications section. Click a line to edit the words or move it to another edition. Nothing is sent or posted from here.</p>'
-      :'<div class="cn-empty">Nothing waiting. A company\'s first MISMO certification, and each renewal for the edition being built, shows up here as a draft by itself.</div>')+'</div>';
+      :'<div class="cn-empty">Nothing waiting. Each new certification and renewal for the edition being built shows up here as a draft by itself.</div>')+'</div>';
 }
 async function cnSet(id, part){
   if(!cnMe()){ toast("Jonna approves these.", 3000); return; }
@@ -11089,7 +11095,7 @@ function hhCertNews(){
   const wait=vals("certnews").filter(x=>cnShown(x) && x.status==="draft").length;
   if(CN.err) return hhRow("cnfeed","CMS New Certifications","bad","Couldn't read the CMS feed: "+CN.err+". Questions go to certifications@mismo.org.");
   if(!CN.at) return hhRow("cnfeed","CMS New Certifications","off","Reads the CMS's new certifications when MISMO Media opens.");
-  return hhRow("cnfeed","CMS New Certifications","ok","Read "+hhWhen(CN.at)+(CN.feedAt?" (the CMS updated it "+fS(CN.feedAt)+")":"")+": "+CN.n+" certifications in the last 180 days ("+vals("certnews").filter(x=>x.first && x.newProvider!==false).length+" new providers, "+vals("certnews").filter(x=>!x.first && cnShown(x)).length+" renewals; companies already certified left out), "+wait+" waiting for Jonna.");
+  return hhRow("cnfeed","CMS New Certifications","ok","Read "+hhWhen(CN.at)+(CN.feedAt?" (the CMS updated it "+fS(CN.feedAt)+")":"")+": "+CN.n+" certifications in the last 180 days ("+vals("certnews").filter(x=>x.first && x.newProvider!==false).length+" new providers, "+vals("certnews").filter(x=>x.first && x.newProvider===false && cnShown(x)).length+" firsts in another program, "+vals("certnews").filter(x=>!x.first && cnShown(x)).length+" renewals), "+wait+" waiting for Jonna.");
 }
 /* ================= MISMO Matters email numbers from Higher Logic, read automatically (Nov 21, 2026) =================
    Jonna: "then we have automated stats from Informz". The "MISMO Matters email numbers (Informz)" workflow in
