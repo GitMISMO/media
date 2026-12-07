@@ -3,6 +3,8 @@
 // for Jonna to approve into the Certifications section of MISMO Matters. Nothing is sent or posted.
 // New providers only (Jonna, Nov 21) for first certifications: a company's first MISMO certification of any kind.
 // Snapdocs' first RON certification isn't new when Snapdocs renews eVault, and Docutech isn't new when it renews eClosing.
+// CN-342 (Dec 6, 2026) replaced that: a company's first certification in another program is drafted too, for the
+// edition of the month it was completed in while unsent; one whose edition went out is set aside, not drafted.
 // Renewals (CN-340, Dec 6, 2026): each renewal is drafted for the edition of the month it was completed in, while unsent,
 // and reads as words from the CMS's renewalNumber and certifiedSince ("6th renewal · certified since September 2020").
 const {chromium}=require('playwright');
@@ -24,7 +26,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
     {org:"Snapdocs",slug:"snapdocs",program:"RON",product:"Snapdocs RON",first:true,type:"First certification",certifiedOn:"2026-11-12"},
     {org:"Snapdocs",slug:"snapdocs",program:"eVault",product:"Snapdocs eVault",first:false,type:"Renewal 1",certifiedOn:"2026-07-15"},
     {org:"Take Three Technologies",slug:"take-three-technologies",program:"RON",product:"Take Three RON",first:true,type:"First certification",certifiedOn:"2026-11-10"},
-    {org:"Brand New Co",slug:"brand-new-co",program:"eNote",product:"X",first:true,newProvider:false,type:"First certification",certifiedOn:"2026-11-09"}]};
+    {org:"Brand New Co",slug:"brand-new-co",program:"eNote",product:"X",first:true,newProvider:false,type:"First certification",certifiedOn:"2026-11-09"},
+    {org:"Snapdocs",slug:"snapdocs",program:"eNote",product:"Snapdocs eNote",first:true,type:"First certification",certifiedOn:"2026-11-19"}]};
   const real=window.fetch; window.fetch=(u,o)=>String(u).indexOf("/certified/new-certifications.json")>=0 ? Promise.resolve(new Response(JSON.stringify(feed),{status:200,headers:{"Content-Type":"application/json"}})) : real(u,o);
   /* an edition that went out with Crittora in its Certifications list */
   const eds=editionsSorted(); const sent=eds[0]; sent.dates=Object.assign({},sent.dates,{publish:"2026-11-18"});
@@ -35,9 +38,14 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   await put("certnews",avenId,{key:cnKey(feed.certifications[1]),org:"Aven",slug:"aven",program:"RON",product:feed.certifications[1].product,first:false,type:"Renewal 6",certifiedOn:"2026-11-19",text:"Aven renewed",status:"skipped",newProvider:false,skipReason:"Renewals aren't announced; new providers only (Jonna, Nov 21, 2026)"});
   /* Snapdocs' RON drafted before Jonna said new providers only: set aside, not deleted */
   await put("certnews","cn-old-snap",{key:"snapdocs|ron|snapdocs ron|2026-11-12",org:"Snapdocs",slug:"snapdocs",program:"RON",first:true,type:"First certification",certifiedOn:"2026-11-12",text:"Snapdocs earned",status:"draft",feed:feed.certifications[9]}); await wait(200);
+  /* CN-342: Snapdocs' first eNote (completed in the edition being built) that the old rule set aside comes back */
+  const snapE=cnId(feed.certifications[13]);
+  await put("certnews",snapE,{key:cnKey(feed.certifications[13]),org:"Snapdocs",slug:"snapdocs",program:"eNote",product:"Snapdocs eNote",first:true,type:"First certification",certifiedOn:"2026-11-19",text:"Snapdocs earned its first MISMO eNote certification, for Snapdocs eNote.",status:"skipped",newProvider:false,skipReason:"Snapdocs already holds another MISMO certification, so it isn't a new provider (Jonna, Nov 21, 2026)",feed:feed.certifications[13]});
   await cnSync(true); await wait(500);
   const xs=vals("certnews");
-  out.five=xs.filter(x=>x.first && x.newProvider!==false).length===5 && xs.every(x=>x.key && x.text && x.org) && !xs.some(x=>["Guidehouse","Viant Eye","Docutech","Brand New Co"].includes(x.org));
+  const se=S.certnews[snapE];
+  out.firstElsewhere=se.status==="draft" && se.newProvider===false && se.edition===(editionFor("2026-11-19")||{}).id && !se.skipReason && xs.filter(x=>x.org==="Snapdocs" && x.program==="eNote").length===1;
+  out.five=xs.filter(x=>x.first && x.newProvider!==false).length===5 && xs.every(x=>x.key && x.text && x.org) && !xs.some(x=>["Guidehouse","Viant Eye","Docutech","Brand New Co"].includes(x.org));   /* their months' editions went out */
   const av=S.certnews[avenId];
   out.renewalBack=av.status==="draft" && !!av.edition && av.edition===(editionFor("2026-11-19")||{}).id && !av.skipReason && /its 6th renewal; certified since September 2020/.test(av.text) && av.certifiedSince==="2020-09-15"
     && xs.filter(x=>x.org==="Aven").length===1;
@@ -45,7 +53,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.oldRenewalsOut=!xs.some(x=>["Guidehouse","Viant Eye","Snapdocs"].includes(x.org) && !x.first) && !xs.some(x=>x.org==="Docutech");
   out.words=cnTypeWords(feed.certifications[1])==="6th renewal · certified since September 2020" && cnTypeWords({first:false,type:"Renewal 2"})==="2nd renewal"
     && cnTypeWords({first:false,renewalNumber:11,certifiedSince:"2015-01-02"})==="11th renewal · certified since January 2015" && cnTypeWords({first:true,renewalNumber:0})==="First certification";
-  out.snapOut=S.certnews["cn-old-snap"].status==="skipped" && S.certnews["cn-old-snap"].newProvider===false && /already holds another MISMO certification/.test(S.certnews["cn-old-snap"].skipReason);
+  out.snapOut=S.certnews["cn-old-snap"].status==="skipped" && S.certnews["cn-old-snap"].newProvider===false && /edition has already gone out/.test(S.certnews["cn-old-snap"].skipReason) && !cnShown(S.certnews["cn-old-snap"]);
   out.rule=!cnNewProvider(feed.certifications[0],feed.certifications) && cnNewProvider(feed.certifications[11],feed.certifications) && !cnNewProvider(feed.certifications[12],feed.certifications)
     && cnNewProvider({slug:"twin",program:"RON",product:"a",first:true,certifiedOn:"2026-11-01"},[{slug:"twin",program:"eVault",product:"b",first:true,certifiedOn:"2026-11-01"}]);
   const by=o=>xs.find(x=>x.org===o)||{};
@@ -55,11 +63,11 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
     && /renewed its MISMO Remote Online Notarization \(RON\) certification for Aven Remote Online Notarization Software \(its 6th renewal; certified since September 2020\)/.test(cnDraft(feed.certifications[1])) && !/for Consultant/.test(cnDraft(feed.certifications[3]));
   out.keyed=by("Take Three Technologies").key==="take-three-technologies|ron|take three ron|2026-11-10";
   /* again: nothing new */
-  CN.at=0; await cnSync(true); await wait(300); out.noDupes=vals("certnews").length===7;
+  CN.at=0; await cnSync(true); await wait(300); out.noDupes=vals("certnews").length===8;
   /* the card: only Jonna approves */
   MS.sub="sections"; go("matters"); await wait(400);
   const card=document.getElementById("cn-card");
-  out.card=!!card && /New Certifications from the CMS/.test(card.innerText) && card.querySelectorAll("tr[data-cn]").length===3 && /renewals go in the edition for the month they were completed/.test(card.innerText) && /6th renewal · certified since September 2020/.test(card.innerText) && !/Renewal 6/.test(card.innerText) && !/Snapdocs|Docutech/.test(card.innerText)
+  out.card=!!card && /New Certifications from the CMS/.test(card.innerText) && card.querySelectorAll("tr[data-cn]").length===4 && /renewals and a company's first certification in another program go in the edition for the month they were completed/.test(card.innerText) && /6th renewal · certified since September 2020/.test(card.innerText) && !/Renewal 6/.test(card.innerText) && !/Snapdocs RON|Docutech/.test(card.innerText) && /Snapdocs eNote/.test(card.innerText)
     && !!document.getElementById("ms-rows") && !!(document.getElementById("ms-rows").compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING) && /First/i.test(card.innerText);
   out.locked=card.querySelector('[data-cna="ok"]').disabled;
   window.ResourcesSession={current:()=>({name:"Jonna Critchley",email:"jcritchley@mismo.org"}), token:()=>"tok"};
@@ -81,10 +89,11 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   cnOpen(by("Actualize Consulting").id); await wait(300);
   document.getElementById("f-text").value="Actualize Consulting joins MISMO's FRAME Advisory Partners."; document.getElementById("pf-save").click(); await wait(500);
   out.edited=/joins MISMO/.test(S.certnews[by("Actualize Consulting").id].text) && S.certnews[by("Actualize Consulting").id].status==="draft";
-  out.health=(hhCertNews()||{}).level==="ok" && /13 certifications/.test(hhCertNews().line) && /5 new providers, 1 renewals; companies already certified left out/.test(hhCertNews().line);
-  /* the CMS's own newProvider field (added Nov 21, 2026) decides for records already read: Crittora set aside */
+  out.health=(hhCertNews()||{}).level==="ok" && /14 certifications/.test(hhCertNews().line) && /5 new providers, 1 firsts in another program, 1 renewals/.test(hhCertNews().line);
+  /* the CMS's own newProvider field (added Nov 21, 2026) decides for records already read; since CN-342 it no longer
+     sets a line aside: Crittora stays Covered, just not a new provider */
   feed.certifications[4].newProvider=false; CN.at=0; await cnSync(true); await wait(400);
-  out.cmsField=by("Crittora").id && S.certnews[by("Crittora").id].status==="skipped" && /CMS's newProvider field/.test(S.certnews[by("Crittora").id].skipReason)
+  out.cmsField=by("Crittora").id && S.certnews[by("Crittora").id].status==="covered" && S.certnews[by("Crittora").id].newProvider===false
     && S.certnews[by("Take Three Technologies").id].status==="approved";
   /* one Jonna puts in herself stays in, though the rule set it aside (include, Dec 2, 2026: Docutech's first eVault) */
   if(typeof cnFor==="function" && /include===true/.test(String(cnFor))){

@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-06 · Every Certification in MISMO Matters' Certifications (CN-342)
+
+- Approved by Jonna Dec 6, 2026 (CN-342, from the CMS), at Amy Moses's request, replacing the Nov 21, 2026 new-providers-only rule: a company's first certification in another program (for example Snapdocs' first RON while it already renews eVault) is now drafted too, for the edition of the month it was completed in while that edition is being built, with the first certifications on top and highlighted; renewals stay under **Renewed**, worded as renewals ("6th renewal · certified since September 2020"). Lines the old rule set aside come back as drafts if their month's edition hasn't gone out; an undecided draft whose edition has gone out is set aside instead. The CMS's newProvider field now only says whether a line is a new provider. Jonna still approves, edits or skips each line; nothing is sent. Help, the card's note and the System Health line updated; `dev/tests/certnews.js` covers it.
+
 ## 2026-12-06 · Renewals in MISMO Matters' Certifications, in Words (CN-340, CN-342)
 
 - Approved by Jonna Dec 6, 2026 (CN-342, from the CMS: "yes looks like she wants renewals and make sure it shows renewal"), at Amy Moses's request (CN-340): a renewal now reads in words from the CMS feed's new `renewalNumber` and `certifiedSince`, e.g. "6th renewal · certified since September 2020" instead of "Renewal 6", on the New Certifications from the CMS card and pane (MISMO Matters) and on LinkedIn's New Certifications. Renewals now come in too: each renewal completed in an edition's month (between the previous edition's publish date and this one's) is drafted for that edition while it's being built, for Jonna to approve, and appears under **Renewed** in the Certifications section of the email and text version. Renewals the old new-providers-only rule set aside come back as drafts only if their edition hasn't gone out. First certifications still follow the new-providers rule (Jonna, Nov 21, 2026).
