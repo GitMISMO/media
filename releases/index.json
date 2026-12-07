@@ -1,5 +1,5 @@
 {
- "live": "20261206-2048",
+ "live": "20261206-2112",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -49,6 +49,13 @@
    "savedAt": "2026-12-07T01:48:48Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Renewals in MISMO Matters Certifications, in words (CN-340, CN-342)"
+  },
+  {
+   "version": "20261206-2112",
+   "sha256": "25742c352085f3e1f945fee87b40cf257b87d87743a5ea0d3f0569e7ff86816d",
+   "savedAt": "2026-12-07T02:12:12Z",
+   "by": "mismo-systems[bot]",
+   "how": "published from the test copy"
   }
  ],
  "history": [
@@ -93,6 +100,13 @@
    "action": "publish",
    "version": "20261206-2048",
    "replaced": "20261206-2034"
+  },
+  {
+   "at": "2026-12-07T02:12:12Z",
+   "by": "mismo-systems[bot]",
+   "action": "publish",
+   "version": "20261206-2112",
+   "replaced": "20261206-2048"
   }
  ]
 }
