@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-08 · Channels › Boot Camp Instructors (CN-382, waiting for Jonna's OK)
+
+- Perry asked for a way to track people who offer to teach MISMO Boot Camp in 2027. A new Boot Camp Instructors page, the last item in the left menu's Channels group (after MyMISMO; CN-386), has: the 2027 lineup (five Boot Camps, Lessons 1 to 4, two places each, Asked or Confirmed, with who offered each open place), a band of counts, the responses with search, filters and Download Excel, the free Summit registrations instructors earn from confirmed places and who used them, and the form link with Open and Copy. Answers from the form (form "bootcamp-instructor") are filed by marketing-hq-data in `data/instructors.json`; the lineup and registration notes are saved in `data/bootcamp.json`. View-only people can't change anything.
+
 ## 2026-12-08 · Mic'd Up Kit: Send to Amy From the Start; No More Jumping
 
 - Jonna, Dec 8, 2026: in the YouTube Kit, the MISMO LinkedIn Live step had nowhere to start when MISMO's wording hadn't been written yet (it's written only from Brian's own LinkedIn post, and the box for his post only showed once the wording existed), so Send to Amy for Approval never appeared. The step now has the box for Brian's post straight away. Bring It In writes MISMO's wording from it, then Send to Amy for Approval shows. If his post is in but there's no wording, Write MISMO's LinkedIn Wording does it.

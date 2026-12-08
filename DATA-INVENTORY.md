@@ -16,6 +16,7 @@ relay after sign-in. This public repository (GitMISMO/media) holds no records.
 | `data/audience-downloaders-1.json` | Website downloaders export (same period) | Name, email, organization, title, what they downloaded | `l` (last download), `f` |
 | `data/wpdl.json` and its copy `data/member-360/downloads.json` | Work-product downloads (Before You Download pop-up) | Name, email, organization, title, product, licence accepted | `at`, `firstAt` |
 | `data/frameregs.json`, its copy `data/member-360/regulators.json`, and `data/imports/frame-regulators-smartsheet-2026-12-01.json` | FRAME for Regulators requests | Agency, name, title, email, note | `requestedAt`, `sentAt` |
+| `data/instructors.json` (and staff notes on who used a free registration in `data/bootcamp.json`) | People who offered to teach MISMO Boot Camp (CN-382) | Name, email, company, title, phone (optional), lessons and sessions offered, their note; teammate names in `usedBy` | `lastSentAt`, `sentAt` |
 | `data/unsubs.json`, `data/unsubhl.json`, and the unsubscribed list in `data/mailchimp.json` | People who unsubscribed (website, Higher Logic, Mailchimp) | Email, reason | `at`, `hlAt`, Mailchimp's `last_changed` |
 | `data/inbox.json`, `data/requests.json`, `data/aifeedback.json` (and the weekly `aifeedback-email.json`) | People who sent a request or a comment | Name, email, role | `at` |
 | `data/member-360/library/` | Member 360's monthly copy of Higher Logic's Library Entry Access History (from Jan 2025) | Name, company, Aptify id | `accessedOn` |
@@ -26,7 +27,7 @@ work itself, not people MISMO keeps in touch with.
 
 ## What Counts as Activity Here
 
-A website sign-up, a download, a FRAME request, a request or comment sent to MISMO Media, a library download, and an
+A website sign-up, a download, a FRAME request, a Boot Camp instructor offer, a request or comment sent to MISMO Media, a library download, and an
 unsubscribe (the person's own action). Someone known only from a MISMO Matters sign-up or an unsubscribe list is an
 **email-only contact** (2 years); anyone with any other activity here is on the 5-year rule.
 
