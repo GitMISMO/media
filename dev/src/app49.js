@@ -1,5 +1,5 @@
 
-/* ================= Education › Boot Camp Instructors (CN-382, Dec 8, 2026, asked for by Perry) =================
+/* ================= Channels › Boot Camp Instructors (CN-382, Dec 8, 2026, asked for by Perry; in Channels after MyMISMO since CN-386) =================
    People offer to teach MISMO Boot Camp through the public form (BC_FORM, built by Forms and shared pages). The form
    posts form "bootcamp-instructor" to the Subscribe form's flow; marketing-hq-data .github/add-instructor.mjs files
    each person once in the collection `instructors` (data/instructors.json, id bci-<sha1 of email>): firstName,

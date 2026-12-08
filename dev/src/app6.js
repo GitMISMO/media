@@ -546,8 +546,8 @@ const HELP = [
    <li><b>FRAME</b> answers "who has had FRAME" for any dates in one list: the library entries with FRAME in capitals in the title (such as MISMO FRAME Artifacts, not "Framework"), the website's FRAME downloads and the FRAME Regulator Requests, each marked with where it came from.</li>
    <li>System Health warns if the report hasn't come in for more than 9 days.</li>
   </ul>`},
- {id:"bootcamp", t:"Boot Camp Instructors", g:"Audience", b:`
-  <p><b>Boot Camp Instructors</b> (under Education) tracks who offered to teach MISMO Boot Camp in 2027 through the form at <a href="https://resources.mismo.org/forms/bootcamp-instructor/" target="_blank" rel="noopener">resources.mismo.org/forms/bootcamp-instructor/</a>, fills the 2027 lineup and keeps track of instructors' free Summit registrations. Answers come in by themselves; nobody is added to MISMO Matters and nothing is sent from here.</p>
+ {id:"bootcamp", t:"Boot Camp Instructors", g:"Channels", b:`
+  <p><b>Boot Camp Instructors</b> (under Channels) tracks who offered to teach MISMO Boot Camp in 2027 through the form at <a href="https://resources.mismo.org/forms/bootcamp-instructor/" target="_blank" rel="noopener">resources.mismo.org/forms/bootcamp-instructor/</a>, fills the 2027 lineup and keeps track of instructors' free Summit registrations. Answers come in by themselves; nobody is added to MISMO Matters and nothing is sent from here.</p>
   <ul>
    <li><b>2027 Lineup:</b> the five Boot Camps down, Lessons 1 to 4 across, two places per lesson. Each place is Asked or Confirmed; an open place says how many others offered. Pick a lesson to see everyone who can teach it at that Boot Camp, with <b>Mark Asked</b>, <b>Confirm</b> and <b>Remove</b>. Asking someone marks their response Contacted; confirming marks it Scheduled.</li>
    <li><b>Edit Sessions</b> changes the Boot Camps' names and dates (the form keeps the same session ids).</li>
