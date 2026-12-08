@@ -1,5 +1,6 @@
 
-/* ================= Channels › Boot Camp Instructors (CN-382, Dec 8, 2026, asked for by Perry; in Channels after MyMISMO since CN-386) =================
+/* ================= Education › Boot Camp (CN-382, Dec 8, 2026, asked for by Perry; called Boot Camp Instructors under Channels until
+   Jonna moved it, with Webinars, into its own Education group on Dec 8, 2026) =================
    People offer to teach MISMO Boot Camp through the public form (BC_FORM, built by Forms and shared pages). The form
    posts form "bootcamp-instructor" to the Subscribe form's flow; marketing-hq-data .github/add-instructor.mjs files
    each person once in the collection `instructors` (data/instructors.json, id bci-<sha1 of email>): firstName,
@@ -76,7 +77,7 @@ function renderBootcamp(){
   const list=people.filter(r=>(!BC.status||(r.status||"new")===BC.status) && (!BC.lesson||(r.lessons||[]).map(Number).includes(+BC.lesson)) && (!BC.session||(r.sessions||[]).includes(BC.session)) &&
     (!q||[bcName(r),r.email,r.company,r.title].join(" ").toLowerCase().includes(q)));
   const sesNames=r=>(r.sessions||[]).map(x=>(bcSession(x)||{label:x}).label).join(", ");
-  el.innerHTML='<div class="phead"><div><div class="eyebrow">Education</div><h1>Boot Camp Instructors</h1><div class="sub">Who offered to teach MISMO Boot Camp in '+BC_YEAR+', the lineup, and the free Summit registrations instructors earn.</div></div>'+
+  el.innerHTML='<div class="phead"><div><div class="eyebrow">Education</div><h1>Boot Camp</h1><div class="sub">Who offered to teach MISMO Boot Camp in '+BC_YEAR+', the lineup, and the free Summit registrations instructors earn.</div></div>'+
       '<div class="tools"><a class="btn" href="'+BC_FORM+'" target="_blank" rel="noopener">Open Form&nbsp;↗</a><button class="btn" type="button" id="bc-link">Copy Form Link</button><button class="btn" type="button" id="bc-ses"'+(ed?"":" disabled")+'>Edit Sessions</button></div></div>'+
     '<div class="band"><div class="today">'+BC_YEAR+' Boot Camp</div><div class="say">'+conf.length+' of '+total+' places confirmed. '+(nNew?'<span class="hot">'+nNew+' new response'+(nNew>1?"s":"")+'.</span>':'No new responses.')+'</div>'+
       '<div class="tiles"><div class="tile"><div class="v">'+conf.length+'<small> / '+total+'</small></div><div class="k">Places Confirmed</div><div class="s">all sessions</div></div>'+
@@ -130,7 +131,7 @@ async function bcAct(what, iid){
 function bcOpen(id){
   const r=(S.instructors||{})[id]; if(!r) return;
   const mine=bcPlaces().filter(p=>p.instructor===id).map(p=>(bcSession(p.session)||{label:p.session}).label+", Lesson "+p.lesson+" ("+(p.state==="confirmed"?"Confirmed":"Asked")+")");
-  openPane({eye:"Boot Camp Instructors", title:bcName(r), data:{status:r.status||"new", staffNote:r.staffNote||""},
+  openPane({eye:"Boot Camp", title:bcName(r), data:{status:r.status||"new", staffNote:r.staffNote||""},
     fields:[{k:"_d",type:"html",html:()=>'<dl class="kv"><dt>Email</dt><dd>'+esc(r.email)+'</dd><dt>Company</dt><dd>'+esc(r.company||"—")+'</dd><dt>Title</dt><dd>'+esc(r.title||"—")+'</dd>'+(r.phone?'<dt>Phone</dt><dd>'+esc(r.phone)+'</dd>':'')+
       '<dt>Lessons</dt><dd>'+esc((r.lessons||[]).map(l=>"Lesson "+l).join(", ")||"—")+'</dd><dt>Sessions</dt><dd>'+esc((r.sessions||[]).map(x=>(bcSession(x)||{label:x}).label).join(", ")||"—")+'</dd>'+
       '<dt>Taught Before</dt><dd>'+esc(r.taughtBefore==="yes"?"Yes":r.taughtBefore==="no"?"No":"—")+'</dd><dt>Took Boot Camp</dt><dd>'+esc(r.tookBootCamp==="yes"?"Yes":r.tookBootCamp==="no"?"No":"—")+'</dd>'+
@@ -158,6 +159,6 @@ async function bcExcel(rows){
   try{ await loadXLSX(); }catch(e){ toast(e.message,5000); return; }
   const aoa=[["Name","Email","Company","Title","Lessons","Sessions","Taught Before","Took Boot Camp","Sent","Status","Their Note"]].concat(rows.map(r=>[bcName(r),r.email,r.company||"",r.title||"",(r.lessons||[]).join(", "),(r.sessions||[]).map(x=>(bcSession(x)||{label:x}).label).join(", "),r.taughtBefore||"",r.tookBootCamp||"",String(r.sentAt||"").slice(0,10),bcStatusName(r.status||"new"),r.note||""]));
   const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(aoa); ws["!cols"]=[24,30,28,24,12,40,12,12,12,14,40].map(w=>({wch:w}));
-  XLSX.utils.book_append_sheet(wb, ws, "Boot Camp Instructors");
-  await saveBlob(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), "Boot Camp instructors "+BC_YEAR+" "+T()+".xlsx");
+  XLSX.utils.book_append_sheet(wb, ws, "Boot Camp");
+  await saveBlob(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), "Boot Camp "+BC_YEAR+" "+T()+".xlsx");
 }
