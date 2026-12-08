@@ -2,7 +2,7 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
-## 2026-12-08 · Channels › Boot Camp Instructors (CN-382, waiting for Jonna's OK)
+## 2026-12-08 · Channels › Boot Camp Instructors (CN-382, approved by Jonna Dec 8, 2026)
 
 - Perry asked for a way to track people who offer to teach MISMO Boot Camp in 2027. A new Boot Camp Instructors page, the last item in the left menu's Channels group (after MyMISMO; CN-386), shows the 2027 lineup (five Boot Camps, Lessons 1 to 4, two places each, Asked or Confirmed, with who offered each open place), a band of counts, the responses with search, filters and Download Excel, the free Summit registrations instructors earn from confirmed places and who used them, and the form link with Open and Copy. Answers from the form (form "bootcamp-instructor") are filed by marketing-hq-data in `data/instructors.json`; the lineup and registration notes are saved in `data/bootcamp.json`. View-only people can't change anything.
 
