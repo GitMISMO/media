@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-08 · Mic'd Up Kit: Send to Amy From the Start; No More Jumping
+
+- Jonna, Dec 8, 2026: in the YouTube Kit, the MISMO LinkedIn Live step had nowhere to start when MISMO's wording hadn't been written yet (it's written only from Brian's own LinkedIn post, and the box for his post only showed once the wording existed), so Send to Amy for Approval never appeared. The step now has the box for Brian's post straight away. Bring It In writes MISMO's wording from it, then Send to Amy for Approval shows. If his post is in but there's no wording, Write MISMO's LinkedIn Wording does it.
+- The kit jumped between Titles, Descriptions and Posts and Post on YouTube: each background redraw dropped the Spelling line under the description for a moment. Copy boxes are now checked before the screen redraws, so the line stays put. Website names like mismo.org are no longer flagged.
+
 ## 2026-12-07 · Certification Graphics Load Their Logos Again
 
 - Jonna, Dec 7, 2026: every certification graphic on the LinkedIn tab said the company logo couldn't be loaded. Since Dec 6 MISMO Matters' preview shows those logos, and a logo the browser has already shown that way can't be drawn into a graphic for the rest of the session. A logo that won't draw is now fetched once more as a separate copy, and a picture that fails to load is tried again the next time instead of staying missing.
