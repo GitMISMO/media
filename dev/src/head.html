@@ -639,12 +639,15 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .kli-mine .kcopy{flex:1}
 .kli-mine textarea{flex:1;resize:vertical;overflow:hidden}
 .kli-cmp>*{min-width:0}
-.kli-bp .kcopy-h{flex-wrap:wrap;gap:6px}
+.kli-bp .kcopy-h{flex-wrap:nowrap;gap:6px}.kli-bp .kcopy-h>span:first-child{white-space:nowrap}
 .kli-cmp .kcopy{margin:0}
-.kli-bp{border:1px solid var(--border);background:var(--surface-2);border-radius:7px;padding:10px 12px}
+.kli-bp{display:flex;flex-direction:column}
+/* the two columns line up: same heading row, and Brian's post in a box the same size and padding as MISMO's (Dec 8, 2026) */
+.kli-cmp .kcopy-h{min-height:26px;margin-bottom:5px}
+.kli-bpbox{flex:1;border:1px solid var(--border-strong);background:var(--surface-2);border-radius:5px;padding:7px 10px}
 .kli-bp textarea,.kli-bp input{width:100%;box-sizing:border-box;margin:0 0 6px}
 .kli-bpb{display:flex;gap:6px;text-transform:none;letter-spacing:0}
-.kli-bptext{font-size:13.5px;line-height:1.55;color:var(--ink)}
+.kli-bptext{font-size:13.5px;line-height:1.5;color:var(--ink)}
 .kli-flag{margin-top:8px;background:var(--warn-soft);border:1px solid var(--warn);color:var(--ink);border-radius:5px;padding:6px 9px;font-size:12.5px}
 .kli-rev{border:1px solid var(--warn);background:var(--warn-soft);border-radius:7px;padding:10px 12px;margin-top:8px;font-size:13px}
 .kli-rev textarea{width:100%;box-sizing:border-box;margin:6px 0 0;min-height:52px}
