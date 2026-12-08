@@ -546,6 +546,16 @@ const HELP = [
    <li><b>FRAME</b> answers "who has had FRAME" for any dates in one list: the library entries with FRAME in capitals in the title (such as MISMO FRAME Artifacts, not "Framework"), the website's FRAME downloads and the FRAME Regulator Requests, each marked with where it came from.</li>
    <li>System Health warns if the report hasn't come in for more than 9 days.</li>
   </ul>`},
+ {id:"bootcamp", t:"Boot Camp Instructors", g:"Channels", b:`
+  <p><b>Boot Camp Instructors</b> (under Channels) tracks who offered to teach MISMO Boot Camp in 2027 through the form at <a href="https://resources.mismo.org/forms/bootcamp-instructor/" target="_blank" rel="noopener">resources.mismo.org/forms/bootcamp-instructor/</a>, fills the 2027 lineup and keeps track of instructors' free Summit registrations. Answers come in by themselves; nobody is added to MISMO Matters and nothing is sent from here.</p>
+  <ul>
+   <li><b>2027 Lineup:</b> the five Boot Camps down, Lessons 1 to 4 across, two places per lesson. Each place is Asked or Confirmed; an open place says how many others offered. Pick a lesson to see everyone who can teach it at that Boot Camp, with <b>Mark Asked</b>, <b>Confirm</b> and <b>Remove</b>. Asking someone marks their response Contacted; confirming marks it Scheduled.</li>
+   <li><b>Edit Sessions</b> changes the Boot Camps' names and dates (the form keeps the same session ids).</li>
+   <li><b>The band:</b> places confirmed out of 40, responses (and how many are new), asked and waiting, the next Boot Camp's places filled, and free registrations earned.</li>
+   <li><b>Responses:</b> name, email, company, lessons, sessions, taught before, took Boot Camp, date sent and status (New, Contacted, Scheduled, Not This Year), with search, filters and <b>Download Excel</b> (exactly the rows showing). Open one to change its status or add a team note. Someone who sends the form again updates their answer.</li>
+   <li><b>Free Summit Registrations</b> are worked out from confirmed places: teaching at a Summit Boot Camp earns a free registration for that Summit; teaching two online Boot Camps earns one for any Summit. Either can go to a teammate: press <b>Record Use</b> to note who used it and for which Summit.</li>
+   <li>Anyone with view-only access sees the page but can't change it.</li>
+  </ul>`},
  {id:"framereg", t:"FRAME Regulators", g:"Audience", b:`
   <p><b>FRAME Regulators</b> (under People &amp; Lists) lists the regulators who asked for MISMO FRAME through the MISMO FRAME for Regulators form at <a href="https://resources.mismo.org/forms/frame-regulators/" target="_blank" rel="noopener">resources.mismo.org/forms/frame-regulators/</a>, which replaced the Smartsheet form.</p>
   <ul>

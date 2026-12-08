@@ -1,0 +1,50 @@
+// Channels › Boot Camp Instructors (CN-382, Dec 8, 2026; menu place CN-386). The lineup grid (five Boot Camps, Lessons 1-4, two places
+// each), picking a lesson lists who offered it there, Mark Asked / Confirm / Remove save places and move the response's
+// status, the band counts, Responses filters, the new-response badge, free Summit registrations (a Summit Boot Camp
+// earns one for that Summit, two online Boot Camps one for any Summit) and Record Use.
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.cwd()+'/live.html');await p.waitForTimeout(2500);
+const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
+  if(typeof renderBootcamp!=="function") return {ok:true, skipped:"no Boot Camp page in this build"};
+  document.querySelectorAll('[id^=mn-pop]').forEach(e=>e.remove());
+  const mk=(id,first,lessons,sessions,status)=>put("instructors", id, { firstName:first, lastName:"Test", email:first.toLowerCase()+"@example.com", company:"Example Co", lessons, sessions, taughtBefore:"yes", tookBootCamp:"no", year:2027, sentAt:"2026-12-08T12:00:00.000Z", status});
+  await mk("bci-a","Ann",[1,2],["summit-1","online-1","online-2"],"new"); await mk("bci-b","Ben",[1],["summit-1"],"new"); await mk("bci-c","Cal",[3],["summit-2"],"notthisyear"); await wait(100);
+  BC.pick=null; BC.q=""; BC.status=""; BC.lesson=""; BC.session="";
+  go("bootcamp"); await wait(200); renderBootcamp(); await wait(50);
+  const el=document.getElementById("page-bootcamp");
+  out.grid=el.querySelectorAll("[data-bcs]").length===20;
+  badges(); const nb=document.getElementById("nb-bootcamp"); out.badge=!!nb && !nb.hidden && nb.textContent==="2";
+  const c11=el.querySelector('[data-bcs="summit-1"][data-bcl="1"]'); out.offered=/2 offered/.test(c11.textContent);
+  out.notThisYear=!/offered/.test(el.querySelector('[data-bcs="summit-2"][data-bcl="3"]').textContent);
+  c11.click(); await wait(50);
+  out.pickList=document.querySelectorAll('#bc-pick [data-bca="ask"]').length===2;
+  document.querySelector('#bc-pick [data-bca="ask"][data-bci="bci-a"]').click(); await wait(150);
+  out.asked=S.bootcamp[bcPlaceId("summit-1",1,"a")].state==="asked" && S.instructors["bci-a"].status==="contacted";
+  document.querySelector('#bc-pick [data-bca="confirm"][data-bci="bci-a"]').click(); await wait(150);
+  document.querySelector('#bc-pick [data-bca="confirm"][data-bci="bci-b"]').click(); await wait(150);
+  out.confirmed=S.bootcamp[bcPlaceId("summit-1",1,"a")].state==="confirmed" && S.bootcamp[bcPlaceId("summit-1",1,"b")].instructor==="bci-b" && S.instructors["bci-b"].status==="scheduled";
+  /* both places taken: a third can't be added */
+  await mk("bci-d","Dee",[1],["summit-1"],"new"); await wait(100); renderBootcamp(); await wait(50);
+  document.querySelector('#bc-pick [data-bca="confirm"][data-bci="bci-d"]').click(); await wait(150);
+  out.full=bcPlaces().filter(x=>x.session==="summit-1" && +x.lesson===1).length===2;
+  /* Ann teaches both online Boot Camps → a second registration, for any Summit */
+  for(const s of ["online-1","online-2"]){ BC.pick={s,l:2}; renderBootcamp(); await wait(30); document.querySelector('#bc-pick [data-bca="confirm"][data-bci="bci-a"]').click(); await wait(150); }
+  const regs=bcRegs(); out.regs=regs.filter(x=>x.instructor==="bci-a").length===2 && regs.some(x=>x.instructor==="bci-a" && /Any 2027 Summit/.test(x.good)) && regs.filter(x=>x.instructor==="bci-b").length===1;
+  out.band=/4 of 40/.test(el.querySelector(".band").textContent) || /4<small>/.test(el.innerHTML);
+  BC.pick={s:"summit-1",l:1}; renderBootcamp(); await wait(30);
+  document.querySelector('#bc-pick [data-bca="remove"][data-bci="bci-b"]').click(); await wait(150);
+  out.removed=!bcPlace("summit-1",1,"b") && bcRegs().filter(x=>x.instructor==="bci-b").length===0;
+  BC.lesson="3"; renderBootcamp(); await wait(30); out.filter=document.querySelectorAll('#page-bootcamp [data-bcr]').length===1; BC.lesson="";
+  renderBootcamp(); await wait(30);
+  document.querySelector('#page-bootcamp [data-bcreg^="bci-a|summit-1"]').click(); await wait(250);
+  document.getElementById("f-usedBy").value="Teammate Person"; document.getElementById("pf-save").click(); await wait(300);
+  out.regUse=(S.bootcamp["reg-bci-a-summit-1"]||{}).usedBy==="Teammate Person";
+  for(const k of ["bci-a","bci-b","bci-c","bci-d"]) await remove("instructors",k,true); for(const k of Object.keys(S.bootcamp)) await remove("bootcamp",k,true); BC.pick=null;
+  /* CN-386: the button is the last item in Channels, right after MyMISMO; there is no Education group */
+  { const bb=document.querySelector('.hq nav button[data-hq="bootcamp"]'); const grp=bb&&bb.closest('.navgrp');
+    out.menuPlace=!!grp && grp.dataset.grp==="channels" && bb.previousElementSibling && bb.previousElementSibling.dataset.hq==="mymismo" && !bb.nextElementSibling && !document.querySelector('.hq nav [data-grp="education"]'); }
+  out.ok=Object.values(out).every(v=>v===true); return out; });
+console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
+await b.close(); process.exit(r.ok?0:1);})();

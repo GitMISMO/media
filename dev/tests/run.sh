@@ -83,6 +83,7 @@ out=$(node mysurvey.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":t
 out=$(node nextsummit.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node quietbg.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node library.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node bootcamp.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node guest.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node cmsbadges.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node sessiongfx.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
