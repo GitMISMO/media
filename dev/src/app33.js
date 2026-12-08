@@ -89,7 +89,7 @@ function spellKnown(w, extra){
 function spellIssues(text){
   if(!SPELL.words) return [];
   const extra=spellExtra(), seen=new Set(), out=[];
-  const t=String(text||"").replace(/https?:\/\/\S+|www\.\S+|\S+@\S+\.\S+|[@#][\w.-]+|<[^>]+>|&[a-z]+;/gi," ").replace(/[’‘]/g,"'");
+  const t=String(text||"").replace(/https?:\/\/\S+|www\.\S+|\S+@\S+\.\S+|[@#][\w.-]+|<[^>]+>|&[a-z]+;|\b[\w-]+(?:\.[\w-]+)*\.(?:org|com|net|gov|edu|io|ai|co|us|info)\b/gi," ").replace(/[’‘]/g,"'");
   const re=/[A-Za-z][A-Za-z']*[A-Za-z]|[A-Za-z]/g; let m;
   while((m=re.exec(t))){
     let w=m[0].replace(/^'+|'+$/g,""); if(w.length<2) continue;
@@ -174,7 +174,9 @@ document.addEventListener("click", e=>{ const b=e.target && e.target.closest && 
   if(!(e.target.closest && e.target.closest(".spl-menu"))) document.querySelectorAll(".spl-menu").forEach(m=>m.remove()); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ const m=document.querySelector(".spl-menu"); if(m){ m.remove(); } } });
 /* boxes that appear get checked; the dictionary loads a few seconds after the page opens */
-function spellNew(el){ if(SPELL.state==="ready") spellSoon(el, 50); else if(!SPELL.state && document.readyState!=="loading") setTimeout(()=>{ if(!SPELL.state) spellLoad(); }, 1500); }
+/* checked straight away (before the screen redraws), so a box that's redrawn keeps its spelling line and nothing below it
+   jumps (Jonna, Dec 8, 2026: the Mic'd Up kit jumped between Titles, Descriptions and Posts and Post on YouTube) */
+function spellNew(el){ if(SPELL.state==="ready") spellCheckEl(el); else if(!SPELL.state && document.readyState!=="loading") setTimeout(()=>{ if(!SPELL.state) spellLoad(); }, 1500); }
 (function(){
   setTimeout(()=>{ if(!SPELL.state) spellLoad(); }, 3000);
   const st=document.createElement("style");
