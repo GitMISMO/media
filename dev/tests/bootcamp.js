@@ -1,4 +1,4 @@
-// Channels › Boot Camp Instructors (CN-382, Dec 8, 2026; menu place CN-386). The lineup grid (five Boot Camps, Lessons 1-4, two places
+// Education › Boot Camp (CN-382, Dec 8, 2026; menu place: Education group, Jonna Dec 8, 2026). The lineup grid (five Boot Camps, Lessons 1-4, two places
 // each), picking a lesson lists who offered it there, Mark Asked / Confirm / Remove save places and move the response's
 // status, the band counts, Responses filters, the new-response badge, free Summit registrations (a Summit Boot Camp
 // earns one for that Summit, two online Boot Camps one for any Summit) and Record Use.
@@ -42,9 +42,9 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   document.getElementById("f-usedBy").value="Teammate Person"; document.getElementById("pf-save").click(); await wait(300);
   out.regUse=(S.bootcamp["reg-bci-a-summit-1"]||{}).usedBy==="Teammate Person";
   for(const k of ["bci-a","bci-b","bci-c","bci-d"]) await remove("instructors",k,true); for(const k of Object.keys(S.bootcamp)) await remove("bootcamp",k,true); BC.pick=null;
-  /* CN-386: the button is in Channels, right after MyMISMO, followed only by Webinars (CN-399); there is no Education group */
+  /* Jonna, Dec 8, 2026: Boot Camp and Webinars are the Education group, right after Channels; the button says just Boot Camp */
   { const bb=document.querySelector('.hq nav button[data-hq="bootcamp"]'); const grp=bb&&bb.closest('.navgrp');
-    out.menuPlace=!!grp && grp.dataset.grp==="channels" && bb.previousElementSibling && bb.previousElementSibling.dataset.hq==="mymismo" && bb.nextElementSibling && bb.nextElementSibling.dataset.hq==="webinars" && !bb.nextElementSibling.nextElementSibling && !document.querySelector('.hq nav [data-grp="education"]'); }
+    out.menuPlace=!!grp && grp.dataset.grp==="education" && grp.querySelector('.navsep').textContent==="Education" && !bb.previousElementSibling && bb.nextElementSibling && bb.nextElementSibling.dataset.hq==="webinars" && !bb.nextElementSibling.nextElementSibling && grp.previousElementSibling && grp.previousElementSibling.dataset.grp==="channels" && bb.querySelector('span').textContent==="Boot Camp" && !/Instructors/.test(document.querySelector('.hq nav').textContent); }
   out.ok=Object.values(out).every(v=>v===true); return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
 await b.close(); process.exit(r.ok?0:1);})();
