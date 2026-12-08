@@ -1,5 +1,5 @@
 {
- "live": "20261208-1533",
+ "live": "20261208-1728",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -91,6 +91,13 @@
    "savedAt": "2026-12-08T20:33:20Z",
    "by": "MISMOGH",
    "how": "published from the test copy: LinkedIn Live event name says S2 Ep. once and cuts at a word"
+  },
+  {
+   "version": "20261208-1728",
+   "sha256": "e5d929a9b0fc05109611930d11d435a98566e950058cb86af0187c24114cb3b4",
+   "savedAt": "2026-12-08T22:28:23Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: MyMISMO: Trivia tab last; date boxes match the other boxes"
   }
  ],
  "history": [
@@ -177,6 +184,13 @@
    "action": "publish",
    "version": "20261208-1533",
    "replaced": "20261208-1510"
+  },
+  {
+   "at": "2026-12-08T22:28:23Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261208-1728",
+   "replaced": "20261208-1533"
   }
  ]
 }
