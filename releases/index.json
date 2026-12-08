@@ -1,5 +1,5 @@
 {
- "live": "20261208-1409",
+ "live": "20261208-1510",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -77,6 +77,13 @@
    "savedAt": "2026-12-08T19:09:07Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Mic'd Up kit: Brian's post box in the LinkedIn Live step, Send to Amy from the start; no jumping on redraw"
+  },
+  {
+   "version": "20261208-1510",
+   "sha256": "0c3a8d3366b238910e08ab6d7ee7314fc72dc51531fcb6f956864fe6b5d7282d",
+   "savedAt": "2026-12-08T20:10:59Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: Boot Camp Instructors (Perry); LinkedIn boxes line up, no jumping; Amy Already Approved; fits a phone"
   }
  ],
  "history": [
@@ -149,6 +156,13 @@
    "action": "publish",
    "version": "20261208-1409",
    "replaced": "20261207-1058"
+  },
+  {
+   "at": "2026-12-08T20:10:59Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261208-1510",
+   "replaced": "20261208-1409"
   }
  ]
 }

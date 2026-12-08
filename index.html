@@ -1481,6 +1481,11 @@ table.t tr.past td{color:var(--ink-3)}
 table.t tr.slot td{color:var(--ink-3);font-style:normal}
 
 /* chips: rectangles with slightly rounded corners, never pills */
+/* Boot Camp lineup (CN-382): each lesson cell is a button holding its two places */
+.bc-grid td{vertical-align:top;padding:6px}
+.bc-cell{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-width:150px;background:transparent;border:1px solid var(--border);border-radius:6px;padding:6px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.bc-cell:hover,.bc-cell.on{border-color:var(--navy-mid);background:var(--accent-soft)}
+.bc-cell .chip{white-space:normal}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:4px;padding:2px 7px;white-space:nowrap;border:1px solid transparent;line-height:1.4}
 .chip.wait{background:var(--surface-3);color:var(--ink-2)}
 .chip.in{background:var(--accent-soft);color:var(--navy-mid);border-color:var(--border)}
@@ -1762,10 +1767,13 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .kli-cmp>*{min-width:0}
 .kli-bp .kcopy-h{flex-wrap:wrap;gap:6px}
 .kli-cmp .kcopy{margin:0}
-.kli-bp{border:1px solid var(--border);background:var(--surface-2);border-radius:7px;padding:10px 12px}
+.kli-bp{display:flex;flex-direction:column}
+/* the two columns line up: same heading row, and Brian's post in a box the same size and padding as MISMO's (Dec 8, 2026) */
+.kli-cmp .kcopy-h{min-height:26px;margin-bottom:5px}
+.kli-bpbox{flex:1;border:1px solid var(--border-strong);background:var(--surface-2);border-radius:5px;padding:7px 10px}
 .kli-bp textarea,.kli-bp input{width:100%;box-sizing:border-box;margin:0 0 6px}
 .kli-bpb{display:flex;gap:6px;text-transform:none;letter-spacing:0}
-.kli-bptext{font-size:13.5px;line-height:1.55;color:var(--ink)}
+.kli-bptext{font-size:13.5px;line-height:1.5;color:var(--ink)}
 .kli-flag{margin-top:8px;background:var(--warn-soft);border:1px solid var(--warn);color:var(--ink);border-radius:5px;padding:6px 9px;font-size:12.5px}
 .kli-rev{border:1px solid var(--warn);background:var(--warn-soft);border-radius:7px;padding:10px 12px;margin-top:8px;font-size:13px}
 .kli-rev textarea{width:100%;box-sizing:border-box;margin:6px 0 0;min-height:52px}
@@ -3026,6 +3034,9 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
       <button type="button" data-hq="mymismo" title="MyMISMO: Summit Alerts, Slides, Attendee Reports and MISMO Trivia" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 8.5h5M9.5 11.5h5M9.5 14.5h3"/></svg>
         <span>MyMISMO</span><b class="nbadge" id="nb-mymismo" hidden></b></button>
+      <button type="button" data-hq="bootcamp" title="Boot Camp Instructors">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>
+        <span>Boot Camp Instructors</span><b class="nbadge" id="nb-bootcamp" hidden></b></button>
       </div>
     </div>
     <div class="navgrp" data-grp="events">
@@ -3121,6 +3132,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
   <section class="page" id="page-lists" hidden></section>
   <section class="page" id="page-library" hidden></section>
   <section class="page" id="page-framereg" hidden></section>
+  <section class="page" id="page-bootcamp" hidden></section>
   <section class="page" id="page-home" hidden></section>
   <section class="page" id="page-images" hidden></section>
   <section class="page" id="page-qr" hidden></section>
@@ -3302,7 +3314,7 @@ function toast(msg, ms){ const t=$("#toast"); t.textContent=msg; t.hidden=false;
 const words = s=>mdPlain(s).replace(/^• /gm,"").trim().split(/\s+/).filter(Boolean).length;
 
 /* ================= the shared records ================= */
-const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, nextsummit:{}, mailchimp:{}, frameregs:{}, merch:{}, merchmoves:{}, certposts:{}};
+const S = {editions:{}, sections:{}, episodes:{}, pieces:{}, news:{}, lists:{}, audience:{}, feeds:{}, posted:{}, signups:{}, images:{}, branding:{}, orders:{}, requests:{}, inbox:{}, kits:{}, chat:{}, approvals:{}, guests:{}, newsin:{}, monthly:{}, unsubs:{}, unsubhl:{}, settings:{}, newsweb:{}, wpdl:{}, releases:{}, webtraffic:{}, aifeedback:{}, websiteproblems:{}, linkedin:{}, certnews:{}, informz:{}, summitphotos:{}, mymismoalerts:{}, mymismoslides:{}, mymismoupdates:{}, nextsummit:{}, mailchimp:{}, frameregs:{}, merch:{}, merchmoves:{}, certposts:{}, instructors:{}, bootcamp:{}};
 /* Tour mode (CN-059): the MMS's Work Request Journey runs MISMO Media on practice records; see app36.js and dev/shim.html */
 const TOUR=!!window.__mmTourOn; /* CN-213 (Dec 5, 2026): the test copy at resources.mismo.org/media/test/ (dev/test_copy.py sets MM_TEST): reads the real records, saves and sends nothing, runs no background job */ const TEST=window.MM_TEST===true;
 let DB=null, ASSETS=null, SAMPLE=null, LIVE=false, LOADED=new Set(), CONNECTED=false, FIRST_LOAD=0; const HOST_AT_BOOT=!!(window.claude && window.claude.use);
@@ -3696,7 +3708,7 @@ function readFields(fields){
 }
 
 /* ================= navigation ================= */
-const TABS=["home","overview","requests","press","results","matters","micdup","linkedin","youtube","mailchimp","summits","branding","orders","mymismo","people","lists","library","framereg","news","images","qr","help"];
+const TABS=["home","overview","requests","press","results","matters","micdup","linkedin","youtube","mailchimp","summits","branding","orders","mymismo","bootcamp","people","lists","library","framereg","news","images","qr","help"];
 let TAB="overview";   /* MISMO Media opens on the Schedule; Home is gone from the menu (Jonna, Nov 27, 2026) */
 function go(tab){ const b=document.querySelector('.hq nav button[data-hq="'+tab+'"]'); if(b) show(tab); }
 function show(tab){
@@ -3747,13 +3759,13 @@ function renderAll(){ applyPosted(); if(typeof applySettings==="function") apply
    instead of a wrong picture (an open slot, zero counts) that then corrects itself */
 const TAB_NEEDS = {home:["episodes","editions","sections","pieces","kits","guests"], overview:["episodes","editions","pieces"], matters:["editions","sections","settings"], micdup:["episodes","kits","guests"],
   youtube:["episodes"], linkedin:["pieces","episodes"], mailchimp:["pieces"], summits:["pieces"], news:["news","newsin","newsweb"], results:["episodes","pieces","editions"], requests:["inbox","requests"], press:["releases","approvals"],
-  orders:["orders","merch","merchmoves"], branding:["branding"], images:["images"], people:["audience","signups","wpdl"], lists:["lists","wpdl"], library:["wpdl","frameregs"], framereg:["frameregs"]};
+  orders:["orders","merch","merchmoves"], branding:["branding"], images:["images"], people:["audience","signups","wpdl"], lists:["lists","wpdl"], library:["wpdl","frameregs"], framereg:["frameregs"], bootcamp:["instructors","bootcamp"]};
 /* the 8-second "draw anyway" allowance starts when records begin arriving (after sign-in), not when the page opens */
 function tabReady(t){ if(!CONNECTED) return !HOST_AT_BOOT; if(!LIVE) return true; if(FIRST_LOAD && Date.now()-FIRST_LOAD>8000) return true; return (TAB_NEEDS[t]||[]).every(c=>LOADED.has(c)); }
 function renderTab(t){
   if(!tabReady(t)){ const el=$("#page-"+t); if(el && !el.querySelector(".ld-wait")) el.innerHTML='<div class="ld-wait" role="status"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span><b>Loading MISMO\'s records…</b></div>'; return; }
   try{
-    ({home:renderHome, overview:renderOverview, matters:renderMatters, micdup:renderMicdup, linkedin:renderLinkedin, youtube:renderYoutube, mailchimp:renderMailchimp, summits:renderSummits, news:renderNews, lists:renderLists, images:renderImages, qr:renderQr, branding:renderBranding, orders:renderOrders, requests:renderRequests, press:renderPress, people:renderPeople, library:renderLibrary, framereg:renderFrameReg, results:renderResults, mymismo:renderMyMISMO, help:renderHelp})[t]();
+    ({home:renderHome, overview:renderOverview, matters:renderMatters, micdup:renderMicdup, linkedin:renderLinkedin, youtube:renderYoutube, mailchimp:renderMailchimp, summits:renderSummits, news:renderNews, lists:renderLists, images:renderImages, qr:renderQr, branding:renderBranding, orders:renderOrders, requests:renderRequests, press:renderPress, people:renderPeople, library:renderLibrary, framereg:renderFrameReg, bootcamp:renderBootcamp, results:renderResults, mymismo:renderMyMISMO, help:renderHelp})[t]();
   }catch(e){ console.error(e); $("#page-"+t).innerHTML='<div class="empty">Something on this page didn\'t draw: '+esc(e.message)+'</div>'; }
 }
 function badge(id,n,hot){ const b=$("#nb-"+id); if(!b) return; b.hidden=!n; b.textContent=n||""; b.classList.toggle("hot",!!hot); if(typeof navBadges==="function") navBadges(); }
@@ -3769,6 +3781,7 @@ function badges(){
   badge("youtube", lateBy("micdup"), true);
   badge("requests", lateBy("request"), true);
   if(typeof frToSend==="function") badge("framereg", frToSend().length, false);   /* FRAME requests waiting to be sent (CN-133) */
+  if(typeof bcNewCount==="function") badge("bootcamp", bcNewCount(), false);   /* new Boot Camp instructor offers (CN-382) */
   badge("press", lateBy("press"), true);
   badge("orders", vals("orders").filter(o=>!o.archived && orRisk(o)).length, true);
   badge("branding", 0);
@@ -5835,6 +5848,16 @@ const HELP = [
    <li><b>FRAME</b> answers "who has had FRAME" for any dates in one list: the library entries with FRAME in capitals in the title (such as MISMO FRAME Artifacts, not "Framework"), the website's FRAME downloads and the FRAME Regulator Requests, each marked with where it came from.</li>
    <li>System Health warns if the report hasn't come in for more than 9 days.</li>
   </ul>`},
+ {id:"bootcamp", t:"Boot Camp Instructors", g:"Channels", b:`
+  <p><b>Boot Camp Instructors</b> (under Channels) tracks who offered to teach MISMO Boot Camp in 2027 through the form at <a href="https://resources.mismo.org/forms/bootcamp-instructor/" target="_blank" rel="noopener">resources.mismo.org/forms/bootcamp-instructor/</a>, fills the 2027 lineup and keeps track of instructors' free Summit registrations. Answers come in by themselves; nobody is added to MISMO Matters and nothing is sent from here.</p>
+  <ul>
+   <li><b>2027 Lineup:</b> the five Boot Camps down, Lessons 1 to 4 across, two places per lesson. Each place is Asked or Confirmed; an open place says how many others offered. Pick a lesson to see everyone who can teach it at that Boot Camp, with <b>Mark Asked</b>, <b>Confirm</b> and <b>Remove</b>. Asking someone marks their response Contacted; confirming marks it Scheduled.</li>
+   <li><b>Edit Sessions</b> changes the Boot Camps' names and dates (the form keeps the same session ids).</li>
+   <li><b>The band:</b> places confirmed out of 40, responses (and how many are new), asked and waiting, the next Boot Camp's places filled, and free registrations earned.</li>
+   <li><b>Responses:</b> name, email, company, lessons, sessions, taught before, took Boot Camp, date sent and status (New, Contacted, Scheduled, Not This Year), with search, filters and <b>Download Excel</b> (exactly the rows showing). Open one to change its status or add a team note. Someone who sends the form again updates their answer.</li>
+   <li><b>Free Summit Registrations</b> are worked out from confirmed places: teaching at a Summit Boot Camp earns a free registration for that Summit; teaching two online Boot Camps earns one for any Summit. Either can go to a teammate: press <b>Record Use</b> to note who used it and for which Summit.</li>
+   <li>Anyone with view-only access sees the page but can't change it.</li>
+  </ul>`},
  {id:"framereg", t:"FRAME Regulators", g:"Audience", b:`
   <p><b>FRAME Regulators</b> (under People &amp; Lists) lists the regulators who asked for MISMO FRAME through the MISMO FRAME for Regulators form at <a href="https://resources.mismo.org/forms/frame-regulators/" target="_blank" rel="noopener">resources.mismo.org/forms/frame-regulators/</a>, which replaced the Smartsheet form.</p>
   <ul>
@@ -7016,9 +7039,10 @@ function liBrianHtml(e,k,liText){
     '<input type="url" id="kit-bpurl" placeholder="Link to his post or LinkedIn Live (optional)" value="'+esc(k.brianPostUrl||"")+'">'+
     '<div class="kbtns"><button class="btn sm" type="button" id="kit-bpsave">Bring It In</button>'+(k.brianPost?'<button class="btn sm" type="button" id="kit-bpcancel">Cancel</button>':'')+'</div></div>';
   const fl=liFlags(e,k,liText);
-  return '<div class="kli-bp"><div class="kcopy-h"><span>Brian\'s LinkedIn Post</span><span class="kli-bpb">'+open+'<button class="btn sm" type="button" id="kit-bpedit">Change</button></span></div>'+
-    '<div class="kli-bptext">'+esc(k.brianPost).replace(/\n/g,"<br>")+'</div>'+
-    (fl.length?'<div class="kli-flag"><b>Check:</b> MISMO\'s description mentions '+fl.map(x=>'<b>'+esc(x)+'</b>').join(", ")+', but Brian\'s post doesn\'t.</div>':'')+'</div>';
+  const openS=k.brianPostUrl?'<a class="btn sm" href="'+esc(k.brianPostUrl)+'" target="_blank" rel="noopener" title="Open Brian\'s post on LinkedIn">LinkedIn ↗</a>':'';
+  return '<div class="kli-bp"><div class="kcopy-h"><span>Brian\'s LinkedIn Post</span><span class="kli-bpb">'+openS+'<button class="btn sm" type="button" id="kit-bpedit">Change</button></span></div>'+
+    '<div class="kli-bpbox"><div class="kli-bptext">'+esc(k.brianPost).replace(/\n/g,"<br>")+'</div>'+
+    (fl.length?'<div class="kli-flag"><b>Check:</b> MISMO\'s description mentions '+fl.map(x=>'<b>'+esc(x)+'</b>').join(", ")+', but Brian\'s post doesn\'t.</div>':'')+'</div></div>';
 }
 /* MISMO's LinkedIn Live wording, written from Brian's post (and the transcript), with the event name if there isn't one */
 async function liWriteFromBrian(eid){ const t=await kitRewriteLi(eid, ""); if(!t) return false; const e=S.episodes[eid]||{}, part={linkedinCopy:t};
@@ -7044,7 +7068,9 @@ function liLiveHtml(e,k,liText,thumbs){
     '<textarea id="kit-revnote" rows="2" placeholder="What changed, for Amy (e.g. Brian recorded this one on his own, so Xactus is out)">'+esc(k.liRevNote||"")+'</textarea>'+
     '<div class="kbtns"><button class="btn sm pri" type="button" id="kit-lirevsend">Send Revised Version to Amy</button><button class="btn sm" type="button" id="kit-lirewrite">Rewrite It from the Transcript</button><button class="btn sm" type="button" id="kit-lisave">Save Changes</button><button class="btn sm" type="button" id="kit-lirevcancel">Cancel</button></div>'+
     '<div class="hint">Rewrite uses the transcript, Brian\'s post and your note above.</div></div>';
-  else if(st==="draft"||st==="changes") h+='<div class="kbtns"><button class="btn sm pri" type="button" id="kit-liamy">Send to Amy for Approval</button><button class="btn sm" type="button" id="kit-lisave">Save Changes</button></div>';
+  /* Amy can approve outside MISMO Media (a Teams message, in person, a reply to someone else): Amy Already Approved records it
+     and moves straight to setting up the event, without emailing her (Jonna, Dec 8, 2026) */
+  else if(st==="draft"||st==="changes") h+='<div class="kbtns"><button class="btn sm pri" type="button" id="kit-liamy">Send to Amy for Approval</button><button class="btn sm" type="button" id="kit-liokout">Amy Already Approved</button><button class="btn sm" type="button" id="kit-lisave">Save Changes</button></div>';
   else if(st==="edits") h+='<div class="kbtns"><button class="btn sm pri" type="button" id="kit-liedits">Edits Made: Ready to Set Up</button><button class="btn sm" type="button" id="kit-lisave">Save Changes</button>'+reviseBtn+'</div>';
   else if(st==="review") h+='<div class="kli-amy"><div class="hint">Emailed to Amy. Her reply (Approved, or her edits) lands here by itself. She can also approve here:</div><textarea id="kit-linote" rows="2" placeholder="What to change (only needed for Request Changes)"></textarea><div class="kbtns"><button class="btn sm pri" type="button" id="kit-liok">Approve</button><button class="btn sm" type="button" id="kit-lichg">Request Changes</button><button class="btn sm" type="button" id="kit-liresend">Resend to Amy</button>'+reviseBtn+'</div>'+(k.liSentAt?'<div class="hint">Last sent '+esc(new Date(k.liSentAt).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))+'.</div>':'')+'</div>';
   else h+='<div class="kli-go"><b>Set up the LinkedIn Live event</b><ol><li>On MISMO\'s LinkedIn page: Create › Event › Online, format LinkedIn Live.</li><li>Paste the event name and description above.</li><li>Date '+esc(fD(liDate(e)))+', '+esc(e.linkedinTime||"1:00 PM ET")+'. Connect it to Riverside as the streaming tool.</li><li>Cover image: '+(cover?'<button class="btn sm" type="button" data-kcover="'+esc(cover.img)+'">Download the Thumbnail</button>':'the thumbnail from step 2')+'</li></ol>'+
@@ -7156,11 +7182,15 @@ function wireKit(el){
     const ok=await liSendAmy(ep, kk, name, desc);
     if(ok){ await put("kits", eid, Object.assign({}, kitOf(eid), {liSentAt:new Date().toISOString()})); toast("Sent to Amy again. Her reply lands here by itself.", 4000); }
     renderMicdup(); };
+  const lko=$("#kit-liokout",el); if(lko) lko.onclick=async()=>{ const v=liVals(); if(!v.linkedinCopy.trim()){ toast("The description is empty."); return; } if(!confirm("Record that Amy approved this wording outside MISMO Media? Nothing is emailed to her.")) return;
+    lko.disabled=true; await patch("episodes", eid, v); await put("kits", eid, Object.assign({}, kitOf(eid), {liStatus:"approved", liApprovedAt:new Date().toISOString(), liApprovedBy:"Amy (approved outside MISMO Media; marked by "+(window.__hqWho||"the team")+")"}));
+    toast("Marked as approved by Amy. Set up the event next.", 4000); renderMicdup(); };
   const lok=$("#kit-liok",el); if(lok) lok.onclick=async()=>{ await patch("episodes", eid, liVals()); await put("kits", eid, Object.assign({}, kitOf(eid), {liStatus:"approved", liApprovedAt:new Date().toISOString(), liApprovedBy:(window.__hqWho||"")})); toast("Approved. Vanessa can set up the event."); renderMicdup(); };
   const lch=$("#kit-lichg",el); if(lch) lch.onclick=async()=>{ const note=($("#kit-linote",el)||{}).value||""; if(!note.trim()){ toast("Say what to change in the note box."); return; } await patch("episodes", eid, liVals()); await put("kits", eid, Object.assign({}, kitOf(eid), {liStatus:"changes", liNote:note})); toast("Sent back with your note."); renderMicdup(); };
   const led=$("#kit-liedits",el); if(led) led.onclick=async()=>{ await patch("episodes", eid, liVals()); await put("kits", eid, Object.assign({}, kitOf(eid), {liStatus:"approved", liApprovedAt:new Date().toISOString(), liApprovedBy:"Amy (edits applied)"})); toast("Ready to set up with Amy's edits."); renderMicdup(); };
-  /* MISMO's description shows in full (no scrolling) and lines up with Brian's post beside it */
-  const kli=$("#kit-li",el); if(kli){ const fit=()=>{ kli.style.minHeight="0px"; kli.style.minHeight=(kli.scrollHeight+2)+"px"; }; requestAnimationFrame(fit); kli.addEventListener("input",fit); }
+  /* MISMO's description shows in full (no scrolling) and lines up with Brian's post beside it. Sized straight away, before
+     the screen redraws, so a background redraw doesn't make it shrink for a moment and jump (Jonna, Dec 8, 2026) */
+  const kli=$("#kit-li",el); if(kli){ const fit=()=>{ kli.style.minHeight="0px"; kli.style.minHeight=(kli.scrollHeight+2)+"px"; }; fit(); kli.addEventListener("input",fit); }
   const lrv=$("#kit-lirevise",el); if(lrv) lrv.onclick=async()=>{ const kk=kitOf(eid)||{}; await put("kits", eid, Object.assign({}, kk, {liStatus:"draft", liRevising:true, liRevFrom:kk.liStatus||"review", liRevNote:""})); renderMicdup(); };
   const lrc=$("#kit-lirevcancel",el); if(lrc) lrc.onclick=async()=>{ const kk=kitOf(eid)||{}; await put("kits", eid, Object.assign({}, kk, {liStatus:kk.liRevFrom||"review", liRevising:false})); renderMicdup(); };
   const rvn=$("#kit-revnote",el); if(rvn) rvn.onchange=()=>put("kits", eid, Object.assign({}, kitOf(eid), {liRevNote:rvn.value}));
@@ -9097,7 +9127,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-08 13:58 ET · c769555";
+const BUILD = "2026-12-08 14:58 ET · 12caace";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -9253,7 +9283,7 @@ const hhRow=(key,title,level,line,list,extra)=>(TOUR && level!=="ok" && /Practic
   ? {key,title,level:"off",line:"Not read in practice mode.",list:[],extra:""}
   : ({key,title,level,line,list:list||[],extra:extra||""});
 const hhWorst=rows=>rows.some(r=>r.level==="bad")?"bad":rows.some(r=>r.level==="warn")?"warn":"ok";
-const HH_NICE={certposts:"New Certifications (LinkedIn)",merch:"Merch Inventory",merchmoves:"Merch Counts",frameregs:"FRAME Regulator Requests",releases:"Press Releases",sections:"Newsletter Sections",editions:"Editions",episodes:"Mic'd Up Episodes",kits:"Episode Kits",pieces:"Posts",images:"Image Library",news:"In the News",newsin:"In the News (Emails)",newsweb:"In the News (Web Search)",requests:"Requests",inbox:"Request Inbox",feeds:"Feeds",signups:"Sign-Ups",unsubs:"Unsubscribes",lists:"Lists",orders:"Orders",branding:"Rebranding",guests:"Guests",chat:"Chat Links",approvals:"Approvals",monthly:"Monthly Results",settings:"Settings",healthlog:"Team Error Log",wpdl:"Work Product Downloads"};
+const HH_NICE={certposts:"New Certifications (LinkedIn)",merch:"Merch Inventory",merchmoves:"Merch Counts",frameregs:"FRAME Regulator Requests",instructors:"Boot Camp Instructor Offers",bootcamp:"Boot Camp Lineup",releases:"Press Releases",sections:"Newsletter Sections",editions:"Editions",episodes:"Mic'd Up Episodes",kits:"Episode Kits",pieces:"Posts",images:"Image Library",news:"In the News",newsin:"In the News (Emails)",newsweb:"In the News (Web Search)",requests:"Requests",inbox:"Request Inbox",feeds:"Feeds",signups:"Sign-Ups",unsubs:"Unsubscribes",lists:"Lists",orders:"Orders",branding:"Rebranding",guests:"Guests",chat:"Chat Links",approvals:"Approvals",monthly:"Monthly Results",settings:"Settings",healthlog:"Team Error Log",wpdl:"Work Product Downloads"};
 const hhNice=n=>HH_NICE[n]||String(n).replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
 
 function hhSaving(){
@@ -14250,6 +14280,169 @@ function hhCertPosts(){
   if(CP.provErr) return hhRow("cpfeed","LinkedIn: New Certifications","warn","Couldn't read MyMISMO's copy of the provider pages ("+CP.provErr+"), so company logos can't be found; they can be added by hand. "+wait+" waiting.");
   if(!CN.at) return hhRow("cpfeed","LinkedIn: New Certifications","off","Reads the CMS's new certifications when MISMO Media opens.");
   return hhRow("cpfeed","LinkedIn: New Certifications","ok","CMS feed read "+hhWhen(CN.at)+(CN.feedAt?" (updated "+fS(CN.feedAt)+")":"")+": "+cpAll().length+" certification"+(cpAll().length===1?"":"s")+" on the LinkedIn list, "+wait+" waiting to be scheduled.");
+}
+
+/* ================= Channels › Boot Camp Instructors (CN-382, Dec 8, 2026, asked for by Perry; in Channels after MyMISMO since CN-386) =================
+   People offer to teach MISMO Boot Camp through the public form (BC_FORM, built by Forms and shared pages). The form
+   posts form "bootcamp-instructor" to the Subscribe form's flow; marketing-hq-data .github/add-instructor.mjs files
+   each person once in the collection `instructors` (data/instructors.json, id bci-<sha1 of email>): firstName,
+   lastName, email, company, title, phone, lessons [1-4], sessions [session ids], taughtBefore, tookBootCamp ("yes"|"no"),
+   note, year, sentAt (first arrival), lastSentAt, times, status (new | contacted | scheduled | notthisyear).
+   Staff keep everything else in the collection `bootcamp` (data/bootcamp.json):
+     sessions-<year>  {year, sessions:[{id, label, kind:"summit"|"online", date}]}  (BC_SESSIONS until someone edits them)
+     place-<year>-<session>-<lesson>-<slot>  {year, session, lesson, slot (a|b), instructor (instructors id), state: asked|confirmed, at, by}
+     reg-<instructor>-<key>  {instructor, key, usedBy, usedFor, usedOn, note}  (who used a free Summit registration)
+   Free Summit registrations are worked out from confirmed places only (bcRegs): a Summit Boot Camp earns one for that
+   Summit; every two online Boot Camps earn one for any Summit. Either can go to a teammate, recorded on reg-….
+   Staff edit; a view-only person sees the same page and saves nothing (put() refuses). Nothing is sent from here. */
+const BC_FORM="https://resources.mismo.org/forms/bootcamp-instructor/";
+const BC_YEAR=2027, BC_LESSONS=[1,2,3,4], BC_SLOTS=["a","b"];
+const BC_SESSIONS=[
+  {id:"summit-1", label:"Spring Summit Boot Camp", kind:"summit", date:""},
+  {id:"online-1", label:"Online Boot Camp 1", kind:"online", date:""},
+  {id:"summit-2", label:"Summer Summit Boot Camp", kind:"summit", date:""},
+  {id:"online-2", label:"Online Boot Camp 2", kind:"online", date:""},
+  {id:"summit-3", label:"Fall Summit Boot Camp", kind:"summit", date:""}];
+const BC_STATUS=[["new","New"],["contacted","Contacted"],["scheduled","Scheduled"],["notthisyear","Not This Year"]];
+const BC = {pick:null, q:"", status:"", lesson:"", session:""};
+const bcStatusName=s=>(BC_STATUS.find(x=>x[0]===s)||BC_STATUS[0])[1];
+const bcSessions=()=>{ const r=(S.bootcamp||{})["sessions-"+BC_YEAR]; return (r && Array.isArray(r.sessions) && r.sessions.length) ? r.sessions : BC_SESSIONS; };
+const bcSession=id=>bcSessions().find(s=>s.id===id);
+const bcPeople=()=>vals("instructors").filter(r=>r && r.email && !r._deletedAt && (+r.year||BC_YEAR)===BC_YEAR).sort((a,b)=>String(b.sentAt).localeCompare(String(a.sentAt)));
+const bcName=r=>r?([r.firstName,r.lastName].filter(Boolean).join(" ")||r.email||"—"):"Someone removed";
+const bcPlaceId=(s,l,slot)=>"place-"+BC_YEAR+"-"+s+"-"+l+"-"+slot;
+const bcPlace=(s,l,slot)=>{ const p=(S.bootcamp||{})[bcPlaceId(s,l,slot)]; return p && p.instructor ? p : null; };
+const bcPlaces=()=>vals("bootcamp").filter(p=>p && p.instructor && +p.year===BC_YEAR && /^place-/.test(p.id||""));
+const bcOffers=(s,l)=>bcPeople().filter(r=>r.status!=="notthisyear" && (r.lessons||[]).map(Number).includes(+l) && (r.sessions||[]).includes(s));
+const bcCanEdit=()=>typeof CANWRITE==="undefined" || CANWRITE;
+function bcNext(){
+  const t=T(), ss=bcSessions(), dated=ss.filter(s=>s.date && s.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
+  return dated[0] || ss.find(s=>!s.date) || ss[0];
+}
+/* free Summit registrations earned, from confirmed places only */
+function bcRegs(){
+  const by={}, out=[];
+  bcPlaces().filter(p=>p.state==="confirmed").forEach(p=>{ (by[p.instructor]=by[p.instructor]||{summit:new Set(), online:new Set()}); const s=bcSession(p.session); if(s) by[p.instructor][s.kind==="online"?"online":"summit"].add(s.id); });
+  Object.keys(by).forEach(iid=>{
+    by[iid].summit.forEach(sid=>out.push({instructor:iid, key:sid, why:"Taught at "+(bcSession(sid)||{}).label, good:"This Summit: "+(bcSession(sid)||{}).label}));
+    const on=[...by[iid].online].sort(); for(let i=0;i+1<on.length;i+=2) out.push({instructor:iid, key:"online-"+(i/2+1), why:"Taught two online Boot Camps ("+on.slice(i,i+2).map(x=>(bcSession(x)||{}).label).join(", ")+")", good:"Any "+BC_YEAR+" Summit"});
+  });
+  out.forEach(r=>{ r.use=(S.bootcamp||{})["reg-"+r.instructor+"-"+r.key]||null; r.person=(S.instructors||{})[r.instructor]; });
+  return out.sort((a,b)=>bcName(a.person).localeCompare(bcName(b.person)));
+}
+function bcNewCount(){ return bcPeople().filter(r=>(r.status||"new")==="new").length; }
+
+function renderBootcamp(){
+  const el=$("#page-bootcamp"); if(!el) return;
+  const ss=bcSessions(), people=bcPeople(), places=bcPlaces(), conf=places.filter(p=>p.state==="confirmed"), asked=places.filter(p=>p.state==="asked");
+  const total=ss.length*BC_LESSONS.length*BC_SLOTS.length, nx=bcNext(), nxConf=nx?conf.filter(p=>p.session===nx.id).length:0, regs=bcRegs(), nNew=bcNewCount(), ed=bcCanEdit();
+  const cell=(s,l)=>{
+    const sel=BC.pick && BC.pick.s===s.id && BC.pick.l===l, offers=bcOffers(s.id,l), placed=BC_SLOTS.map(x=>bcPlace(s.id,l,x)).filter(Boolean);
+    const others=offers.filter(r=>!placed.some(p=>p.instructor===r.id)).length;
+    return '<td><button type="button" class="bc-cell'+(sel?" on":"")+'" data-bcs="'+esc(s.id)+'" data-bcl="'+l+'" aria-pressed="'+(sel?"true":"false")+'" aria-label="'+esc(s.label)+', Lesson '+l+'">'+
+      BC_SLOTS.map(x=>{ const p=bcPlace(s.id,l,x); return p ? '<span class="chip '+(p.state==="confirmed"?"ok":"review")+'">'+esc(bcName((S.instructors||{})[p.instructor]))+' · '+(p.state==="confirmed"?"Confirmed":"Asked")+'</span>'
+        : '<span class="chip">Open'+(others?' · '+others+' offered':'')+'</span>'; }).join("")+'</button></td>';
+  };
+  let pick="";
+  if(BC.pick){ const s=bcSession(BC.pick.s), l=BC.pick.l, offers=bcOffers(BC.pick.s,l), placed=BC_SLOTS.map(x=>bcPlace(BC.pick.s,l,x)).filter(Boolean);
+    const ids=new Set(offers.map(r=>r.id).concat(placed.map(p=>p.instructor)));
+    const rows=[...ids].map(id=>(S.instructors||{})[id]||{id}).map(r=>{ const p=placed.find(q=>q.instructor===r.id);
+      return '<tr><td><b>'+esc(bcName(r))+'</b>'+(r.company?'<span class="t2">'+esc(r.company)+'</span>':'')+'</td><td>'+(r.taughtBefore==="yes"?"Taught before":"New instructor")+'</td><td>'+
+        (p?'<span class="chip '+(p.state==="confirmed"?"ok":"review")+'">'+(p.state==="confirmed"?"Confirmed":"Asked")+'</span>':'<span class="chip">Offered</span>')+'</td><td class="r">'+
+        (!p?'<button class="btn sm" type="button" data-bca="ask" data-bci="'+esc(r.id)+'"'+(ed?"":" disabled")+'>Mark Asked</button> ':'')+
+        (!p||p.state!=="confirmed"?'<button class="btn sm pri" type="button" data-bca="confirm" data-bci="'+esc(r.id)+'"'+(ed?"":" disabled")+'>Confirm</button> ':'')+
+        (p?'<button class="btn sm" type="button" data-bca="remove" data-bci="'+esc(r.id)+'"'+(ed?"":" disabled")+'>Remove</button>':'')+'</td></tr>'; }).join("");
+    pick='<div class="card" id="bc-pick"><div class="ch"><h2>'+esc(s?s.label:BC.pick.s)+' · Lesson '+l+'</h2><span class="cnt">'+ids.size+'</span><span class="note">'+placed.length+' of 2 places taken</span><div class="r"><button class="btn sm" type="button" id="bc-close">Close</button></div></div>'+
+      (rows?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Who</th><th>Experience</th><th>Place</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Nobody has offered to teach this lesson at this Boot Camp yet.</div>')+'</div>';
+  }
+  const q=BC.q.trim().toLowerCase();
+  const list=people.filter(r=>(!BC.status||(r.status||"new")===BC.status) && (!BC.lesson||(r.lessons||[]).map(Number).includes(+BC.lesson)) && (!BC.session||(r.sessions||[]).includes(BC.session)) &&
+    (!q||[bcName(r),r.email,r.company,r.title].join(" ").toLowerCase().includes(q)));
+  const sesNames=r=>(r.sessions||[]).map(x=>(bcSession(x)||{label:x}).label).join(", ");
+  el.innerHTML='<div class="phead"><div><div class="eyebrow">Education</div><h1>Boot Camp Instructors</h1><div class="sub">Who offered to teach MISMO Boot Camp in '+BC_YEAR+', the lineup, and the free Summit registrations instructors earn.</div></div>'+
+      '<div class="tools"><a class="btn" href="'+BC_FORM+'" target="_blank" rel="noopener">Open Form&nbsp;↗</a><button class="btn" type="button" id="bc-link">Copy Form Link</button><button class="btn" type="button" id="bc-ses"'+(ed?"":" disabled")+'>Edit Sessions</button></div></div>'+
+    '<div class="band"><div class="today">'+BC_YEAR+' Boot Camp</div><div class="say">'+conf.length+' of '+total+' places confirmed. '+(nNew?'<span class="hot">'+nNew+' new response'+(nNew>1?"s":"")+'.</span>':'No new responses.')+'</div>'+
+      '<div class="tiles"><div class="tile"><div class="v">'+conf.length+'<small> / '+total+'</small></div><div class="k">Places Confirmed</div><div class="s">all sessions</div></div>'+
+      '<button class="tile" type="button" data-bcst="new"><div class="v'+(nNew?" hot":"")+'">'+people.length+'</div><div class="k">Responses</div><div class="s">'+nNew+' new</div></button>'+
+      '<div class="tile"><div class="v">'+asked.length+'</div><div class="k">Asked, Waiting</div><div class="s">not confirmed yet</div></div>'+
+      '<div class="tile"><div class="v sky">'+nxConf+'<small> / '+(BC_LESSONS.length*BC_SLOTS.length)+'</small></div><div class="k">Next Boot Camp</div><div class="s">'+esc(nx?nx.label+(nx.date?", "+lbDay(nx.date):""):"—")+'</div></div>'+
+      '<div class="tile"><div class="v">'+regs.length+'</div><div class="k">Free Registrations</div><div class="s">'+regs.filter(r=>r.use&&r.use.usedBy).length+' used</div></div></div></div>'+
+    '<div class="card"><div class="ch"><h2>'+BC_YEAR+' Lineup</h2><span class="note">Two places per lesson. Pick a lesson to see who can teach it.</span></div>'+
+      '<div class="tw" tabindex="0"><table class="t bc-grid"><thead><tr><th>Session</th>'+BC_LESSONS.map(l=>'<th>Lesson '+l+'</th>').join("")+'</tr></thead><tbody>'+
+      ss.map(s=>'<tr><td><b>'+esc(s.label)+'</b><span class="t2">'+(s.kind==="online"?"Online":"At the Summit")+(s.date?" · "+esc(lbDay(s.date)):"")+'</span></td>'+BC_LESSONS.map(l=>cell(s,l)).join("")+'</tr>').join("")+'</tbody></table></div></div>'+
+    pick+
+    '<div class="card"><div class="ch"><h2>Responses</h2><span class="cnt">'+list.length+'</span><div class="r">'+
+      '<select id="bc-fs" aria-label="Status"><option value="">Every Status</option>'+BC_STATUS.map(([v,l])=>'<option value="'+v+'"'+(BC.status===v?" selected":"")+'>'+l+'</option>').join("")+'</select>'+
+      '<select id="bc-fl" aria-label="Lesson"><option value="">Every Lesson</option>'+BC_LESSONS.map(l=>'<option value="'+l+'"'+(String(BC.lesson)===String(l)?" selected":"")+'>Lesson '+l+'</option>').join("")+'</select>'+
+      '<select id="bc-fe" aria-label="Session"><option value="">Every Session</option>'+ss.map(s=>'<option value="'+esc(s.id)+'"'+(BC.session===s.id?" selected":"")+'>'+esc(s.label)+'</option>').join("")+'</select>'+
+      '<input type="search" class="plain" id="bc-q" placeholder="Name, email or company" value="'+esc(BC.q)+'" style="width:200px" autocomplete="off">'+
+      '<button class="btn sm" type="button" id="bc-xlsx">Download Excel</button></div></div>'+
+    (list.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Name</th><th>Email</th><th>Company</th><th>Lessons</th><th>Sessions</th><th>Taught Before</th><th>Took Boot Camp</th><th>Sent</th><th>Status</th></tr></thead><tbody>'+
+      list.map(r=>'<tr class="click" data-bcr="'+esc(r.id)+'"><td><b>'+esc(bcName(r))+'</b>'+(r.title?'<span class="t2">'+esc(r.title)+'</span>':'')+'</td><td>'+esc(r.email)+'</td><td>'+esc(r.company||"")+'</td><td>'+esc((r.lessons||[]).join(", "))+'</td><td>'+esc(sesNames(r))+'</td><td>'+esc(r.taughtBefore==="yes"?"Yes":r.taughtBefore==="no"?"No":"—")+'</td><td>'+esc(r.tookBootCamp==="yes"?"Yes":r.tookBootCamp==="no"?"No":"—")+'</td><td>'+esc(lbDay(r.sentAt))+'</td><td><span class="chip'+({new:" review",contacted:" in",scheduled:" ok"}[r.status||"new"]||"")+'">'+esc(bcStatusName(r.status||"new"))+'</span></td></tr>').join("")+'</tbody></table></div>'
+      :'<div class="empty">'+(LIVE&&!LOADED.has("instructors")?"Loading…":people.length?"Nobody matches that.":"No responses yet. They arrive from the Boot Camp instructor form.")+'</div>')+'</div>'+
+    '<div class="card"><div class="ch"><h2>Free Summit Registrations</h2><span class="cnt">'+regs.length+'</span><span class="note">Teaching at a Summit Boot Camp earns a free registration for that Summit; teaching two online Boot Camps earns one for any Summit. Either can go to a teammate.</span></div>'+
+    (regs.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Instructor</th><th>Earned For</th><th>Good For</th><th>Used By</th><th></th></tr></thead><tbody>'+
+      regs.map(r=>'<tr><td><b>'+esc(bcName(r.person))+'</b>'+(r.person&&r.person.company?'<span class="t2">'+esc(r.person.company)+'</span>':'')+'</td><td>'+esc(r.why)+'</td><td>'+esc(r.good)+'</td><td>'+(r.use&&r.use.usedBy?esc(r.use.usedBy)+(r.use.usedFor?'<span class="t2">'+esc(r.use.usedFor)+'</span>':''):'<span class="chip">Not used yet</span>')+'</td><td class="r"><button class="btn sm" type="button" data-bcreg="'+esc(r.instructor+"|"+r.key)+'"'+(ed?"":" disabled")+'>Record Use</button></td></tr>').join("")+'</tbody></table></div>'
+      :'<div class="empty">None yet. They appear as places are confirmed.</div>')+'</div>'+
+    '<p class="foot">The form is at <a href="'+BC_FORM+'" target="_blank" rel="noopener">'+esc(BC_FORM.replace("https://",""))+'</a>. Answers come in by themselves; nobody is added to MISMO Matters and nothing is sent from here.</p>';
+  $("#bc-link",el).onclick=()=>copyText(BC_FORM,"Boot Camp instructor form link");
+  $("#bc-ses",el).onclick=bcEditSessions;
+  $$("[data-bcs]",el).forEach(b=>b.onclick=()=>{ const s=b.dataset.bcs, l=+b.dataset.bcl; BC.pick=(BC.pick&&BC.pick.s===s&&BC.pick.l===l)?null:{s,l}; renderBootcamp(); const k=$("#bc-pick"); if(k) k.scrollIntoView({block:"nearest"}); });
+  const cl=$("#bc-close",el); if(cl) cl.onclick=()=>{ BC.pick=null; renderBootcamp(); };
+  $$("[data-bca]",el).forEach(b=>b.onclick=()=>bcAct(b.dataset.bca, b.dataset.bci));
+  $$("[data-bcst]",el).forEach(b=>b.onclick=()=>{ BC.status=BC.status===b.dataset.bcst?"":b.dataset.bcst; renderBootcamp(); });
+  [["bc-fs","status"],["bc-fl","lesson"],["bc-fe","session"]].forEach(([i,k])=>{ const s=$("#"+i,el); s.onchange=()=>{ BC[k]=s.value; renderBootcamp(); }; });
+  const qi=$("#bc-q",el); qi.oninput=()=>{ BC.q=qi.value; clearTimeout(BC._t); BC._t=setTimeout(()=>{ renderBootcamp(); const n=$("#bc-q"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },180); };
+  $("#bc-xlsx",el).onclick=()=>bcExcel(list);
+  $$("[data-bcr]",el).forEach(r=>r.onclick=()=>bcOpen(r.dataset.bcr));
+  $$("[data-bcreg]",el).forEach(b=>b.onclick=()=>{ const [i,k]=b.dataset.bcreg.split("|"); bcRegOpen(i,k); });
+}
+/* Mark Asked, Confirm and Remove for the lesson picked */
+async function bcAct(what, iid){
+  if(!BC.pick) return; const s=BC.pick.s, l=BC.pick.l, r=(S.instructors||{})[iid];
+  const slot=BC_SLOTS.find(x=>{ const p=bcPlace(s,l,x); return p && p.instructor===iid; });
+  if(what==="remove"){ if(!slot) return; if(await put("bootcamp", bcPlaceId(s,l,slot), {year:BC_YEAR, session:s, lesson:l, slot, instructor:"", state:"", at:new Date().toISOString(), by:WHO()})===false) return; toast(bcName(r)+" taken off Lesson "+l); renderBootcamp(); return; }
+  const at=slot || BC_SLOTS.find(x=>!bcPlace(s,l,x));
+  if(!at){ toast("Both places for this lesson are taken. Remove someone first.", 4000); return; }
+  const state=what==="confirm"?"confirmed":"asked";
+  if(await put("bootcamp", bcPlaceId(s,l,at), {year:BC_YEAR, session:s, lesson:l, slot:at, instructor:iid, state, at:new Date().toISOString(), by:WHO()})===false) return;
+  /* the response's status follows: asked → Contacted, confirmed → Scheduled (never back from Scheduled) */
+  if(r){ const st=r.status||"new", to=state==="confirmed"?"scheduled":(st==="new"?"contacted":st); if(to!==st) await put("instructors", iid, Object.assign({}, r, {status:to})); }
+  toast(bcName(r)+(state==="confirmed"?" confirmed for ":" marked asked for ")+"Lesson "+l); renderBootcamp();
+}
+function bcOpen(id){
+  const r=(S.instructors||{})[id]; if(!r) return;
+  const mine=bcPlaces().filter(p=>p.instructor===id).map(p=>(bcSession(p.session)||{label:p.session}).label+", Lesson "+p.lesson+" ("+(p.state==="confirmed"?"Confirmed":"Asked")+")");
+  openPane({eye:"Boot Camp Instructors", title:bcName(r), data:{status:r.status||"new", staffNote:r.staffNote||""},
+    fields:[{k:"_d",type:"html",html:()=>'<dl class="kv"><dt>Email</dt><dd>'+esc(r.email)+'</dd><dt>Company</dt><dd>'+esc(r.company||"—")+'</dd><dt>Title</dt><dd>'+esc(r.title||"—")+'</dd>'+(r.phone?'<dt>Phone</dt><dd>'+esc(r.phone)+'</dd>':'')+
+      '<dt>Lessons</dt><dd>'+esc((r.lessons||[]).map(l=>"Lesson "+l).join(", ")||"—")+'</dd><dt>Sessions</dt><dd>'+esc((r.sessions||[]).map(x=>(bcSession(x)||{label:x}).label).join(", ")||"—")+'</dd>'+
+      '<dt>Taught Before</dt><dd>'+esc(r.taughtBefore==="yes"?"Yes":r.taughtBefore==="no"?"No":"—")+'</dd><dt>Took Boot Camp</dt><dd>'+esc(r.tookBootCamp==="yes"?"Yes":r.tookBootCamp==="no"?"No":"—")+'</dd>'+
+      '<dt>Sent</dt><dd>'+esc(lbDay(r.sentAt))+((r.times||1)>1?" (sent "+r.times+" times, last "+esc(lbDay(r.lastSentAt))+")":"")+'</dd>'+(r.note?'<dt>Their Note</dt><dd>'+esc(r.note)+'</dd>':'')+
+      '<dt>In the Lineup</dt><dd>'+esc(mine.join("; ")||"Not yet")+'</dd></dl>'},
+      {k:"status",label:"Status",type:"select",opts:BC_STATUS},
+      {k:"staffNote",label:"Team Note",type:"textarea",rows:3,ph:"Only the team sees this"}],
+    save:async v=>put("instructors", id, Object.assign({}, S.instructors[id]||r, {status:v.status, staffNote:v.staffNote}))});
+}
+function bcRegOpen(iid, key){
+  const reg=bcRegs().find(r=>r.instructor===iid && r.key===key); if(!reg) return; const u=reg.use||{};
+  openPane({eye:"Free Summit Registration", title:bcName(reg.person), data:{usedBy:u.usedBy||"", usedFor:u.usedFor||(bcSession(key)?bcSession(key).label:""), usedOn:u.usedOn||"", note:u.note||""},
+    fields:[{k:"_d",type:"html",html:()=>'<p class="hint" style="margin:0">'+esc(reg.why)+'. Good for: '+esc(reg.good)+'. It can go to the instructor or a teammate.</p>'},
+      {k:"usedBy",label:"Used By (the instructor or a teammate)",ph:bcName(reg.person)},{k:"usedFor",label:"For Which Summit"},{k:"usedOn",label:"Registered On",type:"date"},{k:"note",label:"Note",type:"textarea",rows:2}],
+    save:async v=>put("bootcamp", "reg-"+iid+"-"+key, {instructor:iid, key, usedBy:v.usedBy, usedFor:v.usedFor, usedOn:v.usedOn, note:v.note})});
+}
+function bcEditSessions(){
+  const ss=bcSessions(), data={}; ss.forEach((s,i)=>{ data["l"+i]=s.label; data["d"+i]=s.date||""; });
+  openPane({eye:"Boot Camp "+BC_YEAR, title:"Sessions", data,
+    fields:[{k:"_d",type:"html",html:()=>'<p class="hint" style="margin:0">The five '+BC_YEAR+' Boot Camps. The form uses the same session ids ('+esc(ss.map(s=>s.id).join(", "))+'), so only the names and dates change here.</p>'}]
+      .concat(...ss.map((s,i)=>[{k:"l"+i,label:(s.kind==="online"?"Online":"Summit")+" Boot Camp ("+s.id+")"},{k:"d"+i,label:"Date",type:"date"}])),
+    save:async v=>put("bootcamp", "sessions-"+BC_YEAR, {year:BC_YEAR, sessions:ss.map((s,i)=>({id:s.id, kind:s.kind, label:String(v["l"+i]||"").trim()||s.label, date:v["d"+i]||""}))})});
+}
+async function bcExcel(rows){
+  try{ await loadXLSX(); }catch(e){ toast(e.message,5000); return; }
+  const aoa=[["Name","Email","Company","Title","Lessons","Sessions","Taught Before","Took Boot Camp","Sent","Status","Their Note"]].concat(rows.map(r=>[bcName(r),r.email,r.company||"",r.title||"",(r.lessons||[]).join(", "),(r.sessions||[]).map(x=>(bcSession(x)||{label:x}).label).join(", "),r.taughtBefore||"",r.tookBootCamp||"",String(r.sentAt||"").slice(0,10),bcStatusName(r.status||"new"),r.note||""]));
+  const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(aoa); ws["!cols"]=[24,30,28,24,12,40,12,12,12,14,40].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws, "Boot Camp Instructors");
+  await saveBlob(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), "Boot Camp instructors "+BC_YEAR+" "+T()+".xlsx");
 }
 
 /* ================= MISMO Mic'd Up ================= */
