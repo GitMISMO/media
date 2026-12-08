@@ -1,6 +1,7 @@
 // Mic'd Up kit (Jonna, Dec 8, 2026): with no LinkedIn Live wording yet, the MISMO LinkedIn Live step has the box for
 // Brian's post, writes MISMO's wording from it, and then shows Send to Amy for Approval. And a redraw doesn't make the
-// page jump: the spelling line under a copy box is back before the screen redraws; "mismo.org" isn't flagged.
+// page jump: the spelling line under a copy box is back before the screen redraws; "mismo.org" isn't flagged. MISMO's
+// description and Brian's post line up side by side.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -22,6 +23,11 @@ const r=await p.evaluate(async()=>{ const out={}; const wait=ms=>new Promise(r=>
   delete S.episodes[id].linkedinCopy; renderMicdup(); await wait(200);
   out.writeButton = !!q("#kit-liwrite");
   q("#kit-liwrite").click(); await wait(500); out.writeButtonWorks = !!S.episodes[id].linkedinCopy && !!q("#kit-liamy");
+  /* MISMO's description and Brian's post line up: same heading row, same top and bottom; the description keeps its size on a redraw */
+  const R=e=>{ const x=e.getBoundingClientRect(); return [Math.round(x.top), Math.round(x.bottom)]; };
+  const hL=q("#kit-li").closest(".kcopy").querySelector(".kcopy-h"), hR=q(".kli-bp .kcopy-h"), bR=q(".kli-bpbox");
+  out.lined = !!hR && !!bR && R(hL)[0]===R(hR)[0] && R(q("#kit-li"))[0]===R(bR)[0] && R(q("#kit-li"))[1]===R(bR)[1];
+  const liH=q("#kit-li").getBoundingClientRect().height; renderMicdup(); out.liSteady = Math.abs(q("#kit-li").getBoundingClientRect().height-liH)<1; await wait(50);
   /* the redraw: the spelling line is there before the screen redraws, so nothing jumps */
   /* a tiny stand-in dictionary (the real one is spell/en_US.dic on the site; it doesn't load from a file) */
   const words="learn more and get involved at this covers data mismo";
