@@ -108,23 +108,29 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 export function buildEmail(w, to, { from = 'pwilliams@mismo.org' } = {}) {
   const c = calendarLinks(w), when = dayLabel(w.date) + ' · ' + timeLabel(w) + ' · On Zoom';
   const subject = 'You’re signed up: ' + w.title;
-  const btn = (href, label) => '<a href="' + esc(href) + '" style="display:inline-block;margin:0 6px 6px 0;padding:7px 12px;border:1px solid #c9d6e2;border-radius:4px;color:#0d314c;text-decoration:none;font-size:14px">' + esc(label) + '</a>';
-  const html = '<!doctype html><html><body style="margin:0;padding:0;background:#f3f6f9">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f6f9"><tr><td align="center" style="padding:24px 12px">' +
-    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #dde5ec;font-family:\'IBM Plex Sans\',Arial,sans-serif;color:#1d2b36">' +
-    '<tr><td style="background:#0d314c;padding:16px 24px;color:#ffffff;font-size:18px;font-weight:600">MISMO Webinar</td></tr>' +
-    '<tr><td style="padding:24px">' +
-    '<p style="margin:0 0 14px;font-size:15px">Thanks for signing up. Here are the details:</p>' +
-    '<h1 style="margin:0 0 6px;font-size:21px;line-height:1.3;color:#0d314c">' + esc(w.title) + '</h1>' +
-    '<p style="margin:0 0 14px;font-size:14px;color:#4a5b68">' + esc(when) + '</p>' +
-    (w.description ? '<p style="margin:0 0 20px;font-size:15px;line-height:1.5">' + esc(w.description) + '</p>' : '') +
-    '<p style="margin:0 0 22px"><a href="' + esc(w.joinUrl) + '" style="display:inline-block;padding:11px 18px;background:#0d314c;border-radius:4px;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px">Join the Webinar&nbsp;→</a></p>' +
-    '<p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#0d314c">Add to Your Calendar</p>' +
-    '<p style="margin:0 0 16px">' + btn(c.outlook, 'Outlook') + btn(c.google, 'Google Calendar') + btn(c.apple, 'Apple Calendar') + btn(c.ics, 'Download the .ics file') + '</p>' +
-    '<p style="margin:0 0 6px;font-size:13px;color:#4a5b68">The calendar invitation is attached, so you can accept it straight from this email.</p>' +
-    (w.meetingId ? '<p style="margin:0;font-size:13px;color:#4a5b68">Zoom meeting ID ' + esc(w.meetingId) + '</p>' : '') +
-    '</td></tr><tr><td style="padding:14px 24px;border-top:1px solid #e3e9ef;font-size:12px;color:#5c6b77">You’re getting this because you signed up for this webinar at mismo.org. We use your email for this webinar only. Questions? Email <a href="mailto:info@mismo.org" style="color:#0d314c">info@mismo.org</a>.</td></tr>' +
-    '</table></td></tr></table></body></html>';
+  // MISMO's standard email shell (GitMISMO.github.io assets/email-shell.html), as every MISMO system email uses.
+  const F = 'font-family:Arial,Helvetica,sans-serif;';
+  const btn = (href, label) => '<td style="padding:0 6px 6px 0"><a href="' + esc(href) + '" style="display:inline-block;' + F + 'font-size:13px;font-weight:600;line-height:16px;padding:8px 12px;border:1px solid #d5e2ed;border-radius:4px;background:#f1f6fa;color:#0d314c;text-decoration:none;white-space:nowrap">' + esc(label) + '</a></td>';
+  const html = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+    '<body style="margin:0;padding:0;background:#f1f6fa">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f6fa"><tbody><tr><td align="center" style="padding:24px 12px">' +
+    '<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #d5e2ed;border-radius:8px"><tbody>' +
+    '<tr><td style="background:#0d314c;padding:16px 32px;border-radius:7px 7px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tbody><tr>' +
+    '<td valign="middle"><table role="presentation" cellpadding="0" cellspacing="0"><tbody><tr><td style="background:#ffffff;border-radius:5px;padding:8px 12px"><img width="132" height="20" alt="MISMO" style="display:block;border:0;outline:none;width:132px;height:auto" src="https://resources.mismo.org/member-360/mismo-logo-email.png"></td></tr></tbody></table></td>' +
+    '<td valign="middle" align="right" style="' + F + 'font-size:13px;font-weight:600;color:#a9d8f3;white-space:nowrap">MISMO Webinar</td>' +
+    '</tr></tbody></table></td></tr>' +
+    '<tr><td style="height:3px;line-height:3px;font-size:0;background:#74bfeb">&nbsp;</td></tr>' +
+    '<tr><td style="padding:24px 32px 4px;' + F + '"><div style="font-size:22px;line-height:1.25;font-weight:700;color:#0d314c">' + esc(w.title) + '</div>' +
+    '<div style="font-size:13px;color:#6c899f;margin-top:4px">' + esc(when) + '</div></td></tr>' +
+    '<tr><td style="padding:12px 32px 4px;' + F + 'font-size:15px;line-height:1.6;color:#0d314c">Thanks for signing up.' + (w.description ? ' ' + esc(w.description) : '') + '</td></tr>' +
+    '<tr><td style="padding:22px 32px 6px"><table role="presentation" cellpadding="0" cellspacing="0"><tbody><tr>' +
+    '<td align="center" bgcolor="#0d314c" style="background:#0d314c;border-radius:6px;padding:12px 20px;mso-padding-alt:12px 20px"><a href="' + esc(w.joinUrl) + '" style="display:inline-block;' + F + 'font-size:14px;line-height:18px;font-weight:700;color:#ffffff;text-decoration:none;white-space:nowrap;min-width:max-content">Join the Webinar&nbsp;&rarr;</a></td>' +
+    '</tr></tbody></table></td></tr>' +
+    '<tr><td style="padding:16px 32px 4px;' + F + 'font-size:14px;font-weight:700;color:#0d314c">Add to Your Calendar</td></tr>' +
+    '<tr><td style="padding:6px 32px 4px"><table role="presentation" cellpadding="0" cellspacing="0"><tbody><tr>' + btn(c.outlook, 'Outlook') + btn(c.google, 'Google Calendar') + btn(c.apple, 'Apple Calendar') + btn(c.ics, 'Download the .ics File') + '</tr></tbody></table></td></tr>' +
+    '<tr><td style="padding:6px 32px 24px;' + F + 'font-size:13px;line-height:1.5;color:#6c899f">The calendar invitation is attached, so you can accept it straight from this email.' + (w.meetingId ? '<br>Zoom meeting ID ' + esc(w.meetingId) : '') + '</td></tr>' +
+    '<tr><td style="background:#0d314c;padding:14px 32px;border-radius:0 0 7px 7px;' + F + 'font-size:12px;line-height:1.5;color:#a9d8f3">You&rsquo;re getting this because you signed up for this webinar at mismo.org. We use your email for this webinar only. Questions? Email <a href="mailto:info@mismo.org" style="color:#ffffff">info@mismo.org</a>.</td></tr>' +
+    '</tbody></table></td></tr></tbody></table></body></html>';
   const text = ['Thanks for signing up. Here are the details:', '', w.title, when, '', w.description || '', '', 'Join the webinar: ' + w.joinUrl, w.meetingId ? 'Zoom meeting ID ' + w.meetingId : '',
     '', 'Add to your calendar:', 'Outlook: ' + c.outlook, 'Google Calendar: ' + c.google, 'Apple Calendar or the .ics file: ' + c.ics, '',
     'The calendar invitation is attached.', 'Questions? Email info@mismo.org.'].filter((x, i, a) => !(x === '' && a[i - 1] === '')).join('\n');
