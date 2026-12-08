@@ -1,4 +1,4 @@
-// Channels › Webinars (CN-399, Dec 8, 2026, from Perry). The menu place (after Boot Camp Instructors, last in Channels),
+// Education › Webinars (CN-399, Dec 8, 2026, from Perry). The menu place (after Boot Camp, last in Education),
 // Add a Webinar (the id from the title, checks), Coming Up with MBA.org webinars read only, sign-ups per webinar with
 // the email state (Sent, Waiting, Not Sent), search, Copy Join Link, Copy Sign-Up Link and its slug (CN-402), the date/time change raising seq, view-only
 // refusing, and the System Health row. Made-up people only; dates are built from the test's own clock.
@@ -10,7 +10,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   if(typeof renderWebinars!=="function") return {ok:true, skipped:"no Webinars page in this build"};
   document.querySelectorAll('[id^=mn-pop]').forEach(e=>e.remove());
   const day=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
-  { const bb=document.querySelector('.hq nav button[data-hq="webinars"]'); out.menuPlace=!!bb && bb.closest('.navgrp').dataset.grp==="channels" && bb.previousElementSibling.dataset.hq==="bootcamp" && !bb.nextElementSibling; }
+  { const bb=document.querySelector('.hq nav button[data-hq="webinars"]'); out.menuPlace=!!bb && bb.closest('.navgrp').dataset.grp==="education" && bb.previousElementSibling.dataset.hq==="bootcamp" && !bb.nextElementSibling; }
   go("webinars"); await wait(300); renderWebinars(); await wait(50);
   /* Add a Webinar */
   document.getElementById("wb-add").click(); await wait(250);
