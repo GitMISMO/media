@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-08 · Education Group: Boot Camp and Webinars
+
+- Jonna, Dec 8, 2026: Boot Camp and Webinars moved out of Channels into their own **Education** group in the left menu, right after Channels. Boot Camp Instructors is now just **Boot Camp** (the menu, the page heading, the pop-up and the Excel download's name). Help lists both under Education.
+
 ## 2026-12-08 · MyMISMO › Summit Survey: Edit Questions (CN-412, from MyMISMO; approved by Jonna Dec 8, 2026)
 
 - **Edit Questions** on the Summit Survey part of the MyMISMO page: for each summit, edit the General Sessions "Top 3" and Summit Experience surveys (title, lead, questions, kinds, choices, rating rows, Required, "show only when"), for people on MyMISMO's alertSenders, through relay request 28 (MBA Relay Request 16). Ids never change; a survey with answers is locked to wording only. Until MBA Relay Request 16 is live it says so and Results stay as they are.
