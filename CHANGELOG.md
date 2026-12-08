@@ -2,11 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
-## 2026-12-08 · Webinars: Copy Sign-Up Link (CN-402, from Perry; waiting for Jonna's OK)
+## 2026-12-08 · Webinars: Copy Sign-Up Link (CN-402, from Perry; approved by Jonna Dec 8, 2026)
 
 - Each webinar has a short sign-up link name (Thursday's: new-structure-2027) and shows its sign-up link, https://www.mismo.org/events/education#signup-new-structure-2027, with a **Copy Sign-Up Link** button before Copy Join Link (mock-up version 2, step 6). The link opens the Education page with that webinar's sign-up open (the Website's part, CN-401). The public webinars.json now carries `slug` and `signupUrl` for each webinar.
 
-## 2026-12-08 · Channels › Webinars and Webinar Sign-Ups (CN-399, from Perry; waiting for Jonna's OK)
+## 2026-12-08 · Channels › Webinars and Webinar Sign-Ups (CN-399, from Perry; approved by Jonna Dec 8, 2026)
 
 - Perry's approved mock-up (designs/webinar-signup-mockup.html): a new **Webinars** page under Channels, after Boot Camp Instructors. Staff add a MISMO-hosted webinar once (title, date, start and end ET, description, Zoom account, meeting ID, join link, where it's posted); Coming Up lists them with the MBA.org webinars from the website's list (read only); each webinar shows its sign-ups (email, when, how many times, whether the email and invitation went out) with Copy Join Link, Email Everyone and Download Excel. View-only people see it read-only. The first record, MISMO's New Structure: What Changes in 2027? (Dec 10, 2026, 12:30–1:00 PM ET), is in marketing-hq-data's pull request.
 - Sign-ups come from the website's pop-up (form "webinar-signup", CN-400) through the Subscribe form's flow and are filed in marketing-hq-data (data/webinarsignups.json), one row per person per webinar; the Webinar emails workflow there sends each person the details, Join the Webinar, Add to Your Calendar and an attached calendar invitation within minutes. A new **Webinar calendars** workflow here publishes each webinar's calendar file and webinars.json at resources.mismo.org/media/webinars/. System Health has a Webinar Sign-Up Emails row.
