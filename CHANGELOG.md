@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-08 · MyMISMO › Summit Survey: Edit Questions (CN-412, from MyMISMO; approved by Jonna Dec 8, 2026)
+
+- **Edit Questions** on the Summit Survey part of the MyMISMO page: for each summit, edit the General Sessions "Top 3" and Summit Experience surveys (title, lead, questions, kinds, choices, rating rows, Required, "show only when"), for people on MyMISMO's alertSenders, through relay request 28 (MBA Relay Request 16). Ids never change; a survey with answers is locked to wording only. Until MBA Relay Request 16 is live it says so and Results stay as they are.
+- The results charts and CSV files are now built from each summit's own questions (choice and row ids shown as their labels).
+
 ## 2026-12-08 · Webinars: Copy Sign-Up Link (CN-402, from Perry; approved by Jonna Dec 8, 2026)
 
 - Each webinar has a short sign-up link name (Thursday's: new-structure-2027) and shows its sign-up link, https://www.mismo.org/events/education#signup-new-structure-2027, with a **Copy Sign-Up Link** button before Copy Join Link (mock-up version 2, step 6). The link opens the Education page with that webinar's sign-up open (the Website's part, CN-401). The public webinars.json now carries `slug` and `signupUrl` for each webinar.
