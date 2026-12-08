@@ -1,7 +1,8 @@
 // Mic'd Up kit (Jonna, Dec 8, 2026): with no LinkedIn Live wording yet, the MISMO LinkedIn Live step has the box for
 // Brian's post, writes MISMO's wording from it, and then shows Send to Amy for Approval. And a redraw doesn't make the
 // page jump: the spelling line under a copy box is back before the screen redraws; "mismo.org" isn't flagged. MISMO's
-// description and Brian's post line up side by side.
+// description and Brian's post line up side by side, and fit a phone. Amy Already Approved records an approval given
+// outside MISMO Media.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -39,7 +40,14 @@ const r=await p.evaluate(async()=>{ const out={}; const wait=ms=>new Promise(r=>
   renderMicdup(); await Promise.resolve(); await new Promise(r=>requestAnimationFrame(()=>r()));
   same = Math.abs(step().getBoundingClientRect().height-h0)<1 && /episoed/.test(line());
   out.noJump = same;
-  delete S.episodes[id]; delete S.kits[id];
+  /* Amy approved outside MISMO Media: Amy Already Approved records it (no email) */
+  out.outsideBtn = !!q("#kit-liokout"); window.confirm=()=>true; q("#kit-liokout").click(); await wait(400);
+  out.outsideApproved = (S.kits[id]||{}).liStatus==="approved" && /outside MISMO Media/.test((S.kits[id]||{}).liApprovedBy||"");
   out.ok=Object.values(out).every(v=>v===true); return out; });
+/* on a phone the step fits the screen (Brian's heading wraps instead of running off the edge) */
+await p.setViewportSize({width:390,height:844}); await p.evaluate(async()=>{ renderMicdup(); await new Promise(r=>setTimeout(r,200)); });
+r.phoneFits = await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1);
+await p.evaluate(()=>{ delete S.episodes["ep-kitli-test"]; delete S.kits["ep-kitli-test"]; });
+r.ok = r.ok && r.phoneFits;
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
 await b.close(); process.exit(r.ok?0:1);})();
