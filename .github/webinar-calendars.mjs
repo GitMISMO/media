@@ -11,11 +11,15 @@
 // webinars.json: the MISMO-hosted webinars still to come, for the website's Upcoming MISMO Webinars pop-up (CN-400).
 //   A contract with the Website: add fields, never rename. No join link (people get it by email when they sign up).
 //   {"source":"MISMO Media","updated","signup":{"form":"webinar-signup","fields":["webinar","email","page","website"]},
-//    "webinars":[{"id","title","date","start","end","startsAt","endsAt","when","time","description","host","ics","webcal"}]}
+//    "webinars":[{"id","title","date","start","end","startsAt","endsAt","when","time","description","host","ics","webcal",
+//                 "slug","signupUrl"}]}
+//   slug and signupUrl (CN-402, Dec 8, 2026): the short name in the webinar's shareable sign-up link and the link itself,
+//   https://www.mismo.org/events/education#signup-<slug>, which the Website opens with that webinar's sign-up (CN-401).
+//   The pop-up still sends the id as `webinar`.
 // Files change only when their contents do; nothing is written when the records can't be read.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildIcs, etDate, dayLabel, timeLabel, icsUrl, webcalUrl, okId } from './webinar-lib.mjs';
+import { buildIcs, etDate, dayLabel, timeLabel, icsUrl, webcalUrl, okId, signupSlug, signupUrl } from './webinar-lib.mjs';
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 export function webinars(store) {
@@ -31,7 +35,8 @@ export function build(store, now = new Date()) {
   for (const w of list) files[w.id + '.ics'] = buildIcs(w, { method: 'PUBLISH', now: new Date(w.updatedAt || '2026-12-08T00:00:00Z') });
   const up = list.filter(w => !w.archived && etDate(w.date, w.end || w.start) > now).map(w => ({
     id: w.id, title: w.title, date: w.date, start: w.start, end: w.end || '', startsAt: etDate(w.date, w.start).toISOString(), endsAt: etDate(w.date, w.end || w.start).toISOString(),
-    when: dayLabel(w.date), time: timeLabel(w), description: w.description, host: 'MISMO', ics: icsUrl(w.id), webcal: webcalUrl(w.id) }));
+    when: dayLabel(w.date), time: timeLabel(w), description: w.description, host: 'MISMO', ics: icsUrl(w.id), webcal: webcalUrl(w.id),
+    slug: signupSlug(w), signupUrl: signupUrl(w) }));
   return { files, list: { source: 'MISMO Media', signup: { form: 'webinar-signup', fields: ['webinar', 'email', 'page', 'website'] }, webinars: up } };
 }
 const [, , input, outDir] = process.argv;

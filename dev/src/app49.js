@@ -12,7 +12,7 @@
    Free Summit registrations are worked out from confirmed places only (bcRegs): a Summit Boot Camp earns one for that
    Summit; every two online Boot Camps earn one for any Summit. Either can go to a teammate, recorded on reg-….
    Staff edit; a view-only person sees the same page and saves nothing (put() refuses). Nothing is sent from here. */
-const BC_FORM="https://resources.mismo.org/forms/bootcamp-instructor/";
+const BC_FORM="https://www.mismo.org/events/bootcamp-instructor";
 const BC_YEAR=2027, BC_LESSONS=[1,2,3,4], BC_SLOTS=["a","b"];
 const BC_SESSIONS=[
   {id:"summit-1", label:"Spring Summit Boot Camp", kind:"summit", date:""},

@@ -1,6 +1,6 @@
 // Channels › Webinars (CN-399, Dec 8, 2026, from Perry). The menu place (after Boot Camp Instructors, last in Channels),
 // Add a Webinar (the id from the title, checks), Coming Up with MBA.org webinars read only, sign-ups per webinar with
-// the email state (Sent, Waiting, Not Sent), search, Copy Join Link, the date/time change raising seq, view-only
+// the email state (Sent, Waiting, Not Sent), search, Copy Join Link, Copy Sign-Up Link and its slug (CN-402), the date/time change raising seq, view-only
 // refusing, and the System Health row. Made-up people only; dates are built from the test's own clock.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});
@@ -33,14 +33,16 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.signups=el.querySelectorAll('#wb-detail tbody tr').length===3 && /Waiting/.test(el.textContent) && /Not Sent/.test(el.textContent) && /flow answered 500/.test(el.textContent);
   out.tiles=/1 sent, 1 waiting, 1 not sent/.test(el.textContent);
   WB.q="ben"; renderWebinars(); await wait(30); out.search=document.querySelectorAll('#wb-detail tbody tr').length===1; WB.q=""; renderWebinars();
+  { let c2=""; const ct2=window.copyText; window.copyText=(x)=>{c2=x;}; document.getElementById("wb-sucopy").click(); window.copyText=ct2;
+    out.signupLink=c2==="https://www.mismo.org/events/education#signup-test-webinar-whats-new" && S.webinars["test-webinar-whats-new"].slug==="test-webinar-whats-new" && document.getElementById("wb-sucopy").compareDocumentPosition(document.getElementById("wb-copy"))===4 && /events\/education#signup-test-webinar-whats-new/.test(el.textContent); }
   let copied=""; const ct=window.copyText; window.copyText=(s)=>{copied=s;}; document.getElementById("wb-copy").click(); window.copyText=ct; out.copy=copied==="https://example.zoom.us/j/1?pwd=x";
   /* System Health: one has failed → a Problem */
   const hh=hhWebinars(); out.health=!!hh && /couldn't be sent/.test(JSON.stringify(hh));
   /* moving the time raises seq, so calendars update; the id stays */
   document.getElementById("wb-edit").click(); await wait(250);
   out.idFixed=document.getElementById("f-slug").tagName!=="INPUT";
-  document.getElementById("f-start").value="13:00"; document.getElementById("f-end").value="13:30"; document.getElementById("pf-save").click(); await wait(300);
-  out.seq=S.webinars["test-webinar-whats-new"].seq===1 && S.webinars["test-webinar-whats-new"].start==="13:00";
+  document.getElementById("f-suSlug").value="Test Short"; document.getElementById("f-start").value="13:00"; document.getElementById("f-end").value="13:30"; document.getElementById("pf-save").click(); await wait(300);
+  out.seq=S.webinars["test-webinar-whats-new"].seq===1 && S.webinars["test-webinar-whats-new"].start==="13:00" && S.webinars["test-webinar-whats-new"].slug==="test-short";
   /* a duplicate id is refused */
   document.getElementById("wb-add").click(); await wait(250);
   document.getElementById("f-title").value="Test Webinar: What’s New?"; document.getElementById("f-date").value=day(3).replace(/^(\d+)-(\d+)-(\d+)$/,"$2/$3/$1");

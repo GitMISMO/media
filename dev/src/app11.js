@@ -241,7 +241,7 @@ async function kitLoadTranscript(epId){
 const LI_STAT = {draft:["Draft","in"], review:["With Amy","review"], changes:["Changes Requested","changes"], approved:["Approved by Amy","ok"], edits:["Amy Replied with Edits","review"]};
 /* The YouTube title already starts "MISMO Mic'd Up S2 Ep. 4:" (or "Season 2, Episode 4:"), so that part comes off before
    liLabel puts it back once; a title too long for LinkedIn's 75 characters is cut at a word (Jonna, Dec 8, 2026) */
-function liEventName(ytTitle, e){ let t=String(ytTitle||"").replace(/^\s*MISMO\s+Mic['\u2019]?d\s+Up\s*[:\-\u2013\u2014|]?\s*(?:(?:Season|S)\s*\d+\s*[,:\-\u2013\u2014|]?\s*)?(?:Episode|Ep\.?)\s*\d+\s*[:\-\u2013\u2014|]\s*/i,"").trim(); t=liLabel(e)+": "+t; return t.length>75 ? t.slice(0,74).replace(/[\s,;:\-\u2013\u2014|]+\S*$/,"").replace(/\s+(?:and|or|for|the|of|a|an|to|with|in|on|&)$/i,"")+"…" : t; }
+function liEventName(ytTitle, e){ let t=String(ytTitle||"").replace(/^\s*MISMO\s+Mic['\u2019]?d\s+Up\s*[:\-\u2013\u2014|]?\s*(?:(?:Season|S)\s*\d+\s*[,:\-\u2013\u2014|]?\s*)?(?:Episode|Ep\.?)\s*\d+\s*[:\-\u2013\u2014|]\s*/i,"").trim(); t=liLabel(e)+": "+t; return t.length>75 ? t.slice(0,74).replace(/[\s,;:\-\u2013\u2014|]+\S*$/,"").replace(/\s+(?:and|or|for|the|of|a|an|to|with|in|on|&)$/i,"")+"\u2026" : t; }
 const LI_APPROVER = {name:"Amy", email:"amoses@mismo.org"};
 /* the "approval needed" email to Amy: plain, branded, works in Outlook */
 function liAmyEmail(e, k, name, desc, from, rev){
