@@ -1,0 +1,21 @@
+// node .github/webinar-calendars.test.mjs : the public webinar files (CN-399). Made-up webinars only.
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { execFileSync } from 'node:child_process';
+const here = new URL('.', import.meta.url).pathname;
+const { build } = await import(here + 'webinar-calendars.mjs');
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } else console.log('ok   ' + m); };
+const W = { title: 'Test Webinar', date: '2026-12-10', start: '12:30', end: '13:00', description: 'Made up.', joinUrl: 'https://example.zoom.us/j/1', meetingId: '1', updatedAt: '2026-12-08T20:00:00Z' };
+const store = { docs: { 'webinars/test-webinar': W, 'webinars/old': Object.assign({}, W, { date: '2026-11-01' }), 'webinars/gone': Object.assign({}, W, { archived: true }), 'webinars/Bad Id': W, 'webinars/half': { title: 'No date' } } };
+const r = build(store, new Date('2026-12-09T12:00:00Z'));
+ok(Object.keys(r.files).sort().join() === 'gone.ics,old.ics,test-webinar.ics', 'a calendar file for every webinar with a date (archived and past too), none for a bad id');
+ok(r.list.webinars.length === 1 && r.list.webinars[0].id === 'test-webinar' && r.list.webinars[0].startsAt === '2026-12-10T17:30:00.000Z' && r.list.webinars[0].time === '12:30–1:00 PM ET', 'the list: only upcoming, not archived; times right');
+ok(!JSON.stringify(r.list).includes('zoom.us'), 'the list has no join link');
+const ics = r.files['test-webinar.ics'].replace(/\r\n /g, '');
+ok(ics.includes('METHOD:PUBLISH') && ics.includes('LOCATION:https://example.zoom.us/j/1') && ics.includes('UID:webinar-test-webinar@mismo.org') && ics.includes('DTSTAMP:20261208T200000Z'), 'calendar file: PUBLISH, Zoom link, UID, steady DTSTAMP');
+ok(build(store, new Date('2026-12-10T18:01:00Z')).list.webinars.length === 0, 'gone from the list once it has ended');
+const dir = mkdtempSync(join(tmpdir(), 'wcal-')); writeFileSync(join(dir, 'in.json'), JSON.stringify(store));
+const run = () => execFileSync('node', [here + 'webinar-calendars.mjs', join(dir, 'in.json'), join(dir, 'out')]).toString();
+run(); const first = readFileSync(join(dir, 'out', 'webinars.json'), 'utf8');
+ok(/Nothing new/.test(run()) && readFileSync(join(dir, 'out', 'webinars.json'), 'utf8') === first, 'a second run changes nothing');
+writeFileSync(join(dir, 'bad.json'), '{oops'); ok(/could not be read/.test(execFileSync('node', [here + 'webinar-calendars.mjs', join(dir, 'bad.json'), join(dir, 'out')]).toString()), 'unreadable records: nothing changed');
+process.exit(fails ? 1 : 0);

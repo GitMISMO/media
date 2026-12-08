@@ -91,6 +91,10 @@ jobs:
         run: |
           node .github/inthenews.test.mjs
           if [ -f inthenews.json ]; then node -e "const f=JSON.parse(require('fs').readFileSync('inthenews.json','utf8')); if(!f.updated||!Array.isArray(f.items)||f.items.length>24||f.items.some(i=>Object.keys(i).join()!=='headline,outlet,url,date')) process.exit(1)"; fi
+      - name: The public webinar files (CN-399)
+        run: |
+          node .github/webinar-calendars.test.mjs
+          if [ -f webinars/webinars.json ]; then node -e "const f=JSON.parse(require('fs').readFileSync('webinars/webinars.json','utf8')); if(f.source!=='MISMO Media'||!Array.isArray(f.webinars)||JSON.stringify(f).includes('zoom.us')) process.exit(1)"; fi
       - name: Code check (common mistakes, not style)
         run: |
           python3 - <<'PY'

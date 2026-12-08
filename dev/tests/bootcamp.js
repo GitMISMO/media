@@ -42,9 +42,9 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   document.getElementById("f-usedBy").value="Teammate Person"; document.getElementById("pf-save").click(); await wait(300);
   out.regUse=(S.bootcamp["reg-bci-a-summit-1"]||{}).usedBy==="Teammate Person";
   for(const k of ["bci-a","bci-b","bci-c","bci-d"]) await remove("instructors",k,true); for(const k of Object.keys(S.bootcamp)) await remove("bootcamp",k,true); BC.pick=null;
-  /* CN-386: the button is the last item in Channels, right after MyMISMO; there is no Education group */
+  /* CN-386: the button is in Channels, right after MyMISMO, followed only by Webinars (CN-399); there is no Education group */
   { const bb=document.querySelector('.hq nav button[data-hq="bootcamp"]'); const grp=bb&&bb.closest('.navgrp');
-    out.menuPlace=!!grp && grp.dataset.grp==="channels" && bb.previousElementSibling && bb.previousElementSibling.dataset.hq==="mymismo" && !bb.nextElementSibling && !document.querySelector('.hq nav [data-grp="education"]'); }
+    out.menuPlace=!!grp && grp.dataset.grp==="channels" && bb.previousElementSibling && bb.previousElementSibling.dataset.hq==="mymismo" && bb.nextElementSibling && bb.nextElementSibling.dataset.hq==="webinars" && !bb.nextElementSibling.nextElementSibling && !document.querySelector('.hq nav [data-grp="education"]'); }
   out.ok=Object.values(out).every(v=>v===true); return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
 await b.close(); process.exit(r.ok?0:1);})();

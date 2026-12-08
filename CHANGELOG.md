@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-08 · Channels › Webinars and Webinar Sign-Ups (CN-399, from Perry; waiting for Jonna's OK)
+
+- Perry's approved mock-up (designs/webinar-signup-mockup.html): a new **Webinars** page under Channels, after Boot Camp Instructors. Staff add a MISMO-hosted webinar once (title, date, start and end ET, description, Zoom account, meeting ID, join link, where it's posted); Coming Up lists them with the MBA.org webinars from the website's list (read only); each webinar shows its sign-ups (email, when, how many times, whether the email and invitation went out) with Copy Join Link, Email Everyone and Download Excel. View-only people see it read-only. The first record, MISMO's New Structure: What Changes in 2027? (Dec 10, 2026, 12:30–1:00 PM ET), is in marketing-hq-data's pull request.
+- Sign-ups come from the website's pop-up (form "webinar-signup", CN-400) through the Subscribe form's flow and are filed in marketing-hq-data (data/webinarsignups.json), one row per person per webinar; the Webinar emails workflow there sends each person the details, Join the Webinar, Add to Your Calendar and an attached calendar invitation within minutes. A new **Webinar calendars** workflow here publishes each webinar's calendar file and webinars.json at resources.mismo.org/media/webinars/. System Health has a Webinar Sign-Up Emails row.
+
 ## 2026-12-08 · Channels › Boot Camp Instructors (CN-382, approved by Jonna Dec 8, 2026)
 
 - Perry asked for a way to track people who offer to teach MISMO Boot Camp in 2027. A new Boot Camp Instructors page, the last item in the left menu's Channels group (after MyMISMO; CN-386), shows the 2027 lineup (five Boot Camps, Lessons 1 to 4, two places each, Asked or Confirmed, with who offered each open place), a band of counts, the responses with search, filters and Download Excel, the free Summit registrations instructors earn from confirmed places and who used them, and the form link with Open and Copy. Answers from the form (form "bootcamp-instructor") are filed by marketing-hq-data in `data/instructors.json`; the lineup and registration notes are saved in `data/bootcamp.json`. View-only people can't change anything.
