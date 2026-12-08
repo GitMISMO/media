@@ -1,6 +1,6 @@
 {
  "source": "MISMO Media",
- "updated": "2026-12-08T22:11:17.780Z",
+ "updated": "2026-12-08T22:22:12.423Z",
  "signup": {
   "form": "webinar-signup",
   "fields": [
@@ -24,7 +24,9 @@
    "description": "In 2027, MISMO’s groups come together under eight Business Domains. In 30 minutes, we’ll walk through what changes, what stays the same, and how you can take part.",
    "host": "MISMO",
    "ics": "https://resources.mismo.org/media/webinars/mismo-new-structure-2027.ics",
-   "webcal": "webcal://resources.mismo.org/media/webinars/mismo-new-structure-2027.ics"
+   "webcal": "webcal://resources.mismo.org/media/webinars/mismo-new-structure-2027.ics",
+   "slug": "new-structure-2027",
+   "signupUrl": "https://www.mismo.org/events/education#signup-new-structure-2027"
   }
  ]
 }

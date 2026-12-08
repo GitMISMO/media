@@ -3,7 +3,10 @@
    (marketing-hq-data data/webinars.json, id = the webinar's slug, which names its calendar file and is what the
    website's sign-up pop-up sends): {title, date (YYYY-MM-DD), start, end (HH:MM, 24-hour, Eastern), description,
    zoomAccount, meetingId, joinUrl, postedOn, host "MISMO", seq (raised when the time changes, so calendars update),
-   archived}.
+   archived, slug}. slug (CN-402, Dec 8, 2026, from Perry) is the short name in the webinar's shareable sign-up link,
+   https://www.mismo.org/events/education#signup-<slug>, which the Website opens with that webinar's sign-up (CN-401);
+   it is published with the rest of the record in webinars.json (slug, signupUrl). A record without one uses its id
+   without a leading "mismo-".
    Sign-ups come from the website's pop-up (CN-400): form "webinar-signup" {webinar, email, page, website (honeypot)}
    to the Subscribe form's flow; marketing-hq-data .github/add-webinar.mjs files one row per person per webinar in the
    collection `webinarsignups` (data/webinarsignups.json, written only by the workflows; read only here), and its
@@ -21,6 +24,10 @@ const wbTime=w=>{ const a=wbClock(w.start), b=wbClock(w.end); if(!a) return ""; 
 const wbShort=d=>{ const x=P(String(d||"").slice(0,10)); return x?MON[x.getMonth()].slice(0,3)+" "+x.getDate():"—"; };
 const wbStamp=ts=>{ const d=new Date(ts); return isNaN(d)?"—":MON[d.getMonth()].slice(0,3)+" "+d.getDate()+", "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}); };
 const wbSlug=t=>String(t||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");
+const WB_SIGNUP="https://www.mismo.org/events/education#signup-";
+const wbOkSlug=s=>/^[a-z0-9][a-z0-9-]{1,59}$/.test(String(s||""));
+const wbSu=w=>wbOkSlug(w&&w.slug)?w.slug:String((w&&w.id)||"").replace(/^mismo-/,"");
+const wbSuUrl=w=>WB_SIGNUP+wbSu(w);
 const wbOkId=id=>/^[a-z0-9][a-z0-9-]{1,79}$/.test(String(id||""));
 const wbAll=()=>vals("webinars").filter(w=>w && w.title && !w._deletedAt).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
 const wbMine=()=>wbAll().filter(w=>!w.archived);
@@ -66,6 +73,7 @@ function renderWebinars(){
     const pages=Math.max(1,Math.ceil(list.length/WB_PER)); WB.page=Math.min(WB.page,pages-1); const shown=list.slice(WB.page*WB_PER,(WB.page+1)*WB_PER);
     const past=cur.date<t;
     detail='<div class="card" id="wb-detail"><div class="ch"><h2>'+esc(cur.title)+'</h2><span class="cnt">'+su.length+'</span>'+(past?'<span class="chip">Past</span>':'')+(cur.archived?'<span class="chip">Archived</span>':'')+'<div class="r">'+
+        '<button class="btn sm pri" type="button" id="wb-sucopy"'+(cur.archived?" disabled":"")+'>Copy Sign-Up Link</button>'+
         '<button class="btn sm" type="button" id="wb-copy"'+(cur.joinUrl?"":" disabled")+'>Copy Join Link</button>'+
         '<button class="btn sm" type="button" id="wb-mail"'+(su.length?"":" disabled")+'>Email Everyone</button>'+
         '<button class="btn sm" type="button" id="wb-xlsx"'+(su.length?"":" disabled")+'>Download Excel</button>'+
@@ -73,6 +81,7 @@ function renderWebinars(){
       '<dl class="kv"><dt>When</dt><dd>'+esc(lbDay(cur.date)+", "+wbTime(cur))+'</dd>'+
       '<dt>Zoom</dt><dd>'+esc([cur.zoomAccount,cur.meetingId].filter(Boolean).join(" · ")||"—")+'</dd>'+
       '<dt>Posted On</dt><dd>'+esc(cur.postedOn||"—")+'</dd>'+
+      '<dt>Sign-Up Link</dt><dd>'+esc(wbSuUrl(cur).replace("https://",""))+' <span class="t2">opens the Education page with this webinar\'s sign-up already open; use it in emails and posts</span></dd>'+
       '<dt>Calendar File</dt><dd><a href="'+esc(wbIcs(cur.id))+'" target="_blank" rel="noopener">'+esc(wbIcs(cur.id).replace("https://",""))+'</a></dd>'+
       '<dt>Sign-Up Id</dt><dd>'+esc(cur.id)+' <span class="t2">what the website\'s pop-up sends as <b>webinar</b></span></dd></dl>'+
       (su.length?'<div class="ch" style="border:0;padding-top:0"><span class="note">Email and Invitation: '+su.filter(s=>wbMail(s).k==="sent").length+' sent, '+su.filter(s=>["wait","retry"].includes(wbMail(s).k)).length+' waiting, '+su.filter(s=>wbMail(s).k==="no").length+' not sent</span><div class="r"><input type="search" class="plain" id="wb-q" placeholder="Search emails" value="'+esc(WB.q)+'" style="width:200px" autocomplete="off"></div></div>'+
@@ -100,6 +109,7 @@ function renderWebinars(){
   $$("[data-wbo]",el).forEach(r=>r.onclick=()=>{ WB.open=r.dataset.wbo; WB.page=0; WB.q=""; renderWebinars(); const d=$("#wb-detail"); if(d) d.scrollIntoView({block:"nearest"}); });
   if(cur){
     const su=wbSignups(cur.id);
+    $("#wb-sucopy",el).onclick=()=>copyText(wbSuUrl(cur),"Sign-up link");
     $("#wb-copy",el).onclick=()=>copyText(cur.joinUrl,"Join link");
     $("#wb-mail",el).onclick=()=>wbEmailAll(cur, su);
     $("#wb-xlsx",el).onclick=()=>wbExcel(cur, su);
@@ -126,11 +136,12 @@ async function wbExcel(w, su){
    what the website's pop-up sends) */
 function wbEdit(id){
   const old=id ? Object.assign({id}, S.webinars[id]) : null, ed=wbCanEdit();
-  const data=old ? {title:old.title, slug:old.id, date:old.date, start:old.start, end:old.end, description:old.description||"", zoomAccount:old.zoomAccount||"", meetingId:old.meetingId||"", joinUrl:old.joinUrl||"", postedOn:old.postedOn||"", archived:!!old.archived}
-    : {title:"", slug:"", date:"", start:"12:00", end:"13:00", description:"", zoomAccount:"", meetingId:"", joinUrl:"", postedOn:"Education page pop-up, with Sign Up", archived:false};
+  const data=old ? {title:old.title, slug:old.id, date:old.date, start:old.start, end:old.end, description:old.description||"", suSlug:wbSu(old), zoomAccount:old.zoomAccount||"", meetingId:old.meetingId||"", joinUrl:old.joinUrl||"", postedOn:old.postedOn||"", archived:!!old.archived}
+    : {title:"", slug:"", suSlug:"", date:"", start:"12:00", end:"13:00", description:"", zoomAccount:"", meetingId:"", joinUrl:"", postedOn:"Education page pop-up, with Sign Up", archived:false};
   openPane({eye:"Webinars", title:old?old.title:"Add a Webinar", data,
     fields:[{k:"title",label:"Title"},
       old?{k:"slug",label:"Sign-Up Id (names the calendar file; can't change)",type:"ro"}:{k:"slug",label:"Sign-Up Id (made from the title if left blank)",ph:"mismo-new-structure-2027"},
+      {k:"suSlug",label:"Sign-Up Link Name (www.mismo.org/events/education#signup-…)",ph:"new-structure-2027",hint:"Short, lowercase, dashes; made from the sign-up id if left blank. Changing it breaks links already shared."},
       {k:"date",label:"Date",type:"date"},{k:"start",label:"Starts (ET)",type:"select",opts:WB_TIMES},{k:"end",label:"Ends (ET)",type:"select",opts:WB_TIMES},
       {k:"description",label:"Description",type:"textarea",rows:4},
       {k:"zoomAccount",label:"Zoom Account",ph:"MISMO 4 (membership@mismo.org)"},{k:"meetingId",label:"Meeting ID",ph:"824 5227 4446"},{k:"joinUrl",label:"Join Link",type:"url"},
@@ -144,8 +155,11 @@ function wbEdit(id){
       if(v.joinUrl && !/^https:\/\/[^\s]+$/.test(v.joinUrl)) return msg("The join link has to start with https://.");
       const wid=old ? old.id : (wbSlug(v.slug||v.title));
       if(!old){ if(!wbOkId(wid)) return msg("The sign-up id can use only lowercase letters, numbers and dashes."); if((S.webinars||{})[wid]) return msg("There's already a webinar with the id "+wid+"."); }
+      const su=v.suSlug ? wbSlug(v.suSlug) : wid.replace(/^mismo-/,"");
+      if(!wbOkSlug(su)) return msg("The sign-up link name can use only lowercase letters, numbers and dashes.");
+      if(wbAll().some(w=>w.id!==wid && wbSu(w)===su)) return msg("Another webinar already uses the sign-up link name "+su+".");
       const moved=old && (old.date!==v.date || old.start!==v.start || old.end!==v.end);
-      const rec=Object.assign({}, old?S.webinars[wid]:{}, {title:v.title, date:v.date, start:v.start, end:v.end, description:v.description, zoomAccount:v.zoomAccount, meetingId:v.meetingId, joinUrl:v.joinUrl, postedOn:v.postedOn, host:"MISMO", archived:!!v.archived, seq:(+((old||{}).seq)||0)+(moved?1:0)});
+      const rec=Object.assign({}, old?S.webinars[wid]:{}, {title:v.title, date:v.date, start:v.start, end:v.end, description:v.description, zoomAccount:v.zoomAccount, meetingId:v.meetingId, joinUrl:v.joinUrl, postedOn:v.postedOn, slug:su, host:"MISMO", archived:!!v.archived, seq:(+((old||{}).seq)||0)+(moved?1:0)});
       if(await put("webinars", wid, rec)===false) return false;
       WB.open=wid; renderWebinars();
     }:null});

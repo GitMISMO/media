@@ -4,15 +4,22 @@
 //
 // A webinar is a record in MISMO Media's collection `webinars` (data/webinars.json, {"docs": {"webinars/<id>": {...}}}):
 //   {title, date (YYYY-MM-DD), start and end (HH:MM, 24-hour, Eastern), description, zoomAccount, meetingId, joinUrl,
-//    postedOn, host ("MISMO"), seq (calendar sequence, raised when the time changes), archived}
+//    postedOn, host ("MISMO"), seq (calendar sequence, raised when the time changes), archived, slug}
 // The id is the webinar's slug (for example mismo-new-structure-2027); it names the calendar file and is what the
 // website's sign-up pop-up sends as `webinar`.
+// slug (CN-402, Dec 8, 2026) is the short name in the webinar's shareable sign-up link,
+// https://www.mismo.org/events/education#signup-<slug> (the Website opens that webinar's sign-up, CN-401); a record
+// without one uses its id without a leading "mismo-" (mismo-new-structure-2027 -> new-structure-2027).
 
 export const TZ = 'America/New_York';
 export const ICS_BASE = 'https://resources.mismo.org/media/webinars/';
 export const icsUrl = id => ICS_BASE + encodeURIComponent(id) + '.ics';
 export const webcalUrl = id => icsUrl(id).replace(/^https:/, 'webcal:');
 export const okId = id => /^[a-z0-9][a-z0-9-]{1,79}$/.test(String(id || ''));
+export const SIGNUP_PAGE = 'https://www.mismo.org/events/education#signup-';
+export const okSlug = s => /^[a-z0-9][a-z0-9-]{1,59}$/.test(String(s || ''));
+export const signupSlug = w => okSlug(w && w.slug) ? w.slug : String((w && w.id) || '').replace(/^mismo-/, '');
+export const signupUrl = w => SIGNUP_PAGE + signupSlug(w);
 const pad = n => String(n).padStart(2, '0');
 
 /* Eastern wall time (date YYYY-MM-DD, time HH:MM) -> a Date (UTC instant), daylight saving included */
