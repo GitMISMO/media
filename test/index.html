@@ -7020,8 +7020,16 @@ function liBrianHtml(e,k,liText){
     '<div class="kli-bptext">'+esc(k.brianPost).replace(/\n/g,"<br>")+'</div>'+
     (fl.length?'<div class="kli-flag"><b>Check:</b> MISMO\'s description mentions '+fl.map(x=>'<b>'+esc(x)+'</b>').join(", ")+', but Brian\'s post doesn\'t.</div>':'')+'</div>';
 }
+/* MISMO's LinkedIn Live wording, written from Brian's post (and the transcript), with the event name if there isn't one */
+async function liWriteFromBrian(eid){ const t=await kitRewriteLi(eid, ""); if(!t) return false; const e=S.episodes[eid]||{}, part={linkedinCopy:t};
+  if(!e.liEventName){ const nm=liEventName(((kitOf(eid)||{}).written||{}).title||e.ytTitle||e.title||"", e); if(nm) part.liEventName=nm; }
+  await patch("episodes", eid, part); toast("MISMO's wording is written. Read it over, then Send to Amy for Approval.", 5000); return true; }
 function liLiveHtml(e,k,liText,thumbs){
-  if(!liText) return '<div class="hint">Written in MISMO\'s voice from Brian\'s LinkedIn post, then reviewed by Amy.</div>';
+  /* no wording yet: it's written only from Brian's own post, so the place to paste his post is right here, and Send to Amy
+     for Approval appears once MISMO's wording is written (Jonna, Dec 8, 2026: "where is the place we used to send amy the
+     linkedin post to approve"; the paste box only showed once the wording existed, so there was nowhere to start) */
+  if(!liText) return '<div class="hint">MISMO\'s LinkedIn Live wording is written from Brian\'s own LinkedIn post about the episode. '+(k.brianPost?'His post is in; write MISMO\'s wording from it, then send it to Amy.':'Paste his post below and press <b>Bring It In</b>: MISMO\'s wording is written from it, then <b>Send to Amy for Approval</b> appears here.')+'</div>'+
+    (k.brianPost && KIT.bpEdit!==k.id ? '<div class="kbtns"><button class="btn sm pri" type="button" id="kit-liwrite">Write MISMO\'s LinkedIn Wording</button></div>' : '')+liBrianHtml(e,k,liText);
   const st=k.liStatus||"draft", locked=st==="review"||st==="approved", rev=st==="draft" && !!k.liRevising;
   const cover=thumbs.find(t=>t.img===k.thumbPick)||thumbs[0];
   const box=(id,label,val,rows)=>'<div class="kcopy"><div class="kcopy-h"><label for="'+id+'">'+label+'</label>'+(st==="approved"?'<button class="btn sm" type="button" data-kcopy="'+id+'">Copy</button>':'')+'</div>'+(rows?'<textarea id="'+id+'" rows="'+rows+'"'+(locked?' readonly':'')+'>'+esc(val||"")+'</textarea>':'<input type="text" id="'+id+'" maxlength="75" value="'+esc(val||"")+'"'+(locked?' readonly':'')+'>')+'</div>';
@@ -7081,7 +7089,7 @@ function kitCardHtml(){
           (w.titles&&w.titles.length?'<div class="hint">Other title ideas: '+w.titles.map(esc).join(" · ")+'</div>':'')+
           copyBox("kit-long","Long Description"+(MU_PAUSED.spotify?" (LinkedIn Live event)":" (LinkedIn Live event and Spotify)"),w.long,8)+copyBox("kit-promo","Brian\'s Promo Post",w.promo,4)+copyBox("kit-matters","MISMO Matters Blurb",w.matters,3)+
           (k.article?copyBox("kit-article","Viewpoint Article Draft (for Brian)",k.article,10):'')+'</details>' : '')+
-        '<div class="kbtns">'+(hasTx?'<button class="btn sm" type="button" id="kit-writeall">Write Again</button>':'<button class="btn sm" type="button" id="kit-rewrite">Write Again</button>')+(hasTx?'<button class="btn sm" type="button" id="kit-article">'+(k.article?"Redraft":"Draft")+' Brian\'s Viewpoint Article</button>':'')+'<span class="hint">'+(k.brianPost?'MISMO\'s post retells Brian\'s LinkedIn post from MISMO\'s side'+(fromTx?'; the transcript fills in detail.':'.'):'Paste Brian\'s LinkedIn post above first: MISMO\'s post is written from his.')+'</span></div>'
+        '<div class="kbtns">'+(hasTx?'<button class="btn sm" type="button" id="kit-writeall">Write Again</button>':'<button class="btn sm" type="button" id="kit-rewrite">Write Again</button>')+(hasTx?'<button class="btn sm" type="button" id="kit-article">'+(k.article?"Redraft":"Draft")+' Brian\'s Viewpoint Article</button>':'')+'<span class="hint">'+(k.brianPost?'MISMO\'s post retells Brian\'s LinkedIn post from MISMO\'s side'+(fromTx?'; the transcript fills in detail.':'.'):'Paste Brian\'s LinkedIn post under MISMO LinkedIn Live below: MISMO\'s post is written from his.')+'</span></div>'
       : (hasTx ? '<button class="btn sm pri" type="button" id="kit-writeall">Write Everything from the Transcript</button><span class="hint"> YouTube title and description, the long description, Brian\'s post, MISMO\'s LinkedIn Live wording, the MISMO Matters blurb'+(MU_PAUSED.clips?'':' and clip captions')+'.</span>'
         : (k.brianPost ? '<button class="btn sm" type="button" id="kit-rewrite">Write the Title and Description</button>' : '<div class="hint">Once the transcript is in the folder, it\'s all written from that. Or paste Brian\'s LinkedIn post:</div><textarea id="kit-post" rows="3" placeholder="Paste Brian\'s LinkedIn post"></textarea><div class="kbtns"><button class="btn sm" type="button" id="kit-postgo">Write It</button></div>')))+
     step(++n,"Post on YouTube", !!e.youtubeDone, '<div class="kbtns"><a class="btn sm" href="https://studio.youtube.com/" target="_blank" rel="noopener">Open YouTube Studio ↗</a><input type="url" id="kit-yt" placeholder="Paste the YouTube link once it\'s up" value="'+esc(e.youtubeUrl||"")+'"><button class="btn sm" type="button" id="kit-ytsave">'+(e.youtubeDone?"On YouTube ✓":"Save Link")+'</button>'+(typeof myPushHtml==="function"?myPushHtml("micdup",e):'')+'</div>'+
@@ -7173,7 +7181,11 @@ function wireKit(el){
     /* only a link: keep it, and say plainly that the words have to be pasted (LinkedIn doesn't let other sites read a post) */
     if(t.length<40){ if(u){ KIT.bpEdit=eid; if(await put("kits", eid, Object.assign({}, kitOf(eid), {brianPostUrl:u}))===false) return; toast("Link saved. Now paste the words of Brian's post too: LinkedIn doesn't let MISMO Media read a post from its link.", 8000); renderMicdup(); return; }
       toast("Paste the words of Brian's LinkedIn post (the whole post).", 6000); return; }
-    if(await put("kits", eid, Object.assign({}, kitOf(eid), {brianPost:t, brianPostUrl:u}))===false) return; KIT.bpEdit=null; toast("Brian's post is in. It sits beside MISMO's description.", 4000); renderMicdup(); };
+    if(await put("kits", eid, Object.assign({}, kitOf(eid), {brianPost:t, brianPostUrl:u}))===false) return; KIT.bpEdit=null;
+    /* no MISMO wording yet: write it from his post now, so it's ready to send to Amy */
+    const ep0=S.episodes[eid]||{}; if(!(ep0.linkedinCopy||((kitOf(eid)||{}).written||{}).li)){ bps.disabled=true; bps.textContent="Writing MISMO's wording…"; await liWriteFromBrian(eid); renderMicdup(); return; }
+    toast("Brian's post is in. It sits beside MISMO's description.", 4000); renderMicdup(); };
+  const lw=$("#kit-liwrite",el); if(lw) lw.onclick=async()=>{ lw.disabled=true; lw.textContent="Writing…"; await liWriteFromBrian(eid); renderMicdup(); };
   const lre=$("#kit-lireopen",el); if(lre) lre.onclick=async()=>{ await put("kits", eid, Object.assign({}, kitOf(eid), {liStatus:"draft"})); renderMicdup(); };
   const lu=$("#kit-liurl-save",el); if(lu) lu.onclick=async()=>{ const u=$("#kit-liurl",el).value.trim(); if(!/^https?:\/\/(([a-z]+\.)?linkedin\.com|lnkd\.in)\//i.test(u)){ toast("That isn't a LinkedIn link. Paste the event or post link."); return; } const ran=liDate(e) && liDate(e)<=T(); await patch("episodes", eid, ran?{linkedinUrl:u, liEventSet:true, linkedinDone:true}:{linkedinUrl:u, liEventSet:true}); toast(ran?"Link saved; marked as streamed":"Event saved"); renderMicdup(); };
   wireCx(el, ()=>renderMicdup());
@@ -9085,7 +9097,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-07 10:48 ET · 6ff9bf5";
+const BUILD = "2026-12-08 13:58 ET · c769555";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -11520,7 +11532,7 @@ function spellKnown(w, extra){
 function spellIssues(text){
   if(!SPELL.words) return [];
   const extra=spellExtra(), seen=new Set(), out=[];
-  const t=String(text||"").replace(/https?:\/\/\S+|www\.\S+|\S+@\S+\.\S+|[@#][\w.-]+|<[^>]+>|&[a-z]+;/gi," ").replace(/[’‘]/g,"'");
+  const t=String(text||"").replace(/https?:\/\/\S+|www\.\S+|\S+@\S+\.\S+|[@#][\w.-]+|<[^>]+>|&[a-z]+;|\b[\w-]+(?:\.[\w-]+)*\.(?:org|com|net|gov|edu|io|ai|co|us|info)\b/gi," ").replace(/[’‘]/g,"'");
   const re=/[A-Za-z][A-Za-z']*[A-Za-z]|[A-Za-z]/g; let m;
   while((m=re.exec(t))){
     let w=m[0].replace(/^'+|'+$/g,""); if(w.length<2) continue;
@@ -11605,7 +11617,9 @@ document.addEventListener("click", e=>{ const b=e.target && e.target.closest && 
   if(!(e.target.closest && e.target.closest(".spl-menu"))) document.querySelectorAll(".spl-menu").forEach(m=>m.remove()); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ const m=document.querySelector(".spl-menu"); if(m){ m.remove(); } } });
 /* boxes that appear get checked; the dictionary loads a few seconds after the page opens */
-function spellNew(el){ if(SPELL.state==="ready") spellSoon(el, 50); else if(!SPELL.state && document.readyState!=="loading") setTimeout(()=>{ if(!SPELL.state) spellLoad(); }, 1500); }
+/* checked straight away (before the screen redraws), so a box that's redrawn keeps its spelling line and nothing below it
+   jumps (Jonna, Dec 8, 2026: the Mic'd Up kit jumped between Titles, Descriptions and Posts and Post on YouTube) */
+function spellNew(el){ if(SPELL.state==="ready") spellCheckEl(el); else if(!SPELL.state && document.readyState!=="loading") setTimeout(()=>{ if(!SPELL.state) spellLoad(); }, 1500); }
 (function(){
   setTimeout(()=>{ if(!SPELL.state) spellLoad(); }, 3000);
   const st=document.createElement("style");
