@@ -1,4 +1,4 @@
-/* ================= Channels › Webinars (CN-399, Dec 8, 2026, from Perry; mock-up designs/webinar-signup-mockup.html step 6) =================
+/* ================= Education › Webinars (CN-399, Dec 8, 2026, from Perry; in Channels until Jonna moved it to Education, Dec 8; mock-up designs/webinar-signup-mockup.html step 6) =================
    MISMO-hosted webinars and who signed up for them. Staff add a webinar once, in the collection `webinars`
    (marketing-hq-data data/webinars.json, id = the webinar's slug, which names its calendar file and is what the
    website's sign-up pop-up sends): {title, date (YYYY-MM-DD), start, end (HH:MM, 24-hour, Eastern), description,
@@ -91,7 +91,7 @@ function renderWebinars(){
        :'<div class="empty">'+(LIVE&&!LOADED.has("webinarsignups")?"Loading…":"No sign-ups yet. They arrive from the website's sign-up pop-up.")+'</div>')+'</div>';
   }
   const pastList=wbAll().filter(w=>w.date<t || w.archived).reverse();
-  el.innerHTML='<div class="phead"><div><div class="eyebrow">Channels</div><h1>Webinars</h1><div class="sub">MISMO-hosted webinars: where each one is posted, its Zoom room, and everyone who signed up. MBA.org webinars still register on MBA.org and show here read-only.</div></div>'+
+  el.innerHTML='<div class="phead"><div><div class="eyebrow">Education</div><h1>Webinars</h1><div class="sub">MISMO-hosted webinars: where each one is posted, its Zoom room, and everyone who signed up. MBA.org webinars still register on MBA.org and show here read-only.</div></div>'+
       '<div class="tools"><button class="btn pri" type="button" id="wb-add"'+(ed?"":" disabled")+'>+ Add a Webinar</button></div></div>'+
     '<div class="band"><div class="today">Webinars</div><div class="say">'+(next?'Next MISMO webinar: '+esc(next.title)+', '+esc(wbShort(next.date))+'.':'No MISMO-hosted webinar coming up.')+(waiting?' <span class="hot">'+waiting+' email'+(waiting>1?"s":"")+' waiting to go.</span>':'')+'</div>'+
       '<div class="tiles"><div class="tile"><div class="v">'+mine.filter(w=>w.date>=t).length+'</div><div class="k">MISMO-Hosted Coming Up</div><div class="s">'+(WB.mba?WB.mba.filter(m=>m.date>=t).length+" more on MBA.org":"")+'</div></div>'+
