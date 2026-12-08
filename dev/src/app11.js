@@ -342,9 +342,10 @@ function liBrianHtml(e,k,liText){
     '<input type="url" id="kit-bpurl" placeholder="Link to his post or LinkedIn Live (optional)" value="'+esc(k.brianPostUrl||"")+'">'+
     '<div class="kbtns"><button class="btn sm" type="button" id="kit-bpsave">Bring It In</button>'+(k.brianPost?'<button class="btn sm" type="button" id="kit-bpcancel">Cancel</button>':'')+'</div></div>';
   const fl=liFlags(e,k,liText);
-  return '<div class="kli-bp"><div class="kcopy-h"><span>Brian\'s LinkedIn Post</span><span class="kli-bpb">'+open+'<button class="btn sm" type="button" id="kit-bpedit">Change</button></span></div>'+
-    '<div class="kli-bptext">'+esc(k.brianPost).replace(/\n/g,"<br>")+'</div>'+
-    (fl.length?'<div class="kli-flag"><b>Check:</b> MISMO\'s description mentions '+fl.map(x=>'<b>'+esc(x)+'</b>').join(", ")+', but Brian\'s post doesn\'t.</div>':'')+'</div>';
+  const openS=k.brianPostUrl?'<a class="btn sm" href="'+esc(k.brianPostUrl)+'" target="_blank" rel="noopener" title="Open Brian\'s post on LinkedIn">LinkedIn ↗</a>':'';
+  return '<div class="kli-bp"><div class="kcopy-h"><span>Brian\'s LinkedIn Post</span><span class="kli-bpb">'+openS+'<button class="btn sm" type="button" id="kit-bpedit">Change</button></span></div>'+
+    '<div class="kli-bpbox"><div class="kli-bptext">'+esc(k.brianPost).replace(/\n/g,"<br>")+'</div>'+
+    (fl.length?'<div class="kli-flag"><b>Check:</b> MISMO\'s description mentions '+fl.map(x=>'<b>'+esc(x)+'</b>').join(", ")+', but Brian\'s post doesn\'t.</div>':'')+'</div></div>';
 }
 /* MISMO's LinkedIn Live wording, written from Brian's post (and the transcript), with the event name if there isn't one */
 async function liWriteFromBrian(eid){ const t=await kitRewriteLi(eid, ""); if(!t) return false; const e=S.episodes[eid]||{}, part={linkedinCopy:t};
@@ -485,8 +486,9 @@ function wireKit(el){
   const lok=$("#kit-liok",el); if(lok) lok.onclick=async()=>{ await patch("episodes", eid, liVals()); await put("kits", eid, Object.assign({}, kitOf(eid), {liStatus:"approved", liApprovedAt:new Date().toISOString(), liApprovedBy:(window.__hqWho||"")})); toast("Approved. Vanessa can set up the event."); renderMicdup(); };
   const lch=$("#kit-lichg",el); if(lch) lch.onclick=async()=>{ const note=($("#kit-linote",el)||{}).value||""; if(!note.trim()){ toast("Say what to change in the note box."); return; } await patch("episodes", eid, liVals()); await put("kits", eid, Object.assign({}, kitOf(eid), {liStatus:"changes", liNote:note})); toast("Sent back with your note."); renderMicdup(); };
   const led=$("#kit-liedits",el); if(led) led.onclick=async()=>{ await patch("episodes", eid, liVals()); await put("kits", eid, Object.assign({}, kitOf(eid), {liStatus:"approved", liApprovedAt:new Date().toISOString(), liApprovedBy:"Amy (edits applied)"})); toast("Ready to set up with Amy's edits."); renderMicdup(); };
-  /* MISMO's description shows in full (no scrolling) and lines up with Brian's post beside it */
-  const kli=$("#kit-li",el); if(kli){ const fit=()=>{ kli.style.minHeight="0px"; kli.style.minHeight=(kli.scrollHeight+2)+"px"; }; requestAnimationFrame(fit); kli.addEventListener("input",fit); }
+  /* MISMO's description shows in full (no scrolling) and lines up with Brian's post beside it. Sized straight away, before
+     the screen redraws, so a background redraw doesn't make it shrink for a moment and jump (Jonna, Dec 8, 2026) */
+  const kli=$("#kit-li",el); if(kli){ const fit=()=>{ kli.style.minHeight="0px"; kli.style.minHeight=(kli.scrollHeight+2)+"px"; }; fit(); kli.addEventListener("input",fit); }
   const lrv=$("#kit-lirevise",el); if(lrv) lrv.onclick=async()=>{ const kk=kitOf(eid)||{}; await put("kits", eid, Object.assign({}, kk, {liStatus:"draft", liRevising:true, liRevFrom:kk.liStatus||"review", liRevNote:""})); renderMicdup(); };
   const lrc=$("#kit-lirevcancel",el); if(lrc) lrc.onclick=async()=>{ const kk=kitOf(eid)||{}; await put("kits", eid, Object.assign({}, kk, {liStatus:kk.liRevFrom||"review", liRevising:false})); renderMicdup(); };
   const rvn=$("#kit-revnote",el); if(rvn) rvn.onchange=()=>put("kits", eid, Object.assign({}, kitOf(eid), {liRevNote:rvn.value}));
