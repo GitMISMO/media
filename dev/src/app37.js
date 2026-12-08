@@ -86,16 +86,17 @@ function renderMyMISMO(){
   const head='<div class="phead"><div><div class="eyebrow">MISMO\'s App</div><h1>MyMISMO</h1><div class="sub">Summit alerts, the next summit\'s announcement, year-round updates, presentation slides, summit survey results, attendee reports and MISMO Trivia for MyMISMO. MyMISMO\'s numbers are on the Results page; Summit Photos are on Summits.</div></div></div>';
   if(!mymShown()){ el.innerHTML=head+'<div class="card"><div class="empty">'+(MYM.busy||(!MYM.at&&mymTok()&&!TOUR)?'Checking MyMISMO…':'Nothing to show here. This page is for the people MyMISMO lets in, once its team routes are live.')+'</div></div>'; return; }
   /* a part that isn't available falls back to the first one that is */
-  const avail=[mymOn("rep")&&"reports", mymOn("tri")&&"trivia", myaOn()&&"alerts", myaOn()&&"next", myaOn()&&"update", myaOn()&&"slides", svyOn()&&"survey"].filter(Boolean);
+  /* MISMO Trivia is the last tab (Jonna, Dec 8, 2026) */
+  const avail=[mymOn("rep")&&"reports", myaOn()&&"alerts", myaOn()&&"next", myaOn()&&"update", myaOn()&&"slides", svyOn()&&"survey", mymOn("tri")&&"trivia"].filter(Boolean);
   if(!avail.includes(MYM.sub)) MYM.sub=avail[0];
   const open=mymOpenCount();
   /* a redraw (records arriving) keeps the box being typed in, and where in it */
   const a=document.activeElement, keep=a && el.contains(a) && a.id ? {id:a.id, s:a.selectionStart, e:a.selectionEnd} : null;
   const tabs='<div class="subtabs" role="group" aria-label="MyMISMO">'+
     (mymOn("rep")?'<button type="button" data-mym-sub="reports" aria-pressed="'+(MYM.sub==="reports")+'">Attendee Reports'+(open?' <span class="cnt">'+open+' open</span>':'')+'</button>':'')+
-    (mymOn("tri")?'<button type="button" data-mym-sub="trivia" aria-pressed="'+(MYM.sub==="trivia")+'">MISMO Trivia</button>':'')+
     (myaOn()?'<button type="button" data-mym-sub="alerts" aria-pressed="'+(MYM.sub==="alerts")+'">Summit Alerts</button><button type="button" data-mym-sub="next" aria-pressed="'+(MYM.sub==="next")+'">Next Summit</button><button type="button" data-mym-sub="update" aria-pressed="'+(MYM.sub==="update")+'">Send an Update</button><button type="button" data-mym-sub="slides" aria-pressed="'+(MYM.sub==="slides")+'">Slides</button>':'')+
-    (svyOn()?'<button type="button" data-mym-sub="survey" aria-pressed="'+(MYM.sub==="survey")+'">Summit Survey</button>':'')+'</div>';
+    (svyOn()?'<button type="button" data-mym-sub="survey" aria-pressed="'+(MYM.sub==="survey")+'">Summit Survey</button>':'')+
+    (mymOn("tri")?'<button type="button" data-mym-sub="trivia" aria-pressed="'+(MYM.sub==="trivia")+'">MISMO Trivia</button>':'')+'</div>';
   el.innerHTML=head+tabs+({reports:mymReportsHtml, trivia:mymTriviaHtml, alerts:myaAlertsHtml, next:nxsHtml, update:myuHtml, slides:myaSlidesHtml, survey:svyHtml})[MYM.sub]();
   $$("[data-mym-sub]",el).forEach(b=>b.onclick=()=>{ MYM.sub=b.dataset.mymSub; MYM.msg=""; renderMyMISMO(); if(MYM.sub==="alerts"||MYM.sub==="next"||MYM.sub==="update"||MYM.sub==="slides") myaLoad(false); if(MYM.sub==="survey") svyLoad(false); });
   ({reports:mymWireReports, trivia:mymWireTrivia, alerts:myaWireAlerts, next:nxsWire, update:myuWire, slides:myaWireSlides, survey:svyWire})[MYM.sub](el);
@@ -248,7 +249,7 @@ RS_SEC.mymismo={t:()=>"MyMISMO", d:()=>mymRail()};
     '.mym-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}.mym-bh{display:flex;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:4px}.mym-bh span{font-size:12px;color:var(--ink-3)}'+
     '.mym-sub{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ink-3);margin:10px 0 4px}'+
     '.mym-win,.mym-fin{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mym-win li{display:flex;gap:10px;align-items:baseline}.mym-win span{min-width:130px;color:var(--ink-3);font-size:13px}.mym-win small,.mym-fin span{color:var(--ink-3);font-size:12px}'+
-    '.mym-cf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.mym-cf label{display:grid;gap:4px}.mym-cf input{width:100%;box-sizing:border-box}'+
+    '.mym-cf{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}.mym-cf label{display:grid;gap:4px}.mym-cf input{width:100%;box-sizing:border-box}'+
     '.mym-scroll{overflow-x:auto}td.num,th.num{text-align:right}';
   document.head.appendChild(st);
 })();

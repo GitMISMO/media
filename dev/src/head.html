@@ -176,6 +176,11 @@ main select{max-width:260px}
 .field>label,.flabel{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ink-3)}
 select,input[type=text],input[type=number],input[type=url],input[type=search].plain,textarea{
   background:var(--surface);border:1px solid var(--border-strong);border-radius:5px;padding:7px 10px;color:var(--ink);font-size:13.5px;min-width:0;width:100%}
+/* date and time boxes look like the other boxes (they were the browser's plain square box, Jonna, Dec 8, 2026) */
+input[type=date],input[type=datetime-local],input[type=time]{
+  background:var(--surface);border:1px solid var(--border-strong);border-radius:5px;padding:7px 10px;color:var(--ink);font-size:13.5px;min-width:0;color-scheme:light}
+:root[data-theme="dark"] input[type=date],:root[data-theme="dark"] input[type=datetime-local],:root[data-theme="dark"] input[type=time]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) input[type=date],:root:not([data-theme="light"]) input[type=datetime-local],:root:not([data-theme="light"]) input[type=time]{color-scheme:dark}}
 textarea{min-height:84px;resize:vertical;line-height:1.5}
 select:focus,input:focus,textarea:focus{outline:2px solid var(--sky);outline-offset:0}
 
