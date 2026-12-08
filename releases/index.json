@@ -1,5 +1,5 @@
 {
- "live": "20261207-1058",
+ "live": "20261208-1409",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -70,6 +70,13 @@
    "savedAt": "2026-12-07T15:58:33Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Member Designation dropdown from Member 360, no count on welcome headings, certification graphics load their logos again"
+  },
+  {
+   "version": "20261208-1409",
+   "sha256": "95393abf20ccedcc4f43d447ab936ae24d8cf22ddffc665bdd5a3894b8b264d3",
+   "savedAt": "2026-12-08T19:09:07Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: Mic'd Up kit: Brian's post box in the LinkedIn Live step, Send to Amy from the start; no jumping on redraw"
   }
  ],
  "history": [
@@ -135,6 +142,13 @@
    "action": "publish",
    "version": "20261207-1058",
    "replaced": "20261206-2209"
+  },
+  {
+   "at": "2026-12-08T19:09:07Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261208-1409",
+   "replaced": "20261207-1058"
   }
  ]
 }
