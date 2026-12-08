@@ -1,0 +1,61 @@
+# CN-399 (Dec 8, 2026, from Perry; waiting for Jonna's OK): publishes the public files for MISMO-hosted webinars at
+# resources.mismo.org/media/webinars/: one calendar file per webinar (<id>.ics, for the sign-up email's Add to Your
+# Calendar) and webinars.json (the webinars still to come, for the website's sign-up pop-up, CN-400). Built by
+# .github/webinar-calendars.mjs (checked by .github/webinar-calendars.test.mjs) from the private
+# GitMISMO/marketing-hq-data's data/webinars.json, read with the read-only secret MARKETING_HQ_DATA_TOKEN. Every
+# 15 minutes; files change only when their contents do. Without that secret, or if the records can't be read, nothing
+# changes. Run it by hand from the Actions tab at any time (for example right after adding a webinar).
+name: Webinar calendars
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: webinar-calendars
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Read the webinar records
+        id: read
+        env:
+          GH_TOKEN: ${{ secrets.MARKETING_HQ_DATA_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::The secret MARKETING_HQ_DATA_TOKEN (read-only access to GitMISMO/marketing-hq-data) isn't set, so the webinar files can't be updated. They stay as they are."
+            echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if gh api repos/GitMISMO/marketing-hq-data/contents/data/webinars.json -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/webinars.json"; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "No webinar records yet (or they couldn't be read); the webinar files stay as they are."; echo "go=no" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the files
+        if: steps.read.outputs.go == 'yes'
+        run: |
+          node .github/webinar-calendars.test.mjs
+          node .github/webinar-calendars.mjs "$RUNNER_TEMP/webinars.json" webinars
+          rm -f "$RUNNER_TEMP/webinars.json"
+      - name: Publish them
+        if: steps.read.outputs.go == 'yes'
+        run: |
+          [ -d webinars ] || { echo "No webinar yet."; exit 0; }
+          git add webinars
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Webinar calendars: the public calendar files and list (CN-399)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then echo "Published."; exit 0; fi
+            sleep $((i*3))
+          done
+          exit 1
