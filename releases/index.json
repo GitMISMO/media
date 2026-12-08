@@ -1,5 +1,5 @@
 {
- "live": "20261208-1510",
+ "live": "20261208-1533",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -84,6 +84,13 @@
    "savedAt": "2026-12-08T20:10:59Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Boot Camp Instructors (Perry); LinkedIn boxes line up, no jumping; Amy Already Approved; fits a phone"
+  },
+  {
+   "version": "20261208-1533",
+   "sha256": "c3078e62a7ce9dacd7db173895206ab0393ac5934f59fc7c1a2021835e7de4e6",
+   "savedAt": "2026-12-08T20:33:20Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: LinkedIn Live event name says S2 Ep. once and cuts at a word"
   }
  ],
  "history": [
@@ -163,6 +170,13 @@
    "action": "publish",
    "version": "20261208-1510",
    "replaced": "20261208-1409"
+  },
+  {
+   "at": "2026-12-08T20:33:20Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261208-1533",
+   "replaced": "20261208-1510"
   }
  ]
 }
