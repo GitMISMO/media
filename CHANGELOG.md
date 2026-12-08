@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-08 · Boot Camp Instructors: Answers Filed in the Right Place (CN-404, approved by Jonna Dec 8, 2026)
+
+- Answers from the Boot Camp instructor form were being filed as MISMO Matters sign-ups, because the marketing-hq-data half of CN-382 had never been merged. It is merged now, so each answer goes to Boot Camp Instructors and never to Sign-Ups or MISMO Matters; the Website's test answer was taken off Sign-Ups. The page's form link (Open Form, Copy Form Link, Help) now points at the form's new address, www.mismo.org/events/bootcamp-instructor (CN-393; the old address forwards there).
+
 ## 2026-12-08 · MyMISMO: MISMO Trivia Is the Last Tab; Date Boxes Match
 
 - Jonna, Dec 8, 2026: on the MyMISMO page, MISMO Trivia is now the last tab (it was second, right after Attendee Reports).
