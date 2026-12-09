@@ -16,7 +16,7 @@ async function sgLoad(force){
   try{ const f=await window.__hqSessionGraphics(); SG.feed=f||{updatedAt:"", sessions:{}}; SG.err=""; }
   catch(e){ SG.err=(e&&e.message)||"couldn't read Summit HQ's feed"; }
   SG.at=Date.now(); SG.busy=false;
-  if(TAB==="summits") renderSummits();
+  if(TAB==="summits") renderSummits(); else if(TAB==="linkedin") renderLinkedin();
 }
 function sgSummitOf(x){ const s=(x&&x.summit)||{}; const id=typeof spSummitId==="function"?spSummitId({summit:s.id||s.name||""}):String(s.id||"");
   return SUMMITS.some(z=>z.id===id) ? id : (SUMMITS.find(z=>String(s.name||"").toLowerCase()===z.name.toLowerCase())||{}).id||id; }
@@ -126,20 +126,22 @@ function sgImage(x){
   SG.img[x.key]={sig:x.sig, p, url:null}; return p;
 }
 const sgFile=x=>("MISMO "+((x.summit||{}).name||"Summit")+" - "+(x.title||"Session")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,120)+".png";
-/* the card on the Summit's page */
+/* the card on the Summit's page; with no summit, every summit's, for the LinkedIn page (Jonna, Dec 9, 2026: Amy looked
+   for them there), shown only once there's one to see */
 function sessionGraphicsCard(s){
   if(!window.__hqSessionGraphics) return '';
   sgLoad();
-  const list=sgEntries(s.id), ap=sgApproved(), keys=new Set(sgEntries().map(x=>x.key));
-  const aside=Object.keys(ap).filter(k=>!keys.has(k) && String(k).split("|")[0] && (ap[k].summit||"")===s.id);
+  const list=sgEntries(s?s.id:undefined), ap=sgApproved(), keys=new Set(sgEntries().map(x=>x.key));
+  if(!s && !list.length && !SG.err) return '';
+  const aside=s ? Object.keys(ap).filter(k=>!keys.has(k) && String(k).split("|")[0] && (ap[k].summit||"")===s.id) : [];
   const ready=list.filter(x=>sgState(x).k==="review"||sgState(x).k==="changed").length, waiting=list.filter(x=>sgState(x).k==="wait").length;
-  return '<div class="card sgc" style="margin-top:22px"><div class="ch"><h2>Session Graphics for LinkedIn</h2><span class="cnt">'+list.length+'</span>'+
+  return '<div class="card sgc" style="margin-top:22px"><div class="ch"><h2>'+(s?'Session Graphics for LinkedIn':'Session Graphics from Summit HQ')+'</h2><span class="cnt">'+list.length+'</span>'+
       '<span class="note">'+(SG.err?'<span style="color:var(--bad)">Couldn\'t read Summit HQ: '+esc(SG.err)+'</span>':!SG.feed?'Reading Summit HQ…':[ready?ready+' to review':'', waiting?waiting+' waiting for headshots':'', list.length&&!ready&&!waiting?'all approved':''].filter(Boolean).join(' · '))+'</span></div>'+
     (list.length ? '<div class="sg-grid">'+list.map(x=>{ const st=sgState(x);
         return '<div class="sg-i" data-sg="'+esc(x.key)+'">'+
           (st.k==="wait" ? '<div class="sg-wait"><b>Waiting for '+esc(st.miss.map(p=>p.name||"a speaker").join(", "))+'\'s headshot</b><span>The graphic is made once Summit HQ has '+(st.miss.length>1?'their headshots':'it')+'.</span></div>'
             : '<button type="button" class="sg-th" data-sgview="'+esc(x.key)+'" title="See it full size"><img alt="LinkedIn graphic for '+esc(x.title||"")+'" data-sgimg="'+esc(x.key)+'"></button>')+
-          '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.title||"Untitled")+'</b><span>'+esc([x.part, sgWhen(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.people||[]).map(p=>p.name).filter(Boolean).join(", ")||"No speakers listed")+'</span></div>'+
+          '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.title||"Untitled")+'</b><span>'+esc([s?'':((SUMMITS.find(z=>z.id===sgSummitOf(x))||{}).name||(x.summit||{}).name||''), x.part, sgWhen(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.people||[]).map(p=>p.name).filter(Boolean).join(", ")||"No speakers listed")+'</span></div>'+
           (st.k==="wait" ? '' : '<div class="sg-b"><button class="btn sm" type="button" data-sgdl="'+esc(x.key)+'">Download</button>'+
             (st.k==="ok" ? '<span class="t2">Approved by '+esc(st.a.by||"")+' '+esc(fS(String(st.a.at||"").slice(0,10)))+'</span>' : '<button class="btn sm pri" type="button" data-sgok="'+esc(x.key)+'">Approve</button>')+'</div>')+
           '</div>'; }).join("")+'</div>'
@@ -157,7 +159,7 @@ function wireSessionGraphics(el){
   $$("[data-sgok]",el).forEach(b=>b.onclick=async()=>{ const x=sgEntries().find(e=>e.key===b.dataset.sgok); if(!x) return; b.disabled=true;
     const cur=Object.assign({}, sgApproved()); cur[x.key]={sig:x.sig, title:x.title||"", summit:sgSummitOf(x), by:WHO()||"", at:new Date().toISOString()};
     try{ await put("settings","session-graphics",{approved:cur}); toast("Approved: "+(x.title||"the graphic")); }catch(e){ b.disabled=false; return; }
-    renderSummits(); });
+    if(TAB==="linkedin") renderLinkedin(); else renderSummits(); });
 }
 /* System Health: when Summit HQ's list of final sessions last changed */
 function hhSessionGraphics(){
