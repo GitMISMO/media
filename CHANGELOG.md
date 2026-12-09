@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-08 · Help: Webinar Emails Come From info@mismo.org
+
+- Help › Webinars now says the sign-up email comes from info@mismo.org.
+
 ## 2026-12-08 · Webinars: Details Off the Card's Edge; Add a Webinar Fits
 
 - Jonna, Dec 8, 2026: on Webinars, the selected webinar's details (When, Zoom, Posted On, Sign-Up Link, Calendar File, Sign-Up Id) sat right against the card's left edge. They now have the card's normal padding, and a long link wraps instead of running off the card.
