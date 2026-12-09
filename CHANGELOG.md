@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-09 · Boot Camp: Email to Perry on Each Offer (CN-433)
+
+- Each new or changed offer from the Boot Camp instructor form now sends Perry (only) one email: name, email, company, lessons, Boot Camps, taught before, took Boot Camp, their note and a link to Boot Camp Instructors. Sent as info@mismo.org through the webinar email flow; never to the person who offered.
+
 ## 2026-12-09 · Boot Camp: Names in the Lineup, Who Offered What (CN-432)
 
 - Perry, Dec 9, 2026 (rule 7c): the Boot Camp lineup shows names instead of "N offered". Each cell shows who is placed (Asked or Confirmed) and, under Offered, everyone who picked that lesson and Boot Camp; click a name to place them as Asked, Confirm to confirm, × to take out. A full cell can't take another name.
