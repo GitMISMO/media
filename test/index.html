@@ -1853,6 +1853,9 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .pane .pf .msg{font-size:12.5px;color:var(--ink-2)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px 16px}
 .fgrid .wide{grid-column:1/-1}
+.fgrid .half{grid-column:span 2}
+@media(max-width:520px){.fgrid .half{grid-column:1/-1}}
+.fgrid .field>label,.fgrid .field>.hint{overflow-wrap:anywhere}  /* a long label or hint wraps inside its box, never into the next one */
 .fsec{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--navy-mid);margin:20px 0 10px;padding-top:14px;border-top:1px solid var(--rule)}
 :root[data-theme="dark"] .fsec{color:var(--sky)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fsec{color:var(--sky)}}
@@ -3679,7 +3682,7 @@ function buildFields(fields, d){
     if(f.sec){ close(); h+='<div class="fsec">'+esc(f.sec)+'</div>'; return; }
     if(!open){ h+='<div class="fgrid">'; open=true; }
     const id="f-"+f.k, v = f.get? f.get(d) : d[f.k];
-    const cls = 'field'+(f.wide||f.type==="textarea"||f.type==="rich"||f.type==="checks"||f.type==="html"?" wide":"");
+    const cls = 'field'+(f.wide||f.type==="textarea"||f.type==="rich"||f.type==="checks"||f.type==="html"?" wide":"")+(f.half?" half":"");   /* half: two columns wide */
     h+='<div class="'+cls+'">';
     if(f.label && f.type!=="cb") h+='<label for="'+id+'"'+(f.type==="rich"?' onclick="document.getElementById(this.htmlFor).focus()"':'')+'>'+esc(f.label)+'</label>';
     if(f.type==="rich") h+=rtField(id, v, f.ph, f.rows, f.img);
@@ -9155,7 +9158,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-08 18:54 ET · 39f61b8";
+const BUILD = "2026-12-08 19:20 ET · b12620c";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -14763,12 +14766,13 @@ function renderWebinars(){
         '<button class="btn sm" type="button" id="wb-mail"'+(su.length?"":" disabled")+'>Email Everyone</button>'+
         '<button class="btn sm" type="button" id="wb-xlsx"'+(su.length?"":" disabled")+'>Download Excel</button>'+
         '<button class="btn sm" type="button" id="wb-edit">'+(ed?"Edit":"Details")+'</button></div></div>'+
-      '<dl class="kv"><dt>When</dt><dd>'+esc(lbDay(cur.date)+", "+wbTime(cur))+'</dd>'+
+      /* the details sit in the card's padding, not against its edge (Jonna, Dec 8, 2026) */
+      '<div class="cb"><dl class="kv" style="overflow-wrap:anywhere"><dt>When</dt><dd>'+esc(lbDay(cur.date)+", "+wbTime(cur))+'</dd>'+
       '<dt>Zoom</dt><dd>'+esc([cur.zoomAccount,cur.meetingId].filter(Boolean).join(" · ")||"—")+'</dd>'+
       '<dt>Posted On</dt><dd>'+esc(cur.postedOn||"—")+'</dd>'+
       '<dt>Sign-Up Link</dt><dd>'+esc(wbSuUrl(cur).replace("https://",""))+' <span class="t2">opens the Education page with this webinar\'s sign-up already open; use it in emails and posts</span></dd>'+
       '<dt>Calendar File</dt><dd><a href="'+esc(wbIcs(cur.id))+'" target="_blank" rel="noopener">'+esc(wbIcs(cur.id).replace("https://",""))+'</a></dd>'+
-      '<dt>Sign-Up Id</dt><dd>'+esc(cur.id)+' <span class="t2">what the website\'s pop-up sends as <b>webinar</b></span></dd></dl>'+
+      '<dt>Sign-Up Id</dt><dd>'+esc(cur.id)+' <span class="t2">what the website\'s pop-up sends as <b>webinar</b></span></dd></dl></div>'+
       (su.length?'<div class="ch" style="border:0;padding-top:0"><span class="note">Email and Invitation: '+su.filter(s=>wbMail(s).k==="sent").length+' sent, '+su.filter(s=>["wait","retry"].includes(wbMail(s).k)).length+' waiting, '+su.filter(s=>wbMail(s).k==="no").length+' not sent</span><div class="r"><input type="search" class="plain" id="wb-q" placeholder="Search emails" value="'+esc(WB.q)+'" style="width:200px" autocomplete="off"></div></div>'+
         '<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Email</th><th>Signed Up</th><th>Times</th><th>Email and Invitation</th></tr></thead><tbody>'+
         shown.map(s=>{ const m=wbMail(s); return '<tr><td>'+esc(s.email)+'</td><td>'+esc(wbStamp(s.at))+'</td><td>'+(s.times||1)+'</td><td><span class="chip '+m.c+'"'+(m.why?' title="'+esc(m.why)+'"':'')+'>'+esc(m.t)+'</span>'+(m.why?'<span class="t2">'+esc(m.why)+'</span>':'')+'</td></tr>'; }).join("")+'</tbody></table></div>'+
@@ -14824,14 +14828,15 @@ function wbEdit(id){
   const data=old ? {title:old.title, slug:old.id, date:old.date, start:old.start, end:old.end, description:old.description||"", suSlug:wbSu(old), zoomAccount:old.zoomAccount||"", meetingId:old.meetingId||"", joinUrl:old.joinUrl||"", postedOn:old.postedOn||"", archived:!!old.archived}
     : {title:"", slug:"", suSlug:"", date:"", start:"12:00", end:"13:00", description:"", zoomAccount:"", meetingId:"", joinUrl:"", postedOn:"Education page pop-up, with Sign Up", archived:false};
   openPane({eye:"Webinars", title:old?old.title:"Add a Webinar", data,
-    fields:[{k:"title",label:"Title"},
-      old?{k:"slug",label:"Sign-Up Id (names the calendar file; can't change)",type:"ro"}:{k:"slug",label:"Sign-Up Id (made from the title if left blank)",ph:"mismo-new-structure-2027"},
-      {k:"suSlug",label:"Sign-Up Link Name (www.mismo.org/events/education#signup-…)",ph:"new-structure-2027",hint:"Short, lowercase, dashes; made from the sign-up id if left blank. Changing it breaks links already shared."},
+    /* short labels, with the explanations under the boxes, so labels don't wrap or run into the next box (Jonna, Dec 8, 2026) */
+    fields:[{k:"title",label:"Title",wide:true},
       {k:"date",label:"Date",type:"date"},{k:"start",label:"Starts (ET)",type:"select",opts:WB_TIMES},{k:"end",label:"Ends (ET)",type:"select",opts:WB_TIMES},
+      old?{k:"slug",label:"Sign-Up Id",type:"ro",half:true,hint:"Names the calendar file, so it can't change."}:{k:"slug",label:"Sign-Up Id",half:true,ph:"mismo-new-structure-2027",hint:"Made from the title if left blank. It names the calendar file and can't change later."},
+      {k:"suSlug",label:"Sign-Up Link Name",half:true,ph:"new-structure-2027",hint:"The end of the link www.mismo.org/events/education#signup-… Made from the sign-up id if left blank. Changing it breaks links already shared."},
       {k:"description",label:"Description",type:"textarea",rows:4},
       {k:"zoomAccount",label:"Zoom Account",ph:"MISMO 4 (membership@mismo.org)"},{k:"meetingId",label:"Meeting ID",ph:"824 5227 4446"},{k:"joinUrl",label:"Join Link",type:"url"},
       {k:"postedOn",label:"Where It Is Posted"},
-      {k:"archived",label:"Archived (off the website's list; no more emails)",type:"cb"}],
+      {k:"archived",label:"Archived (off the website's list; no more emails)",type:"cb",wide:true}],
     save:ed?async v=>{
       const msg=t=>{ const m=$("#pf-msg"); if(m) m.textContent=t; return false; };
       if(!v.title) return msg("Give the webinar a title.");
