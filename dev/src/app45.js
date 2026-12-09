@@ -1,7 +1,7 @@
 /* ================= Session Graphics for LinkedIn (CN-137 from Summit HQ, approved by Jonna Dec 1, 2026) =================
    Amy marks a General Session or Workshop segment Final in Summit HQ; Summit HQ lists it in its read-only feed
    (relay summit-hq/data/feed-session-graphics: {updatedAt, sessions:{"<summit>|<gs or wk>-<segment>": {summit:{id,name,
-   city,dates}, part, day, date, start, end, kind, title, sponsor, people:[{id,name,title,company,role,photo,photoUrl,
+   city,dates}, part, day, date, start, end, kind, title, sponsor (the first), sponsors (every name, in order; CN-431), people:[{id,name,title,company,role,photo,photoUrl,
    hasPhoto}], sig, final, finalBy}}}). For each entry MISMO Media draws a 1200 x 1200 LinkedIn graphic in MISMO's
    branding on the Summit's page: the title, the summit, the day, date and time, and each speaker's headshot, name, title
    and company (and role, e.g. Moderator). It's drawn from the feed every time, so a change in Summit HQ (a new sig) shows
@@ -62,6 +62,12 @@ function sgWrap(ctx, text, max){
   words.forEach(w=>{ const t=cur?cur+" "+w:w; if(ctx.measureText(t).width>max && cur){ lines.push(cur); cur=w; } else cur=t; });
   if(cur) lines.push(cur); return lines;
 }
+/* every sponsor of a segment, in order (CN-431): sponsors, else the one sponsor */
+function sgSponsors(x){
+  const a=Array.isArray(x&&x.sponsors)?x.sponsors.map(v=>String(v||"").trim()).filter(Boolean):[];
+  if(a.length) return a;
+  const one=String((x&&x.sponsor)||"").trim(); return one?[one]:[];
+}
 /* the graphic: 1200 x 1200, navy, the logo on a white plate, the title, when, and the speakers */
 async function sgDraw(x){
   const W=1200, H=1200, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
@@ -85,7 +91,8 @@ async function sgDraw(x){
   if(tl.length>4) tl=tl.slice(0,4);
   y+=96; tl.forEach(l=>{ g.fillText(l, 70, y); y+=ts*1.12; });
   y+=10; g.fillStyle="#a9d8f3"; g.font=F(500,30); g.fillText(sgWhen(x), 70, y);
-  if(x.sponsor){ y+=44; g.fillStyle="rgba(169,216,243,.9)"; g.font=F(400,24); g.fillText("Sponsored by "+x.sponsor, 70, y); }
+  const sps=sgSponsors(x);
+  if(sps.length){ g.fillStyle="rgba(169,216,243,.9)"; g.font=F(400,24); const sl=sgWrap(g, "Sponsored by "+sps.join(", "), W-140).slice(0,2); sl.forEach(l=>{ y+=34; g.fillText(l, 70, y); }); y+=10; }
   /* the speakers, in running order */
   const ppl=(x.people||[]).slice(0,8), n=ppl.length;
   if(n){

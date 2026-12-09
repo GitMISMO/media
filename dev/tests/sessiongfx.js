@@ -12,7 +12,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   const dot="data:image/gif;base64,R0lGODlhAQABAIAAAHS/6wAAACwAAAAAAQABAAACAkQBADs=";
   const sm={id:"2027-winter", name:"2027 Winter Summit", city:"New Orleans", dates:"January 11–14, 2027"};
   const feed={updatedAt:new Date().toISOString(), sessions:{
-    "2027-winter|gs-a":{summit:sm, part:"General Sessions", day:"Tuesday", date:"2027-01-12", start:"9:00 AM", end:"10:00 AM", kind:"Panel", title:"AI Governance in Practice", sponsor:"Test Sponsor",
+    "2027-winter|gs-a":{summit:sm, part:"General Sessions", day:"Tuesday", date:"2027-01-12", start:"9:00 AM", end:"10:00 AM", kind:"Panel", title:"AI Governance in Practice", sponsor:"Test Sponsor", sponsors:["Test Sponsor","Second Sponsor"],
       people:[{id:"p1",name:"Pat Lee",title:"Chief Data Officer",company:"Acme Lending",role:"Moderator",photo:"photo-p1",hasPhoto:true},{id:"p2",name:"Sam Roe",title:"VP",company:"Beta Bank",photo:"photo-p2",hasPhoto:true}], sig:"s1", final:true},
     "2027-winter|wk-b":{summit:sm, part:"Workshop", day:"Monday", date:"2027-01-11", start:"1:00 PM", end:"2:00 PM", title:"FRAME Hands-On", people:[{id:"p3",name:"Kim Doe",title:"Director",company:"Gamma",hasPhoto:false}], sig:"t1", final:true}}};
   window.__hqSessionGraphics=()=>Promise.resolve(JSON.parse(JSON.stringify(feed)));
@@ -27,6 +27,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   const im=card().querySelector('[data-sgimg="2027-winter|gs-a"]');
   out.drawn=!!im && /^data:image\/png/.test(im.getAttribute("src")||"") && /Ready to Review/.test(items()[1].innerText);
   const u=await sgImage(sgEntries().find(x=>x.key==="2027-winter|gs-a")); const img=new Image(); await new Promise(r=>{ img.onload=r; img.src=u; }); out.size=img.width===1200 && img.height===1200;
+  out.sponsors=typeof sgSponsors==='function' && sgSponsors({sponsors:['A','B'],sponsor:'A'}).join('|')==='A|B' && sgSponsors({sponsor:'A'}).join('|')==='A' && sgSponsors({sponsors:[],sponsor:'A'}).join('|')==='A' && !sgSponsors({}).length;
   window.__sgPng=u;
   card().querySelector('[data-sgok="2027-winter|gs-a"]').click(); await wait(400);
   const ap=((S.settings["session-graphics"]||{}).approved||{})["2027-winter|gs-a"];
