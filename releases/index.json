@@ -1,5 +1,5 @@
 {
- "live": "20261208-1931",
+ "live": "20261208-2022",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -126,6 +126,13 @@
    "savedAt": "2026-12-09T00:31:26Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Webinars: details padded; Add a Webinar labels fit"
+  },
+  {
+   "version": "20261208-2022",
+   "sha256": "707c37035e5250bbbecf78b18270ad52125b9d5edab7f556b4d1c1de73353fbd",
+   "savedAt": "2026-12-09T01:22:01Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy"
   }
  ],
  "history": [
@@ -247,6 +254,13 @@
    "action": "publish",
    "version": "20261208-1931",
    "replaced": "20261208-1903"
+  },
+  {
+   "at": "2026-12-09T01:22:01Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261208-2022",
+   "replaced": "20261208-1931"
   }
  ]
 }
