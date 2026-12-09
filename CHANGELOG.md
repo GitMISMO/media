@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-09 · Sponsor Posts on LinkedIn; Session Graphics on the LinkedIn Page
+
+- Amy, through Jonna, Dec 9, 2026: every summit sponsorship approved in the Sponsorship Portal for an upcoming summit now gets its dedicated LinkedIn post by itself, under **Sponsor Posts** on the LinkedIn page: the words and a 1080 × 1080 graphic with the sponsor's logo, level and summit. Kelly can add the sponsor's quote (it goes into the post; an approved post goes back to Amy), and Amy approves. Once it's Posted, the Sponsorship Portal ticks the sponsor's LinkedIn post. All 2027 sponsorships get one (Jonna's choice), and each sponsorship gets one post, once. New records: pieces li-sp-<application id>, and settings/sponsor-posts {made}.
+- The Session Graphics Summit HQ makes when Amy marks a segment Final (CN-137) now also show on the LinkedIn page, where Amy looked for them; they were only on the Summit's page.
+
 ## 2026-12-09 · Boot Camp: Email to Perry on Each Offer (CN-433)
 
 - Each new or changed offer from the Boot Camp instructor form now sends Perry (only) one email: name, email, company, lessons, Boot Camps, taught before, took Boot Camp, their note and a link to Boot Camp Instructors. Sent as info@mismo.org through the webinar email flow; never to the person who offered.
