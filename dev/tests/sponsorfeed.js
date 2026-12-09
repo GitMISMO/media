@@ -9,6 +9,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   const m=document.getElementById("mn-pop"); if(m) m.remove();
   window.__hqSponsors=async()=>[{id:"a1",appNo:"SP-101",company:"Acme Corp",event:"2027 Series",status:"Approved"},{id:"a2",appNo:"SP-102",company:"Beta Lending",event:"Winter 2027",status:"Paid"},{id:"a3",appNo:"SP-103",company:"Gamma",event:"Winter 2027",status:"Declined"}];
   SPN.apps=null; SB.apps=null;
+  if(typeof SPP!=="undefined") SPP.busy=true;   /* Sponsor Posts (dev/tests/sponsorposts.js) would add their own posts for these sponsors; this test counts only its own */
   const store={}; let shaN=0; window.__puts=0;
   window.__hqFile={ get:async n=>({data:store[n]?JSON.parse(JSON.stringify(store[n].c)):null, sha:store[n]?store[n].sha:null}),
     put:async(n,c,sha)=>{ if(store[n] && store[n].sha!==sha){ const e=new Error("conflict"); e.status=409; throw e; } window.__puts++; store[n]={c:JSON.parse(JSON.stringify(c)), sha:"s"+(++shaN)}; return {}; } };
