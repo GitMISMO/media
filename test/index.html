@@ -5586,6 +5586,8 @@ const HELP = [
    <li>Each section is one row: its graphic, the start of the post and where it stands. Every post starts as <b>Ready for Review</b> with no date. Click a row to open it in the panel on the right: the graphic, the words (change them and press Save), the link, the post date and the owner. There <b>Amy</b> presses <b>Approve</b>, or <b>Don't Post</b> if that section shouldn't go on LinkedIn (it shows as Not Posting, and <b>Bring It Back</b> undoes it); only she can do either. <b>Copy Post</b> and <b>Download Graphic</b> are for posting; <b>Write It Again</b> redoes the post and its graphic (it goes back to Amy) and <b>Redraw Graphic</b> makes a new graphic and keeps the words. Once approved, give it a date when you're ready to post; nothing goes on LinkedIn by itself. Click the card's title to fold it up or open it again; MISMO Media remembers which way you left it.</li>
    <li><b>Company logos.</b> A post about one company (Sponsor Highlight, Member Highlight, Certifications, Implementation Success) shows that company's logo under the picture, taken from the Image Library by the name the section uses most. Thank You to Our Sponsors shows every sponsor's logo. If a logo is missing or wrong, add it to the Image Library (campaign Logos, with the company's name) and press <b>Redraw Graphic</b>.</li>
    <li><b>New Certifications</b> (Dec 2, 2026, CN-153): every certification the CMS adds (first certifications and renewals) appears here by itself, newest first, once. The CMS emails Amy and Kelly when a certification is marked Certified, with a link here. The <b>New Certifications</b> number at the top is how many are waiting. Each one has a graphic in MISMO's colors with <b>Congratulations</b>, the company, its product and the certification, the company's logo (from the CMS, or from its page on mismo.org) and the program's badge (the same one the CMS sends the company). Open it for both sizes, <b>1200 × 627</b> for a post and <b>1080 × 1080</b> square, each with <b>Download PNG</b>, and a suggested post (who, what they earned, first or renewed, a link to their page on mismo.org and #MISMO) to change as you like and <b>Copy the Post</b>. If the logo or the badge is missing (Product has no badge yet), it says which and no graphic is made: paste a link to the picture under Pictures Added by Hand and press Save, or pick a file from your computer (that one is kept in your tab only). Once it's scheduled in LinkedIn, put in the date and press <b>Mark Scheduled</b>, or <b>Mark Skipped</b>; either takes it off the waiting list (see them under Scheduled or Skipped, where <b>Back to Waiting</b> undoes it). Nothing is posted or sent from MISMO Media.</li>
+   <li><b>Sponsor Posts</b> (Dec 9, 2026): the prospectus promises every summit sponsor a dedicated LinkedIn post, so every sponsorship approved in the Sponsorship Portal (Approved, Pending Payment, Paid or In Kind) for a summit that hasn't happened yet gets its post here by itself: the words (who, the level and the summit, from the portal and the summit's dates and place) and a 1080 × 1080 graphic with the sponsor's logo, the level and the summit. It starts as Ready for Review, owned by Kelly. Kelly can paste the sponsor's quote into <b>The Sponsor's Quote</b>; it goes into the post, and a post Amy already approved goes back to her. Amy approves it, marks it Posted or Don't Post, the same as MISMO Matters posts; once it's Posted, the Sponsorship Portal ticks the sponsor's LinkedIn post. A sponsor with no logo yet waits as needing their logo: add it to the Image Library (campaign Logos, with the company's name) and press <b>Make the Graphic</b>. Each sponsorship gets one post, once; a post that's deleted isn't made again.</li>
+   <li><b>Session Graphics from Summit HQ</b>: the LinkedIn graphics for the General Session and Workshop segments Amy marks Final in Summit HQ show here too (they're also on each Summit's page), with Approve and Download.</li>
    <li><b>Ready to Reuse from MISMO Matters</b>: any section with LinkedIn ticked under "Also Use It In." <b>Make a Post</b> starts one with its headline and copy.</li>
    <li><b>News to Share</b>: articles from In the News not yet posted. <b>Make a Post</b> starts one with the link.</li>
    <li><b>Make a Post</b> starts a draft here in MISMO Media. It does not put anything on LinkedIn by itself.</li>
@@ -9165,7 +9167,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-09 14:07 ET · cc42e3b";
+const BUILD = "2026-12-09 18:05 ET · a5ae520";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -9413,7 +9415,7 @@ function hhErrors(){
   return hhRow("err","Errors on This Page","warn",n+" error"+(n>1?"s":"")+" since this page was opened. Usually harmless; they go to the team log below.", L.slice(-4).reverse().map(e=>hhWhen(e.at)+": "+String(e.msg).slice(0,110)));
 }
 function hhRun(){
-  const rows=[hhSaving(), hhStorage(), hhJobs(), hhSignups(), hhDownloads(), hhPress(), hhChatLinks(), hhNews(), hhWebNews(), hhResults(), (typeof hhWebTraffic==="function"?hhWebTraffic():null), (typeof hhSponsorFeed==="function"?hhSponsorFeed():null), (typeof hhLinkedIn==="function"?hhLinkedIn():null), (typeof hhMailchimp==="function"?hhMailchimp():null), (typeof hhCertNews==="function"?hhCertNews():null), (typeof hhCertPosts==="function"?hhCertPosts():null), (typeof hhCmsBadges==="function"?hhCmsBadges():null), (typeof hhInformz==="function"?hhInformz():null), (typeof hhLibrary==="function"?hhLibrary():null), (typeof hhSessionGraphics==="function"?hhSessionGraphics():null), (typeof hhWebinars==="function"?hhWebinars():null), (typeof hhMerch==="function"?hhMerch():null), (typeof hhTeamEvents==="function"?hhTeamEvents():null), (typeof hhSummitPhotos==="function"?hhSummitPhotos():null), (typeof hhMyMISMO==="function"?hhMyMISMO():null), (typeof hhSpelling==="function"?hhSpelling():null), hhDates(), hhErrors(), hhVersion()].filter(Boolean);
+  const rows=[hhSaving(), hhStorage(), hhJobs(), hhSignups(), hhDownloads(), hhPress(), hhChatLinks(), hhNews(), hhWebNews(), hhResults(), (typeof hhWebTraffic==="function"?hhWebTraffic():null), (typeof hhSponsorFeed==="function"?hhSponsorFeed():null), (typeof hhSponsorPosts==="function"?hhSponsorPosts():null), (typeof hhLinkedIn==="function"?hhLinkedIn():null), (typeof hhMailchimp==="function"?hhMailchimp():null), (typeof hhCertNews==="function"?hhCertNews():null), (typeof hhCertPosts==="function"?hhCertPosts():null), (typeof hhCmsBadges==="function"?hhCmsBadges():null), (typeof hhInformz==="function"?hhInformz():null), (typeof hhLibrary==="function"?hhLibrary():null), (typeof hhSessionGraphics==="function"?hhSessionGraphics():null), (typeof hhWebinars==="function"?hhWebinars():null), (typeof hhMerch==="function"?hhMerch():null), (typeof hhTeamEvents==="function"?hhTeamEvents():null), (typeof hhSummitPhotos==="function"?hhSummitPhotos():null), (typeof hhMyMISMO==="function"?hhMyMISMO():null), (typeof hhSpelling==="function"?hhSpelling():null), hhDates(), hhErrors(), hhVersion()].filter(Boolean);
   HH.last={at:new Date().toISOString(), rows:hhSince(rows)}; hhPaint(); hhHandOff(); return HH.last;
 }
 /* CN-180 (approved by Jonna Dec 5, 2026): the Failure Watcher in mismo-connections decides what reaches Jonna. Each
@@ -13848,7 +13850,7 @@ async function sgLoad(force){
   try{ const f=await window.__hqSessionGraphics(); SG.feed=f||{updatedAt:"", sessions:{}}; SG.err=""; }
   catch(e){ SG.err=(e&&e.message)||"couldn't read Summit HQ's feed"; }
   SG.at=Date.now(); SG.busy=false;
-  if(TAB==="summits") renderSummits();
+  if(TAB==="summits") renderSummits(); else if(TAB==="linkedin") renderLinkedin();
 }
 function sgSummitOf(x){ const s=(x&&x.summit)||{}; const id=typeof spSummitId==="function"?spSummitId({summit:s.id||s.name||""}):String(s.id||"");
   return SUMMITS.some(z=>z.id===id) ? id : (SUMMITS.find(z=>String(s.name||"").toLowerCase()===z.name.toLowerCase())||{}).id||id; }
@@ -13958,20 +13960,22 @@ function sgImage(x){
   SG.img[x.key]={sig:x.sig, p, url:null}; return p;
 }
 const sgFile=x=>("MISMO "+((x.summit||{}).name||"Summit")+" - "+(x.title||"Session")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,120)+".png";
-/* the card on the Summit's page */
+/* the card on the Summit's page; with no summit, every summit's, for the LinkedIn page (Jonna, Dec 9, 2026: Amy looked
+   for them there), shown only once there's one to see */
 function sessionGraphicsCard(s){
   if(!window.__hqSessionGraphics) return '';
   sgLoad();
-  const list=sgEntries(s.id), ap=sgApproved(), keys=new Set(sgEntries().map(x=>x.key));
-  const aside=Object.keys(ap).filter(k=>!keys.has(k) && String(k).split("|")[0] && (ap[k].summit||"")===s.id);
+  const list=sgEntries(s?s.id:undefined), ap=sgApproved(), keys=new Set(sgEntries().map(x=>x.key));
+  if(!s && !list.length && !SG.err) return '';
+  const aside=s ? Object.keys(ap).filter(k=>!keys.has(k) && String(k).split("|")[0] && (ap[k].summit||"")===s.id) : [];
   const ready=list.filter(x=>sgState(x).k==="review"||sgState(x).k==="changed").length, waiting=list.filter(x=>sgState(x).k==="wait").length;
-  return '<div class="card sgc" style="margin-top:22px"><div class="ch"><h2>Session Graphics for LinkedIn</h2><span class="cnt">'+list.length+'</span>'+
+  return '<div class="card sgc" style="margin-top:22px"><div class="ch"><h2>'+(s?'Session Graphics for LinkedIn':'Session Graphics from Summit HQ')+'</h2><span class="cnt">'+list.length+'</span>'+
       '<span class="note">'+(SG.err?'<span style="color:var(--bad)">Couldn\'t read Summit HQ: '+esc(SG.err)+'</span>':!SG.feed?'Reading Summit HQ…':[ready?ready+' to review':'', waiting?waiting+' waiting for headshots':'', list.length&&!ready&&!waiting?'all approved':''].filter(Boolean).join(' · '))+'</span></div>'+
     (list.length ? '<div class="sg-grid">'+list.map(x=>{ const st=sgState(x);
         return '<div class="sg-i" data-sg="'+esc(x.key)+'">'+
           (st.k==="wait" ? '<div class="sg-wait"><b>Waiting for '+esc(st.miss.map(p=>p.name||"a speaker").join(", "))+'\'s headshot</b><span>The graphic is made once Summit HQ has '+(st.miss.length>1?'their headshots':'it')+'.</span></div>'
             : '<button type="button" class="sg-th" data-sgview="'+esc(x.key)+'" title="See it full size"><img alt="LinkedIn graphic for '+esc(x.title||"")+'" data-sgimg="'+esc(x.key)+'"></button>')+
-          '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.title||"Untitled")+'</b><span>'+esc([x.part, sgWhen(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.people||[]).map(p=>p.name).filter(Boolean).join(", ")||"No speakers listed")+'</span></div>'+
+          '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.title||"Untitled")+'</b><span>'+esc([s?'':((SUMMITS.find(z=>z.id===sgSummitOf(x))||{}).name||(x.summit||{}).name||''), x.part, sgWhen(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.people||[]).map(p=>p.name).filter(Boolean).join(", ")||"No speakers listed")+'</span></div>'+
           (st.k==="wait" ? '' : '<div class="sg-b"><button class="btn sm" type="button" data-sgdl="'+esc(x.key)+'">Download</button>'+
             (st.k==="ok" ? '<span class="t2">Approved by '+esc(st.a.by||"")+' '+esc(fS(String(st.a.at||"").slice(0,10)))+'</span>' : '<button class="btn sm pri" type="button" data-sgok="'+esc(x.key)+'">Approve</button>')+'</div>')+
           '</div>'; }).join("")+'</div>'
@@ -13989,7 +13993,7 @@ function wireSessionGraphics(el){
   $$("[data-sgok]",el).forEach(b=>b.onclick=async()=>{ const x=sgEntries().find(e=>e.key===b.dataset.sgok); if(!x) return; b.disabled=true;
     const cur=Object.assign({}, sgApproved()); cur[x.key]={sig:x.sig, title:x.title||"", summit:sgSummitOf(x), by:WHO()||"", at:new Date().toISOString()};
     try{ await put("settings","session-graphics",{approved:cur}); toast("Approved: "+(x.title||"the graphic")); }catch(e){ b.disabled=false; return; }
-    renderSummits(); });
+    if(TAB==="linkedin") renderLinkedin(); else renderSummits(); });
 }
 /* System Health: when Summit HQ's list of final sessions last changed */
 function hhSessionGraphics(){
@@ -14886,6 +14890,257 @@ function hhWebinars(){
   const last=su.map(s=>s.mailSentAt).filter(Boolean).sort().pop();
   return hhRow("webinars","Webinar Sign-Up Emails","ok",su.length+" sign-up"+(su.length>1?"s":"")+(last?" · last email sent "+hhWhen(last):"")+".");
 }
+/* ================= Sponsor Posts for LinkedIn (Amy, asked through Jonna Dec 9, 2026) =================
+   The prospectus promises every summit sponsor a dedicated LinkedIn post. When a sponsorship is approved in the
+   Sponsorship Portal, MISMO Media makes that post by itself, as a draft on the LinkedIn page:
+   - Source: the portal's applications (window.__hqSponsors, the same read as Thank You to Our Sponsors, app20.js), only
+     approved summit sponsorships (sbApproved: Approved, Pending Payment, Paid, In Kind) whose summit, or one of whose
+     summits for a Series, hasn't ended. Jonna, Dec 9, 2026: every 2027 sponsorship gets one, not only new approvals.
+   - One post per sponsorship, in pieces: id li-sp-<application id>, channel linkedin, kind Sponsor Highlight, status
+     Ready for Review, no date, owner Kelly. It carries sponsorApp, sponsorAppNo, sponsorCompany and sponsorSummit (empty
+     for a Series: it counts for every summit), so the Sponsorship Portal ticks the sponsor's dedicated LinkedIn post
+     once it's marked Posted (app27.js). A post that exists in any state (Not Posting, deleted) is never made again.
+   - The words are written from the portal's facts only (company, level for each summit) and the summit's dates and place
+     (SUMMITS). Kelly can add the sponsor's quote: it goes into the post, and an approved post goes back to Amy.
+   - The graphic, 1080 x 1080 in MISMO's colors: the MISMO logo on a white plate, Thank You to Our Sponsor, the sponsor's
+     logo on a white panel, the level and the summit. The logo comes from the Image Library (campaign Logos), else from
+     the logo the sponsor sent with their application (sponFetchLogo). With no logo the post waits as Needs Logo and the
+     graphic is drawn once the logo is there.
+   - Amy (or Jonna or Vanessa) approves it, marks it Posted or Don't Post, the same buttons as MISMO Matters posts
+     (app25.js). Nothing is posted, sent or emailed from here.
+   The ids made are kept in settings/sponsor-posts {made:{id:at}}, so a deleted post isn't made again.
+   Runs for someone who can save, with the LinkedIn page open or every 10 minutes while MISMO Media is open. */
+const SPP={busy:false, at:0, err:"", n:0, drawing:{}, tried:{}};
+const SPP_SIZE=1080;
+const sppId=a=>"li-sp-"+String(a.id||"").replace(/[^A-Za-z0-9_-]+/g,"");
+/* the Summits record for a portal name ("Winter 2027"), or a stand-in with the year and season */
+function sppSummit(name){
+  const m=String(name||"").match(/^(Winter|Spring|Fall) (\d{4})$/); if(!m) return null;
+  const id=m[2]+"-"+m[1].toLowerCase(), s=SUMMITS.find(x=>x.id===id);
+  /* a summit we have no record of ends about when that season's summit does (summitAfter's dates) */
+  return s ? Object.assign({season:m[1], portal:name}, s) : {id, season:m[1], portal:name, name:m[2]+" "+m[1]+" Summit", start:"", end:m[2]+({Winter:"-01-16",Spring:"-06-12",Fall:"-09-18"})[m[1]], where:"", guess:true};
+}
+function sppSummits(a){ return sbSummitsOf(a).map(sppSummit).filter(Boolean); }
+/* still to come: a summit of the sponsorship hasn't ended */
+function sppUpcoming(a){ const t=T(); return sppSummits(a).some(s=>s.end>=t); }
+/* the level for each summit ("Gold"), from the portal: per summit for a custom Series, else the year's level */
+function sppTiers(a){ return sppSummits(a).map(s=>{ const t=sponTier(a, {name:s.season+" "+s.id.slice(0,4), year:+s.id.slice(0,4)}); return {s, tier:t ? t.charAt(0)+t.slice(1).toLowerCase() : ""}; }); }
+function sppSeries(a){ return /^\d{4} Series$/.test(String(a.event||"").trim()); }
+const sppWhere=s=>String(s.where||"").split(" · ")[0].trim();
+function sppDates(s){
+  if(!s.start || s.guess) return "";
+  const a=P(s.start), b=P(s.end||s.start); if(!a||!b) return "";
+  return a.getMonth()===b.getMonth() ? MONL[a.getMonth()]+" "+a.getDate()+"–"+b.getDate()+", "+a.getFullYear() : MONL[a.getMonth()]+" "+a.getDate()+"–"+MONL[b.getMonth()]+" "+b.getDate()+", "+b.getFullYear();
+}
+/* the level line on the graphic and in the post: "Gold Sponsor", or "Gold Sponsor (Winter), Silver Sponsor (Spring)" */
+function sppLevel(a){
+  const t=sppTiers(a), all=[...new Set(t.map(x=>x.tier).filter(Boolean))];
+  if(!all.length) return "Sponsor";
+  if(all.length===1) return all[0]+" Sponsor";
+  return t.filter(x=>x.tier).map(x=>x.tier+" Sponsor ("+x.s.season+")").join(", ");
+}
+function sppWhat(a){
+  const ss=sppSummits(a);
+  if(sppSeries(a)) return "the "+String(a.event).slice(0,4)+" MISMO Summit Series";
+  return "the "+(ss[0]?ss[0].name:String(a.event||""));
+}
+/* the post, from the portal's facts and the summit's dates and place only; the quote is Kelly's, word for word */
+function sppText(a, quote){
+  const co=String(a.company||"").trim(), lv=sppLevel(a), ss=sppSummits(a), q=String(quote||"").trim();
+  const one=/^[A-Z][a-z]+ Sponsor$/.test(lv) || lv==="Sponsor";
+  let t="Thank you to "+co+" for sponsoring "+sppWhat(a)+(one ? (lv==="Sponsor"?"!":" as a "+lv+"!") : "! "+co+" is our "+lv+".");
+  if(q) t+="\n\n"+q;
+  if(sppSeries(a)){
+    const places=ss.map(s=>"the "+s.season+" Summit"+(sppWhere(s)?" in "+sppWhere(s):"")+(sppDates(s)?" ("+sppDates(s)+")":""));
+    if(places.length) t+="\n\nSee them at "+(places.length>1?places.slice(0,-1).join(", ")+" and "+places[places.length-1]:places[0])+".";
+  } else if(ss[0] && (sppDates(ss[0])||sppWhere(ss[0]))){
+    t+="\n\nSee them at the "+ss[0].name+(sppDates(ss[0])?", "+sppDates(ss[0]):"")+(sppWhere(ss[0])?", at "+sppWhere(ss[0]):"")+".";
+  }
+  return t;
+}
+/* every sponsorship that should have a post, and its post if there is one */
+function sppList(){ return sbApproved(SB.apps||SPN.apps||[]).filter(sppUpcoming).map(a=>({a, p:(S.pieces||{})[sppId(a)]||null})); }
+function sppPosts(){ return vals("pieces").filter(p=>p && /^li-sp-/.test(p.id||"") && !p.archived); }
+
+/* ---------- the graphic ---------- */
+async function sppLogoImg(a){
+  let im=sponLogo(a);
+  if(!im){ try{ im=await sponFetchLogo(a, sponGroup(String(sppTiers(a)[0]&&sppTiers(a)[0].tier||"").toUpperCase())); }catch(e){ im=null; } }
+  if(!im) return {im:null, img:null};
+  try{ await imgEnsure(im); }catch(e){}
+  return {im, img:await mlLoadImg(imgSrc(im))};
+}
+async function sppDraw(a, logoImg){
+  const W=SPP_SIZE, H=SPP_SIZE, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
+  try{ await Promise.all(["700","600","500","400"].map(w=>document.fonts.load(w+' 40px "IBM Plex Sans"'))); }catch(e){}
+  const F=(w,s)=>w+" "+s+'px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
+  const grd=g.createLinearGradient(0,0,W,H); grd.addColorStop(0,"#0d314c"); grd.addColorStop(1,"#06202f"); g.fillStyle=grd; g.fillRect(0,0,W,H);
+  const glow=g.createRadialGradient(W-100,120,20,W-100,120,480); glow.addColorStop(0,"rgba(116,191,235,.28)"); glow.addColorStop(1,"rgba(116,191,235,0)"); g.fillStyle=glow; g.fillRect(0,0,W,H);
+  g.fillStyle="#74bfeb"; g.fillRect(0,0,W,10);
+  /* the MISMO logo on a white plate (it needs a light ground) */
+  const mlogo=await sgLogo(); const px=64, py=60, pw=280, ph=72; g.fillStyle="#ffffff"; g.beginPath(); g.roundRect?g.roundRect(px,py,pw,ph,10):g.rect(px,py,pw,ph); g.fill();
+  if(mlogo) g.drawImage(mlogo, px+20, py+(ph-36)/2, pw-40, (pw-40)*108/708);
+  /* the summit, top right */
+  const ss=sppSummits(a), s0=ss[0]||{};
+  g.textAlign="right"; g.fillStyle="#a9d8f3"; g.font=F(600,22);
+  g.fillText((sppSeries(a) ? String(a.event).slice(0,4)+" MISMO SUMMIT SERIES" : String(s0.name||"").toUpperCase()), W-64, 92);
+  g.font=F(400,20); g.fillStyle="rgba(169,216,243,.85)";
+  g.fillText(sppSeries(a) ? ss.map(s=>s.season).join(" · ") : [sppWhere(s0), sppDates(s0)].filter(Boolean).join(" · "), W-64, 122);
+  g.textAlign="center";
+  /* the headline */
+  g.fillStyle="#74bfeb"; g.font=F(700,26); g.fillText("THANK YOU TO OUR SPONSOR", W/2, 246);
+  g.fillRect(W/2-36, 264, 72, 5);
+  /* the sponsor's logo on a white panel */
+  const bx=110, by=316, bw=W-220, bh=420; g.fillStyle="#ffffff"; g.beginPath(); g.roundRect?g.roundRect(bx,by,bw,bh,14):g.rect(bx,by,bw,bh); g.fill();
+  if(logoImg){ const pad=56, s=Math.min((bw-pad*2)/logoImg.width, (bh-pad*2)/logoImg.height), iw=logoImg.width*s, ih=logoImg.height*s; g.drawImage(logoImg, bx+(bw-iw)/2, by+(bh-ih)/2, iw, ih); }
+  else { g.fillStyle="#0d314c"; let z=64; g.font=F(700,z); const co=String(a.company||"").trim(); while(z>28 && g.measureText(co).width>bw-80){ z-=2; g.font=F(700,z); } g.fillText(co, W/2, by+bh/2+z/3); }
+  /* the level, on a squared tag, and the company's name under the panel */
+  const lv=sppLevel(a).toUpperCase(); let lz=30; g.font=F(700,lz); while(lz>16 && g.measureText(lv).width>W-260){ lz-=1; g.font=F(700,lz); }
+  const lw=g.measureText(lv).width+56, ly=by+bh+56; g.fillStyle="#74bfeb"; g.beginPath(); g.roundRect?g.roundRect(W/2-lw/2, ly, lw, lz+30, 5):g.rect(W/2-lw/2, ly, lw, lz+30); g.fill();
+  g.fillStyle="#06202f"; g.fillText(lv, W/2, ly+lz+6);
+  g.fillStyle="#ffffff"; let cz=34; g.font=F(600,cz); const nm=String(a.company||"").trim(); while(cz>20 && g.measureText(nm).width>W-160){ cz-=1; g.font=F(600,cz); }
+  if(logoImg) g.fillText(nm, W/2, ly+lz+30+62);
+  g.textAlign="left";
+  g.fillStyle="rgba(116,191,235,.55)"; g.fillRect(64, H-56, W-128, 2);
+  g.fillStyle="rgba(169,216,243,.85)"; g.font=F(500,19); g.fillText("MISMO® · The Mortgage Industry Standards Maintenance Organization", 64, H-24);
+  return await new Promise(res=>c.toBlob(res, "image/png"));
+}
+/* draw (or redraw) a post's graphic; false while there's no logo */
+async function sppGraphic(a, force){
+  const id=sppId(a); if(SPP.drawing[id]) return false;
+  const p=S.pieces[id]; if(!p) return false;
+  if(p.imageId && !force) return true;
+  SPP.drawing[id]=true;
+  try{
+    const lg=await sppLogoImg(a);
+    if(!lg.img){ if(!p.needsLogo) await put("pieces", id, Object.assign({}, S.pieces[id], {needsLogo:true})); return false; }
+    const blob=await sppDraw(a, lg.img); if(!blob) return false;
+    const co=String(a.company||"").trim(), nm=("Sponsor-"+co+"-"+String(a.event||"")).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"")+"-linkedin.png";
+    const made=await addImages([new File([blob], nm, {type:"image/png"})], {name:"LinkedIn: Thank You to "+co+" ("+String(a.event||"")+")", campaign:"linkedin", edition:"", company:co, alt:"Thank you to our sponsor "+co+", "+sppLevel(a)}, true);
+    if(!made[0]) return false;
+    const cur=S.pieces[id]||p, old=cur.imageId;
+    await put("pieces", id, Object.assign({}, cur, {imageId:made[0].id, needsLogo:false, logoId:lg.im?lg.im.id:""}));
+    if(old && old!==made[0].id && S.images[old]) await put("images", old, Object.assign({}, S.images[old], {archived:true}));
+    return true;
+  } finally { delete SPP.drawing[id]; }
+}
+
+/* ---------- making the posts ---------- */
+async function sppSync(force){
+  if(SPP.busy || STALE.on || !CANWRITE || !window.__hqSponsors || !LOADED.has("pieces") || !LOADED.has("images") || !LOADED.has("settings")) return;
+  if(!force && Date.now()-SPP.at<10*60000) return;
+  SPP.busy=true; SPP.at=Date.now(); SPP.err="";
+  try{
+    SB.apps=await window.__hqSponsors(); SB.at=Date.now();
+    const list=sppList(); SPP.n=list.length; let made=0;
+    const had=Object.assign({}, ((S.settings||{})["sponsor-posts"]||{}).made||{}), now={};
+    for(const {a} of list){
+      const id=sppId(a); if((S.pieces||{})[id] || had[id]) continue;   /* made once; a post set aside or deleted isn't made again */
+      await put("pieces", id, {channel:"linkedin", kind:"Sponsor Highlight", title:"Sponsor: "+String(a.company).trim()+" ("+sppLevel(a)+", "+String(a.event)+")",
+        copy:sppText(a,""), quote:"", link:"", date:"", owner:"Kelly", status:"review", sponsorApp:a.id, sponsorAppNo:String(a.appNo||""), sponsorCompany:String(a.company||"").trim(),
+        sponsorSummit:sppSeries(a)?"":sppSummits(a).map(s=>s.portal)[0]||"", sponsorBy:"MISMO Media (approved in the Sponsorship Portal)", sponsorAt:T(),
+        imageId:"", needsLogo:false, madeAt:new Date().toISOString(), approvedBy:"", approvedAt:"", archived:false});
+      made++; now[id]=new Date().toISOString();
+    }
+    if(made) await put("settings", "sponsor-posts", Object.assign({}, (S.settings||{})["sponsor-posts"]||{}, {made:Object.assign(had, now)}));
+    /* graphics: new posts, and posts that were waiting for a logo (each tried once a session unless the logo appears) */
+    for(const {a, p} of sppList()){
+      const cur=S.pieces[sppId(a)]; if(!cur || cur.imageId || cur.archived || cur.status==="canceled") continue;
+      if(SPP.tried[cur.id] && !sponLogo(a)) continue; SPP.tried[cur.id]=1;
+      try{ await sppGraphic(a); }catch(e){}
+    }
+    if(made) sbSoon();
+  }catch(e){ SPP.err=(e&&e.message)||"couldn't read the Sponsorship Portal"; }
+  finally{ SPP.busy=false; if(TAB==="linkedin") renderLinkedin(); }
+}
+setInterval(()=>{ if(document.visibilityState!=="hidden") sppSync(); }, 120000);
+
+/* ---------- the card on the LinkedIn page ---------- */
+function sppOpenState(){ try{ return localStorage.getItem("mmhq.sppOpen")!=="0"; }catch(e){ return true; } }
+function sppCardHtml(){
+  if(!window.__hqSponsors) return "";
+  sppSync();
+  const posts=sppPosts().sort((a,b)=>String(a.sponsorCompany||"").localeCompare(String(b.sponsorCompany||"")));
+  const waiting=posts.filter(p=>p.status==="review").length, approved=posts.filter(p=>["ready","staged"].includes(p.status)).length, posted=posts.filter(p=>p.status==="done").length, logo=posts.filter(p=>!p.imageId && p.needsLogo && p.status!=="canceled").length;
+  const row=p=>{ const im=p.imageId&&S.images&&S.images[p.imageId];
+    if(im) imgEnsure(im).then(()=>{ const t=document.querySelector('[data-sppimg="'+p.id+'"]'); if(t && imgSrc(im)) t.src=imgSrc(im); }).catch(()=>{});
+    const st=p.status==="canceled" ? '<span class="chip changes">Not Posting</span>' : chip(PSTAT,p.status||"review");
+    return '<tr class="click'+(p.status==="canceled"?" cxrow":"")+'" data-spprow="'+esc(p.id)+'">'+
+      '<td class="ml-tcell">'+(im?'<img class="ml-tn" alt="" data-sppimg="'+esc(p.id)+'" src="'+esc(imgSrc(im)||"")+'">':'<span class="ml-tn ml-tn0">'+esc(String(p.sponsorCompany||"?").slice(0,2).toUpperCase())+'</span>')+'</td>'+
+      '<td><b>'+esc(p.sponsorCompany||"")+'</b><span class="t2 ml-one">'+esc(String(p.title||"").replace(/^Sponsor: [^(]*\(/,"").replace(/\)$/,""))+(p.quote?' · has a quote':'')+(!p.imageId&&p.needsLogo?' · needs their logo':'')+'</span></td>'+
+      '<td>'+st+'</td><td>'+esc(p.date?fS(p.date):"")+'</td></tr>'; };
+  const open=sppOpenState();
+  return '<div class="card'+(open?'':' closed')+'" id="spp-card" style="margin-top:22px"><div class="ch"><button class="ml-tog" type="button" id="spp-tog" aria-expanded="'+(open?'true':'false')+'" aria-controls="spp-body"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Sponsor Posts</h2></button><span class="cnt">'+posts.length+'</span>'+
+      '<span class="note">'+(SPP.err?'<span style="color:var(--bad)">Couldn\'t read the Sponsorship Portal: '+esc(SPP.err)+'</span>':'one for every approved summit sponsor, from the Sponsorship Portal')+'</span></div>'+
+    '<div id="spp-body"><div class="ml-sub">'+(posts.length?'<b>'+waiting+'</b> waiting for Amy, <b>'+approved+'</b> approved'+(posted?', <b>'+posted+'</b> posted':'')+(logo?', <b>'+logo+'</b> waiting for the sponsor\'s logo':'')+'. Kelly can add the sponsor\'s quote; Amy approves. Click a post to read it, see its graphic and work on it. Nothing posts by itself.'
+      :(SPP.busy||!SB.apps?'Reading the Sponsorship Portal…':'No approved summit sponsor for an upcoming summit yet. When a sponsorship is approved in the Sponsorship Portal, its post appears here.'))+'</div>'+
+    (posts.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th style="width:56px"></th><th>Sponsor</th><th>Status</th><th>Date</th></tr></thead><tbody>'+posts.map(row).join("")+'</tbody></table></div>':'')+'</div></div>';
+}
+function sppWire(el){
+  if(!$("#spp-card",el)) return;
+  const tog=$("#spp-tog",el); if(tog) tog.onclick=()=>{ const card=$("#spp-card",el), open=card.classList.toggle("closed")===false;
+    tog.setAttribute("aria-expanded", open?"true":"false"); try{ localStorage.setItem("mmhq.sppOpen", open?"1":"0"); }catch(e){} };
+  $$("[data-spprow]",el).forEach(r=>r.onclick=()=>sppOpen(r.dataset.spprow));
+}
+/* the post in the panel: the graphic, the quote, the words, and Amy's buttons */
+function sppOpen(id){
+  const p=S.pieces[id]; if(!p) return;
+  const a=sbApproved(SB.apps||SPN.apps||[]).find(x=>x.id===p.sponsorApp)||null;
+  const im=p.imageId&&S.images&&S.images[p.imageId], amy=mlIsAmy();
+  const st=p.status==="canceled" ? '<span class="chip changes">Not Posting</span>' : chip(PSTAT,p.status||"review");
+  const acts='<div class="ml-acts">'+
+    (p.status==="review"?'<button class="btn sm pri" type="button" data-spa="ok"'+(amy?'':' disabled title="'+ML_WHO+' approve"')+'>Approve</button>':'')+
+    (["review","ready","staged"].includes(p.status)?'<button class="btn sm" type="button" data-spa="posted"'+(amy?'':' disabled title="'+ML_WHO+' mark it posted"')+'>Mark Posted</button>':'')+
+    (["review","ready"].includes(p.status)?'<button class="btn sm" type="button" data-spa="skip"'+(amy?'':' disabled title="'+ML_WHO+' decide this"')+'>Don\'t Post</button>':'')+
+    (p.status==="canceled"?'<button class="btn sm" type="button" data-spa="back"'+(amy?'':' disabled title="'+ML_WHO+' decide this"')+'>Bring It Back</button>':'')+
+    '<button class="btn sm" type="button" data-spa="copy">Copy Post</button>'+
+    (im?'<button class="btn sm" type="button" data-spa="dl">Download Graphic</button>':'')+
+    (a?'<button class="btn sm" type="button" data-spa="draw">'+(im?'Redraw Graphic':'Make the Graphic')+'</button>':'')+'</div>'+
+    (amy||!["review","ready","canceled"].includes(p.status)?'':'<div class="t2 ml-who">Approve, Mark Posted and Don\'t Post are for Amy, Jonna and Vanessa, so they\'re greyed out for everyone else.</div>');
+  const pv=im ? '<img alt="" id="spp-pvimg" src="'+esc(imgSrc(im)||"")+'">'
+    : '<div class="ro">'+(p.needsLogo?'Waiting for '+esc(p.sponsorCompany||"the sponsor")+'\'s logo. Add it to the Image Library (campaign Logos, with the company\'s name), then press Make the Graphic.':'The graphic is being made.')+'</div>';
+  openPane({eye:"Sponsor Post · LinkedIn", title:p.sponsorCompany||"Sponsor", data:Object.assign({}, p), noFocus:true,
+    fields:[{k:"_g",type:"html",html:()=>'<div class="ml-pv">'+pv+'</div><div class="ml-pst">'+st+(p.approvedBy?'<span class="t2">Approved by '+esc(p.approvedBy)+'</span>':'')+(p.status==="done"&&p.postedUrl?'<a class="t2" href="'+esc(p.postedUrl)+'" target="_blank" rel="noopener">See the live post ↗</a>':'')+'</div>'+acts},
+      {k:"quote",label:"The Sponsor's Quote",type:"textarea",rows:3,wide:true,ph:"“…” – Name, Title, Company",hint:"Kelly: paste the quote with who said it. It goes into the post; if Amy already approved the post, it goes back to her."},
+      {k:"copy",label:"Post",type:"textarea",rows:10,wide:true},
+      {k:"link",label:"Link in the Post",type:"url",wide:true},
+      {k:"date",label:"Post Date",type:"date"},{k:"owner",label:"Owner",type:"select",opts:PEOPLE,blank:true},
+      {k:"postedUrl",label:"Link to the Live Post",type:"url",wide:true,ph:"https://www.linkedin.com/feed/update/…",hint:"Once it's up. Saving with this link marks the post Posted."}],
+    save:async v=>{ const cur=S.pieces[id]||p;
+      if(mlLive(v.link) && !mlLive(cur.link) && !v.postedUrl){ v.postedUrl=v.link; v.link=cur.link; }
+      /* a new quote goes into the post, unless someone rewrote the post by hand (then they place it) */
+      if(String(v.quote||"").trim()!==String(cur.quote||"").trim() && a && String(v.copy||"").trim()===String(cur.copy||"").trim()){
+        const auto=sppText(a, cur.quote||""); if(String(cur.copy||"").trim()===auto.trim()) v.copy=sppText(a, v.quote);
+      }
+      const changed=String(v.copy||"").trim()!==String(cur.copy||"").trim() || String(v.quote||"").trim()!==String(cur.quote||"").trim();
+      if(changed && ["ready","staged"].includes(cur.status)){ Object.assign(v, {status:"review", approvedBy:"", approvedAt:""}); toast("Changed, so it's back with Amy to approve.", 4000); }
+      if(v.postedUrl && !["done","canceled"].includes(cur.status)){
+        if(mlIsAmy()) Object.assign(v, {status:"done", date:v.date||T(), postedBy:mlMe(), postedAt:new Date().toISOString(), autoPost:false});
+        else toast("Saved. Amy, Jonna or Vanessa marks it Posted.", 4000);
+      }
+      await put("pieces", id, Object.assign({}, cur, v)); sbSoon(); renderLinkedin(); },
+    after:b=>{
+      if(im) imgEnsure(im).then(()=>{ const t=$("#spp-pvimg",b); if(t && imgSrc(im)) t.src=imgSrc(im); }).catch(()=>{});
+      const go2=async fn=>{ await fn(); sbSoon(); closePane(true); renderLinkedin(); sppOpen(id); };
+      $$("[data-spa]",b).forEach(btn=>btn.onclick=async()=>{ const k=btn.dataset.spa;
+        if(k==="ok") return go2(()=>mlApprove(id));
+        if(k==="skip") return go2(()=>mlSkip(id));
+        if(k==="back") return go2(()=>mlUnskip(id));
+        if(k==="posted"){ const u=($("#f-postedUrl",b)||{}).value||"", l=($("#f-link",b)||{}).value||""; return go2(()=>mlPosted(id, u.trim()||(mlLive(l)?l.trim():""), parseDateIn(($("#f-date",b)||{}).value||"")||"")); }
+        if(k==="copy") return copyText($("#f-copy",b).value||p.copy||"","The post");
+        if(k==="dl"){ try{ await imgEnsure(im); const blob=await fetch(imgSrc(im)).then(r=>r.blob()); await saveBlob(blob, imgFileName(im)); }catch(e){ toast("Couldn't download it: "+(e.message||"try again"), 4000); } return; }
+        if(k==="draw"){ toast("Drawing the graphic…", 30000); let ok=false; try{ ok=await sppGraphic(a, true); }catch(e){}
+          toast(ok ? "Graphic saved." : (S.pieces[id]||{}).needsLogo ? "There's no logo for "+(p.sponsorCompany||"this sponsor")+" yet." : "It didn't work. Try again.", 4000); closePane(true); renderLinkedin(); sppOpen(id); }
+      });
+    }});
+}
+/* System Health */
+function hhSponsorPosts(){
+  if(!window.__hqSponsors || !LOADED.has("pieces")) return null;
+  const posts=sppPosts(), w=posts.filter(p=>p.status==="review").length, lg=posts.filter(p=>!p.imageId && p.needsLogo && p.status!=="canceled").length;
+  if(SPP.err) return hhRow("sponsorposts","LinkedIn: Sponsor Posts","bad","Couldn't read the Sponsorship Portal: "+SPP.err+".");
+  return hhRow("sponsorposts","LinkedIn: Sponsor Posts","ok",posts.length+" sponsor post"+(posts.length===1?"":"s")+(w?", "+w+" waiting for Amy":"")+(lg?", "+lg+" waiting for a logo":"")+".");
+}
 
 /* ================= MISMO Mic'd Up ================= */
 function tk(on, due, label){ return '<span class="tk'+(on?" on":(due?" due":""))+'" title="'+esc(label)+'">'+(on?"✓":"·")+'</span>'; }
@@ -15174,6 +15429,8 @@ function renderLinkedin(){
     '</div></div>'+
     '<div class="card"><div class="ch"><h2>Coming Up</h2><span class="cnt">'+upcoming.length+'</span></div>'+(upcoming.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Date</th><th>Post</th><th>Kind</th><th>Owner</th><th>Status</th></tr></thead><tbody>'+pieceRows(upcoming,["kind"])+'</tbody></table></div>':'<div class="empty">Nothing scheduled. Mic\'d Up posts appear here by themselves once an episode is added.</div>')+'</div>'+
     (typeof cpCardHtml==="function"?cpCardHtml():"")+   /* New Certifications from the CMS, with their graphics (CN-153) */
+    (typeof sppCardHtml==="function"?sppCardHtml():"")+   /* a post for every approved summit sponsor (Amy, Dec 9, 2026) */
+    (typeof sessionGraphicsCard==="function"?sessionGraphicsCard(null):"")+   /* Summit HQ's Final sessions, every summit (CN-137; also on each Summit's page) */
     (typeof mlCardHtml==="function"?mlCardHtml():"")+
     '<div class="grid2" style="margin-top:22px"><div class="card"><div class="ch"><h2>Ready to Reuse from MISMO Matters</h2><span class="cnt">'+reuse.length+'</span></div>'+(reuse.length?'<div class="checks">'+reuse.map(s=>'<div class="chk"><span class="ct"><b>'+esc(s.doc.headline||s.meta.name)+'</b><small>'+esc(s.meta.name)+' · '+esc(monthName(ed.month))+'</small></span><button class="btn sm" type="button" data-mk="'+esc(s.id)+'">Make a Post</button></div>').join("")+'</div>':'<div class="empty">Tick <b>LinkedIn</b> under "Also Use It In" on a MISMO Matters section and it lands here.</div>')+'</div>'+
     '<div class="card"><div class="ch"><h2>News to Share</h2><span class="cnt">'+newsTodo.length+'</span></div>'+(newsTodo.length?'<div class="checks">'+newsTodo.map(n=>'<div class="chk"><span class="ct"><b>'+esc(n.headline||"")+'</b><small>'+esc((n.outlet||"")+" · "+fS(n.date))+'</small></span><button class="btn sm" type="button" data-nw="'+esc(n.id)+'">Make a Post</button></div>').join("")+'</div>':'<div class="empty">Articles added on the In the News page that haven\'t been shared show up here.</div>')+'</div></div>'+
@@ -15184,6 +15441,8 @@ function renderLinkedin(){
   wirePieceRows(el);
   if(typeof mlWire==="function") mlWire(el);
   if(typeof cpWire==="function") cpWire(el);
+  if(typeof sppWire==="function") sppWire(el);
+  if(typeof wireSessionGraphics==="function") wireSessionGraphics(el);
   $$("[data-mk]",el).forEach(b=>b.onclick=()=>{ const sd=S.sections[b.dataset.mk]||{}; newPiece("linkedin",{title:sd.headline||"", copy:sd.body?mdPlain(sd.body).slice(0,600):"", kind:(SEC[sd.key]||{}).name||"MISMO Matters", imageNote:sd.imageNote||"", date:add(T(),1), touch:{matters:true}}); });
   $$("[data-nw]",el).forEach(b=>b.onclick=()=>{ const n=newsGet(b.dataset.nw); newPiece("linkedin",{title:(n.outlet?n.outlet+": ":"")+(n.headline||""), link:n.url||"", kind:"In the News", date:add(T(),1), touch:{matters:true}, notes:"news:"+n.id}); });
 }
