@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-09 · Boot Camp: Names in the Lineup, Who Offered What (CN-432)
+
+- Perry, Dec 9, 2026 (rule 7c): the Boot Camp lineup shows names instead of "N offered". Each cell shows who is placed (Asked or Confirmed) and, under Offered, everyone who picked that lesson and Boot Camp; click a name to place them as Asked, Confirm to confirm, × to take out. A full cell can't take another name.
+- New Who Offered What grid under the lineup: a row per person with company, taught before and New / Asked / Confirmed, a check under each lesson and Boot Camp they picked (shaded where placed) and a button per pair to place them. Both grids stay in step. The email to Perry on a new offer waits for Jonna's OK.
+
 ## 2026-12-08 · Help: Webinar Emails Come From info@mismo.org
 
 - Help › Webinars now says the sign-up email comes from info@mismo.org.

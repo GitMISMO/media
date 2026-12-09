@@ -22,7 +22,7 @@ const BC_SESSIONS=[
   {id:"online-2", label:"Online Boot Camp 2", kind:"online", date:""},
   {id:"summit-3", label:"Fall Summit Boot Camp", kind:"summit", date:""}];
 const BC_STATUS=[["new","New"],["contacted","Contacted"],["scheduled","Scheduled"],["notthisyear","Not This Year"]];
-const BC = {pick:null, q:"", status:"", lesson:"", session:""};
+const BC = {q:"", status:"", lesson:"", session:""};
 const bcStatusName=s=>(BC_STATUS.find(x=>x[0]===s)||BC_STATUS[0])[1];
 const bcSessions=()=>{ const r=(S.bootcamp||{})["sessions-"+BC_YEAR]; return (r && Array.isArray(r.sessions) && r.sessions.length) ? r.sessions : BC_SESSIONS; };
 const bcSession=id=>bcSessions().find(s=>s.id===id);
@@ -54,25 +54,34 @@ function renderBootcamp(){
   const el=$("#page-bootcamp"); if(!el) return;
   const ss=bcSessions(), people=bcPeople(), places=bcPlaces(), conf=places.filter(p=>p.state==="confirmed"), asked=places.filter(p=>p.state==="asked");
   const total=ss.length*BC_LESSONS.length*BC_SLOTS.length, nx=bcNext(), nxConf=nx?conf.filter(p=>p.session===nx.id).length:0, regs=bcRegs(), nNew=bcNewCount(), ed=bcCanEdit();
+  const sh=s=>s.date?lbDay(s.date):s.label;
+  const full=(sid,l)=>BC_SLOTS.every(x=>bcPlace(sid,l,x));
   const cell=(s,l)=>{
-    const sel=BC.pick && BC.pick.s===s.id && BC.pick.l===l, offers=bcOffers(s.id,l), placed=BC_SLOTS.map(x=>bcPlace(s.id,l,x)).filter(Boolean);
-    const others=offers.filter(r=>!placed.some(p=>p.instructor===r.id)).length;
-    return '<td><button type="button" class="bc-cell'+(sel?" on":"")+'" data-bcs="'+esc(s.id)+'" data-bcl="'+l+'" aria-pressed="'+(sel?"true":"false")+'" aria-label="'+esc(s.label)+', Lesson '+l+'">'+
-      BC_SLOTS.map(x=>{ const p=bcPlace(s.id,l,x); return p ? '<span class="chip '+(p.state==="confirmed"?"ok":"review")+'">'+esc(bcName((S.instructors||{})[p.instructor]))+' · '+(p.state==="confirmed"?"Confirmed":"Asked")+'</span>'
-        : '<span class="chip">Open'+(others?' · '+others+' offered':'')+'</span>'; }).join("")+'</button></td>';
+    const placed=BC_SLOTS.map(x=>({x,p:bcPlace(s.id,l,x)})), taken=placed.filter(q=>q.p).map(q=>q.p), fl=taken.length>=BC_SLOTS.length;
+    const offers=bcOffers(s.id,l).filter(r=>!taken.some(p=>p.instructor===r.id));
+    const key=(w,i)=>' data-bcdo="'+w+'" data-bcs="'+esc(s.id)+'" data-bcl="'+l+'" data-bci="'+esc(i)+'"';
+    return '<td><div class="bc-cell" role="group" aria-label="'+esc(s.label)+', Lesson '+l+'">'+
+      placed.map(({p})=>{ if(!p) return '<span class="chip">Open</span>'; const n=esc(bcName((S.instructors||{})[p.instructor])), c=p.state==="confirmed";
+        return '<span class="bc-pl"><span class="chip '+(c?"ok":"review")+'">'+n+' · '+(c?"Confirmed":"Asked")+'</span>'+
+          (c?'':'<button class="btn sm" type="button"'+key("confirm",p.instructor)+(ed?"":" disabled")+' title="Mark '+n+' Confirmed">Confirm</button>')+
+          '<button class="btn sm" type="button"'+key("remove",p.instructor)+(ed?"":" disabled")+' aria-label="Take '+n+' out" title="Take out">×</button></span>'; }).join("")+
+      '<div class="bc-off"><span class="t2">Offered</span>'+(offers.length?offers.map(r=>'<button class="bc-nm" type="button"'+key("ask",r.id)+(ed&&!fl?"":" disabled")+' title="'+(fl?"Both places are taken":"Place "+esc(bcName(r))+" as Asked")+'">'+esc(bcName(r))+'</button>').join(""):'<span class="t2">Nobody</span>')+'</div></div></td>';
   };
-  let pick="";
-  if(BC.pick){ const s=bcSession(BC.pick.s), l=BC.pick.l, offers=bcOffers(BC.pick.s,l), placed=BC_SLOTS.map(x=>bcPlace(BC.pick.s,l,x)).filter(Boolean);
-    const ids=new Set(offers.map(r=>r.id).concat(placed.map(p=>p.instructor)));
-    const rows=[...ids].map(id=>(S.instructors||{})[id]||{id}).map(r=>{ const p=placed.find(q=>q.instructor===r.id);
-      return '<tr><td><b>'+esc(bcName(r))+'</b>'+(r.company?'<span class="t2">'+esc(r.company)+'</span>':'')+'</td><td>'+(r.taughtBefore==="yes"?"Taught before":"New instructor")+'</td><td>'+
-        (p?'<span class="chip '+(p.state==="confirmed"?"ok":"review")+'">'+(p.state==="confirmed"?"Confirmed":"Asked")+'</span>':'<span class="chip">Offered</span>')+'</td><td class="r">'+
-        (!p?'<button class="btn sm" type="button" data-bca="ask" data-bci="'+esc(r.id)+'"'+(ed?"":" disabled")+'>Mark Asked</button> ':'')+
-        (!p||p.state!=="confirmed"?'<button class="btn sm pri" type="button" data-bca="confirm" data-bci="'+esc(r.id)+'"'+(ed?"":" disabled")+'>Confirm</button> ':'')+
-        (p?'<button class="btn sm" type="button" data-bca="remove" data-bci="'+esc(r.id)+'"'+(ed?"":" disabled")+'>Remove</button>':'')+'</td></tr>'; }).join("");
-    pick='<div class="card" id="bc-pick"><div class="ch"><h2>'+esc(s?s.label:BC.pick.s)+' · Lesson '+l+'</h2><span class="cnt">'+ids.size+'</span><span class="note">'+placed.length+' of 2 places taken</span><div class="r"><button class="btn sm" type="button" id="bc-close">Close</button></div></div>'+
-      (rows?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Who</th><th>Experience</th><th>Place</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Nobody has offered to teach this lesson at this Boot Camp yet.</div>')+'</div>';
-  }
+  /* Who Offered What: one row per person, a check under each lesson and Boot Camp they picked, shaded where placed */
+  const stat=id=>{ const m=places.filter(p=>p.instructor===id); return m.some(p=>p.state==="confirmed")?"Confirmed":m.length?"Asked":"New"; };
+  const wow=(()=>{ const ids=new Set(people.filter(r=>r.status!=="notthisyear").map(r=>r.id).concat(places.map(p=>p.instructor)));
+    const rows=[...ids].map(id=>(S.instructors||{})[id]).filter(Boolean).sort((a,b)=>bcName(a).localeCompare(bcName(b)));
+    const head='<thead><tr><th rowspan="2">Who</th><th rowspan="2">Taught Before</th><th rowspan="2">Status</th><th colspan="'+BC_LESSONS.length+'">Lessons</th><th colspan="'+ss.length+'">Boot Camps</th><th rowspan="2">Place in One Click</th></tr><tr>'+
+      BC_LESSONS.map(l=>'<th>'+l+'</th>').join("")+ss.map(s=>'<th title="'+esc(s.label)+'">'+esc(sh(s))+'</th>').join("")+'</tr></thead>';
+    const body=rows.map(r=>{ const mine=places.filter(p=>p.instructor===r.id), ls=(r.lessons||[]).map(Number), se=r.sessions||[], st=stat(r.id);
+      const ck=(on,shd)=>'<td class="c'+(shd?" bc-sh":"")+'">'+(on?'<span aria-label="Picked">✓</span>':"")+'</td>';
+      const btns=[]; ss.forEach(s=>BC_LESSONS.forEach(l=>{ if(!(ls.includes(l)&&se.includes(s.id))) return; const p=mine.find(q=>q.session===s.id&&+q.lesson===l), t='L'+l+' · '+esc(sh(s));
+        if(p) btns.push('<button class="btn sm bc-sh" type="button" data-bcdo="'+(p.state==="confirmed"?"remove":"confirm")+'" data-bcs="'+esc(s.id)+'" data-bcl="'+l+'" data-bci="'+esc(r.id)+'"'+(ed?"":" disabled")+' title="'+(p.state==="confirmed"?"Confirmed; click to take out":"Asked; click to confirm")+'">'+t+' ✓ '+(p.state==="confirmed"?"Confirmed":"Asked")+'</button>');
+        else btns.push('<button class="btn sm" type="button" data-bcdo="ask" data-bcs="'+esc(s.id)+'" data-bcl="'+l+'" data-bci="'+esc(r.id)+'"'+(ed&&!full(s.id,l)?"":" disabled")+' title="'+(full(s.id,l)?"Both places are taken":"Place as Asked")+'">'+t+'</button>'); }));
+      return '<tr><td><b>'+esc(bcName(r))+'</b>'+(r.company?'<span class="t2">'+esc(r.company)+'</span>':'')+'</td><td>'+(r.taughtBefore==="yes"?"Yes":r.taughtBefore==="no"?"No":"—")+'</td><td><span class="chip'+({Confirmed:" ok",Asked:" review"}[st]||"")+'">'+st+'</span></td>'+
+        BC_LESSONS.map(l=>ck(ls.includes(l),mine.some(p=>+p.lesson===l))).join("")+ss.map(s=>ck(se.includes(s.id),mine.some(p=>p.session===s.id))).join("")+'<td><div class="bc-btns">'+(btns.join("")||'<span class="t2">—</span>')+'</div></td></tr>'; }).join("");
+    return '<div class="card"><div class="ch"><h2>Who Offered What</h2><span class="cnt">'+rows.length+'</span><span class="note">A check is what they offered; shaded is where they are placed. The buttons place them as Asked, then Confirmed. Same places as the lineup above.</span></div>'+
+      (rows.length?'<div class="tw" tabindex="0"><table class="t bc-who">'+head+'<tbody>'+body+'</tbody></table></div>':'<div class="empty">Nobody has offered yet.</div>')+'</div>'; })();
   const q=BC.q.trim().toLowerCase();
   const list=people.filter(r=>(!BC.status||(r.status||"new")===BC.status) && (!BC.lesson||(r.lessons||[]).map(Number).includes(+BC.lesson)) && (!BC.session||(r.sessions||[]).includes(BC.session)) &&
     (!q||[bcName(r),r.email,r.company,r.title].join(" ").toLowerCase().includes(q)));
@@ -85,10 +94,10 @@ function renderBootcamp(){
       '<div class="tile"><div class="v">'+asked.length+'</div><div class="k">Asked, Waiting</div><div class="s">not confirmed yet</div></div>'+
       '<div class="tile"><div class="v sky">'+nxConf+'<small> / '+(BC_LESSONS.length*BC_SLOTS.length)+'</small></div><div class="k">Next Boot Camp</div><div class="s">'+esc(nx?nx.label+(nx.date?", "+lbDay(nx.date):""):"—")+'</div></div>'+
       '<div class="tile"><div class="v">'+regs.length+'</div><div class="k">Free Registrations</div><div class="s">'+regs.filter(r=>r.use&&r.use.usedBy).length+' used</div></div></div></div>'+
-    '<div class="card"><div class="ch"><h2>'+BC_YEAR+' Lineup</h2><span class="note">Two places per lesson. Pick a lesson to see who can teach it.</span></div>'+
+    '<div class="card"><div class="ch"><h2>'+BC_YEAR+' Lineup</h2><span class="note">Two places per lesson. Click a name under Offered to place them as Asked, Confirm when they agree, × to take them out.</span></div>'+
       '<div class="tw" tabindex="0"><table class="t bc-grid"><thead><tr><th>Session</th>'+BC_LESSONS.map(l=>'<th>Lesson '+l+'</th>').join("")+'</tr></thead><tbody>'+
       ss.map(s=>'<tr><td><b>'+esc(s.label)+'</b><span class="t2">'+(s.kind==="online"?"Online":"At the Summit")+(s.date?" · "+esc(lbDay(s.date)):"")+'</span></td>'+BC_LESSONS.map(l=>cell(s,l)).join("")+'</tr>').join("")+'</tbody></table></div></div>'+
-    pick+
+    wow+
     '<div class="card"><div class="ch"><h2>Responses</h2><span class="cnt">'+list.length+'</span><div class="r">'+
       '<select id="bc-fs" aria-label="Status"><option value="">Every Status</option>'+BC_STATUS.map(([v,l])=>'<option value="'+v+'"'+(BC.status===v?" selected":"")+'>'+l+'</option>').join("")+'</select>'+
       '<select id="bc-fl" aria-label="Lesson"><option value="">Every Lesson</option>'+BC_LESSONS.map(l=>'<option value="'+l+'"'+(String(BC.lesson)===String(l)?" selected":"")+'>Lesson '+l+'</option>').join("")+'</select>'+
@@ -105,9 +114,7 @@ function renderBootcamp(){
     '<p class="foot">The form is at <a href="'+BC_FORM+'" target="_blank" rel="noopener">'+esc(BC_FORM.replace("https://",""))+'</a>. Answers come in by themselves; nobody is added to MISMO Matters and nothing is sent from here.</p>';
   $("#bc-link",el).onclick=()=>copyText(BC_FORM,"Boot Camp instructor form link");
   $("#bc-ses",el).onclick=bcEditSessions;
-  $$("[data-bcs]",el).forEach(b=>b.onclick=()=>{ const s=b.dataset.bcs, l=+b.dataset.bcl; BC.pick=(BC.pick&&BC.pick.s===s&&BC.pick.l===l)?null:{s,l}; renderBootcamp(); const k=$("#bc-pick"); if(k) k.scrollIntoView({block:"nearest"}); });
-  const cl=$("#bc-close",el); if(cl) cl.onclick=()=>{ BC.pick=null; renderBootcamp(); };
-  $$("[data-bca]",el).forEach(b=>b.onclick=()=>bcAct(b.dataset.bca, b.dataset.bci));
+  $$("[data-bcdo]",el).forEach(b=>b.onclick=()=>bcAct(b.dataset.bcdo, b.dataset.bci, b.dataset.bcs, +b.dataset.bcl));
   $$("[data-bcst]",el).forEach(b=>b.onclick=()=>{ BC.status=BC.status===b.dataset.bcst?"":b.dataset.bcst; renderBootcamp(); });
   [["bc-fs","status"],["bc-fl","lesson"],["bc-fe","session"]].forEach(([i,k])=>{ const s=$("#"+i,el); s.onchange=()=>{ BC[k]=s.value; renderBootcamp(); }; });
   const qi=$("#bc-q",el); qi.oninput=()=>{ BC.q=qi.value; clearTimeout(BC._t); BC._t=setTimeout(()=>{ renderBootcamp(); const n=$("#bc-q"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },180); };
@@ -116,8 +123,8 @@ function renderBootcamp(){
   $$("[data-bcreg]",el).forEach(b=>b.onclick=()=>{ const [i,k]=b.dataset.bcreg.split("|"); bcRegOpen(i,k); });
 }
 /* Mark Asked, Confirm and Remove for the lesson picked */
-async function bcAct(what, iid){
-  if(!BC.pick) return; const s=BC.pick.s, l=BC.pick.l, r=(S.instructors||{})[iid];
+async function bcAct(what, iid, s, l){
+  const r=(S.instructors||{})[iid];
   const slot=BC_SLOTS.find(x=>{ const p=bcPlace(s,l,x); return p && p.instructor===iid; });
   if(what==="remove"){ if(!slot) return; if(await put("bootcamp", bcPlaceId(s,l,slot), {year:BC_YEAR, session:s, lesson:l, slot, instructor:"", state:"", at:new Date().toISOString(), by:WHO()})===false) return; toast(bcName(r)+" taken off Lesson "+l); renderBootcamp(); return; }
   const at=slot || BC_SLOTS.find(x=>!bcPlace(s,l,x));
