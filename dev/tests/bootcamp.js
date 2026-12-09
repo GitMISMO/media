@@ -24,7 +24,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.wowRows=el.querySelectorAll('.bc-who tbody tr').length===2 && el.querySelectorAll('.bc-who [data-bcdo="ask"][data-bci="bci-a"]').length===6;
   c11().click(); await wait(150); renderBootcamp(); await wait(30);
   out.asked=S.bootcamp[bcPlaceId("2027-06-09",1,"a")].state==="asked" && S.instructors["bci-a"].status==="contacted";
-  out.askedTag=/Ann Test · Asked/.test(el.querySelector('.bc-cell').textContent) && /Asked/.test(el.querySelector('.bc-who tbody tr td:nth-child(3)').textContent);
+  out.askedTag=/Ann Test · Asked/.test(el.querySelector('[data-bcdo="confirm"][data-bcs="2027-06-09"][data-bcl="1"]').closest('.bc-cell').textContent) && /Asked/.test(el.querySelector('.bc-who tbody tr td:nth-child(3)').textContent);
   el.querySelector('[data-bcdo="confirm"][data-bcs="2027-06-09"][data-bcl="1"][data-bci="bci-a"]').click(); await wait(150);
   el.querySelector('[data-bcdo="ask"][data-bcs="2027-06-09"][data-bcl="1"][data-bci="bci-b"]').click(); await wait(150);
   /* Ben is placed from the Who Offered What button's twin, then confirmed from the cell */
