@@ -510,7 +510,7 @@ function buildFields(fields, d){
     if(f.sec){ close(); h+='<div class="fsec">'+esc(f.sec)+'</div>'; return; }
     if(!open){ h+='<div class="fgrid">'; open=true; }
     const id="f-"+f.k, v = f.get? f.get(d) : d[f.k];
-    const cls = 'field'+(f.wide||f.type==="textarea"||f.type==="rich"||f.type==="checks"||f.type==="html"?" wide":"");
+    const cls = 'field'+(f.wide||f.type==="textarea"||f.type==="rich"||f.type==="checks"||f.type==="html"?" wide":"")+(f.half?" half":"");   /* half: two columns wide */
     h+='<div class="'+cls+'">';
     if(f.label && f.type!=="cb") h+='<label for="'+id+'"'+(f.type==="rich"?' onclick="document.getElementById(this.htmlFor).focus()"':'')+'>'+esc(f.label)+'</label>';
     if(f.type==="rich") h+=rtField(id, v, f.ph, f.rows, f.img);
