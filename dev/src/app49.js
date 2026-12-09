@@ -7,7 +7,7 @@
    lastName, email, company, title, phone, lessons [1-4], sessions [session ids], taughtBefore, tookBootCamp ("yes"|"no"),
    note, year, sentAt (first arrival), lastSentAt, times, status (new | contacted | scheduled | notthisyear).
    Staff keep everything else in the collection `bootcamp` (data/bootcamp.json):
-     sessions-<year>  {year, sessions:[{id, label, kind:"summit"|"online", date}]}  (BC_SESSIONS until someone edits them)
+     sessions-<year>  {year, sessions:[{id, label, kind:"summit"|"online", date}]}  (BC_SESSIONS, the form's five dates, until someone edits them)
      place-<year>-<session>-<lesson>-<slot>  {year, session, lesson, slot (a|b), instructor (instructors id), state: asked|confirmed, at, by}
      reg-<instructor>-<key>  {instructor, key, usedBy, usedFor, usedOn, note}  (who used a free Summit registration)
    Free Summit registrations are worked out from confirmed places only (bcRegs): a Summit Boot Camp earns one for that
@@ -15,12 +15,12 @@
    Staff edit; a view-only person sees the same page and saves nothing (put() refuses). Nothing is sent from here. */
 const BC_FORM="https://www.mismo.org/events/bootcamp-instructor";
 const BC_YEAR=2027, BC_LESSONS=[1,2,3,4], BC_SLOTS=["a","b"];
-const BC_SESSIONS=[
-  {id:"summit-1", label:"Spring Summit Boot Camp", kind:"summit", date:""},
-  {id:"online-1", label:"Online Boot Camp 1", kind:"online", date:""},
-  {id:"summit-2", label:"Summer Summit Boot Camp", kind:"summit", date:""},
-  {id:"online-2", label:"Online Boot Camp 2", kind:"online", date:""},
-  {id:"summit-3", label:"Fall Summit Boot Camp", kind:"summit", date:""}];
+const BC_SESSIONS=[   /* CN-434: the form's five Boot Camps, keyed by the date the form saves (id = date) */
+  {id:"2027-02-22", label:"February 22 and 23, Online (12:45 to 4:00 PM ET)", kind:"online", date:"2027-02-22"},
+  {id:"2027-06-09", label:"June 9 and 10, Spring Summit, Salt Lake City (9:00 AM to 12:00 PM MT)", kind:"summit", date:"2027-06-09"},
+  {id:"2027-07-12", label:"July 12 and 13, Online", kind:"online", date:"2027-07-12"},
+  {id:"2027-09-15", label:"September 15 and 16, Fall Summit, Bethesda (9:00 AM to 12:00 PM ET)", kind:"summit", date:"2027-09-15"},
+  {id:"2027-11-15", label:"November 15 and 16, Online", kind:"online", date:"2027-11-15"}];
 const BC_STATUS=[["new","New"],["contacted","Contacted"],["scheduled","Scheduled"],["notthisyear","Not This Year"]];
 const BC = {q:"", status:"", lesson:"", session:""};
 const bcStatusName=s=>(BC_STATUS.find(x=>x[0]===s)||BC_STATUS[0])[1];
