@@ -1,5 +1,5 @@
 {
- "live": "20261209-1417",
+ "live": "20261209-1827",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -147,6 +147,13 @@
    "savedAt": "2026-12-09T19:17:40Z",
    "by": "mismo-systems[bot]",
    "how": "published from the test copy"
+  },
+  {
+   "version": "20261209-1827",
+   "sha256": "48c5a399962d36464750bccd0a393d81a1c821c01fc335d10d709de0ee827afe",
+   "savedAt": "2026-12-09T23:27:18Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: Sponsor Posts; Session Graphics on the LinkedIn page"
   }
  ],
  "history": [
@@ -289,6 +296,13 @@
    "action": "publish",
    "version": "20261209-1417",
    "replaced": "20261209-1225"
+  },
+  {
+   "at": "2026-12-09T23:27:18Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261209-1827",
+   "replaced": "20261209-1417"
   }
  ]
 }
