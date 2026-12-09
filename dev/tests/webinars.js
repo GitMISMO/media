@@ -14,6 +14,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   go("webinars"); await wait(300); renderWebinars(); await wait(50);
   /* Add a Webinar */
   document.getElementById("wb-add").click(); await wait(250);
+  /* every label fits on one line inside its own box (they ran into the next box, Jonna Dec 8, 2026) */
+  out.labelsFit=[...document.querySelectorAll('#pane-body .fgrid .field>label')].every(l=>l.scrollWidth<=l.clientWidth+1 && l.getBoundingClientRect().height<22);
   document.getElementById("f-title").value="Test Webinar: What’s New?"; document.getElementById("f-date").value=day(2).replace(/^(\d+)-(\d+)-(\d+)$/,"$2/$3/$1");
   document.getElementById("f-start").value="12:30"; document.getElementById("f-end").value="12:00";
   document.getElementById("pf-save").click(); await wait(200);
@@ -30,6 +32,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   WB.mbaAt=0; WB.busy=false; await wbLoadMba(true); window.fetch=real; renderWebinars(); await wait(50);
   const el=document.getElementById("page-webinars");
   out.coming=el.querySelectorAll('[data-wbo="test-webinar-whats-new"]').length===1 && /An MBA.org Test Webinar/.test(el.textContent);
+  { const card=document.getElementById('wb-detail'), dt=card&&card.querySelector('dl.kv dt'); out.padded=!!dt && dt.getBoundingClientRect().left-card.getBoundingClientRect().left>=12; } /* not against the card's edge */
   out.signups=el.querySelectorAll('#wb-detail tbody tr').length===3 && /Waiting/.test(el.textContent) && /Not Sent/.test(el.textContent) && /flow answered 500/.test(el.textContent);
   out.tiles=/1 sent, 1 waiting, 1 not sent/.test(el.textContent);
   WB.q="ben"; renderWebinars(); await wait(30); out.search=document.querySelectorAll('#wb-detail tbody tr').length===1; WB.q=""; renderWebinars();
