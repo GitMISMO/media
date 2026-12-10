@@ -529,6 +529,14 @@ const HELP = [
    <li><b>Claude version:</b> in the page's own private image store.</li>
    <li><b>resources.mismo.org version:</b> MISMO's SharePoint. New pictures are saved to Q Drive › MISMO › Active Documents › Marketing › Marketing HQ Images, in a folder for each month. <b>Add from SharePoint</b> lists pictures that are already in SharePoint (Branding - 2026, for example) without copying them. Only people signed in with access to MISMO Media can see or add them.</li>
   </ul>`},
+ {id:"content", t:"Content Hub", g:"Library", b:`
+  <p><b>Content Hub</b> (under Library, Dec 10, 2026, Amy's idea) keeps the one-pagers, decks, talking points, fact sheets and other pieces the team reuses in outreach, by topic.</p>
+  <ul>
+   <li><b>+ Add Content</b>: choose the file (PDF, Word, PowerPoint, Excel, a picture or a video, up to 50 MB) or keep a link, then give it a title, a topic (pick one or type a new one), who it came from, whether it's <b>Internal Only</b> or <b>OK to Share Outside MISMO</b>, and what it's for. Files are kept in SharePoint, the same as the Image Library's pictures.</li>
+   <li><b>Topics</b> down the side show how many pieces each has; press one to see just those. Search finds titles, topics, descriptions, who it came from and file names.</li>
+   <li>Press a piece to change it, replace its file, <b>Download</b> it or <b>Archive</b> it. Archived pieces leave the list; <b>Show Archived</b> brings them up and <b>Bring It Back</b> puts one back. Nothing is deleted.</li>
+   <li>Anyone with view-only access can see and download but can't add or change.</li>
+  </ul>`},
  {id:"qr", t:"QR Codes", g:"Library", b:`
   <p>The QR Code Manager now opens inside MISMO Media: <b>QR Codes</b> in the left menu. The tabs across the top are its sections: <b>Overview</b>, <b>All Codes</b>, <b>New Code</b>, <b>Scan Activity</b> and <b>What Scanners See</b>.</p>
   <ul>
