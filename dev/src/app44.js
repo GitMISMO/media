@@ -6,8 +6,16 @@
    canceled. On the calendar and Next Two Weeks under Show > Podcasts & Webinars, on the recording date and on the day
    it goes live. */
 const GS_KINDS=["Podcast","Webinar"];
-const GSTAT={invited:["Invited","wait"], accepted:["Accepted","in"], recorded:["Recorded","review"], live:["Live","ok"], declined:["Declined","changes"]};
-const GS_TO_P={invited:"idea", accepted:"draft", recorded:"ready", live:"done", declined:"canceled"};
+/* Scheduled is for a webinar only: it's on the calendar, waiting for the day (Amy, Dec 10, 2026) */
+const GSTAT={invited:["Invited","wait"], accepted:["Accepted","in"], scheduled:["Scheduled","in"], recorded:["Recorded","review"], live:["Live","ok"], declined:["Declined","changes"]};
+const GS_TO_P={invited:"idea", accepted:"draft", scheduled:"ready", recorded:"ready", live:"done", declined:"canceled"};
+/* Status offers Scheduled only while Kind is Webinar; a podcast set to Scheduled goes back to Accepted */
+function gsWireKind(b){
+  const k=$("#f-kind",b), s=$("#f-invite",b); if(!k||!s) return;
+  const o=s.querySelector('option[value="scheduled"]'); if(!o) return;
+  const sync=()=>{ const web=k.value==="Webinar"; o.hidden=!web; o.disabled=!web; if(!web && s.value==="scheduled") s.value="accepted"; };
+  k.addEventListener("change", sync); sync();
+}
 const GS={show:"open"};
 /* an older or hand-made record without its own status reads it from the item's status */
 function gsStat(p){ if(GSTAT[p.invite]) return p.invite; return ({canceled:"declined", done:"live", ready:"recorded", staged:"recorded", review:"accepted", draft:"accepted"})[p.status]||"invited"; }

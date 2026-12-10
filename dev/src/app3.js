@@ -128,11 +128,11 @@ async function draftLinkedIn(b){
 function pieceFields(ch){
   if(ch==="guest" && typeof gsFields==="function") return gsFields();   /* podcasts and webinars we're invited to (app44.js) */
   const base=[{sec:"The Item"},
-    {k:"title",label:ch==="mailchimp"?"Campaign / Subject Line":ch==="setup"?"What Needs Doing":ch==="campaign"?"What It Is":"Title",wide:true},
+    {k:"title",label:ch==="mailchimp"?"Campaign / Subject Line":ch==="email"?"Subject Line":ch==="setup"?"What Needs Doing":ch==="campaign"?"What It Is":"Title",wide:true},
     /* any item can be part of a small campaign (FRAME V2.0, the elections, summit comms); optional */
     ...(ch!=="setup"?[{k:"campaign",label:"Part of a Campaign",wide:true,ph:"Optional, e.g. FRAME V2.0 Announcement",list:campNames(),hint:"Pick one already started or type a new name. Everything with the same campaign lists together, and Show > Campaigns shows it on the calendar."}]:[]),
     ...(ch==="campaign"?[{k:"via",label:"Where It Goes",type:"select",opts:CAMP_VIA,blank:true}]:[]),
-    {k:"date",label:ch==="linkedin"?"Post Date":ch==="mailchimp"?"Send On":"Date",type:"date"},
+    {k:"date",label:ch==="linkedin"?"Post Date":(ch==="mailchimp"||ch==="email")?"Send On":"Date",type:"date"},
     {k:"owner",label:"Owner",type:"select",opts:PEOPLE,blank:true},
     {k:"status",label:"Status",type:"select",opts:Object.entries(PSTAT).map(([v,[l]])=>[v,l])},
     {k:"channel",label:"Channel",type:"select",opts:Object.entries(CH).filter(([k])=>!["micdup","news","orders"].includes(k) && (!["setup","community","request","other","youtube","campaign","guest"].includes(k) || k===ch))}];
@@ -143,10 +143,12 @@ function pieceFields(ch){
   if(ch==="linkedin") base.push({k:"kind",label:"Kind of Post",type:"select",opts:LI_KINDS});
   if(ch==="summit") base.push({k:"summit",label:"Summit",type:"select",opts:SUMMITS.map(s=>[s.id,s.name])},{k:"phase",label:"When",type:"select",opts:[["before","Before the Summit"],["at","At the Summit"],["after","After the Summit"]]},{k:"via",label:"Where It Goes",type:"select",opts:SUMMIT_VIA});
   if(ch==="mailchimp") base.push({k:"sendTime",label:"Send Time",ph:"e.g. 10:00 AM ET"},{k:"audience",label:"Audience",ph:"e.g. Compliance list, Tech list"});
+  /* a Personal Email (Amy, Dec 10, 2026): an email someone sends from their own mailbox, not through Mailchimp or Higher Logic */
+  if(ch==="email") base.push({k:"from",label:"From",type:"select",opts:PEOPLE,blank:true,hint:"Whose mailbox it goes out from"},{k:"audience",label:"To",ph:"e.g. Sponsor contacts, the Board, one person"});
   if(ch==="events") base.push({k:"eventName",label:"Event",ph:"e.g. MBA Annual Convention"},{k:"eventLink",label:"Event Link",type:"url",ph:"https://…"});
   if(ch==="matters") base.push({k:"edition",label:"Edition",type:"select",opts:editionsSorted().filter(e=>!e.archived).map(e=>[e.id,monthName(e.month)]),blank:true});
   if(ch==="youtube") base.push({k:"kind",label:"Kind of Video",type:"select",opts:["FRAME","MISMO Initiatives Series","Webinar Recording","Summit","Special Content","Other"]});
-  if(ch!=="setup") base.push({sec:"Copy and Links"},{k:"copy",label:ch==="mailchimp"?"Email Copy":"Copy",type:(ch==="linkedin"||ch==="youtube")?"textarea":"rich",rows:7},(ch==="mailchimp"?{k:"reviewLink",label:"Review Link",type:"url",ph:"Paste the Mailchimp preview or share link",hint:"Where the reviewer can open the campaign and look it over before it sends. It shows as a Review button on the Mailchimp page."}:{k:"link",label:"Link It Points To",type:"url"}),{k:"postedUrl",label:ch==="linkedin"?"Link to the Live Post":ch==="mailchimp"?"Link to the Sent Campaign":"Link Once Live",type:"url"},{k:"imageNote",label:"Image",ph:"Where the image is, or reuse from a MISMO Matters section"});
+  if(ch!=="setup") base.push({sec:"Copy and Links"},{k:"copy",label:(ch==="mailchimp"||ch==="email")?"Email Copy":"Copy",type:(ch==="linkedin"||ch==="youtube")?"textarea":"rich",rows:7},(ch==="mailchimp"?{k:"reviewLink",label:"Review Link",type:"url",ph:"Paste the Mailchimp preview or share link",hint:"Where the reviewer can open the campaign and look it over before it sends. It shows as a Review button on the Mailchimp page."}:{k:"link",label:"Link It Points To",type:"url"}),{k:"postedUrl",label:ch==="linkedin"?"Link to the Live Post":ch==="mailchimp"?"Link to the Sent Campaign":"Link Once Live",type:"url"},{k:"imageNote",label:"Image",ph:"Where the image is, or reuse from a MISMO Matters section"});
   /* LinkedIn's numbers come in by themselves from the LinkedIn page read (or the export, if it ever stops): shown, not typed */
   if(ch==="linkedin") base.push({sec:"Results"},...[["impressions","Impressions"],["clicks","Clicks"],["reactions","Reactions"],["comments","Comments"],["reposts","Reposts"]].map(([k,l])=>({k:"_"+k,label:l,type:"ro",get:d=>d[k]!=null&&d[k]!==""?rsN(d[k]):"—"})));
   if(ch==="youtube") base.push({sec:"Results"},{k:"views",label:"Views",type:"number"},{k:"watchHours",label:"Watch Time (Hours)",type:"number"});
@@ -230,7 +232,7 @@ function openPiece(id, seed){
     const on = ch==="linkedin" ? (k && k.value==="Sponsor Highlight") : (!via || via.value==="LinkedIn");
     box.hidden=!on; const sec=box.closest(".field"); const head=sec && sec.parentElement && sec.parentElement.previousElementSibling; if(sec) sec.hidden=!on; if(head && head.classList.contains("fsec")) head.hidden=!on; };
   openPane({eye:ch==="campaign"?"Campaign":CH[ch]||"Item", title:p.title||(id?"Untitled":ch==="guest"?"New Invitation":"New "+(typeLabel||(CH[ch]&&ch!=="setup"?CH[ch]+" Item":"Setup Item"))), fields, data:p,
-    after:b=>{ wireCx(b); if(isNew) wireType(b);
+    after:b=>{ wireCx(b); if(isNew) wireType(b); if(ch==="guest" && typeof gsWireKind==="function") gsWireKind(b);
       if($("#f-_img",b)) wireImage(b, imgDoc, v=>{ imgDoc.imageId=v; }, {tags:{campaign:IMG_CAMP[ch]&&ch!=="events"?ch:"other"}, note:"Uploading adds the picture to the Image Library too, so it can be reused.", what:"this item"});
       { $$("[data-campgo]",b).forEach(x=>x.onclick=()=>{ if(x.dataset.campgo!==id) openPiece(x.dataset.campgo); });
         const redrawCamp=()=>{ const box=$("#f-_camp",b); if(box){ box.innerHTML=campBox(Object.assign({id},p)); wireCampColor(); } };
@@ -242,7 +244,7 @@ function openPiece(id, seed){
         wireCampColor();
         const ca=$("[data-campadd]",b); if(ca) ca.onclick=()=>{ if(PANE) PANE.dirty=false; openNew("", {campaign:String(p.campaign||"").trim()}); }; }
       if(sbCan){ sbShow(b); const k=$("#f-kind",b), via=$("#f-via",b); if(k) k.addEventListener("change",()=>sbShow(b)); if(via) via.addEventListener("change",()=>sbShow(b)); sbWirePicker(b, p, ch==="summit"?sbSummitName(p.summit):""); } },
-    save:async v=>{ if(ch==="guest"){ v.invite=GSTAT[v.invite]?v.invite:gsStat(p); v.status=GS_TO_P[v.invite]; }
+    save:async v=>{ if(ch==="guest"){ v.invite=GSTAT[v.invite]?v.invite:gsStat(p); if(v.invite==="scheduled" && v.kind!=="Webinar") v.invite="accepted"; v.status=GS_TO_P[v.invite]; }
       if(ch==="linkedin"){ if(p.autoPost) v.autoPost=false; if(v.status==="staged") v.status="ready"; }
       if(sbCan){ const sp=sbRead($("#pane-body"), p); if(sp) Object.assign(v, sp); }
       if(v.status==="done" && p.status!=="done") v.postedBy=WHO();

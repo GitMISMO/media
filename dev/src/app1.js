@@ -23,7 +23,7 @@ const SEC = Object.fromEntries(SECTIONS.map(s=>[s.key,s]));
 const PEOPLE = ["Jonna","Vanessa","Kelly","Amy","Brian","Jonathan","Perry","Kathryn"];
 const SSTAT = {waiting:["Waiting on Content","wait"], in:["Content In","in"], review:["With Amy for Review","review"], changes:["Changes Requested","changes"], approved:["Approved","ok"]};
 const PSTAT = {idea:["Idea","wait"], draft:["Drafting","in"], review:["Ready for Review","review"], ready:["Approved","ok"], staged:["Staged to Post","in"], done:["Done / Posted / Sent","ok"], canceled:["Canceled","changes"]};
-const CH = {events:"Industry Events", matters:"MISMO Matters", micdup:"Mic'd Up", linkedin:"LinkedIn", youtube:"YouTube", mailchimp:"Mailchimp", summit:"Summits", orders:"Orders", community:"Community Posts", news:"In the News", setup:"Setup", request:"Requests", press:"Press Releases", campaign:"Campaigns", guest:"Podcasts & Webinars", other:"Other"};
+const CH = {events:"Industry Events", matters:"MISMO Matters", micdup:"Mic'd Up", linkedin:"LinkedIn", youtube:"YouTube", mailchimp:"Mailchimp", summit:"Summits", orders:"Orders", community:"Community Posts", news:"In the News", setup:"Setup", request:"Requests", press:"Press Releases", campaign:"Campaigns", guest:"Podcasts & Webinars", email:"Personal Emails", other:"Other"};   /* Personal Emails: Amy, Dec 10, 2026 */
 const REUSE = [["linkedin","LinkedIn","LI"],["mailchimp","Mailchimp","MC"],["website","Website","WB"],["youtube","YouTube","YT"],["summit","Summit","SU"]];
 const MILES = [
   ["content","Content Due","Contributors to Kelly"],
@@ -645,11 +645,11 @@ function evHtml(e){ return '<button type="button" class="ev k-'+e.k+(e.done?" do
 /* The Schedule's categories (Jonna, Nov 27, 2026): the calendar, its filter, Next Two Weeks and + New Item all use the
    same eight, one for each kind of work in the menu. Setup tasks, orders, requests and the monthly numbers stay on
    their own pages. Earlier: a channel filter and "+ on a day" (Nov 24, 2026). */
-const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["guest","Podcasts & Webinars"],["events","Industry Events"],["campaign","Campaigns"]];
+const CAL_CHANS = [["press","Press Releases"],["matters","MISMO Matters"],["micdup","Mic'd Up"],["linkedin","LinkedIn"],["youtube","YouTube"],["mailchimp","Mailchimp"],["summit","Summits"],["guest","Podcasts & Webinars"],["email","Personal Emails"],["events","Industry Events"],["campaign","Campaigns"]];
 /* + New Item picks what it is and starts it straight away (Jonna, Nov 30, 2026: "you select new item then she can select
    what type of item and begin working it"). Amy's channels (Brian's and Amy's LinkedIn, Vieaux Point, Crisman, ...) are
    Where It Goes on a Campaign item, not kinds of their own (Jonna: "remove the items that were not there previously"). */
-const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["guest","Podcast or Webinar"],["events","Industry Event"]];   /* Podcast or Webinar: Jonna, Dec 1, 2026 */
+const CAL_ADD = [["press","Press Release"],["matters","MISMO Matters"],["micdup","Mic'd Up Episode"],["linkedin","LinkedIn Post"],["mailchimp","Mailchimp Send"],["summit","Summit"],["guest","Podcast or Webinar"],["email","Personal Email"],["events","Industry Event"]];   /* Podcast or Webinar: Jonna, Dec 1, 2026; Personal Email: Amy, Dec 10, 2026 */
 /* the kinds in Show: all of them (Industry Events left Nov 30, 2026 and came back Dec 1, 2026 at Jonna's ask) */
 const CAL_FIL = ()=>CAL_CHANS;
 const calDot = k=>String(k).indexOf("c:")===0 ? "campaign" : k;
