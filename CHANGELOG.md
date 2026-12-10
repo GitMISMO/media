@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-10 · Schedule: Personal Email Item Type; Webinars Can Be Scheduled
+
+- Amy, Dec 10, 2026: **+ New Item** has a new Item Type, **Personal Email**: an email someone sends from their own mailbox (Subject Line, From, To, Send On, Email Copy). It has its own color on the calendar and its own choice under Show (Personal Emails). Records: pieces with channel email.
+- A Podcast or Webinar item whose Kind is Webinar has a new Status, **Scheduled** (after Accepted). It only shows for webinars; it still counts as coming up.
+
 ## 2026-12-09 · Sponsor Posts on LinkedIn; Session Graphics on the LinkedIn Page
 
 - Amy, through Jonna, Dec 9, 2026: every summit sponsorship approved in the Sponsorship Portal for an upcoming summit now gets its dedicated LinkedIn post by itself, under **Sponsor Posts** on the LinkedIn page: the words and a 1080 × 1080 graphic with the sponsor's logo, level and summit. Kelly can add the sponsor's quote (it goes into the post; an approved post goes back to Amy), and Amy approves. Once it's Posted, the Sponsorship Portal ticks the sponsor's LinkedIn post. All 2027 sponsorships get one (Jonna's choice), and each sponsorship gets one post, once. New records: pieces li-sp-<application id>, and settings/sponsor-posts {made}.
