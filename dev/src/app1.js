@@ -229,7 +229,7 @@ function saveNote(ok, why){
    nothing; every save says who made it; Delete puts things aside instead of erasing them. */
 const SEEN = {}, TRASH = {};
 const WHO=()=>window.__hqWho||"";
-const SOFT_DEL=["sections","episodes","pieces","news","lists","kits","requests"];
+const SOFT_DEL=["sections","episodes","pieces","news","lists","kits","requests","micplan"];   /* micplan: Podcast Planning, Dec 10, 2026 */
 function noId(r){ const o=Object.assign({}, r); delete o.id; return o; }
 function baseOf(col,id){
   const k=col+"/"+id;
@@ -553,7 +553,7 @@ function readFields(fields){
 }
 
 /* ================= navigation ================= */
-const TABS=["home","overview","requests","press","results","matters","micdup","linkedin","youtube","mailchimp","summits","branding","orders","mymismo","bootcamp","webinars","people","lists","library","framereg","news","images","content","qr","help"];
+const TABS=["home","overview","requests","press","results","matters","micdup","podplan","linkedin","youtube","mailchimp","summits","branding","orders","mymismo","bootcamp","webinars","people","lists","library","framereg","news","images","content","qr","help"];
 let TAB="overview";   /* MISMO Media opens on the Schedule; Home is gone from the menu (Jonna, Nov 27, 2026) */
 function go(tab){ const b=document.querySelector('.hq nav button[data-hq="'+tab+'"]'); if(b) show(tab); }
 function show(tab){
@@ -604,13 +604,13 @@ function renderAll(){ applyPosted(); if(typeof applySettings==="function") apply
    instead of a wrong picture (an open slot, zero counts) that then corrects itself */
 const TAB_NEEDS = {home:["episodes","editions","sections","pieces","kits","guests"], overview:["episodes","editions","pieces"], matters:["editions","sections","settings"], micdup:["episodes","kits","guests"],
   youtube:["episodes"], linkedin:["pieces","episodes"], mailchimp:["pieces"], summits:["pieces"], news:["news","newsin","newsweb"], results:["episodes","pieces","editions"], requests:["inbox","requests"], press:["releases","approvals"],
-  orders:["orders","merch","merchmoves"], branding:["branding"], images:["images"], people:["audience","signups","wpdl"], lists:["lists","wpdl"], library:["wpdl","frameregs"], framereg:["frameregs"], bootcamp:["instructors","bootcamp"], webinars:["webinars","webinarsignups"], content:["content"]};
+  orders:["orders","merch","merchmoves"], branding:["branding"], images:["images"], people:["audience","signups","wpdl"], lists:["lists","wpdl"], library:["wpdl","frameregs"], framereg:["frameregs"], bootcamp:["instructors","bootcamp"], webinars:["webinars","webinarsignups"], content:["content"], podplan:["micplan","episodes","pieces"]};
 /* the 8-second "draw anyway" allowance starts when records begin arriving (after sign-in), not when the page opens */
 function tabReady(t){ if(!CONNECTED) return !HOST_AT_BOOT; if(!LIVE) return true; if(FIRST_LOAD && Date.now()-FIRST_LOAD>8000) return true; return (TAB_NEEDS[t]||[]).every(c=>LOADED.has(c)); }
 function renderTab(t){
   if(!tabReady(t)){ const el=$("#page-"+t); if(el && !el.querySelector(".ld-wait")) el.innerHTML='<div class="ld-wait" role="status"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span><b>Loading MISMO\'s records…</b></div>'; return; }
   try{
-    ({home:renderHome, overview:renderOverview, matters:renderMatters, micdup:renderMicdup, linkedin:renderLinkedin, youtube:renderYoutube, mailchimp:renderMailchimp, summits:renderSummits, news:renderNews, lists:renderLists, images:renderImages, qr:renderQr, branding:renderBranding, orders:renderOrders, requests:renderRequests, press:renderPress, people:renderPeople, library:renderLibrary, framereg:renderFrameReg, bootcamp:renderBootcamp, webinars:renderWebinars, content:renderContent, results:renderResults, mymismo:renderMyMISMO, help:renderHelp})[t]();
+    ({home:renderHome, overview:renderOverview, matters:renderMatters, micdup:renderMicdup, linkedin:renderLinkedin, youtube:renderYoutube, mailchimp:renderMailchimp, summits:renderSummits, news:renderNews, lists:renderLists, images:renderImages, qr:renderQr, branding:renderBranding, orders:renderOrders, requests:renderRequests, press:renderPress, people:renderPeople, library:renderLibrary, framereg:renderFrameReg, bootcamp:renderBootcamp, webinars:renderWebinars, content:renderContent, podplan:renderPodPlan, results:renderResults, mymismo:renderMyMISMO, help:renderHelp})[t]();
   }catch(e){ console.error(e); $("#page-"+t).innerHTML='<div class="empty">Something on this page didn\'t draw: '+esc(e.message)+'</div>'; }
 }
 function badge(id,n,hot){ const b=$("#nb-"+id); if(!b) return; b.hidden=!n; b.textContent=n||""; b.classList.toggle("hot",!!hot); if(typeof navBadges==="function") navBadges(); }

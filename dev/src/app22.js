@@ -125,8 +125,8 @@ function wireDates(el){
   };
 }
 
-const TRASH_NAMES = {sections:"Newsletter section", episodes:"Mic'd Up episode", pieces:"Post", news:"In the News item", lists:"List", kits:"Episode kit", requests:"Request"};
-function trashLabel(col, r){ return r.name||r.title||r.headline||(r.num?"Episode "+r.num:"")||r.key||r.id; }
+const TRASH_NAMES = {sections:"Newsletter section", episodes:"Mic'd Up episode", pieces:"Post", news:"In the News item", lists:"List", kits:"Episode kit", requests:"Request", micplan:"Podcast Planning row"};
+function trashLabel(col, r){ return r.name||r.title||r.headline||(col==="micplan"&&(r.topic||r.show)?[r.show,r.topic].filter(Boolean).join(": "):"")||(r.num?"Episode "+r.num:"")||r.key||r.id; }
 HELP.push({id:"dates", t:"Holidays and Key Dates", g:"Setup", b:""});
 
 /* ==================== System Health (Nov 7, 2026) ====================
@@ -160,7 +160,7 @@ const hhRow=(key,title,level,line,list,extra)=>(TOUR && level!=="ok" && /Practic
   ? {key,title,level:"off",line:"Not read in practice mode.",list:[],extra:""}
   : ({key,title,level,line,list:list||[],extra:extra||""});
 const hhWorst=rows=>rows.some(r=>r.level==="bad")?"bad":rows.some(r=>r.level==="warn")?"warn":"ok";
-const HH_NICE={content:"Content Hub",micplan:"Mic'd Up Episode Planning",certposts:"New Certifications (LinkedIn)",merch:"Merch Inventory",merchmoves:"Merch Counts",frameregs:"FRAME Regulator Requests",instructors:"Boot Camp Instructor Offers",webinars:"Webinars",webinarsignups:"Webinar Sign-Ups",bootcamp:"Boot Camp Lineup",releases:"Press Releases",sections:"Newsletter Sections",editions:"Editions",episodes:"Mic'd Up Episodes",kits:"Episode Kits",pieces:"Posts",images:"Image Library",news:"In the News",newsin:"In the News (Emails)",newsweb:"In the News (Web Search)",requests:"Requests",inbox:"Request Inbox",feeds:"Feeds",signups:"Sign-Ups",unsubs:"Unsubscribes",lists:"Lists",orders:"Orders",branding:"Rebranding",guests:"Guests",chat:"Chat Links",approvals:"Approvals",monthly:"Monthly Results",settings:"Settings",healthlog:"Team Error Log",wpdl:"Work Product Downloads"};
+const HH_NICE={content:"Content Hub",micplan:"Podcast Planning",certposts:"New Certifications (LinkedIn)",merch:"Merch Inventory",merchmoves:"Merch Counts",frameregs:"FRAME Regulator Requests",instructors:"Boot Camp Instructor Offers",webinars:"Webinars",webinarsignups:"Webinar Sign-Ups",bootcamp:"Boot Camp Lineup",releases:"Press Releases",sections:"Newsletter Sections",editions:"Editions",episodes:"Mic'd Up Episodes",kits:"Episode Kits",pieces:"Posts",images:"Image Library",news:"In the News",newsin:"In the News (Emails)",newsweb:"In the News (Web Search)",requests:"Requests",inbox:"Request Inbox",feeds:"Feeds",signups:"Sign-Ups",unsubs:"Unsubscribes",lists:"Lists",orders:"Orders",branding:"Rebranding",guests:"Guests",chat:"Chat Links",approvals:"Approvals",monthly:"Monthly Results",settings:"Settings",healthlog:"Team Error Log",wpdl:"Work Product Downloads"};
 const hhNice=n=>HH_NICE[n]||String(n).replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
 
 function hhSaving(){

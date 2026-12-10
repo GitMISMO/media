@@ -190,8 +190,6 @@ const HELP = [
    <div><span>Following Weeks</span><b>Clips and MISMO Matters</b><small>Four clip posts; listed in the next edition</small></div>
   </div>
   <p><b>No episode on a MISMO holiday Friday</b> (the day after Thanksgiving, Winter Break). The Weekly Run and the Schedule show that Friday as <b>No Episode</b> and don't ask for one, and a new episode goes to the next open Friday. The holidays are on Help › Holidays and Key Dates.</p>
-  <h3>Episode Planning</h3>
-  <p>The <b>Episode Planning</b> workbook (Dec 10, 2026, Amy's idea) sits under The Weekly Run, for episodes still being lined up, off-schedule ones too. Type straight into it like a spreadsheet; each cell saves when you leave it. One row per episode: Target Date, Topic, Guests and company, who's Talking to Them, Status (Idea, Reaching Out, Talking, Confirmed, Needs to Reschedule, Needs Permission, Needs Notes, On the Schedule, Not Happening), Off-schedule, and Notes. Rows that need something are highlighted and counted in the header. <b>Make It an Episode</b> opens a new episode filled in from the row; once it's saved the row shows On the Schedule and <b>Open Episode</b>. <b>Show</b> picks Still Planning, All Rows or Archived; <b>Archive</b> takes a row off without deleting it, and <b>Download Excel</b> gives the rows showing.</p>
   <h3>Before Recording</h3>
   <ol>
    <li><b>Add the episode</b> on The Weekly Run (or open Friday's row): number, title, guest and company. A sponsor guest is picked under <b>Sponsor Guest</b> so the Sponsorship Portal counts it.</li>
@@ -209,6 +207,13 @@ const HELP = [
   </ol>
   <p>The checks on The Weekly Run are Recorded, Captions, YouTube, LinkedIn, Website and MISMO Matters. <b>Not Recorded Yet</b> counts episodes running in the next two weeks that haven't been recorded. A red outline means it's late. An empty Friday says "No episode yet" so a missing week is obvious.</p>
   <p><b>Fresh start:</b> Episodes 50 and earlier (everything before Friday, October 30) are history. They stay in the episode list, but they never count as late or missing anything. Everything from Episode 51 on is tracked.</p>`},
+ {id:"podplan", t:"Podcast Planning", g:"Channels", b:`
+  <p><b>Podcast Planning</b> (under Channels, after MISMO Mic'd Up; Dec 10, 2026, Amy's idea) is a workbook for every podcast episode being lined up, on MISMO Mic'd Up or any other show, off-schedule ones too. Type straight into it like a spreadsheet; each cell saves when you leave it.</p>
+  <ul>
+   <li>One row per episode: the <b>Show</b> (MISMO Mic'd Up, or pick or type another), Topic, Guests and company, Target Date, who's talking to them, <b>Status</b> (Idea, Reaching Out, Talking, Confirmed, Needs to Reschedule, Needs Permission, Needs Notes, On the Schedule, Not Happening), Off-schedule, and Notes. Rows that need something are highlighted and counted.</li>
+   <li><b>Make It an Episode</b> (MISMO Mic'd Up rows) opens a new episode filled in from the row; <b>Add to the Schedule</b> (any other show) opens a Podcast or Webinar item. Once it's saved the row links to it and shows On the Schedule.</li>
+   <li><b>Delete</b> takes a row out (it asks first); Settings › System Health brings a deleted row back. <b>Show</b> picks Still Planning or All Rows; <b>Download Excel</b> gives the rows showing.</li>
+  </ul>`},
  {id:"kit", t:"The Mic'd Up YouTube Kit", g:"Channels", b:`
   <p>Everything Vanessa needs to post an episode is filled in for her. The writing follows MISMO's Mic'd Up house style, taken from the published episodes on YouTube, Spotify, Apple Podcasts and MISMO's and Brian's LinkedIn posts: the same voice and shape, with the guest's title and company always included, the search words up front, chapters, topic-matched hashtags, takeaways and a subscribe line added. It's on the <b>MISMO Mic'd Up</b> page, under <b>YouTube Kit</b>. Once Brian's files are in the SharePoint folder, the episode's card appears by itself; <b>Check the Folder</b> looks again right away.</p>
   <p><b>Autopilot:</b> as soon as the transcript lands in the folder, MISMO Media runs <b>Write Everything</b> by itself, once per episode. Nothing goes to Amy until someone reads the wording and presses <b>Send to Amy for Approval</b>. Clip posts are only planned when someone presses <b>Plan the Clip Posts</b>. If wording was sent and you take it back with <b>Edit the Wording</b>, Amy's reply to the old version is ignored. Anything can still be rewritten or changed by hand.</p>
