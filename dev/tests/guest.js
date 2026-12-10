@@ -44,6 +44,14 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   const sh=pg().querySelector("#gs-show"); sh.value="all"; sh.dispatchEvent(new Event("change")); await wait(100);
   out.all=!!pg().querySelector('[data-gs="'+rec.id+'"]');
   GS.show="open";
+  /* Scheduled shows only for a webinar (Amy, Dec 10, 2026) */
+  openPiece(rec.id); await wait(250);
+  const so=()=>pb().querySelector('#f-invite option[value="scheduled"]');
+  out.noScheduledForPodcast=!!so() && so().hidden && so().disabled;
+  pb().querySelector("#f-kind").value="Webinar"; pb().querySelector("#f-kind").dispatchEvent(new Event("change")); await wait(50);
+  out.scheduledForWebinar=!so().hidden && !so().disabled;
+  pb().querySelector("#f-invite").value="scheduled"; document.getElementById("pf-save").click(); await wait(300);
+  const r3=S.pieces[rec.id]; out.scheduled=r3.invite==="scheduled" && r3.kind==="Webinar" && r3.status==="ready" && gsOpen(r3);
   /* + New Item offers it */
   pg().querySelector("#ov-newpiece").click(); await wait(200);
   out.newType=[...pb().querySelector("#f-_type").options].some(o=>o.value==="guest" && o.textContent==="Podcast or Webinar");
