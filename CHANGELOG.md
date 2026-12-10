@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-10 · Podcast Planning Gets Its Own Page; Rows Can Be Deleted
+
+- Jonna, Dec 10, 2026: Episode Planning moved off the Mic'd Up page to its own page, **Podcast Planning**, under Channels after MISMO Mic'd Up, because it's for every podcast, not just Mic'd Up. Each row now has a **Show** (MISMO Mic'd Up or any other); a Mic'd Up row still has Make It an Episode, and any other show has **Add to the Schedule** (a Podcast or Webinar item). Rows can be **deleted** (it asks first; System Health brings one back). Archive is gone from the workbook.
+
 ## 2026-12-10 · Mic'd Up › Episode Planning Workbook
 
 - Amy, Dec 10, 2026 ("a place where we record notes about each episode and who we are talking to about it and if they need to reschedule or get permission, or need notes ... a workbook type thing"): **Episode Planning** on the Mic'd Up page, under The Weekly Run. A grid typed into like a spreadsheet, one row per planned episode (off-schedule ones too): Target Date, Topic, Guests and company, Talking to Them, Status, Off-schedule and Notes. Rows that need to reschedule, need permission or need notes are highlighted and counted. Make It an Episode starts the episode from the row. New collection: micplan.
