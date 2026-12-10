@@ -1,5 +1,5 @@
 {
- "live": "20261210-0949",
+ "live": "20261210-1028",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -161,6 +161,13 @@
    "savedAt": "2026-12-10T14:49:01Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Personal Email item type; webinars can be Scheduled"
+  },
+  {
+   "version": "20261210-1028",
+   "sha256": "f4fe94e70ffd227239e35d48fe2d4eaba0d9d9564e4cf68d1cd39d74849e34d4",
+   "savedAt": "2026-12-10T15:28:38Z",
+   "by": "mismo-systems[bot]",
+   "how": "published from the test copy"
   }
  ],
  "history": [
@@ -317,6 +324,13 @@
    "action": "publish",
    "version": "20261210-0949",
    "replaced": "20261209-1827"
+  },
+  {
+   "at": "2026-12-10T15:28:38Z",
+   "by": "mismo-systems[bot]",
+   "action": "publish",
+   "version": "20261210-1028",
+   "replaced": "20261210-0949"
   }
  ]
 }
