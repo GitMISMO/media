@@ -26,7 +26,7 @@ const BC = {q:"", status:"", lesson:"", session:""};
 const bcStatusName=s=>(BC_STATUS.find(x=>x[0]===s)||BC_STATUS[0])[1];
 const bcSessions=()=>{ const r=(S.bootcamp||{})["sessions-"+BC_YEAR]; return (r && Array.isArray(r.sessions) && r.sessions.length) ? r.sessions : BC_SESSIONS; };
 const bcSession=id=>bcSessions().find(s=>s.id===id);
-const bcPeople=()=>vals("instructors").filter(r=>r && r.email && !r._deletedAt && (+r.year||BC_YEAR)===BC_YEAR).sort((a,b)=>String(b.sentAt).localeCompare(String(a.sentAt)));
+const bcPeople=()=>vals("instructors").filter(r=>r && r.email && !r._deletedAt && !r.archived && (+r.year||BC_YEAR)===BC_YEAR).sort((a,b)=>String(b.sentAt).localeCompare(String(a.sentAt)));
 const bcName=r=>r?([r.firstName,r.lastName].filter(Boolean).join(" ")||r.email||"—"):"Someone removed";
 const bcPlaceId=(s,l,slot)=>"place-"+BC_YEAR+"-"+s+"-"+l+"-"+slot;
 const bcPlace=(s,l,slot)=>{ const p=(S.bootcamp||{})[bcPlaceId(s,l,slot)]; return p && p.instructor ? p : null; };
