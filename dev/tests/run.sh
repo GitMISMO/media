@@ -33,6 +33,7 @@ out=$(node liname.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":tru
 out=$(node mymtabs.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node sponsorposts.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node personalemail.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node contenthub.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node unsub.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node remind.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node sponsors.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
