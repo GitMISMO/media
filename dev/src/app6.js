@@ -190,6 +190,8 @@ const HELP = [
    <div><span>Following Weeks</span><b>Clips and MISMO Matters</b><small>Four clip posts; listed in the next edition</small></div>
   </div>
   <p><b>No episode on a MISMO holiday Friday</b> (the day after Thanksgiving, Winter Break). The Weekly Run and the Schedule show that Friday as <b>No Episode</b> and don't ask for one, and a new episode goes to the next open Friday. The holidays are on Help › Holidays and Key Dates.</p>
+  <h3>Episode Planning</h3>
+  <p>The <b>Episode Planning</b> workbook (Dec 10, 2026, Amy's idea) sits under The Weekly Run, for episodes still being lined up, off-schedule ones too. Type straight into it like a spreadsheet; each cell saves when you leave it. One row per episode: Target Date, Topic, Guests and company, who's Talking to Them, Status (Idea, Reaching Out, Talking, Confirmed, Needs to Reschedule, Needs Permission, Needs Notes, On the Schedule, Not Happening), Off-schedule, and Notes. Rows that need something are highlighted and counted in the header. <b>Make It an Episode</b> opens a new episode filled in from the row; once it's saved the row shows On the Schedule and <b>Open Episode</b>. <b>Show</b> picks Still Planning, All Rows or Archived; <b>Archive</b> takes a row off without deleting it, and <b>Download Excel</b> gives the rows showing.</p>
   <h3>Before Recording</h3>
   <ol>
    <li><b>Add the episode</b> on The Weekly Run (or open Friday's row): number, title, guest and company. A sponsor guest is picked under <b>Sponsor Guest</b> so the Sponsorship Portal counts it.</li>

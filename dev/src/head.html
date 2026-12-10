@@ -739,6 +739,22 @@ table.t tr.slot td{color:var(--ink-3);font-style:normal}
 .pane .pf .msg{font-size:12.5px;color:var(--ink-2)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px 16px}
 .fgrid .wide{grid-column:1/-1}
+/* Mic'd Up Episode Planning (Dec 10, 2026): a workbook you type straight into */
+.mp-t{table-layout:fixed;min-width:860px}
+.mp-t .mp-topic{font-weight:600}
+.mp-t td>*+*{margin-top:3px}
+.mp-t td{vertical-align:top;padding:6px 8px}
+.mp-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.mp-t input,.mp-t select,.mp-t textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:5px 7px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--ink);resize:none;min-height:30px;line-height:1.4}
+.mp-t input:hover,.mp-t select:hover,.mp-t textarea:hover{border-color:var(--border)}
+.mp-t input:focus,.mp-t select:focus,.mp-t textarea:focus{border-color:var(--border-strong);background:var(--surface)}
+.mp-t .mp-co{font-size:12px;color:var(--ink-2);margin-top:2px}
+.mp-t .mp-off{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);margin-top:4px;white-space:nowrap}
+.mp-t .mp-off input{width:auto;min-height:0}
+.mp-t tr.mp-need td{background:color-mix(in srgb, var(--warn) 9%, transparent)}
+.mp-t tr.mp-need .mp-st{color:var(--warn);font-weight:600}
+.mp-acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.mp-needn{color:var(--warn)}
 /* Content Hub (Dec 10, 2026): topics down the side, the pieces beside them */
 .ch-wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start}
 .ch-wrap>.card{margin:0}
