@@ -1,5 +1,5 @@
 {
- "live": "20261209-1827",
+ "live": "20261210-0949",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -154,6 +154,13 @@
    "savedAt": "2026-12-09T23:27:18Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Sponsor Posts; Session Graphics on the LinkedIn page"
+  },
+  {
+   "version": "20261210-0949",
+   "sha256": "7fe78cf2d4bb5910852f779dcb484120989e181e7e88718aed950cc5fed6b5e3",
+   "savedAt": "2026-12-10T14:49:01Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: Personal Email item type; webinars can be Scheduled"
   }
  ],
  "history": [
@@ -303,6 +310,13 @@
    "action": "publish",
    "version": "20261209-1827",
    "replaced": "20261209-1417"
+  },
+  {
+   "at": "2026-12-10T14:49:01Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261210-0949",
+   "replaced": "20261209-1827"
   }
  ]
 }
