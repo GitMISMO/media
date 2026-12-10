@@ -3067,6 +3067,9 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
       <button type="button" data-hq="micdup" title="MISMO Mic'd Up">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>
         <span>MISMO Mic'd Up</span><b class="nbadge" id="nb-micdup" hidden></b></button>
+      <button type="button" data-hq="podplan" title="Podcast Planning: episodes being lined up on any show">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg>
+        <span>Podcast Planning</span></button>
       <button type="button" data-hq="linkedin" title="LinkedIn">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 014 0v4M12 10v7"/></svg>
         <span>LinkedIn</span><b class="nbadge" id="nb-linkedin" hidden></b></button>
@@ -3178,6 +3181,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
   <section class="page" id="page-overview"></section>
   <section class="page" id="page-matters" hidden></section>
   <section class="page" id="page-micdup" hidden></section>
+  <section class="page" id="page-podplan" hidden></section>
   <section class="page" id="page-linkedin" hidden></section>
   <section class="page" id="page-youtube" hidden></section>
   <section class="page" id="page-mailchimp" hidden></section>
@@ -3442,7 +3446,7 @@ function saveNote(ok, why){
    nothing; every save says who made it; Delete puts things aside instead of erasing them. */
 const SEEN = {}, TRASH = {};
 const WHO=()=>window.__hqWho||"";
-const SOFT_DEL=["sections","episodes","pieces","news","lists","kits","requests"];
+const SOFT_DEL=["sections","episodes","pieces","news","lists","kits","requests","micplan"];   /* micplan: Podcast Planning, Dec 10, 2026 */
 function noId(r){ const o=Object.assign({}, r); delete o.id; return o; }
 function baseOf(col,id){
   const k=col+"/"+id;
@@ -3766,7 +3770,7 @@ function readFields(fields){
 }
 
 /* ================= navigation ================= */
-const TABS=["home","overview","requests","press","results","matters","micdup","linkedin","youtube","mailchimp","summits","branding","orders","mymismo","bootcamp","webinars","people","lists","library","framereg","news","images","content","qr","help"];
+const TABS=["home","overview","requests","press","results","matters","micdup","podplan","linkedin","youtube","mailchimp","summits","branding","orders","mymismo","bootcamp","webinars","people","lists","library","framereg","news","images","content","qr","help"];
 let TAB="overview";   /* MISMO Media opens on the Schedule; Home is gone from the menu (Jonna, Nov 27, 2026) */
 function go(tab){ const b=document.querySelector('.hq nav button[data-hq="'+tab+'"]'); if(b) show(tab); }
 function show(tab){
@@ -3817,13 +3821,13 @@ function renderAll(){ applyPosted(); if(typeof applySettings==="function") apply
    instead of a wrong picture (an open slot, zero counts) that then corrects itself */
 const TAB_NEEDS = {home:["episodes","editions","sections","pieces","kits","guests"], overview:["episodes","editions","pieces"], matters:["editions","sections","settings"], micdup:["episodes","kits","guests"],
   youtube:["episodes"], linkedin:["pieces","episodes"], mailchimp:["pieces"], summits:["pieces"], news:["news","newsin","newsweb"], results:["episodes","pieces","editions"], requests:["inbox","requests"], press:["releases","approvals"],
-  orders:["orders","merch","merchmoves"], branding:["branding"], images:["images"], people:["audience","signups","wpdl"], lists:["lists","wpdl"], library:["wpdl","frameregs"], framereg:["frameregs"], bootcamp:["instructors","bootcamp"], webinars:["webinars","webinarsignups"], content:["content"]};
+  orders:["orders","merch","merchmoves"], branding:["branding"], images:["images"], people:["audience","signups","wpdl"], lists:["lists","wpdl"], library:["wpdl","frameregs"], framereg:["frameregs"], bootcamp:["instructors","bootcamp"], webinars:["webinars","webinarsignups"], content:["content"], podplan:["micplan","episodes","pieces"]};
 /* the 8-second "draw anyway" allowance starts when records begin arriving (after sign-in), not when the page opens */
 function tabReady(t){ if(!CONNECTED) return !HOST_AT_BOOT; if(!LIVE) return true; if(FIRST_LOAD && Date.now()-FIRST_LOAD>8000) return true; return (TAB_NEEDS[t]||[]).every(c=>LOADED.has(c)); }
 function renderTab(t){
   if(!tabReady(t)){ const el=$("#page-"+t); if(el && !el.querySelector(".ld-wait")) el.innerHTML='<div class="ld-wait" role="status"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span><b>Loading MISMO\'s records…</b></div>'; return; }
   try{
-    ({home:renderHome, overview:renderOverview, matters:renderMatters, micdup:renderMicdup, linkedin:renderLinkedin, youtube:renderYoutube, mailchimp:renderMailchimp, summits:renderSummits, news:renderNews, lists:renderLists, images:renderImages, qr:renderQr, branding:renderBranding, orders:renderOrders, requests:renderRequests, press:renderPress, people:renderPeople, library:renderLibrary, framereg:renderFrameReg, bootcamp:renderBootcamp, webinars:renderWebinars, content:renderContent, results:renderResults, mymismo:renderMyMISMO, help:renderHelp})[t]();
+    ({home:renderHome, overview:renderOverview, matters:renderMatters, micdup:renderMicdup, linkedin:renderLinkedin, youtube:renderYoutube, mailchimp:renderMailchimp, summits:renderSummits, news:renderNews, lists:renderLists, images:renderImages, qr:renderQr, branding:renderBranding, orders:renderOrders, requests:renderRequests, press:renderPress, people:renderPeople, library:renderLibrary, framereg:renderFrameReg, bootcamp:renderBootcamp, webinars:renderWebinars, content:renderContent, podplan:renderPodPlan, results:renderResults, mymismo:renderMyMISMO, help:renderHelp})[t]();
   }catch(e){ console.error(e); $("#page-"+t).innerHTML='<div class="empty">Something on this page didn\'t draw: '+esc(e.message)+'</div>'; }
 }
 function badge(id,n,hot){ const b=$("#nb-"+id); if(!b) return; b.hidden=!n; b.textContent=n||""; b.classList.toggle("hot",!!hot); if(typeof navBadges==="function") navBadges(); }
@@ -5550,8 +5554,6 @@ const HELP = [
    <div><span>Following Weeks</span><b>Clips and MISMO Matters</b><small>Four clip posts; listed in the next edition</small></div>
   </div>
   <p><b>No episode on a MISMO holiday Friday</b> (the day after Thanksgiving, Winter Break). The Weekly Run and the Schedule show that Friday as <b>No Episode</b> and don't ask for one, and a new episode goes to the next open Friday. The holidays are on Help › Holidays and Key Dates.</p>
-  <h3>Episode Planning</h3>
-  <p>The <b>Episode Planning</b> workbook (Dec 10, 2026, Amy's idea) sits under The Weekly Run, for episodes still being lined up, off-schedule ones too. Type straight into it like a spreadsheet; each cell saves when you leave it. One row per episode: Target Date, Topic, Guests and company, who's Talking to Them, Status (Idea, Reaching Out, Talking, Confirmed, Needs to Reschedule, Needs Permission, Needs Notes, On the Schedule, Not Happening), Off-schedule, and Notes. Rows that need something are highlighted and counted in the header. <b>Make It an Episode</b> opens a new episode filled in from the row; once it's saved the row shows On the Schedule and <b>Open Episode</b>. <b>Show</b> picks Still Planning, All Rows or Archived; <b>Archive</b> takes a row off without deleting it, and <b>Download Excel</b> gives the rows showing.</p>
   <h3>Before Recording</h3>
   <ol>
    <li><b>Add the episode</b> on The Weekly Run (or open Friday's row): number, title, guest and company. A sponsor guest is picked under <b>Sponsor Guest</b> so the Sponsorship Portal counts it.</li>
@@ -5569,6 +5571,13 @@ const HELP = [
   </ol>
   <p>The checks on The Weekly Run are Recorded, Captions, YouTube, LinkedIn, Website and MISMO Matters. <b>Not Recorded Yet</b> counts episodes running in the next two weeks that haven't been recorded. A red outline means it's late. An empty Friday says "No episode yet" so a missing week is obvious.</p>
   <p><b>Fresh start:</b> Episodes 50 and earlier (everything before Friday, October 30) are history. They stay in the episode list, but they never count as late or missing anything. Everything from Episode 51 on is tracked.</p>`},
+ {id:"podplan", t:"Podcast Planning", g:"Channels", b:`
+  <p><b>Podcast Planning</b> (under Channels, after MISMO Mic'd Up; Dec 10, 2026, Amy's idea) is a workbook for every podcast episode being lined up, on MISMO Mic'd Up or any other show, off-schedule ones too. Type straight into it like a spreadsheet; each cell saves when you leave it.</p>
+  <ul>
+   <li>One row per episode: the <b>Show</b> (MISMO Mic'd Up, or pick or type another), Topic, Guests and company, Target Date, who's talking to them, <b>Status</b> (Idea, Reaching Out, Talking, Confirmed, Needs to Reschedule, Needs Permission, Needs Notes, On the Schedule, Not Happening), Off-schedule, and Notes. Rows that need something are highlighted and counted.</li>
+   <li><b>Make It an Episode</b> (MISMO Mic'd Up rows) opens a new episode filled in from the row; <b>Add to the Schedule</b> (any other show) opens a Podcast or Webinar item. Once it's saved the row links to it and shows On the Schedule.</li>
+   <li><b>Delete</b> takes a row out (it asks first); Settings › System Health brings a deleted row back. <b>Show</b> picks Still Planning or All Rows; <b>Download Excel</b> gives the rows showing.</li>
+  </ul>`},
  {id:"kit", t:"The Mic'd Up YouTube Kit", g:"Channels", b:`
   <p>Everything Vanessa needs to post an episode is filled in for her. The writing follows MISMO's Mic'd Up house style, taken from the published episodes on YouTube, Spotify, Apple Podcasts and MISMO's and Brian's LinkedIn posts: the same voice and shape, with the guest's title and company always included, the search words up front, chapters, topic-matched hashtags, takeaways and a subscribe line added. It's on the <b>MISMO Mic'd Up</b> page, under <b>YouTube Kit</b>. Once Brian's files are in the SharePoint folder, the episode's card appears by itself; <b>Check the Folder</b> looks again right away.</p>
   <p><b>Autopilot:</b> as soon as the transcript lands in the folder, MISMO Media runs <b>Write Everything</b> by itself, once per episode. Nothing goes to Amy until someone reads the wording and presses <b>Send to Amy for Approval</b>. Clip posts are only planned when someone presses <b>Plan the Clip Posts</b>. If wording was sent and you take it back with <b>Edit the Wording</b>, Amy's reply to the old version is ignored. Anything can still be rewritten or changed by hand.</p>
@@ -9211,7 +9220,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-10 10:18 ET · 765470b";
+const BUILD = "2026-12-10 11:34 ET · a57d050";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -9332,8 +9341,8 @@ function wireDates(el){
   };
 }
 
-const TRASH_NAMES = {sections:"Newsletter section", episodes:"Mic'd Up episode", pieces:"Post", news:"In the News item", lists:"List", kits:"Episode kit", requests:"Request"};
-function trashLabel(col, r){ return r.name||r.title||r.headline||(r.num?"Episode "+r.num:"")||r.key||r.id; }
+const TRASH_NAMES = {sections:"Newsletter section", episodes:"Mic'd Up episode", pieces:"Post", news:"In the News item", lists:"List", kits:"Episode kit", requests:"Request", micplan:"Podcast Planning row"};
+function trashLabel(col, r){ return r.name||r.title||r.headline||(col==="micplan"&&(r.topic||r.show)?[r.show,r.topic].filter(Boolean).join(": "):"")||(r.num?"Episode "+r.num:"")||r.key||r.id; }
 HELP.push({id:"dates", t:"Holidays and Key Dates", g:"Setup", b:""});
 
 /* ==================== System Health (Nov 7, 2026) ====================
@@ -9367,7 +9376,7 @@ const hhRow=(key,title,level,line,list,extra)=>(TOUR && level!=="ok" && /Practic
   ? {key,title,level:"off",line:"Not read in practice mode.",list:[],extra:""}
   : ({key,title,level,line,list:list||[],extra:extra||""});
 const hhWorst=rows=>rows.some(r=>r.level==="bad")?"bad":rows.some(r=>r.level==="warn")?"warn":"ok";
-const HH_NICE={content:"Content Hub",micplan:"Mic'd Up Episode Planning",certposts:"New Certifications (LinkedIn)",merch:"Merch Inventory",merchmoves:"Merch Counts",frameregs:"FRAME Regulator Requests",instructors:"Boot Camp Instructor Offers",webinars:"Webinars",webinarsignups:"Webinar Sign-Ups",bootcamp:"Boot Camp Lineup",releases:"Press Releases",sections:"Newsletter Sections",editions:"Editions",episodes:"Mic'd Up Episodes",kits:"Episode Kits",pieces:"Posts",images:"Image Library",news:"In the News",newsin:"In the News (Emails)",newsweb:"In the News (Web Search)",requests:"Requests",inbox:"Request Inbox",feeds:"Feeds",signups:"Sign-Ups",unsubs:"Unsubscribes",lists:"Lists",orders:"Orders",branding:"Rebranding",guests:"Guests",chat:"Chat Links",approvals:"Approvals",monthly:"Monthly Results",settings:"Settings",healthlog:"Team Error Log",wpdl:"Work Product Downloads"};
+const HH_NICE={content:"Content Hub",micplan:"Podcast Planning",certposts:"New Certifications (LinkedIn)",merch:"Merch Inventory",merchmoves:"Merch Counts",frameregs:"FRAME Regulator Requests",instructors:"Boot Camp Instructor Offers",webinars:"Webinars",webinarsignups:"Webinar Sign-Ups",bootcamp:"Boot Camp Lineup",releases:"Press Releases",sections:"Newsletter Sections",editions:"Editions",episodes:"Mic'd Up Episodes",kits:"Episode Kits",pieces:"Posts",images:"Image Library",news:"In the News",newsin:"In the News (Emails)",newsweb:"In the News (Web Search)",requests:"Requests",inbox:"Request Inbox",feeds:"Feeds",signups:"Sign-Ups",unsubs:"Unsubscribes",lists:"Lists",orders:"Orders",branding:"Rebranding",guests:"Guests",chat:"Chat Links",approvals:"Approvals",monthly:"Monthly Results",settings:"Settings",healthlog:"Team Error Log",wpdl:"Work Product Downloads"};
 const hhNice=n=>HH_NICE[n]||String(n).replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
 
 function hhSaving(){
@@ -15297,36 +15306,52 @@ function chOpen(id){
         id?{editedBy:WHO()||"", editedAt:now}:{addedBy:WHO()||"", addedAt:now, archived:false});
       await put("content", cid, rec); renderContent(); }:null});
 }
-/* ================= Mic'd Up › Episode Planning (Amy, Dec 10, 2026) =================
+/* ================= Channels › Podcast Planning (Amy, Dec 10, 2026) =================
    "Can we create a place in MISMO Media where we record notes about each episode and who we are talking to about it and
    if they need to reschedule or get permission, or need notes or whatever? ... I'm envisioning a workbook type thing."
-   A workbook on the Mic'd Up page, for episodes before they're on The Weekly Run, off-schedule ones included: one row per
-   planned episode, typed straight into the grid like a spreadsheet (each cell saves when you leave it).
-   - Collection micplan (marketing-hq-data data/micplan.json): {date, topic, guests, company, who, status, off, notes,
-     episode (the episode id once it's made), addedBy, addedAt, editedBy, editedAt, archived}.
+   Its own page under Channels, after MISMO Mic'd Up (Jonna, Dec 10, 2026: "it's not just MISMO Mic'd Up podcasts"): a
+   workbook typed straight into like a spreadsheet (each cell saves when you leave it), one row per podcast episode being
+   lined up, on any show: MISMO Mic'd Up, a show that's invited someone from MISMO, off-schedule ones too.
+   - Collection micplan (marketing-hq-data data/micplan.json): {show, date, topic, guests, company, who, status, off,
+     notes, episode (a Mic'd Up episode id once made), piece (a Schedule item id once added), addedBy, addedAt, editedBy,
+     editedAt}. Delete puts a row aside like other Deletes (System Health brings it back).
    - Status: Idea, Reaching Out, Talking, Confirmed, Needs to Reschedule, Needs Permission, Needs Notes, On the Schedule,
-     Not Happening. The three "Needs" statuses are highlighted, and the count of them shows in the card's header.
-   - Make It an Episode opens a new episode with the date, topic, guests, company and notes filled in; the row then shows
-     On the Schedule. Archive takes a row off (Show Archived brings it back); nothing is deleted. Download Excel gives
-     exactly the rows showing. Anyone with view-only access sees the workbook but can't type in it. */
+     Not Happening. The three "Needs" statuses are highlighted and counted.
+   - A MISMO Mic'd Up row: Make It an Episode opens a new episode filled in from the row. Any other show: Add to the
+     Schedule opens a Podcast or Webinar item filled in from the row. Either way, once it's saved the row links to it and
+     shows On the Schedule. Download Excel gives the rows showing. View-only access sees it but can't type in it. */
 const MP_STAT=[["idea","Idea"],["reaching","Reaching Out"],["talking","Talking"],["confirmed","Confirmed"],["reschedule","Needs to Reschedule"],["permission","Needs Permission"],["notes","Needs Notes"],["scheduled","On the Schedule"],["dropped","Not Happening"]];
 const MP_NEEDS=["reschedule","permission","notes"];
+const MP_MICDUP="MISMO Mic'd Up";
 const MP={show:"open", keep:null, t:{}};
 const mpAll=()=>vals("micplan").filter(x=>x && !x._deletedAt);
 const mpOpen=x=>!x.archived && !["scheduled","dropped"].includes(x.status||"idea");
+const mpIsMic=x=>/mic'?d up/i.test(String(x.show||MP_MICDUP));
+const mpShows=()=>[...new Set([MP_MICDUP].concat(mpAll().map(x=>String(x.show||"").trim()).filter(Boolean), vals("pieces").filter(p=>p.channel==="guest"&&p.kind!=="Webinar").map(p=>String(p.title||"").trim()).filter(Boolean)))];
 function mpRows(){
   const l=mpAll().filter(x=>MP.show==="archived" ? x.archived : MP.show==="open" ? mpOpen(x) : !x.archived);
   return l.sort((a,b)=>String(a.date||"9999").localeCompare(String(b.date||"9999")) || String(a.addedAt||"").localeCompare(String(b.addedAt||"")));
 }
-function mpCardHtml(){
+function renderPodPlan(){
+  const el=$("#page-podplan"); if(!el) return;
+  const all=mpAll().filter(x=>!x.archived), need=all.filter(x=>MP_NEEDS.includes(x.status)).length, open=all.filter(mpOpen).length;
+  el.innerHTML='<div class="phead"><div><div class="eyebrow">Channels</div><h1>Podcast Planning</h1><div class="sub">Every podcast episode being lined up, on MISMO Mic\'d Up or any other show: who we\'re talking to, rescheduling, permissions and notes. Type straight into it like a spreadsheet.</div></div></div>'+
+    mpCardHtml(open, need);
+  mpWire(el);
+}
+function mpCardHtml(open, need){
   /* a redraw (records arriving) keeps the cell being typed in, and where in it */
   const a=document.activeElement; MP.keep = a && a.closest && a.closest("#mp-card") && a.id ? {id:a.id, s:a.selectionStart, e:a.selectionEnd, v:a.value} : null;
   const lv=(x,k)=>MP.keep && MP.keep.id==="mp-"+k+"-"+x.id && MP.keep.v!==undefined ? MP.keep.v : (x[k]||"");   /* what's being typed wins over a save still on its way */
-  const rows=mpRows(), need=mpAll().filter(x=>!x.archived && MP_NEEDS.includes(x.status)).length, ro=!CANWRITE?" disabled":"";
+  const rows=mpRows(), ro=!CANWRITE?" disabled":"", anyArch=mpAll().some(x=>x.archived);
   const cell=(x,k,h)=>'id="mp-'+esc(k)+'-'+esc(x.id)+'" data-mpk="'+esc(k)+'" data-mpid="'+esc(x.id)+'"'+ro+(h?' aria-label="'+esc(h)+'"':'');
-  const row=x=>{ const st=x.status||"idea";
+  const row=x=>{ const st=x.status||"idea", mic=mpIsMic(x);
+    const linked = x.episode&&S.episodes[x.episode] ? '<button class="btn sm" type="button" data-mpgo="'+esc(x.episode)+'">Open Episode</button>'
+      : x.piece&&S.pieces[x.piece] ? '<button class="btn sm" type="button" data-mppc="'+esc(x.piece)+'">Open on the Schedule</button>'
+      : '<button class="btn sm" type="button" data-mpep="'+esc(x.id)+'"'+ro+'>'+(mic?'Make It an Episode':'Add to the Schedule')+'</button>';
     return '<tr class="'+(MP_NEEDS.includes(st)?'mp-need':'')+(x.archived?' past':'')+'">'+
-      '<td><textarea rows="1" class="mp-topic" '+cell(x,"topic","Topic")+' placeholder="Topic">'+esc(lv(x,"topic"))+'</textarea>'+
+      '<td><input type="text" class="mp-show" list="mp-shows" '+cell(x,"show","Show")+' placeholder="Show" value="'+esc(lv(x,"show")||MP_MICDUP)+'">'+
+        '<textarea rows="1" class="mp-topic" '+cell(x,"topic","Topic")+' placeholder="Topic">'+esc(lv(x,"topic"))+'</textarea>'+
         '<textarea rows="1" '+cell(x,"guests","Guests")+' placeholder="Guests">'+esc(lv(x,"guests"))+'</textarea>'+
         '<input type="text" class="mp-co" '+cell(x,"company","Company")+' placeholder="Company" value="'+esc(lv(x,"company"))+'"></td>'+
       '<td><input type="date" '+cell(x,"date","Target date")+' value="'+esc(x.date||"")+'">'+
@@ -15334,36 +15359,36 @@ function mpCardHtml(){
       '<td><select class="mp-st" '+cell(x,"status","Status")+'>'+MP_STAT.map(([v,l])=>'<option value="'+v+'"'+(st===v?' selected':'')+'>'+esc(l)+'</option>').join("")+'</select>'+
         '<label class="mp-off"><input type="checkbox" '+cell(x,"off","Off-schedule")+(x.off?' checked':'')+'> Off-schedule</label></td>'+
       '<td><textarea rows="2" '+cell(x,"notes","Notes")+' placeholder="Notes: permission, rescheduling, prep, anything">'+esc(lv(x,"notes"))+'</textarea></td>'+
-      '<td><div class="mp-acts">'+(x.episode&&S.episodes[x.episode]?'<button class="btn sm" type="button" data-mpgo="'+esc(x.episode)+'">Open Episode</button>':
-        '<button class="btn sm" type="button" data-mpep="'+esc(x.id)+'"'+ro+'>Make It an Episode</button>')+
-        '<button class="btn sm" type="button" data-mparch="'+esc(x.id)+'"'+ro+'>'+(x.archived?'Bring It Back':'Archive')+'</button></div></td></tr>'; };
-  return '<div class="card" id="mp-card"><div class="ch"><h2>Episode Planning</h2><span class="cnt">'+rows.length+'</span>'+
-      '<span class="note">'+(need?'<b class="mp-needn">'+need+' need'+(need===1?'s':'')+' something</b> · ':'')+'who we\'re talking to, rescheduling, permissions and notes, before an episode is on The Weekly Run</span>'+
-      '<div class="r mp-tools"><select id="mp-show" aria-label="Show" style="width:auto">'+[["open","Still Planning"],["all","All Rows"],["archived","Archived"]].map(([v,l])=>'<option value="'+v+'"'+(MP.show===v?' selected':'')+'>'+l+'</option>').join("")+'</select>'+
+      '<td><div class="mp-acts">'+linked+
+        (x.archived?'<button class="btn sm" type="button" data-mparch="'+esc(x.id)+'"'+ro+'>Bring It Back</button>':'')+
+        '<button class="btn sm danger" type="button" data-mpdel="'+esc(x.id)+'"'+ro+'>Delete</button></div></td></tr>'; };
+  return '<div class="card" id="mp-card"><div class="ch"><h2>The Workbook</h2><span class="cnt">'+rows.length+'</span>'+
+      '<span class="note">'+(need?'<b class="mp-needn">'+need+' need'+(need===1?'s':'')+' something</b> · ':'')+(open||0)+' still planning</span>'+
+      '<div class="r mp-tools"><select id="mp-show" aria-label="Show" style="width:auto">'+[["open","Still Planning"],["all","All Rows"]].concat(anyArch?[["archived","Archived"]]:[]).map(([v,l])=>'<option value="'+v+'"'+(MP.show===v?' selected':'')+'>'+l+'</option>').join("")+'</select>'+
       '<button class="btn sm" type="button" id="mp-xlsx"'+(rows.length?'':' disabled')+'>Download Excel</button>'+
       '<button class="btn sm pri" type="button" id="mp-add"'+ro+'>+ Add a Row</button></div></div>'+
-    (rows.length?'<div class="tw" tabindex="0"><table class="t mp-t"><colgroup><col style="width:30%"><col style="width:168px"><col style="width:176px"><col><col style="width:146px"></colgroup><thead><tr><th>Episode and Guests</th><th>Target Date and Who</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody>'+rows.map(row).join("")+'</tbody></table></div>'
-      :'<div class="empty">'+(LIVE&&!LOADED.has("micplan")?"Loading…":MP.show==="archived"?"Nothing archived.":MP.show==="open"&&mpAll().length?"Nothing still in planning. Choose All Rows to see the rest.":"No planned episodes yet. Press + Add a Row for each episode you're lining up, on the schedule or off it.")+'</div>')+'</div>';
+    '<datalist id="mp-shows">'+mpShows().map(s=>'<option value="'+esc(s)+'">').join("")+'</datalist>'+
+    (rows.length?'<div class="tw" tabindex="0"><table class="t mp-t"><colgroup><col style="width:30%"><col style="width:168px"><col style="width:176px"><col><col style="width:166px"></colgroup><thead><tr><th>Show, Topic and Guests</th><th>Target Date and Who</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody>'+rows.map(row).join("")+'</tbody></table></div>'
+      :'<div class="empty">'+(LIVE&&!LOADED.has("micplan")?"Loading…":MP.show==="archived"?"Nothing archived.":MP.show==="open"&&mpAll().length?"Nothing still in planning. Choose All Rows to see the rest.":"No podcast episodes being planned yet. Press + Add a Row for each one you're lining up, on any show.")+'</div>')+'</div>';
 }
 function mpFit(t){ t.style.height="auto"; t.style.height=Math.min(t.scrollHeight+2, 220)+"px"; }
 async function mpSave(id, k, v){
   const cur=S.micplan[id]; if(!cur || !CANWRITE) return;
   if(String(cur[k]===undefined?"":cur[k])===String(v)) return;
-  const part={[k]:v, editedBy:WHO()||"", editedAt:new Date().toISOString()};
-  if(k==="status" && v==="scheduled" && !cur.episode) part.status="scheduled";
-  await put("micplan", id, Object.assign({}, cur, part));
+  await put("micplan", id, Object.assign({}, cur, {[k]:v, editedBy:WHO()||"", editedAt:new Date().toISOString()}));
 }
+const mpRedraw=()=>{ if(TAB==="podplan") renderPodPlan(); };
 function mpWire(el){
   const card=$("#mp-card",el); if(!card) return;
-  $("#mp-show",card).onchange=e=>{ MP.show=e.target.value; renderMicdup(); };
-  $("#mp-add",card).onclick=async()=>{ const id=uid("mp"); await put("micplan", id, {date:"", topic:"", guests:"", company:"", who:WHO()||"", status:"idea", off:false, notes:"", addedBy:WHO()||"", addedAt:new Date().toISOString(), archived:false});
-    renderMicdup(); const t=document.getElementById("mp-topic-"+id); if(t) t.focus(); };
+  $("#mp-show",card).onchange=e=>{ MP.show=e.target.value; mpRedraw(); };
+  $("#mp-add",card).onclick=async()=>{ const id=uid("mp"); await put("micplan", id, {show:MP_MICDUP, date:"", topic:"", guests:"", company:"", who:WHO()||"", status:"idea", off:false, notes:"", addedBy:WHO()||"", addedAt:new Date().toISOString(), archived:false});
+    mpRedraw(); const t=document.getElementById("mp-topic-"+id); if(t) t.focus(); };
   $("#mp-xlsx",card).onclick=async()=>{ try{ await loadXLSX(); }catch(e){ toast(e.message,5000); return; }
     const lab=v=>(MP_STAT.find(s=>s[0]===v)||["",""])[1];
-    const aoa=[["Target Date","Topic","Guests","Company","Talking to Them","Status","Off-Schedule","Notes"]].concat(mpRows().map(x=>[x.date?fS(x.date):"",x.topic||"",x.guests||"",x.company||"",x.who||"",lab(x.status||"idea"),x.off?"Yes":"",x.notes||""]));
-    const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(aoa); ws["!cols"]=[12,36,28,24,14,20,12,60].map(w=>({wch:w}));
-    XLSX.utils.book_append_sheet(wb, ws, "Episode Planning");
-    await saveBlob(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), "Mic'd Up Episode Planning "+T()+".xlsx"); };
+    const aoa=[["Show","Target Date","Topic","Guests","Company","Talking to Them","Status","Off-Schedule","Notes"]].concat(mpRows().map(x=>[x.show||MP_MICDUP,x.date?fS(x.date):"",x.topic||"",x.guests||"",x.company||"",x.who||"",lab(x.status||"idea"),x.off?"Yes":"",x.notes||""]));
+    const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(aoa); ws["!cols"]=[22,12,36,28,24,14,20,12,60].map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(wb, ws, "Podcast Planning");
+    await saveBlob(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), "Podcast Planning "+T()+".xlsx"); };
   $$("[data-mpk]",card).forEach(f=>{
     const k=f.dataset.mpk, id=f.dataset.mpid;
     if(f.tagName==="TEXTAREA"){ mpFit(f); f.addEventListener("input",()=>{ mpFit(f); clearTimeout(MP.t[f.id]); MP.t[f.id]=setTimeout(()=>mpSave(id,k,f.value), 900); }); }
@@ -15372,18 +15397,29 @@ function mpWire(el){
     if(f.type==="text") f.addEventListener("keydown", e=>{ if(e.key==="Enter") f.blur(); });
   });
   $$("[data-mparch]",card).forEach(b=>b.onclick=async()=>{ const x=S.micplan[b.dataset.mparch]; if(!x) return;
-    await put("micplan", x.id, Object.assign({}, x, {archived:!x.archived, editedBy:WHO()||"", editedAt:new Date().toISOString()}));
-    toast(x.archived?"Back in the workbook.":"Archived. Show › Archived brings it back.", 3500); renderMicdup(); });
+    await put("micplan", x.id, Object.assign({}, x, {archived:false, editedBy:WHO()||"", editedAt:new Date().toISOString()})); mpRedraw(); });
+  /* Delete (Jonna, Dec 10, 2026): put aside like other Deletes; System Health brings it back */
+  $$("[data-mpdel]",card).forEach(b=>b.onclick=async()=>{ const x=S.micplan[b.dataset.mpdel]; if(!x) return;
+    if(!window.confirm("Delete this row"+(x.topic?" ("+x.topic+")":"")+"?")) return;
+    await remove("micplan", x.id); toast("Deleted. Settings › System Health can bring it back.", 3500); mpRedraw(); });
   $$("[data-mpgo]",card).forEach(b=>b.onclick=()=>openEpisode(b.dataset.mpgo));
+  $$("[data-mppc]",card).forEach(b=>b.onclick=()=>openPiece(b.dataset.mppc));
   $$("[data-mpep]",card).forEach(b=>b.onclick=()=>{ const x=S.micplan[b.dataset.mpep]; if(!x) return;
-    const fri=x.date ? (micOff(nextDow(x.date,5))?nextMicFri(nextDow(x.date,5)):nextDow(x.date,5)) : nextMicFri(nextDow(T(),5));
-    const season=Math.max(1,...vals("episodes").map(e=>+e.season||1)), max=Math.max(0,...vals("episodes").filter(e=>(+e.season||1)===season).map(e=>+e.num||0));
-    const before=new Set(Object.keys(S.episodes));
-    openEpisode(null, {num:max+1, season:String(season), airDate:x.off&&x.date?x.date:fri, linkedinDate:add(x.off&&x.date?x.date:fri,4), title:x.topic||"", guests:x.guests||"", company:x.company||"", notes:x.notes||""});
-    /* once the new episode is saved, the row points at it and shows On the Schedule */
-    const wait=setInterval(async()=>{ const made=Object.keys(S.episodes).find(k=>!before.has(k));
-      if(made){ clearInterval(wait); const cur=S.micplan[x.id]; if(cur) await put("micplan", x.id, Object.assign({}, cur, {episode:made, status:"scheduled", editedBy:WHO()||"", editedAt:new Date().toISOString()})); if(TAB==="micdup") renderMicdup(); }
-      else if(!PANE) clearInterval(wait); }, 700); });
+    /* once the new episode or Schedule item is saved, the row links to it and shows On the Schedule */
+    const watch=(col, field)=>{ const before=new Set(Object.keys(S[col]));
+      const w=setInterval(async()=>{ const made=Object.keys(S[col]).find(k=>!before.has(k));
+        if(made){ clearInterval(w); const cur=S.micplan[x.id]; if(cur) await put("micplan", x.id, Object.assign({}, cur, {[field]:made, status:"scheduled", editedBy:WHO()||"", editedAt:new Date().toISOString()})); mpRedraw(); }
+        else if(!PANE) clearInterval(w); }, 700); };
+    if(mpIsMic(x)){
+      const fri=x.date ? (micOff(nextDow(x.date,5))?nextMicFri(nextDow(x.date,5)):nextDow(x.date,5)) : nextMicFri(nextDow(T(),5)), day=x.off&&x.date?x.date:fri;
+      const season=Math.max(1,...vals("episodes").map(e=>+e.season||1)), max=Math.max(0,...vals("episodes").filter(e=>(+e.season||1)===season).map(e=>+e.num||0));
+      watch("episodes","episode");
+      openEpisode(null, {num:max+1, season:String(season), airDate:day, linkedinDate:add(day,4), title:x.topic||"", guests:x.guests||"", company:x.company||"", notes:x.notes||""});
+    } else {
+      watch("pieces","piece");
+      newPiece("guest", {invite:x.status==="confirmed"?"accepted":"invited", status:x.status==="confirmed"?"draft":"idea", kind:"Podcast", title:x.show||"", topic:x.topic||"", speakers:x.guests||"", hostOrg:x.company||"", date:x.date||"", owner:x.who||"", notes:x.notes||""});
+    }
+  });
   if(MP.keep){ const n=document.getElementById(MP.keep.id); if(n && n!==document.activeElement){ try{ n.focus(); if(MP.keep.s!=null && n.setSelectionRange) n.setSelectionRange(MP.keep.s, MP.keep.e); }catch(e){} } MP.keep=null; }
 }
 
@@ -15423,14 +15459,12 @@ function renderMicdup(){
       '<div class="st"><div class="when">Next MISMO Matters</div><b>Mic\'d Up Section</b><small>Listed automatically once it\'s on YouTube</small></div></div>'+
     kitCardHtml()+
     '<div class="card"><div class="ch"><h2>The Weekly Run</h2><span class="note">Recorded · Captions · '+(MU_PAUSED.spotify?'':'Spotify · ')+'YouTube · LinkedIn · Website</span></div><div class="tw" tabindex="0"><table class="t"><thead><tr><th>Friday</th><th>Episode</th><th>Guest</th><th class="ck">Recorded</th><th class="ck">Captions</th>'+(MU_PAUSED.spotify?'':'<th class="ck">Spotify</th>')+'<th class="ck">YouTube</th><th class="ck">LinkedIn</th><th class="ck">Website</th><th>MISMO Matters</th></tr></thead><tbody>'+run+'</tbody></table></div></div>'+
-    (typeof mpCardHtml==="function"?mpCardHtml():"")+   /* Episode Planning, the workbook (Amy, Dec 10, 2026) */
     '<div class="card"><div class="ch"><h2>All Episodes</h2><span class="cnt">'+eps.length+'</span></div>'+(all?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th class="n">Ep</th><th>Title</th><th>Guest</th><th>Friday</th><th class="ck">YouTube</th><th class="ck">LinkedIn</th><th class="ck">Website</th></tr></thead><tbody>'+all+'</tbody></table></div>':'<div class="empty">'+(LIVE&&!LOADED.has("episodes")?"Loading episodes…":"No episodes logged yet. Add the first one above.")+'</div>')+'</div>';
   $("#mu-new",el).onclick=()=>newEpisode(nextMicFri(fri));
   $$("[data-ep]",el).forEach(r=>r.onclick=()=>openEpisode(r.dataset.ep));
   $$("[data-new]",el).forEach(r=>r.onclick=()=>newEpisode(r.dataset.new));
   const tf=$('[data-tile="fri"]',el); if(tf) tf.onclick=()=>ep?openEpisode(ep.id):newEpisode(nextMicFri(fri));
   wireKit(el);
-  if(typeof mpWire==="function") mpWire(el);
 }
 /* recorded: the date it was recorded (filled in when the video lands in the folder), or the files are in, or it's up */
 function isRecorded(e){ return !!((e.recordDate && e.recordDate<=T()) || e.fileIn || e.youtubeDone); }
