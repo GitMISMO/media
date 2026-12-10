@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-10 · Mic'd Up › Episode Planning Workbook
+
+- Amy, Dec 10, 2026 ("a place where we record notes about each episode and who we are talking to about it and if they need to reschedule or get permission, or need notes ... a workbook type thing"): **Episode Planning** on the Mic'd Up page, under The Weekly Run. A grid typed into like a spreadsheet, one row per planned episode (off-schedule ones too): Target Date, Topic, Guests and company, Talking to Them, Status, Off-schedule and Notes. Rows that need to reschedule, need permission or need notes are highlighted and counted. Make It an Episode starts the episode from the row. New collection: micplan.
+
 ## 2026-12-10 · Library › Content Hub
 
 - Amy, Dec 9, 2026 ("a content hub within MISMO Media where we could store artifacts like this by topic"): **Content Hub**, under Library, keeps one-pagers, decks, talking points and other outreach pieces by topic. Each piece has a file (kept in SharePoint like the Image Library) or a link, a title, a topic, who it came from, whether it's Internal Only or OK to Share Outside MISMO, and what it's for. Topics show down the side with their counts; search finds titles, topics, descriptions, senders and file names; Archive takes a piece off the list without deleting it. New collection: content.
