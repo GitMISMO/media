@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-10 · Library › Content Hub
+
+- Amy, Dec 9, 2026 ("a content hub within MISMO Media where we could store artifacts like this by topic"): **Content Hub**, under Library, keeps one-pagers, decks, talking points and other outreach pieces by topic. Each piece has a file (kept in SharePoint like the Image Library) or a link, a title, a topic, who it came from, whether it's Internal Only or OK to Share Outside MISMO, and what it's for. Topics show down the side with their counts; search finds titles, topics, descriptions, senders and file names; Archive takes a piece off the list without deleting it. New collection: content.
+
 ## 2026-12-10 · Schedule: Personal Email Item Type; Webinars Can Be Scheduled
 
 - Amy, Dec 10, 2026: **+ New Item** has a new Item Type, **Personal Email**: an email someone sends from their own mailbox (Subject Line, From, To, Send On, Email Copy). It has its own color on the calendar and its own choice under Show (Personal Emails). Records: pieces with channel email.
