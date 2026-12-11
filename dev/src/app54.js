@@ -13,11 +13,11 @@
         approvedAt, sig, test:{id, at, to} | null}}}}
      Summit HQ sends the email once to every registrant at sendAt when approved is true (CN for Summit HQ), and a test
      to test.to whenever test.id is new; MyMISMO sends the alert at sendAt when approved (CN for MyMISMO).
-   - Feed MISMO Media reads (relay summit-hq/data/feed-survey-mail-sent):
+   - Feed MISMO Media reads (relay marketing-hq/data/feed-survey-mail-sent, marketing-hq-data data/feed-survey-mail-sent.json, written by MISMO Media's Survey emails job, CN-466):
        {updatedAt, summits:{<id>:{recipients, <survey>:{sent:{at, count, sig}, failed, tests:[{id, at, to, ok}]}}}}
    - The survey link opens MyMISMO's web survey page: resources.mismo.org/mymismo/survey/?summit=<id>&survey=<k>&via=email
    Approvers: SM_APPROVERS (Jonna). Never in tour mode. Contract: Connections Map rows "MISMO Media (Survey Emails and
-   Alerts) → Summit HQ and MyMISMO" and "Summit HQ (Survey Emails sent) → MISMO Media". dev/tests/surveymail.js. */
+   Alerts) → Summit HQ and MyMISMO" and "MISMO Media's Survey emails job → MISMO Media (Emails and Alerts)". dev/tests/surveymail.js. */
 const SM_APPROVERS=["jcritchley@mismo.org"];
 const SM_FROM={name:"Kelly Bradshaw", email:"kbradshaw@mismo.org", title:"Director, Strategic Growth, MISMO"};
 const SM_LINK="https://resources.mismo.org/mymismo/survey/";
@@ -136,11 +136,11 @@ async function smPublish(){
   catch(e){ SVM.pubErr=(e&&e.message)||"couldn't update the feed"; }
 }
 async function smLoadSent(force){
-  if(!window.__hqSummitFeed || TOUR || SVM.busy) return;
+  if(!window.__hqFile || TOUR || SVM.busy) return;
   if(!force && SVM.sentAt && Date.now()-SVM.sentAt<5*60000) return;
   SVM.busy=true;
-  try{ const f=await window.__hqSummitFeed("feed-survey-mail-sent"); SVM.sent=f||{updatedAt:"", summits:{}}; SVM.sentErr=""; }
-  catch(e){ SVM.sentErr=(e&&e.message)||"couldn't read Summit HQ"; }
+  try{ const f=(await window.__hqFile.get("feed-survey-mail-sent")).data; SVM.sent=f||{updatedAt:"", summits:{}}; SVM.sentErr=""; }
+  catch(e){ SVM.sentErr=(e&&e.message)||"couldn't read what was sent"; }
   SVM.sentAt=Date.now(); SVM.busy=false;
   if(typeof MYM!=="undefined" && MYM.sub==="survey" && SVY.view==="mail" && typeof renderMyMISMO==="function" && !smDirty()) renderMyMISMO();
 }
@@ -150,21 +150,21 @@ function smStatusHtml(sid,k,st){
   const n=(((SVM.sent||{}).summits||{})[sid]||{}).recipients, who=n?n.toLocaleString()+" people registered":"everyone registered";
   if(st.sent) return '<p class="sm-st good" role="status"><b>Sent</b> '+esc(smWhen(st.sent.at))+' to '+(+st.sent.count||0).toLocaleString()+' people.'+(st.sent.sig&&st.sent.sig!==st.sig?' The wording here has changed since.':'')+'</p>';
   if(st.failed) return '<p class="sm-st bad" role="status"><b>Not sent:</b> '+esc(st.failed)+'</p>';
-  if(st.approved) return '<p class="sm-st good" role="status"><b>Approved</b> by '+esc(st.rec.approvedBy||"")+'. Goes out by itself '+esc(smWhenLocal(st.v))+', as '+esc(SM_FROM.name)+', to '+esc(who)+', and to MyMISMO phones.'+(st.past?' The time has passed: Summit HQ sends it on its next check.':'')+'</p>';
+  if(st.approved) return '<p class="sm-st good" role="status"><b>Approved</b> by '+esc(st.rec.approvedBy||"")+'. Goes out by itself '+esc(smWhenLocal(st.v))+', as '+esc(SM_FROM.name)+', to '+esc(who)+', and to MyMISMO phones.'+(st.past?' The time has passed: MISMO Media sends it on its next check.':'')+'</p>';
   if(st.changed) return '<p class="sm-st warn" role="status"><b>Changed since it was approved.</b> It won’t go out until it’s approved again.</p>';
   return '<p class="sm-st" role="status"><b>Not approved yet.</b> Nothing goes out until '+(smApprover()?'you approve it':'Jonna approves it')+'. Then it goes '+esc(smWhenLocal(st.v))+' to '+esc(who)+'.</p>';
 }
 function smHtml(sid){
-  if(!window.__hqFile || !window.__hqSummitFeed) return '<div class="card"><div class="empty">Survey emails need the live MISMO Media.</div></div>';
+  if(!window.__hqFile) return '<div class="card"><div class="empty">Survey emails need the live MISMO Media.</div></div>';
   smLoadSent(false);
   const k=SVM.k, st=smState(sid,k), d=SVM.draft[smId(sid,k)]||{}, v=Object.assign({}, st.v, d);
   const edit=smCan() && !st.sent, dis=edit?'':' disabled', m=smEmail(sid,k,v), ctx={name:smSum(sid).name, due:m.dueText};
   const f=(id,label,html,hint)=>'<div class="field"><label for="sm-'+id+'">'+label+'</label>'+html+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>';
   const inp=(id,type,val,max)=>'<input id="sm-'+id+'" data-sm="'+id+'" type="'+type+'"'+(max?' maxlength="'+max+'"':'')+' value="'+esc(val)+'"'+dis+'>';
   const tests=st.tests.slice(-3).reverse().map(t=>'<li>'+esc(smWhen(t.at))+' to '+esc(t.to)+(t.ok===false?' (didn’t send)':'')+'</li>').join("");
-  const tAsk=st.rec && st.rec.test && st.rec.test.id && !st.tests.some(t=>t.id===st.rec.test.id) ? '<p class="mym-foot">Test asked for '+esc(smWhen(st.rec.test.at))+'; Summit HQ sends it on its next check.</p>' : '';
+  const tAsk=st.rec && st.rec.test && st.rec.test.id && !st.tests.some(t=>t.id===st.rec.test.id) ? '<p class="mym-foot">Test asked for '+esc(smWhen(st.rec.test.at))+'; MISMO Media sends it on its next check.</p>' : '';
   return '<div class="svy-views" role="group" aria-label="Which survey">'+SM_KS.map(x=>'<button type="button" class="btn sm" data-sm-k="'+x+'" aria-pressed="'+(k===x)+'">'+esc(SM_NAMES[x])+'</button>').join("")+'</div>'+
-    '<div class="card"><div class="ch"><h2>'+esc(SM_NAMES[k])+': Email and Alert</h2><span class="note">sent by Summit HQ as '+esc(SM_FROM.name)+' · alert by MyMISMO</span></div><div class="cb">'+
+    '<div class="card"><div class="ch"><h2>'+esc(SM_NAMES[k])+': Email and Alert</h2><span class="note">sent by MISMO Media as '+esc(SM_FROM.name)+' · alert by MyMISMO</span></div><div class="cb">'+
       smStatusHtml(sid,k,st)+
       (SVM.msg[k]?'<p class="sm-msg" role="status">'+esc(SVM.msg[k])+'</p>':'')+
       '<div class="sm-grid"><div class="sm-form fgrid">'+
@@ -187,7 +187,7 @@ function smHtml(sid){
         (smApprover() && st.approved && !st.sent?'<button class="btn sm" type="button" id="sm-unok">Take Back Approval</button>':'')+
       '</div>':'')+
       tAsk+(tests?'<p class="mym-foot">Tests sent:</p><ul class="sm-tests">'+tests+'</ul>':'')+
-      '<p class="mym-foot">Summit HQ sends the email once, to everyone registered for this summit (in person and virtual, speakers included; the MISMO Team card left out; one email per person). '+(SVM.sentErr?'<span style="color:var(--bad)">Summit HQ couldn’t be read: '+esc(SVM.sentErr)+'.</span>':'')+'</p>'+
+      '<p class="mym-foot">MISMO Media sends the email once, to everyone registered for this summit (in person and virtual, speakers included; the MISMO Team card left out; one email per person). '+(SVM.sentErr?'<span style="color:var(--bad)">What was sent couldn’t be read: '+esc(SVM.sentErr)+'.</span>':'')+'</p>'+
     '</div></div>';
 }
 async function smSave(sid,k,extra){
@@ -209,7 +209,7 @@ function smWire(el, sid){
   const ts=$("#sm-test",el); if(ts) ts.onclick=async()=>{ const me=myaEmail();
     if(!/@(mismo|mba)\.org$/.test(me)){ SVM.msg[k]="Tests go only to a MISMO or MBA address."; renderMyMISMO(); return; }
     ts.disabled=true; const ok=await smSave(sid,k,{test:{id:"t"+Date.now().toString(36), at:new Date().toISOString(), by:me, to:me}});
-    SVM.msg[k]=ok?"Test asked for. Summit HQ sends it to "+me+" within a few minutes, exactly as it will go out.":"Couldn’t ask for the test."; renderMyMISMO(); };
+    SVM.msg[k]=ok?"Test asked for. MISMO Media sends it to "+me+" within a few minutes, exactly as it will go out.":"Couldn’t ask for the test."; renderMyMISMO(); };
   const ok=$("#sm-ok",el); if(ok) ok.onclick=async()=>{ const st=smState(sid,k);
     if(!window.confirm("Approve the "+SM_NAMES[k]+" email and phone alert?\n\nIt goes out by itself "+smWhenLocal(st.v)+", as "+SM_FROM.name+", to everyone registered for the "+smSum(sid).name+", and to MyMISMO phones at the same time.\n\nChanging anything afterward takes the approval back.")) return;
     ok.disabled=true; const done=await smSave(sid,k,{approvedSig:st.sig, approvedBy:myaEmail(), approvedAt:new Date().toISOString()});
@@ -219,11 +219,11 @@ function smWire(el, sid){
 function hhSurveyMail(){
   if(TOUR || typeof LOADED==="undefined" || !LOADED.has("surveymail") || !Object.keys(S.surveymail||{}).length) return null;
   if(SVM.pubErr) return hhRow("surveymail","Survey Emails and Alerts","bad","Couldn't update what Summit HQ and MyMISMO read (feed-survey-mail): "+SVM.pubErr+". It tries again on the next change.");
-  if(SVM.sentErr) return hhRow("surveymail","Survey Emails and Alerts","warn","Couldn't read what Summit HQ sent (feed-survey-mail-sent): "+SVM.sentErr+".");
+  if(SVM.sentErr) return hhRow("surveymail","Survey Emails and Alerts","warn","Couldn't read what the Survey emails job sent (feed-survey-mail-sent): "+SVM.sentErr+".");
   const all=[]; Object.values(S.surveymail).forEach(r=>{ if(r && r.summit && r.survey) all.push(smState(r.summit, r.survey)); });
   const late=all.filter(s=>s.approved && !s.sent && s.at && Date.now()-Date.parse(s.at)>30*60000);
-  if(late.length) return hhRow("surveymail","Survey Emails and Alerts","bad",late.length+" approved survey email"+(late.length===1?" is":"s are")+" more than 30 minutes past its send time and Summit HQ hasn't reported it sent.");
-  return hhRow("surveymail","Survey Emails and Alerts","ok",all.filter(s=>s.approved&&!s.sent).length+" approved and waiting, "+all.filter(s=>s.sent).length+" sent. Summit HQ last reported "+(SVM.sent&&SVM.sent.updatedAt?smWhen(SVM.sent.updatedAt):"nothing yet")+".");
+  if(late.length) return hhRow("surveymail","Survey Emails and Alerts","bad",late.length+" approved survey email"+(late.length===1?" is":"s are")+" more than 30 minutes past its send time and the Survey emails job hasn't reported it sent.");
+  return hhRow("surveymail","Survey Emails and Alerts","ok",all.filter(s=>s.approved&&!s.sent).length+" approved and waiting, "+all.filter(s=>s.sent).length+" sent. The Survey emails job last reported "+(SVM.sent&&SVM.sent.updatedAt?smWhen(SVM.sent.updatedAt):"nothing yet")+".");
 }
 (function smCss(){ const st=document.createElement("style");
   st.textContent='.sm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.sm-form{grid-template-columns:repeat(2,minmax(0,1fr))}.sm-form .wide{grid-column:1/-1}'+

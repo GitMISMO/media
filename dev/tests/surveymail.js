@@ -19,8 +19,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
     if(/\/mymismo\/staff\/survey\?/.test(s)) return Promise.resolve(new Response(JSON.stringify(survey),{status:200}));
     if(/\/mymismo\//.test(s)){ if(o && o.method==="POST") posts.push(s); return Promise.resolve(new Response('{"error":"NOT_FOUND"}',{status:404})); }
     return realFetch(u,o); };
-  let feed=null, sha=null, puts=0; window.__hqFile={get:async()=>({data:feed, sha}), put:async(n,c,s)=>{ if(n!=="feed-survey-mail") throw new Error("wrong feed "+n); feed=JSON.parse(c); sha="s"+(++puts); return {}; }};
-  let sent={updatedAt:"", summits:{}}, sentAsks=[]; window.__hqSummitFeed=async n=>{ sentAsks.push(n); return sent; };
+  let sent={updatedAt:"", summits:{}}; let feed=null, sha=null, puts=0; let sentAsks=[]; window.__hqFile={get:async(n)=>{ if(n==="feed-survey-mail-sent"){ sentAsks.push(n); return {data:sent, sha:null}; } return {data:feed, sha}; }, put:async(n,c,s)=>{ if(n!=="feed-survey-mail") throw new Error("wrong feed "+n); feed=JSON.parse(c); sha="s"+(++puts); return {}; }};
+  
   window.ResourcesSession={token:()=>"test-token", current:()=>({email:"jcritchley@mismo.org"})};
   await myaLoad(true); await svyLoad(true); go("mymismo"); await wait(80);
   pg.querySelector('[data-mym-sub="survey"]').click(); await wait(60);

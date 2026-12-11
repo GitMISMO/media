@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-11 · Survey Emails Read What MISMO Media's Own Job Sent (CN-466)
+
+- Approved by Jonna Dec 11, 2026 (CN-464): Summit Survey › Emails and Alerts and System Health's Survey Emails and Alerts row read what was sent (sent count and time, failures, test results) from marketing-hq/data/feed-survey-mail-sent, written by MISMO Media's Survey emails job, instead of Summit HQ's feed that nothing writes any more. Wording says MISMO Media sends the emails.
+
 ## 2026-12-11 · Press Release Quote Approval Is Perry and Amy Only
 
 - Jonna, Dec 11, 2026: the "who to quote" approval no longer involves Jonna. The ask goes to Amy from Perry's address (Send As Perry), Amy's Approve and Choose Someone Else replies go to Perry, and Perry or Amy records her answer on the release with **Amy Approved** or **Amy Wants Someone Else**.
