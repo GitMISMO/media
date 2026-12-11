@@ -1,5 +1,5 @@
 {
- "live": "20261210-1148",
+ "live": "20261211-1101",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -175,6 +175,13 @@
    "savedAt": "2026-12-10T16:48:51Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Podcast Planning gets its own page; rows can be deleted"
+  },
+  {
+   "version": "20261211-1101",
+   "sha256": "20dc3da4c2a66cfd9876359a3a7fb264714e92f12a700d16268cba1c566597b5",
+   "savedAt": "2026-12-11T16:01:33Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: Summit Survey emails and alerts"
   }
  ],
  "history": [
@@ -345,6 +352,13 @@
    "action": "publish",
    "version": "20261210-1148",
    "replaced": "20261210-1028"
+  },
+  {
+   "at": "2026-12-11T16:01:33Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261211-1101",
+   "replaced": "20261210-1148"
   }
  ]
 }
