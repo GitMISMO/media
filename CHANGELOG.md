@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-11 · Amy's LinkedIn Approvals Go to Vanessa
+
+- Jonna, Dec 11, 2026: in the Mic'd Up LinkedIn Live wording email (and Amy's reminder email), **Approve** and **Request Changes** now open a reply to Vanessa with Jonna on Cc (they went to Jonna alone). The approval is still recorded automatically from Jonna's copy. Press release replies are unchanged.
+
 ## 2026-12-11 · Summit Survey Emails and Alerts
 
 - Jonna, Dec 11, 2026 (from Kelly's "2 Summit Surveys"): **MyMISMO › Summit Survey › Emails and Alerts** schedules each survey's email to everyone registered and its MyMISMO phone alert. Starts filled in per Kelly's instructions (General Sessions survey the General Sessions day at 6:00 PM local, answer by two days later; Summit Experience survey the next day at 6:00 PM, answer by a week later). Preview, Send Me a Test, and Approve and Schedule (Jonna only; any change takes the approval back). Summit HQ sends the email as Kelly (CN for Summit HQ); MyMISMO sends the alert and adds a web survey page for the email link (CN for MyMISMO). New collection `surveymail`; new feed data/feed-survey-mail.json; reads Summit HQ's feed-survey-mail-sent. System Health has a Survey Emails and Alerts row.
