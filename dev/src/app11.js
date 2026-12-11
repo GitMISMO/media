@@ -260,15 +260,18 @@ function liAmyEmail(e, k, name, desc, from, rev){
     '<tr><td style="padding:22px 28px 6px;'+F+'"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'+
       '<td style="background:#0f7b5c;border-radius:6px"><a href="'+liMailto(e,rev,"Approved")+'" style="display:inline-block;padding:13px 28px;'+F+'font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none">Approve</a></td><td style="width:10px"></td>'+
       '<td style="border:1.5px solid #1a8fe3;border-radius:6px"><a href="'+liMailto(e,rev,"Changes:\n\n")+'" style="display:inline-block;padding:12px 22px;'+F+'font-size:15px;font-weight:bold;color:#1a8fe3;text-decoration:none">Request Changes</a></td></tr></table>'+
-      '<div style="font-size:13px;color:#44607a;line-height:1.6;margin-top:10px"><b>Approve</b> opens a reply that already says Approved: press Send and it&rsquo;s done, and Vanessa sets up the event as written. <b>Request Changes</b> opens a reply for your edits (change the wording right in it). You can also just reply to this email.</div></td></tr>'+
+      '<div style="font-size:13px;color:#44607a;line-height:1.6;margin-top:10px"><b>Approve</b> opens a reply that already says Approved: press Send and it goes to Vanessa (Jonna copied), who sets up the event as written. <b>Request Changes</b> opens a reply to Vanessa for your edits (change the wording right in it). If you reply to this email instead, please send it to Vanessa with Jonna copied.</div></td></tr>'+
     '<tr><td style="padding:20px 28px 24px;'+F+'font-size:12px;color:#56718a;border-top:1px solid #e5eef5">Sent from MISMO Media'+(from?' by '+esc(from):'')+'. Keep the [MM:…] tag in the subject so your reply finds its episode.</td></tr>'+
     '</table></td></tr></table>';
 }
-/* Amy's buttons in the email are replies, not links to MISMO Media: each opens an email back to the inbox the
-   "MISMO Media - Amy Replies" flow watches (jcritchley@mba.org, subject with [MM:…]), already filled in. */
+/* Amy's buttons in the email are replies, not links to MISMO Media: each opens an email already filled in. Since
+   Dec 11, 2026 (Jonna) the LinkedIn Live wording replies go to Vanessa, who sets up the event, with Jonna on Cc: the
+   "MISMO Media - Amy Replies" flow still sees each one in Jonna's inbox (jcritchley@mba.org, subject with [MM:…]).
+   Press release replies (app24.js) still go to Jonna alone. */
 const LI_REPLY_TO = "jcritchley@mba.org";
+const LI_REPLY_VANESSA = "vrios@mismo.org";
 function liSubject(e, rev){ return (rev?"Revised: approval":"Approval")+" needed: Mic'd Up "+epWord(e)+" LinkedIn Live wording [MM:"+e.id+"]"; }
-function liMailto(e, rev, body){ return "mailto:"+LI_REPLY_TO+"?subject="+encodeURIComponent("RE: "+liSubject(e,rev))+"&body="+encodeURIComponent(body); }
+function liMailto(e, rev, body){ return "mailto:"+LI_REPLY_VANESSA+"?cc="+encodeURIComponent(LI_REPLY_TO)+"&subject="+encodeURIComponent("RE: "+liSubject(e,rev))+"&body="+encodeURIComponent(body); }
 async function liSendAmy(e, k, name, desc, to, rev){
   const n=window.__hqImages && window.__hqImages.notify; if(!n) return false;
   const who=(window.__hqWho||"");
