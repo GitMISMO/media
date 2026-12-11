@@ -1,5 +1,5 @@
 {
- "live": "20261211-1722",
+ "live": "20261211-1818",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -196,6 +196,13 @@
    "savedAt": "2026-12-11T22:22:26Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Press release quote approval: Perry and Amy only"
+  },
+  {
+   "version": "20261211-1818",
+   "sha256": "9407acbb27c678b4704b7848f0d5c0b63b9b5fcbab455f33610c8fc4f4ce3a03",
+   "savedAt": "2026-12-11T23:18:07Z",
+   "by": "mismo-systems[bot]",
+   "how": "published from the test copy"
   }
  ],
  "history": [
@@ -387,6 +394,13 @@
    "action": "publish",
    "version": "20261211-1722",
    "replaced": "20261211-1645"
+  },
+  {
+   "at": "2026-12-11T23:18:07Z",
+   "by": "mismo-systems[bot]",
+   "action": "publish",
+   "version": "20261211-1818",
+   "replaced": "20261211-1722"
   }
  ]
 }
