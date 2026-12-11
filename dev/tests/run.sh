@@ -35,6 +35,7 @@ out=$(node sponsorposts.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"o
 out=$(node personalemail.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node contenthub.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node micplan.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node surveymail.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node unsub.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node remind.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node sponsors.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
