@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-11 · Summit Survey Emails and Alerts
+
+- Jonna, Dec 11, 2026 (from Kelly's "2 Summit Surveys"): **MyMISMO › Summit Survey › Emails and Alerts** schedules each survey's email to everyone registered and its MyMISMO phone alert. Starts filled in per Kelly's instructions (General Sessions survey the General Sessions day at 6:00 PM local, answer by two days later; Summit Experience survey the next day at 6:00 PM, answer by a week later). Preview, Send Me a Test, and Approve and Schedule (Jonna only; any change takes the approval back). Summit HQ sends the email as Kelly (CN for Summit HQ); MyMISMO sends the alert and adds a web survey page for the email link (CN for MyMISMO). New collection `surveymail`; new feed data/feed-survey-mail.json; reads Summit HQ's feed-survey-mail-sent. System Health has a Survey Emails and Alerts row.
+- The 2027 Winter Summit's two surveys now carry Kelly's questions: the "Top 3" picks from her 11 Tuesday sessions (up to 3), and the Summit Experience survey in her order and wording.
+
 ## 2026-12-10 · Podcast Planning Gets Its Own Page; Rows Can Be Deleted
 
 - Jonna, Dec 10, 2026: Episode Planning moved off the Mic'd Up page to its own page, **Podcast Planning**, under Channels after MISMO Mic'd Up, because it's for every podcast, not just Mic'd Up. Each row now has a **Show** (MISMO Mic'd Up or any other); a Mic'd Up row still has Make It an Episode, and any other show has **Add to the Schedule** (a Podcast or Webinar item). Rows can be **deleted** (it asks first; System Health brings one back). Archive is gone from the workbook.
