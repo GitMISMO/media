@@ -5,8 +5,9 @@
    every 30 minutes) and the work-product catalog (resources.mismo.org/work-products/catalog.json, by websiteId).
    Each new entry in the feed starts a release (data/releases.json, one record per announcement):
      1 Claude writes the first draft  2 Perry reviews and edits, picks who to quote from Claude's suggestions
-     3 Amy approves or changes the quote source by email reply ([MM:<release id>] in the subject, like the Mic'd Up
-       LinkedIn approval)  4 the quote request goes out as Perry, Amy copied, only when Perry presses Send
+     3 Amy approves or changes the quote source: the ask goes to her from Perry's address and her reply goes back to
+       Perry (Jonna, Dec 11, 2026: the process is Perry and Amy, never Jonna); Perry or Amy records her answer here
+       (Amy Approved / Amy Wants Someone Else). A reply that still reaches the Amy Replies flow is applied as before.  4 the quote request goes out as Perry, Amy copied, only when Perry presses Send
      5 Perry puts in the approved quote, with the person's written approval kept on the release
      6 Perry gives final approval  7 MISMO Connect post to Vanessa, newsroom copy to Brittney at MBA, offered to
        MISMO Matters and as a LinkedIn post request.
@@ -297,7 +298,7 @@ function prChecks(r){
 
 /* ---------- Amy: the quote source ---------- */
 function prAmySubject(r){ return "Approval needed: who to quote in the press release \""+prTitle(r)+"\" [MM:"+r.id+"]"; }
-function prAmyMailto(r, body){ return "mailto:"+LI_REPLY_TO+"?subject="+encodeURIComponent("RE: "+prAmySubject(r))+"&body="+encodeURIComponent(body); }
+function prAmyMailto(r, body){ return "mailto:"+PR_OWNER.email+"?subject="+encodeURIComponent("RE: "+prAmySubject(r))+"&body="+encodeURIComponent(body); }
 function prAmyEmail(r){
   const F='font-family:Arial,Helvetica,sans-serif;', s=r.source||{};
   const others=(r.suggestions||[]).filter(x=>x.name && x.name!==s.name);
@@ -312,18 +313,17 @@ function prAmyEmail(r){
     '<tr><td style="padding:22px 28px 6px;'+F+'"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'+
       '<td style="background:#0f7b5c;border-radius:6px"><a href="'+prAmyMailto(r,"Approved")+'" style="display:inline-block;padding:13px 28px;'+F+'font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none">Approve</a></td><td style="width:10px"></td>'+
       '<td style="border:1.5px solid #1a8fe3;border-radius:6px"><a href="'+prAmyMailto(r,"Please quote instead:\n\n")+'" style="display:inline-block;padding:12px 22px;'+F+'font-size:15px;font-weight:bold;color:#1a8fe3;text-decoration:none">Choose Someone Else</a></td></tr></table>'+
-      '<div style="font-size:13px;color:#44607a;line-height:1.6;margin-top:10px"><b>Approve</b> opens a reply that already says Approved: press Send and it&rsquo;s done. <b>Choose Someone Else</b> opens a reply for the name, title and company you&rsquo;d rather quote. You can also just reply to this email.</div></td></tr>'+
+      '<div style="font-size:13px;color:#44607a;line-height:1.6;margin-top:10px"><b>Approve</b> opens a reply to Perry that already says Approved: press Send and it&rsquo;s done. <b>Choose Someone Else</b> opens a reply to Perry for the name, title and company you&rsquo;d rather quote. You can also just reply to this email, or record your answer on the release in MISMO Media.</div></td></tr>'+
     '<tr><td style="padding:18px 28px 6px;'+F+'"><div style="font-size:11px;letter-spacing:1.5px;font-weight:bold;color:#56718a;margin:0 0 8px">THE DRAFT RELEASE</div>'+prHtml(r)+'</td></tr>'+
-    '<tr><td style="padding:16px 28px 22px;'+F+'font-size:12px;color:#56718a;border-top:1px solid #e5eef5">Sent from MISMO Media by '+esc(prWho())+'. Keep the [MM:…] tag in the subject so your reply finds its release.</td></tr>'+
+    '<tr><td style="padding:16px 28px 22px;'+F+'font-size:12px;color:#56718a;border-top:1px solid #e5eef5">Sent from MISMO Media by '+esc(prWho())+'. Keep the [MM:…] tag in the subject so Perry can match your reply to its release.</td></tr>'+
     '</table></td></tr></table>';
 }
 async function prSendAmy(id){
   const r=prGet(id); if(prCxStop(r)) return; if(!r || !r.source || !r.source.name) { toast("Pick who to quote first.", 4000); return; }
   if(!prIsPerry()){ toast("Perry sends this from his own MISMO Media sign-in.", 5000); return; }
-  const n=window.__hqImages && window.__hqImages.notify; if(!n){ toast("Sending works on resources.mismo.org.", 5000); return; }
-  try{ toast("Sending to Amy…", 20000); await n(PR_AMY.email, prAmySubject(r), prAmyEmail(r));
+  try{ toast("Sending to Amy…", 20000); await prSendAs({kind:"quote-source", to:PR_AMY.email, ccAmy:false, subject:prAmySubject(r), html:prAmyEmail(r)});
     await prSave(id, {status:"source", source:Object.assign({}, r.source, {sentAt:new Date().toISOString(), sentBy:prWho()}), amy:null}, "Sent the quote source to Amy for approval");
-    toast("Sent to Amy. Her reply lands here.", 4000); }
+    toast("Sent to Amy from Perry's address. Her reply goes to Perry.", 4000); }
   catch(e){ toast("It didn't send: "+(e.message||"try again"), 6000); }
   renderPress();
 }
@@ -338,6 +338,17 @@ async function prApplyApprovals(){
     if(a.decision==="approved") await prSave(a.ref, {amySeen:seen, status:"request", amy:{decision:"approved", text:String(a.text||"").replace(/^(approved?|looks good|good to go|all good|yes)[.!,:\s-]*/i,"").trim(), at:a.at, from:a.from||"Amy"}}, "Amy approved the quote source");
     else await prSave(a.ref, {amySeen:seen, amy:{decision:"edits", text:String(a.text||""), at:a.at, from:a.from||"Amy"}}, "Amy asked for someone else");
   }
+}
+
+/* Perry or Amy records Amy's answer (her reply goes to Perry's inbox, not through a flow) */
+function prIsAmy(){ return prMe().email===PR_AMY.email; }
+async function prRecordAmy(id, decision, text){
+  const r=prGet(id); if(!r || r.status!=="source") return;
+  if(!prIsPerry() && !prIsAmy()){ toast("Perry or Amy records Amy's answer.", 5000); return; }
+  const by=prIsAmy()?"Amy (in MISMO Media)":"Amy (recorded by Perry)";
+  if(decision==="approved") await prSave(id, {status:"request", amy:{decision:"approved", text:String(text||"").trim(), at:new Date().toISOString(), from:by}}, "Amy approved the quote source");
+  else await prSave(id, {amy:{decision:"edits", text:String(text||"").trim(), at:new Date().toISOString(), from:by}}, "Amy asked for someone else");
+  renderPress();
 }
 
 /* ---------- sending as Perry ---------- */
@@ -526,12 +537,13 @@ function prDetail(r){
         '<div class="pr-btns"><button class="btn pri" type="button" id="pr-save">Save the Draft</button><button class="btn" type="button" id="pr-rewrite"'+(PR.writing[r.id]?" disabled":"")+'>Write It Again from the Facts</button><button class="btn" type="button" id="pr-copy">Copy the Release</button></div>'+
         '<div class="pr-checks">'+(checks.length?checks.map(c=>'<div class="pr-ck '+c.level+'">'+esc(c.msg)+'</div>').join(""):(d.body?'<div class="pr-ck ok">Names, companies and spelling check out against the MMS leaders list.</div>':''))+'</div>')+
       prSec(2,"Who to Quote",st("source"),
-        '<div class="pr-help">Claude\'s suggestions, each with a reason. Perry picks one; Amy approves or changes it by replying to her email.</div>'+
+        '<div class="pr-help">Claude\'s suggestions, each with a reason. Perry picks one and sends it to Amy from his address; Amy replies to Perry, and Perry (or Amy) records her answer here.</div>'+
         (sug.length?'<div class="pr-sugs">'+sug.map((x,i)=>'<label class="pr-sug"><input type="radio" name="pr-pick" value="'+i+'"'+(s.name&&x.name===s.name?" checked":"")+'><span><b>'+esc(x.name||"Someone to find")+'</b>'+(x.title?', '+esc(x.title):'')+(x.company?', '+esc(x.company):'')+'<em>'+esc(x.reason||"")+'</em></span></label>').join("")+'</div>':'')+
         '<div class="pr-btns"><button class="btn" type="button" id="pr-sugg">'+(sug.length?"Suggest Again":"Suggest People to Quote")+'</button></div>'+
         '<div class="pr-row"><label class="pr-l">Name<input type="text" id="pr-sn" value="'+esc(s.name||"")+'"></label><label class="pr-l">Title<input type="text" id="pr-st" value="'+esc(s.title||"")+'"></label><label class="pr-l">Company<input type="text" id="pr-sc" value="'+esc(s.company||"")+'"></label></div>'+
         '<label class="pr-l">Email<input type="email" id="pr-se" value="'+esc(s.email||q.to||"")+'"></label><label class="pr-l">Why them<input type="text" id="pr-sr" value="'+esc(s.reason||"")+'"></label>'+
-        (r.amy?'<div class="pr-amy '+(r.amy.decision==="approved"?"ok":"bad")+'"><b>'+(r.amy.decision==="approved"?"Amy approved":"Amy asked for someone else")+'</b> · '+esc(fS(localDay(r.amy.at)))+(r.amy.text?'<div>'+esc(r.amy.text).replace(/\n/g,"<br>")+'</div>':'')+'</div>':s.sentAt?'<div class="pr-note">Sent to Amy '+esc(fS(localDay(s.sentAt)))+'. Waiting on her reply.</div>':'')+
+        (r.amy?'<div class="pr-amy '+(r.amy.decision==="approved"?"ok":"bad")+'"><b>'+(r.amy.decision==="approved"?"Amy approved":"Amy asked for someone else")+'</b> · '+esc(fS(localDay(r.amy.at)))+(r.amy.text?'<div>'+esc(r.amy.text).replace(/\n/g,"<br>")+'</div>':'')+'</div>':s.sentAt?'<div class="pr-note">Sent to Amy '+esc(fS(localDay(s.sentAt)))+'. Waiting on her reply to Perry.</div>':'')+
+        (r.status==="source" && s.sentAt?'<label class="pr-l">Amy\'s answer (optional: paste her reply or who she\'d rather quote)<textarea id="pr-amytx" rows="3"></textarea></label><div class="pr-btns"><button class="btn pri" type="button" id="pr-amyok"'+(perry||prIsAmy()?"":" disabled")+'>Amy Approved</button><button class="btn" type="button" id="pr-amyno"'+(perry||prIsAmy()?"":" disabled")+'>Amy Wants Someone Else</button></div>':'')+
         '<div class="pr-btns"><button class="btn" type="button" id="pr-ssave">Save</button><button class="btn pri" type="button" id="pr-amy"'+(perry?"":" disabled")+'>'+(s.sentAt?"Send to Amy Again":"Send to Amy for Approval")+'</button></div>'+onlyPerry)+
       prSec(3,"The Quote Request",st("request"),
         (r.status==="request"||q.sentAt?'':'<div class="pr-note">Opens once Amy approves who to quote.</div>')+
@@ -618,6 +630,8 @@ function prWire(el, r){
   $("#pr-sugg",el).onclick=()=>prSuggest(id);
   $("#pr-ssave",el).onclick=async()=>{ await prSave(id, {source:Object.assign({}, r.source||{}, sourceFrom())}, "Picked who to quote"); toast("Saved"); renderPress(); };
   $("#pr-amy",el).onclick=async()=>{ const s=sourceFrom(); if(!s.name){ toast("Pick who to quote first.", 4000); return; } await saveDraft("Saved the draft before sending to Amy"); await prSave(id, {source:Object.assign({}, r.source||{}, s)}, ""); await prSendAmy(id); };
+  const aok=$("#pr-amyok",el); if(aok) aok.onclick=()=>prRecordAmy(id, "approved", v("#pr-amytx"));
+  const ano=$("#pr-amyno",el); if(ano) ano.onclick=()=>{ const t=v("#pr-amytx").trim(); if(!t){ toast("Add who Amy would rather quote first.", 4000); return; } prRecordAmy(id, "edits", t); };
   const reqFrom=()=>({toName:v("#pr-qn").trim(), to:v("#pr-qe").trim(), subject:v("#pr-qs").trim(), body:v("#pr-qb")});
   $("#pr-qw",el).onclick=async()=>{ await prSave(id, {request:Object.assign({}, r.request||{}, reqFrom())}, ""); await prWriteRequest(id); };
   $("#pr-qsave",el).onclick=async()=>{ await prSave(id, {request:Object.assign({}, r.request||{}, reqFrom())}, "Edited the quote request"); toast("Saved"); renderPress(); };

@@ -109,13 +109,13 @@ const HELP = [
   <ul>
    <li><b>Perry</b>, signed in as himself, is the only one who can send to Amy, send as Perry, give final approval, and cancel a release or bring it back. Those buttons are greyed out for everyone else, Jonna included.</li>
    <li><b>Anyone with Staff or Admin access</b> can read every release and help with the wording; every change is saved with who made it.</li>
-   <li><b>Amy</b> only needs her email: she approves by replying.</li>
+   <li><b>Amy</b> only needs her email: it comes from Perry's address, and she approves by replying to Perry. Perry (or Amy) then presses <b>Amy Approved</b> or <b>Amy Wants Someone Else</b> on the release. Jonna isn't part of the approval.</li>
   </ul>
   <h3>How It's Wired</h3>
   <ul>
    <li>Releases are saved in <b>data/releases.json</b> in the private marketing-hq-data repository, like every other record. Each release keeps a history of who did what and when.</li>
-   <li>Amy's replies arrive through the <b>MISMO Media - Amy Replies</b> flow; the [MM:…] tag in the subject ties each reply to its release.</li>
-   <li>Emails sent as Perry (the quote request, the MISMO Connect post and the MBA newsroom copy) go through the <b>MISMO Media - Send As Perry</b> flow. It checks the resources.mismo.org sign-in and sends only when the person signed in is Perry; anyone else is refused. Amy's approval request goes through MISMO Media's usual notice email.</li>
+   <li>Amy's replies go to Perry (since Dec 11, 2026); the [MM:…] tag in the subject ties each reply to its release, and Perry records her answer on it.</li>
+   <li>Emails sent as Perry (the quote request, the MISMO Connect post and the MBA newsroom copy) go through the <b>MISMO Media - Send As Perry</b> flow. It checks the resources.mismo.org sign-in and sends only when the person signed in is Perry; anyone else is refused. Amy's approval request goes through it too, from Perry's address.</li>
    <li>The MISMO Media page checks the feed every five minutes while it's open.</li>
    <li>Help &rsaquo; System Health shows when the MMS feed was last rebuilt and any release that couldn't get a first draft.</li>
   </ul>
