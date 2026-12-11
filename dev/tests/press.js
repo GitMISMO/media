@@ -37,10 +37,20 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   document.querySelector('input[name="pr-pick"][value="0"]').click(); document.querySelector('input[name="pr-pick"][value="0"]').dispatchEvent(new Event("change"));
   document.querySelector("#pr-se").value="pat@acme.example";
   await document.querySelector("#pr-amy").onclick(); await wait(200);
-  out.amyMail=notes.length===1 && notes[0].to==="amoses@mismo.org" && notes[0].subj.includes("[MM:"+id+"]") && /Approve/.test(notes[0].html) && prGet(id).status==="source";
-  /* 5: Amy's reply (filed by the Amy Replies flow) approves it */
-  S.approvals["r-pr-test"]={id:"r-pr-test", ref:id, decision:"approved", text:"Approved", at:new Date(Date.now()+1000).toISOString(), from:"Amy"};
-  await prApplyApprovals(); out.amyApplied=prGet(id).status==="request" && prGet(id).amy.decision==="approved";
+  /* Dec 11, 2026: Perry and Amy only. The ask goes from Perry's address (Send As Perry), Amy's buttons reply to Perry, never to Jonna */
+  const am=sent[0]||{};
+  out.amyMail=notes.length===0 && sent.length===1 && am.kind==="quote-source" && am.to==="amoses@mismo.org" && am.ccAmy===false && am.subject.includes("[MM:"+id+"]") && /Approve/.test(am.html)
+    && /mailto:pwilliams@mismo\.org\?subject=/.test(am.html) && !/jcritchley/.test(am.html) && prGet(id).status==="source";
+  sent.length=0;
+  /* 5: Amy answers Perry; someone else can't record it; Perry presses Amy Wants Someone Else, then Amy Approved */
+  window.ResourcesSession={current:()=>({name:"Jonna Critchley",email:"jcritchley@mismo.org"}), token:()=>"tok"}; renderPress(); await wait(100);
+  const lockedRec=document.querySelector("#pr-amyok").disabled && document.querySelector("#pr-amyno").disabled;
+  window.ResourcesSession={current:()=>({name:"Perry Williams",email:"pwilliams@mismo.org"}), token:()=>"tok"}; renderPress(); await wait(100);
+  document.querySelector("#pr-amyno").click(); await wait(100); const needsText=prGet(id).status==="source" && !prGet(id).amy;
+  document.querySelector("#pr-amytx").value="Please quote Dana Ruiz instead"; document.querySelector("#pr-amyno").click(); await wait(200);
+  const edits=prGet(id).amy && prGet(id).amy.decision==="edits" && /Dana Ruiz/.test(prGet(id).amy.text) && prGet(id).status==="source";
+  document.querySelector("#pr-amyok").click(); await wait(200);
+  out.amyApplied=lockedRec && needsText && edits && prGet(id).status==="request" && prGet(id).amy.decision==="approved" && /recorded by Perry/.test(prGet(id).amy.from);
   /* 6: a quote without written approval is refused; with it, it goes in where [QUOTE] was */
   await prPutQuote(id,{text:"This helps servicers.",name:"Pat Quigley",title:"Co-Chair",company:"Acme Servicing",approval:"",approvalAt:""});
   const noApproval=!(prGet(id).quote&&prGet(id).quote.text);
