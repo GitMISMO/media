@@ -149,8 +149,9 @@ function svyHtml(){
   if(!d) return '<div class="card"><div class="empty">No survey results to show yet.</div></div>';
   const name=(ss.find(s=>s.id===sid)||{}).name||mymSummit(sid);
   const pick=ss.length<2 ? '<p class="mya-sum"><b>'+esc(name)+'</b></p>' : '<label class="mya-sum"><span class="flabel">Summit</span><select id="svy-sid">'+ss.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===sid?' selected':'')+'>'+esc(s.name)+'</option>').join("")+'</select></label>';
-  const views='<div class="svy-views" role="group" aria-label="Summit Survey"><button type="button" class="btn sm" data-svy-view="results" aria-pressed="'+(SVY.view!=="edit")+'">Results</button><button type="button" class="btn sm" data-svy-view="edit" aria-pressed="'+(SVY.view==="edit")+'">Edit Questions</button></div>';
+  const views='<div class="svy-views" role="group" aria-label="Summit Survey"><button type="button" class="btn sm" data-svy-view="results" aria-pressed="'+(SVY.view!=="edit"&&SVY.view!=="mail")+'">Results</button><button type="button" class="btn sm" data-svy-view="edit" aria-pressed="'+(SVY.view==="edit")+'">Edit Questions</button>'+(typeof smHtml==="function"?'<button type="button" class="btn sm" data-svy-view="mail" aria-pressed="'+(SVY.view==="mail")+'">Emails and Alerts</button>':'')+'</div>';
   if(SVY.view==="edit") return pick+views+svyEdHtml(sid);
+  if(SVY.view==="mail" && typeof smHtml==="function") return pick+views+smHtml(sid);
   const sr=svyList(d,"sessions"), er=svyList(d,"experience"), sc=svyCount(d,"sessions"), ec=svyCount(d,"experience"), dr=svyDraw(d), win=SVY.win[sid];
   const vs=svyQs(d,"sessions",name), ve=svyQs(d,"experience",name);
   return pick+views+
@@ -325,10 +326,11 @@ async function svySave(sid){
   renderMyMISMO();
 }
 function svyWire(el){
-  const p=$("#svy-sid",el); if(p) p.onchange=()=>{ if(SVY.view==="edit" && svyDirty() && !window.confirm("Leave without saving your changes to these questions?")){ p.value=SVY.sid; return; } SVY.sid=p.value; SVY.ed=null; SVY.msg=""; SVY.probs=[]; renderMyMISMO(); if(SVY.view==="edit") svyQLoad(SVY.sid,false); };
-  $$("[data-svy-view]",el).forEach(b=>b.onclick=()=>{ const to=b.dataset.svyView; if(to===SVY.view) return; if(SVY.view==="edit" && svyDirty() && !window.confirm("Leave without saving your changes to these questions?")) return; if(to!=="edit"){ SVY.ed=null; SVY.msg=""; SVY.probs=[]; } SVY.view=to; renderMyMISMO(); if(to==="edit") svyQLoad(svySid(),false); });
+  const p=$("#svy-sid",el); if(p) p.onchange=()=>{ if(SVY.view==="edit" && svyDirty() && !window.confirm("Leave without saving your changes to these questions?")){ p.value=SVY.sid; return; } SVY.sid=p.value; SVY.ed=null; if(typeof SVM!=="undefined") SVM.draft={}; SVY.msg=""; SVY.probs=[]; renderMyMISMO(); if(SVY.view==="edit") svyQLoad(SVY.sid,false); };
+  $$("[data-svy-view]",el).forEach(b=>b.onclick=()=>{ const to=b.dataset.svyView; if(to===SVY.view) return; if(SVY.view==="edit" && svyDirty() && !window.confirm("Leave without saving your changes to these questions?")) return; if(SVY.view==="mail" && typeof smDirty==="function" && smDirty()){ if(!window.confirm("Leave without saving your changes to this email?")) return; SVM.draft={}; } if(to!=="edit"){ SVY.ed=null; SVY.msg=""; SVY.probs=[]; } SVY.view=to; renderMyMISMO(); if(to==="edit") svyQLoad(svySid(),false); });
   const sid=svySid(), d=svyGot(sid); if(!d) return;
   if(SVY.view==="edit"){ svyEdWire(el, sid); return; }
+  if(SVY.view==="mail" && typeof smWire==="function"){ smWire(el, sid); return; }
   const cs=$("#svy-csv-s",el); if(cs) cs.onclick=()=>svyCsv(sid,"sessions");
   const ce=$("#svy-csv-e",el); if(ce) ce.onclick=()=>svyCsv(sid,"experience");
   const rf=$("#svy-ref",el); if(rf) rf.onclick=async()=>{ rf.disabled=true; rf.textContent="Refreshing…"; await svyLoad(true); renderMyMISMO(); };
