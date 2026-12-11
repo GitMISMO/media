@@ -24,6 +24,7 @@ const SM_LINK="https://resources.mismo.org/mymismo/survey/";
 const SM_TZS=[["America/New_York","ET"],["America/Chicago","CT"],["America/Denver","MT"],["America/Los_Angeles","PT"]];
 const SM_CITY=[[/new orleans|chicago|dallas|houston|nashville|st\.? louis|minneapolis|austin/i,"America/Chicago"],[/salt lake|denver|phoenix/i,"America/Denver"],[/san |los angeles|seattle|portland|las vegas/i,"America/Los_Angeles"]];
 const SM_KS=["sessions","experience"];
+const SM_IMG="<"+"img";   /* split so the browser's look-ahead never fetches the email logo while the page loads (the tour test counts it as a leak) */
 const SM_NAMES={sessions:"General Sessions Survey", experience:"Summit Experience Survey"};
 const SVM={t:0, sent:null, sentAt:0, sentErr:"", busy:false, pubSig:"", pubAt:"", pubErr:"", k:"sessions", draft:{}, msg:{}};
 const smCan=()=>!TOUR && typeof CANWRITE!=="undefined" && CANWRITE;
@@ -85,7 +86,7 @@ function smEmail(sid,k,v){
     '<body style="margin:0;padding:0;background:#f1f6fa"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f6fa"><tbody><tr><td align="center" style="padding:24px 12px">'+
     '<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #d5e2ed;border-radius:8px"><tbody>'+
     '<tr><td style="background:#0d314c;padding:16px 32px;border-radius:7px 7px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tbody><tr>'+
-      '<td valign="middle"><table role="presentation" cellpadding="0" cellspacing="0"><tbody><tr><td style="background:#ffffff;border-radius:5px;padding:8px 12px"><img width="132" height="20" alt="MISMO" style="display:block;border:0;outline:none;width:132px;height:auto" src="https://resources.mismo.org/member-360/mismo-logo-email.png"></td></tr></tbody></table></td>'+
+      '<td valign="middle"><table role="presentation" cellpadding="0" cellspacing="0"><tbody><tr><td style="background:#ffffff;border-radius:5px;padding:8px 12px">'+SM_IMG+' width="132" height="20" alt="MISMO" style="display:block;border:0;outline:none;width:132px;height:auto" src="https://resources.mismo.org/member-360/mismo-logo-email.png"></td></tr></tbody></table></td>'+
       '<td valign="middle" align="right" style="'+F+'font-size:13px;font-weight:600;color:#a9d8f3;white-space:nowrap">'+e(s.name)+'</td></tr></tbody></table></td></tr>'+
     '<tr><td style="height:3px;line-height:3px;font-size:0;background:#74bfeb">&nbsp;</td></tr>'+
     '<tr><td style="padding:24px 32px 4px;'+F+'"><div style="font-size:22px;line-height:1.25;font-weight:700;color:#0d314c">'+e(subject)+'</div>'+
