@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-11 · Press Release Quote Approval Is Perry and Amy Only
+
+- Jonna, Dec 11, 2026: the "who to quote" approval no longer involves Jonna. The ask goes to Amy from Perry's address (Send As Perry), Amy's Approve and Choose Someone Else replies go to Perry, and Perry or Amy records her answer on the release with **Amy Approved** or **Amy Wants Someone Else**.
+
 ## 2026-12-11 · Amy's LinkedIn Approvals Go to Vanessa
 
 - Jonna, Dec 11, 2026: in the Mic'd Up LinkedIn Live wording email (and Amy's reminder email), **Approve** and **Request Changes** now open a reply to Vanessa with Jonna on Cc (they went to Jonna alone). The approval is still recorded automatically from Jonna's copy. Press release replies are unchanged.
