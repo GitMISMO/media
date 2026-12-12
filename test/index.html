@@ -9225,7 +9225,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-12 05:56 ET · 18c3cb1";
+const BUILD = "2026-12-12 14:29 ET · c6e0fd5";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -13758,6 +13758,7 @@ async function lbExcel(rows){
 function hhLibrary(){
   if(!window.__hqLibrary || TOUR) return null;
   if(!LB.idx && !LB.err && !LB.loading.index && Date.now()-LB.at>60000){ LB.at=Date.now(); lbIndex().then(()=>{ if(typeof hhRun==="function" && HH.last) hhRun(); }); return null; }
+  if(LB.err && !LB.idx && /^Not signed in|^Sign in /i.test(LB.err)) return hhRow("library","Library Downloads","off","Not signed in on this screen, so the library report can't be checked here."); /* signed out is one screen's state, not a broken report: never reported to the watcher */
   if(LB.err && !LB.idx) return hhRow("library","Library Downloads","bad","Couldn't read the library report: "+LB.err+".");
   if(!LB.idx) return null;
   const up=String(LB.idx.updated||""), days=up?(Date.now()-Date.parse(up))/864e5:99;
@@ -14082,6 +14083,7 @@ function wireSessionGraphics(el){
 function hhSessionGraphics(){
   if(!window.__hqSessionGraphics || TOUR) return null;
   if(!SG.feed && !SG.err){ sgLoad(); return null; }
+  if(SG.err && /^Not signed in|^Sign in /i.test(SG.err)) return hhRow("sessiongfx","Session Graphics from Summit HQ","off","Not signed in on this screen, so Summit HQ's final sessions can't be checked here.");
   if(SG.err) return hhRow("sessiongfx","Session Graphics from Summit HQ","bad","Couldn't read Summit HQ's final sessions: "+SG.err+".");
   const n=sgEntries().length;
   if(!n) return hhRow("sessiongfx","Session Graphics from Summit HQ","off","No General Session or Workshop segment is marked Final in Summit HQ yet.");
