@@ -1,5 +1,5 @@
 {
- "live": "20261212-0606",
+ "live": "20261212-1439",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -217,6 +217,13 @@
    "savedAt": "2026-12-12T11:06:10Z",
    "by": "mismo-systems[bot]",
    "how": "published from the test copy: CN-478 page errors in health report"
+  },
+  {
+   "version": "20261212-1439",
+   "sha256": "574ab01a04301c6524309b5be5b896951abb78e78dca799c9e99c4a608864d09",
+   "savedAt": "2026-12-12T19:39:47Z",
+   "by": "mismo-systems[bot]",
+   "how": "published from the test copy"
   }
  ],
  "history": [
@@ -429,6 +436,13 @@
    "action": "publish",
    "version": "20261212-0606",
    "replaced": "20261211-2009"
+  },
+  {
+   "at": "2026-12-12T19:39:47Z",
+   "by": "mismo-systems[bot]",
+   "action": "publish",
+   "version": "20261212-1439",
+   "replaced": "20261212-0606"
   }
  ]
 }
