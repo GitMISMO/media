@@ -26,7 +26,7 @@ const SM_CITY=[[/new orleans|chicago|dallas|houston|nashville|st\.? louis|minnea
 const SM_KS=["sessions","experience"];
 const SM_IMG="<"+"img";   /* split so the browser's look-ahead never fetches the email logo while the page loads (the tour test counts it as a leak) */
 const SM_NAMES={sessions:"General Sessions Survey", experience:"Summit Experience Survey"};
-const SVM={t:0, sent:null, sentAt:0, sentErr:"", busy:false, pubSig:"", pubAt:"", pubErr:"", k:"sessions", draft:{}, msg:{}};
+const SVM={ps:null, psAt:0, t:0, sent:null, sentAt:0, sentErr:"", busy:false, pubSig:"", pubAt:"", pubErr:"", k:"sessions", draft:{}, msg:{}};
 const smCan=()=>!TOUR && typeof CANWRITE!=="undefined" && CANWRITE;
 const smApprover=()=>SM_APPROVERS.includes(typeof myaEmail==="function"?myaEmail():"");
 const smId=(sid,k)=>sid+"-"+k;
@@ -144,19 +144,34 @@ async function smLoadSent(force){
   SVM.sentAt=Date.now(); SVM.busy=false;
   if(typeof MYM!=="undefined" && MYM.sub==="survey" && SVY.view==="mail" && typeof renderMyMISMO==="function" && !smDirty()) renderMyMISMO();
 }
+/* CN-470 (Dec 11, 2026): once MBA Relay Request 17 is live, MyMISMO sends each approved alert by itself at sendAt (relay request 32) and records it in push/survey-sent. Read only, with the person's own sign-in; 404 until then. Never sends. */
+async function smLoadPush(force){
+  if(TOUR || typeof mymTok!=="function" || !mymTok() || typeof MYA_RELAY==="undefined") return;
+  if(!force && SVM.psAt && Date.now()-SVM.psAt<5*60000) return;
+  SVM.psAt=Date.now();
+  try{ const r=await fetch(MYA_RELAY+"survey-sent",{cache:"no-store",headers:{Authorization:"Bearer "+mymTok()}}); SVM.ps=r.status===200?await r.json():null; }catch(e){ SVM.ps=null; }
+  if(SVM.ps && typeof MYM!=="undefined" && MYM.sub==="survey" && SVY.view==="mail" && typeof renderMyMISMO==="function" && !smDirty()) renderMyMISMO();
+}
+function smPushSent(sid,k){
+  const j=SVM.ps; if(!j) return null;
+  const a=((j.summits||j)[sid]||{})[k]; if(!a || typeof a!=="object") return null;
+  const at=a.at||a.sentAt||"", n=a.count!=null?a.count:(a.sent!=null?a.sent:(a.phones!=null?a.phones:null));
+  return at?{at, n}:null;
+}
 const smDirty=()=>Object.keys(SVM.draft).length>0;
 const smWhen=iso=>{ const d=new Date(iso); return isNaN(d)?"":d.toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}); };
 function smStatusHtml(sid,k,st){
+  const ps=smPushSent(sid,k), psTxt=ps?' <b>The phone alert went out</b> '+esc(smWhen(ps.at))+(ps.n!=null?' to '+(+ps.n).toLocaleString()+' phones':'')+'.':'';
   const n=(((SVM.sent||{}).summits||{})[sid]||{}).recipients, who=n?n.toLocaleString()+" people registered":"everyone registered";
-  if(st.sent) return '<p class="sm-st good" role="status"><b>Sent</b> '+esc(smWhen(st.sent.at))+' to '+(+st.sent.count||0).toLocaleString()+' people.'+(st.sent.sig&&st.sent.sig!==st.sig?' The wording here has changed since.':'')+'</p>';
+  if(st.sent) return '<p class="sm-st good" role="status"><b>Sent</b> '+esc(smWhen(st.sent.at))+' to '+(+st.sent.count||0).toLocaleString()+' people.'+psTxt+(st.sent.sig&&st.sent.sig!==st.sig?' The wording here has changed since.':'')+'</p>';
   if(st.failed) return '<p class="sm-st bad" role="status"><b>Not sent:</b> '+esc(st.failed)+'</p>';
-  if(st.approved) return '<p class="sm-st good" role="status"><b>Approved</b> by '+esc(st.rec.approvedBy||"")+'. Goes out by itself '+esc(smWhenLocal(st.v))+', as '+esc(SM_FROM.name)+', to '+esc(who)+', and to MyMISMO phones.'+(st.past?' The time has passed: MISMO Media sends it on its next check.':'')+'</p>';
+  if(st.approved) return '<p class="sm-st good" role="status"><b>Approved</b> by '+esc(st.rec.approvedBy||"")+'. Goes out by itself '+esc(smWhenLocal(st.v))+', as '+esc(SM_FROM.name)+', to '+esc(who)+', and to MyMISMO phones.'+psTxt+' <span class="sm-note">The phone alert goes to phones by itself at its time once MBA Relay Request 17 is live; nobody presses Send to Phones for it. Until then, the team presses Send to Phones in Summit Alerts at that time.</span>'+(st.past?' The time has passed: MISMO Media sends it on its next check.':'')+'</p>';
   if(st.changed) return '<p class="sm-st warn" role="status"><b>Changed since it was approved.</b> It won’t go out until it’s approved again.</p>';
   return '<p class="sm-st" role="status"><b>Not approved yet.</b> Nothing goes out until '+(smApprover()?'you approve it':'Jonna approves it')+'. Then it goes '+esc(smWhenLocal(st.v))+' to '+esc(who)+'.</p>';
 }
 function smHtml(sid){
   if(!window.__hqFile) return '<div class="card"><div class="empty">Survey emails need the live MISMO Media.</div></div>';
-  smLoadSent(false);
+  smLoadSent(false); smLoadPush(false);
   const k=SVM.k, st=smState(sid,k), d=SVM.draft[smId(sid,k)]||{}, v=Object.assign({}, st.v, d);
   const edit=smCan() && !st.sent, dis=edit?'':' disabled', m=smEmail(sid,k,v), ctx={name:smSum(sid).name, due:m.dueText};
   const f=(id,label,html,hint)=>'<div class="field"><label for="sm-'+id+'">'+label+'</label>'+html+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>';

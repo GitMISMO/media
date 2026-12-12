@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-11 · Survey Alerts Say They Go to Phones by Themselves (CN-470)
+
+- Approved by Jonna Dec 11, 2026 (same as CN-469): Summit Survey › Emails and Alerts says plainly beside each approved alert that it goes to phones by itself at its time once MBA Relay Request 17 is live (relay request 32), and that until then the team presses Send to Phones at that time. It reads MyMISMO's `push/survey-sent` (read only, the person's own sign-in; quiet until the route answers) and shows when the phone alert went out and to how many phones. No second automatic send.
+
 ## 2026-12-11 · Survey Emails Read What MISMO Media's Own Job Sent (CN-466)
 
 - Approved by Jonna Dec 11, 2026 (CN-464): Summit Survey › Emails and Alerts and System Health's Survey Emails and Alerts row read what was sent (sent count and time, failures, test results) from marketing-hq/data/feed-survey-mail-sent, written by MISMO Media's Survey emails job, instead of Summit HQ's feed that nothing writes any more. Wording says MISMO Media sends the emails.
