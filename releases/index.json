@@ -1,5 +1,5 @@
 {
- "live": "20261211-1818",
+ "live": "20261211-2009",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -203,6 +203,13 @@
    "savedAt": "2026-12-11T23:18:07Z",
    "by": "mismo-systems[bot]",
    "how": "published from the test copy"
+  },
+  {
+   "version": "20261211-2009",
+   "sha256": "b2b8dc3341ed0ba6fbc7aaf8a4783c4c7daaaf61669530cc5b80e9b703e3dbed",
+   "savedAt": "2026-12-12T01:09:10Z",
+   "by": "mismo-systems[bot]",
+   "how": "published from the test copy"
   }
  ],
  "history": [
@@ -401,6 +408,13 @@
    "action": "publish",
    "version": "20261211-1818",
    "replaced": "20261211-1722"
+  },
+  {
+   "at": "2026-12-12T01:09:10Z",
+   "by": "mismo-systems[bot]",
+   "action": "publish",
+   "version": "20261211-2009",
+   "replaced": "20261211-1818"
   }
  ]
 }
