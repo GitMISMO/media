@@ -262,13 +262,14 @@ function hhRun(){
    jobs, the version) stay on the panel only. Written at most every 30 minutes per tab, or sooner when the problems
    change, and only once the records have had two minutes to load, so a half-loaded page never reports. MISMO Media
    sends Jonna no email and opens no issue about its own health; the panel and the dot stay as they are. */
-const HH_REPORT="health-report", HH_REPORT_SKIP={save:1, err:1, jobs:1, ver:1};
+const HH_REPORT="health-report", HH_REPORT_SKIP={save:1, jobs:1, ver:1}; /* CN-478: page errors (err) now go in too */
 function hhProblems(rows){
   return (rows||[]).filter(r=>r && (r.level==="bad"||r.level==="warn") && !HH_REPORT_SKIP[r.key]).map(r=>({
     key:"mm-"+r.key, name:r.title, level:r.level==="bad"?"red":"amber", note:String(r.line||"").slice(0,600),
     details:(r.list||[]).join(" · ").slice(0,1500), since:r.since||HH.last.at }));
 }
-const hhProbSig=ps=>JSON.stringify((ps||[]).map(p=>[p.key,p.level,p.note,p.details]).sort());
+/* the page-error line changes with every error and its times; only whether it is there counts, so it is written at most every 30 minutes */
+const hhProbSig=ps=>JSON.stringify((ps||[]).map(p=>p.key==="mm-err"?[p.key,p.level]:[p.key,p.level,p.note,p.details]).sort());
 async function hhHandOff(){
   if(!HH.last || HH.handing || TOUR || TEST || !LIVE || STALE.on || !CANWRITE || !window.__hqFile || !FIRST_LOAD || Date.now()-FIRST_LOAD<120000) return;
   const problems=hhProblems(HH.last.rows), sig=hhProbSig(problems);

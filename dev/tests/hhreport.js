@@ -19,11 +19,12 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   hhRun(); await wait(300);
   const rep=(store["health-report"]||{}).c||{};
   out.written=puts[0]==="health-report" && rep.system==="MISMO Media" && Math.abs(Date.parse(rep.checkedAt)-Date.now())<6e4 && Array.isArray(rep.problems);
+  out.pageErrors=(rep.problems||[]).some(x=>x.key==="mm-err" && x.level==="amber" && /test only/.test(x.details));
   const pr=(rep.problems||[]).find(x=>x.key==="mm-press");
   out.format=!!pr && pr.level==="red" && /HTTP 500/.test(pr.note) && pr.name==="MMS Announcements Feed" && !!Date.parse(pr.since) && typeof pr.details==="string";
   out.onlyNotFine=(rep.problems||[]).every(x=>x.level==="red"||x.level==="amber");
-  out.noOwnScreen=!(rep.problems||[]).some(x=>/^mm-(save|err|jobs|ver)$/.test(x.key));
-  out.sameAsPanel=(rep.problems||[]).length===HH.last.rows.filter(x=>x && (x.level==="bad"||x.level==="warn") && !/^(save|err|jobs|ver)$/.test(x.key)).length;
+  out.noOwnScreen=!(rep.problems||[]).some(x=>/^mm-(save|jobs|ver)$/.test(x.key));
+  out.sameAsPanel=(rep.problems||[]).length===HH.last.rows.filter(x=>x && (x.level==="bad"||x.level==="warn") && !/^(save|jobs|ver)$/.test(x.key)).length;
   /* the same problems again within 30 minutes: not rewritten; a changed problem: rewritten, keeping its first-seen time */
   hhRun(); await wait(1500);   /* lets lines that finish loading late (the dictionary) settle */
   const n1=puts.length, since1=pr&&pr.since; hhRun(); await wait(200); out.noRepeat=puts.length===n1;
