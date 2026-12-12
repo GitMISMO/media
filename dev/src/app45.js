@@ -165,6 +165,7 @@ function wireSessionGraphics(el){
 function hhSessionGraphics(){
   if(!window.__hqSessionGraphics || TOUR) return null;
   if(!SG.feed && !SG.err){ sgLoad(); return null; }
+  if(SG.err && /^Not signed in|^Sign in /i.test(SG.err)) return hhRow("sessiongfx","Session Graphics from Summit HQ","off","Not signed in on this screen, so Summit HQ's final sessions can't be checked here.");
   if(SG.err) return hhRow("sessiongfx","Session Graphics from Summit HQ","bad","Couldn't read Summit HQ's final sessions: "+SG.err+".");
   const n=sgEntries().length;
   if(!n) return hhRow("sessiongfx","Session Graphics from Summit HQ","off","No General Session or Workshop segment is marked Final in Summit HQ yet.");

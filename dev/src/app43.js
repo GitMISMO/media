@@ -139,6 +139,7 @@ async function lbExcel(rows){
 function hhLibrary(){
   if(!window.__hqLibrary || TOUR) return null;
   if(!LB.idx && !LB.err && !LB.loading.index && Date.now()-LB.at>60000){ LB.at=Date.now(); lbIndex().then(()=>{ if(typeof hhRun==="function" && HH.last) hhRun(); }); return null; }
+  if(LB.err && !LB.idx && /^Not signed in|^Sign in /i.test(LB.err)) return hhRow("library","Library Downloads","off","Not signed in on this screen, so the library report can't be checked here."); /* signed out is one screen's state, not a broken report: never reported to the watcher */
   if(LB.err && !LB.idx) return hhRow("library","Library Downloads","bad","Couldn't read the library report: "+LB.err+".");
   if(!LB.idx) return null;
   const up=String(LB.idx.updated||""), days=up?(Date.now()-Date.parse(up))/864e5:99;

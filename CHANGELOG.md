@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-12 · System Health Stops Reporting a Signed-Out Screen as Broken
+
+- Library Downloads and Session Graphics now show "off" (not red) on System Health when the screen checking them isn't signed in, so a signed-out browser no longer sends a false problem to the Failure Watcher. Nothing else changes.
+
 ## 2026-12-11 · Survey Alerts Say They Go to Phones by Themselves (CN-470)
 
 - Approved by Jonna Dec 11, 2026 (same as CN-469): Summit Survey › Emails and Alerts says plainly beside each approved alert that it goes to phones by itself at its time once MBA Relay Request 17 is live (relay request 32), and that until then the team presses Send to Phones at that time. It reads MyMISMO's `push/survey-sent` (read only, the person's own sign-in; quiet until the route answers) and shows when the phone alert went out and to how many phones. No second automatic send.
