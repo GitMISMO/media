@@ -1,5 +1,5 @@
 {
- "live": "20261215-1343",
+ "live": "20261215-1432",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -259,6 +259,13 @@
    "savedAt": "2026-12-15T18:43:44Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Certification badges, short program names, plain-text fixes"
+  },
+  {
+   "version": "20261215-1432",
+   "sha256": "ec0b34215c7b183beb934e601c2af6c4e14410e8d40bbc8ccbec0e3ab4594d8d",
+   "savedAt": "2026-12-15T19:32:36Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: Mailchimp Email Builder"
   }
  ],
  "history": [
@@ -513,6 +520,13 @@
    "action": "publish",
    "version": "20261215-1343",
    "replaced": "20261215-1250"
+  },
+  {
+   "at": "2026-12-15T19:32:36Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261215-1432",
+   "replaced": "20261215-1343"
   }
  ]
 }
