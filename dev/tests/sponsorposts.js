@@ -50,6 +50,11 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.health=!!hhSponsorPosts();
   closePane(true); ASSETS=hadAssets;
   ["li-sp-sp-a1"].forEach(k=>delete S.pieces[k]); delete S.images["img-test-acme"]; delete S.settings["sponsor-posts"];
+  /* the card collapses (Jonna, Dec 15, 2026: the arrow turned but the list stayed open) */
+  go("linkedin"); await wait(100); renderLinkedin(); await wait(100);
+  const sb=()=>document.querySelector("#spp-body"), shown=()=>!!sb() && getComputedStyle(sb()).display!=="none";
+  const was=shown(); document.querySelector("#spp-tog").click(); await wait(50); const hid=!shown(); document.querySelector("#spp-tog").click(); await wait(50);
+  out.collapses=was && hid && shown();
   out.ok=Object.values(out).every(v=>v===true); return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
 await b.close(); process.exit(r.ok?0:1);})();
