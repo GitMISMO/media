@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-15 · MISMO Matters Test Fixes: Contents, Pictures Beside Text, Gaps
+
+- Jonna, Dec 15, 2026 (December test send): in In This Issue, a title that wraps now lines up under its own first word, not under the number. A small picture beside the text sits in its own column: the text next to it never wraps under the picture, a subhead (like About ICE) starts on the row under the picture, and the rest of the section runs full width below. On a phone the picture sits above its text. Outlook on Windows no longer gets an empty line above every picture in the text (the big gaps above headshots and the Lender Toolkit logo). The Certifications heading is now in title case.
+
 ## 2026-12-15 · Sponsor Posts Collapses on the LinkedIn Page
 
 - Jonna, Dec 15, 2026: the Sponsor Posts card on the LinkedIn page now collapses and opens with its arrow, like the other cards (the arrow turned, but the list stayed open). It remembers how you left it.
