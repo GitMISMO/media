@@ -83,7 +83,9 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   await cnSet(avenId, {status:"approved", edition:d.edition});
   const h3=buildEmail(ed), t3=buildText(ed);
   out.renewalIn=cnFor(ed).map(x=>x.org).join()==="Take Three Technologies,Aven" && /Renewed/.test(h3) && /its 6th renewal; certified since September 2020/.test(h3) && /and to Those Who Renewed/.test(h3)
-    && /Renewed:\n• Aven renewed/.test(t3);
+    && /Renewed:\nRemote Online Notarization \(RON\):\n• Aven renewed its (MISMO )?RON certification/.test(t3);
+  /* Amy, Dec 15, 2026: renewals sit under their program's badge and name, and the long name is spelled out once */
+  out.badges=/Certification-Badge-RON-Provider-400x400\.png" width="44"/.test(h3) && !/Aven renewed its (MISMO )?Remote Online Notarization/.test(h3);
   await cnSet(avenId, {status:"draft"});
   /* the panel: edit the words */
   cnOpen(by("Actualize Consulting").id); await wait(300);
