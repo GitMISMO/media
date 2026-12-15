@@ -318,6 +318,11 @@ function sideSplit(md, ar){
   const target=140*(ar||1)+10, isHead=b=>RT_HEAD.test(b)||/^#{1,6}\s/.test(b);
   const blocks=String(md||"").replace(/\r/g,"").split(/\n[ \t]*\n/).map(b=>b.trim()).filter(Boolean);
   const est=b=>b.split("\n").reduce((n,l)=>{ const t=l.replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/[*_#`]/g,""); return n+Math.max(1,Math.ceil(t.length*8.1/382)); },0)*27.2+14;
+  /* a byline at the top (every line bold or italic, like "President's VieauxPoint / By Brian Vieaux") goes above the
+     picture, under the title, and the article starts beside the picture (Jonna, Dec 15, 2026) */
+  const byline=b=>b.length<=200 && b.split("\n").every(l=>/^(\*\*[^*\n]+\*\*|\*[^*\n]+\*|_[^_\n]+_):?$/.test(l.trim()));
+  let t=0; while(t<blocks.length && t<2 && byline(blocks[t])) t++;
+  const top=blocks.slice(0,t).join("\n\n"); blocks.splice(0,t);
   let n=0, h=0;
   while(n<blocks.length){ const b=blocks[n];
     if(RT_IMG.test(b) || /^([-*+•–]|\d+[.)])\s/.test(b) || /^[>|]/.test(b)) break;
@@ -325,7 +330,7 @@ function sideSplit(md, ar){
     h+=isHead(b)?34:est(b); n++;
     if(h>=target) break; }
   while(n && isHead(blocks[n-1])) n--;
-  return {side:blocks.slice(0,n).join("\n\n"), rest:blocks.slice(n).join("\n\n")};
+  return {top, side:blocks.slice(0,n).join("\n\n"), rest:blocks.slice(n).join("\n\n")};
 }
 function buildEmail(ed, preview, opt){
   opt = opt || hdrOpt(ed);
@@ -363,7 +368,7 @@ function buildEmail(ed, preview, opt){
   /* the small picture in its own column beside the text (see sideSplit); on a phone the two columns stack */
   const topH3=h=>h.replace(/^(<h3 style="[^"]*?)margin:24px 0 10px;([^"]*?)padding-top:6px;/, "$1margin:0 0 10px;$2padding-top:0;");
   const sideLay=(im, md, ar)=>{ const sp=sideSplit(md, ar); if(!sp.side) return null;
-    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="mm-sp" width="162" valign="top" style="width:162px;padding:4px 22px 8px 0">'+im+'</td><td class="mm-st" valign="top" style="padding:0">'+topH3(body(sp.side))+'</td></tr></table>'+body(sp.rest); };
+    return (sp.top?body(sp.top):'')+'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="mm-sp" width="162" valign="top" style="width:162px;padding:4px 22px 8px 0">'+im+'</td><td class="mm-st" valign="top" style="padding:0">'+topH3(body(sp.side))+'</td></tr></table>'+body(sp.rest); };
   const on=edSections(ed).filter(s=>s.on);
   const blocks=[], toc=[];
   on.forEach(s=>{
