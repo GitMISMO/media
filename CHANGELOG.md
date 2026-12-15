@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-15 · Mic'd Up Section: Edit an Episode From MISMO Matters
+
+- Amy, Dec 14, 2026: the MISMO Matters Mic'd Up section now lists each episode with its guest and company as they print, flags a missing company, and has **Edit Episode** to fix it on the spot (the section fills itself from the episode). Fixed the December data: Season 2, Episode 3 (Meghan Tidgewell) is Tidgewell Results, and Episode 4 (Ruth Lee) is ICE.
+
 ## 2026-12-12 · System Health Stops Reporting a Signed-Out Screen as Broken
 
 - Library Downloads and Session Graphics now show "off" (not red) on System Health when the screen checking them isn't signed in, so a signed-out browser no longer sends a false problem to the Failure Watcher. Nothing else changes.
