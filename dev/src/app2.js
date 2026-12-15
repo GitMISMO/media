@@ -143,7 +143,8 @@ function openSection(ed,k,isNew,recurring){
     {k:"imageUrl",label:"Image Link in Higher Logic",type:"url",ph:"https://"},
     {k:"imageAlt",label:"Image Description",ph:"For screen readers, e.g. Deborah Jones headshot"},
     {k:"imageSize",label:"Picture Size",type:"select",opts:[["","Automatic (headshots go small)"],["full","Full Width"],["half","Half Width, Centered"],["small","Small, Beside the Text"]],hint:"Small puts the picture at the left with the text running beside it. Good for headshots."},
-    {k:"hdrUrl",label:"Section Header Graphic",type:"url",ph:meta.hdr?"Using the October header graphic":"Plain text header",hint:meta.hdr?"Leave blank to use the header graphic from the October edition":"Paste a header graphic link, or leave blank for a text header"});
+    {k:"hdrLib",label:"Section Header Graphic From the Image Library",type:"select",blank:true,opts:hdrLibOpts(doc.hdrLib),hint:"A wide graphic (like the other section headers) uploaded to the Image Library. It goes to Higher Logic on its own, so the email can show it."},
+    {k:"hdrUrl",label:"Or a Header Graphic Link",type:"url",ph:meta.hdr?"Using the October header graphic":"Plain text header",hint:meta.hdr?"Leave blank to use the header graphic from the October edition":"Paste a header graphic link, or leave blank for a text header"});
   if(isRec) fields.push({sec:"Every Month"},{k:"_rec",type:"html",wide:true,html:()=>recPaneHtml(ed,k)});
   fields.push({sec:"Who and Status"},
     {k:"owner",label:"Collecting It",type:"select",opts:PEOPLE},
@@ -152,6 +153,8 @@ function openSection(ed,k,isNew,recurring){
     {k:"amyNotes",label:"Amy's Notes",type:"rich",rows:3,ph:"Edits, questions or a request for a different graphic"});
   fields.push({sec:"Also Use It In"},{k:"reuse",label:"Where else this copy and image go",type:"checks",opts:REUSE.map(([v,l])=>[v,l])});
   const save = async v=>{
+    /* a link copied from a picture on this page (blob:) or pasted picture data only works in that browser tab, so the email shows a broken picture (Dec 14, 2026) */
+    if(/^\s*(blob:|data:)/i.test(v.hdrUrl||"")){ toast("That header link only works on your screen. Pick the graphic under Section Header Graphic From the Image Library instead.", 8000); throw new Error("kept"); }
     if(isRec){ const r=recOf(k); const name=String(v.name||"").trim()||(r&&r.name)||"Recurring Section"; delete v.name;
       if(await recSave(k, {name, owner:v.owner||(r&&r.owner)||"Kelly", from:v.from||"", start:(r&&r.start)||ed.month})===false) return false; }
     if(isNew){ const order=edSections(ed).map(s=>s.k); if(!order.includes(k)){ order.push(k); await patch("editions",ed.id,{order}); } } await put("sections",id,Object.assign({},doc,v,{month:ed.month,key:k})); if(isLogoSec(k) && v.logos) rememberLogos(v.logos);
@@ -297,6 +300,15 @@ function emBtn(href, label, bg, color, o){
   return '<table role="presentation" cellpadding="0" cellspacing="0"'+(o.center?' align="center" style="margin:0 auto"':'')+'><tr><td bgcolor="'+bg+'" style="background:'+bg+';border-radius:3px;padding:'+pad+';'+EM_F+'font-size:'+fs+'px;line-height:1.2;font-weight:700"><a href="'+href+'" style="'+EM_F+'color:'+color+';text-decoration:none;font-weight:700;font-size:'+fs+'px;line-height:1.2;white-space:nowrap">'+label+'</a></td></tr></table>';
 }
 function emGap(inner, top, bottom, center){ return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td'+(center?' align="center"':'')+' style="padding:'+(top||0)+'px 0 '+(bottom||0)+'px'+(center?';text-align:center':'')+'">'+inner+'</td></tr></table>'; }
+/* a section's header graphic: a picture from the Image Library (its Higher Logic link; on screen, the picture itself) or a pasted link */
+function secHdr(d, preview){
+  const im=d && d.hdrLib && S.images[d.hdrLib];
+  if(im && !im.archived){ if(im.hlUrl) return im.hlUrl; if(preview){ const s=imgSrc(im); if(s) return s; } }
+  const u=String((d&&d.hdrUrl)||"").trim(); return /^https?:\/\//i.test(u) ? u : "";
+}
+function hdrLibOpts(cur){
+  return vals("images").filter(im=>im && !im.archived && (im.id===cur || (+im.w && +im.h && im.w/im.h>=3) || /header/i.test(im.name||""))).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).map(im=>[im.id, (im.name||im.file||"Picture")+(im.hlUrl?"":" (going to Higher Logic)")]);
+}
 function buildEmail(ed, preview, opt){
   opt = opt || hdrOpt(ed);
   /* Laid out like the hand-built November edition: a 600px column, full-width section header
@@ -307,9 +319,13 @@ function buildEmail(ed, preview, opt){
   const P=F+'font-size:16px;line-height:1.7;margin:0 0 14px;color:'+ink;
   const A='color:'+link+';font-weight:600;text-decoration:underline';
   /* subheads flow beside a small picture like the rest of the text, so there's no empty space beside a headshot (Nov 13, 2026) */
-  const H3=F+'font-size:17.5px;line-height:1.35;color:'+navy+';margin:24px 0 10px;font-weight:700;padding-top:6px';
-  const pic=b=>{ const r=rtImgInfo(b.ref), z=RT_SIZE[rtSize(b.size)], half=z[0]!=="full", w=z[3];
-    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+z[2]+'%;max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
+  const H3=F+'font-size:17.5px;line-height:1.35;color:'+navy+';margin:24px 0 10px;font-weight:700;padding-top:6px;text-wrap:wrap';
+  const pic=b=>{ const r=rtImgInfo(b.ref), z=RT_SIZE[rtSize(b.size)], half=z[0]!=="full";
+    /* a tall picture (a portrait headshot) is no taller than a square one of the same size, so headshots in one edition
+       come out the same size (Jonna, Dec 15, 2026: "the same size as the ICE headshot") */
+    const ar=r.im && +r.im.w && +r.im.h ? r.im.w/r.im.h : 0;
+    let w=z[3], pct=z[2]; if(half && ar && ar<1){ const nw=Math.round(z[3]*1.02*ar); if(nw<w){ pct=Math.round(z[2]*nw/z[3]*10)/10; w=nw; } }
+    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+pct+'%;max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
     /* a picture in the text starts below a small picture beside the text, so a centered one is centered on the
        whole column, not squeezed into the space beside the headshot (Nov 13, 2026) */
     const wrap=x=>'<!--[if mso]><br clear="all"><![endif]--><div style="clear:both'+(half?';text-align:center':'')+'">'+x+'</div>';
@@ -351,7 +367,7 @@ function buildEmail(ed, preview, opt){
       const cert=isCertSpot(s);
       const cnew = s.k==="cert" && !newcertOn(ed) && typeof certNewsEmail==="function" ? certNewsEmail(ed) : "";
       if(!cert && !cnew && !d.headline && !d.body && !d.quote) return;
-      if(!cert && d.headline) inner+='<h2 style="'+F+'font-size:24px;line-height:1.27;letter-spacing:-.012em;color:'+navy+';margin:0 0 16px;font-weight:700">'+esc(d.headline)+'</h2>';
+      if(!cert && d.headline) inner+='<h2 style="'+F+'font-size:24px;line-height:1.27;letter-spacing:-.012em;color:'+navy+';margin:0 0 16px;font-weight:700;text-wrap:wrap">'+esc(d.headline)+'</h2>';
       const lib=d.imageLib&&S.images[d.imageLib], local=lib?imgSrc(lib):(d.imageId?"/_blob/"+d.imageId:"");
       const hl=d.imageUrl||(lib&&lib.hlUrl)||"";
       const isz=leadSize(d, lib);
@@ -380,7 +396,9 @@ function buildEmail(ed, preview, opt){
       else if(cm==="link") inner+='<p style="margin:2px 0 18px;'+F+'font-size:15.5px;line-height:1.5"><a href="'+esc(safeHref(d.ctaUrl))+'" style="color:#14486e;font-weight:700;text-decoration:underline">'+esc(ctaWords(d))+'&nbsp;&rarr;</a></p>';
       }
     }
-    const hdr = (opt==="2" && HDR2_KEYS.includes(s.k)) ? HDR2_BASE+(HDR2_FILE[s.k]||s.k+".jpg") : (d.hdrUrl||s.meta.hdr);
+    /* a section that opens with a subhead starts at the top like the rest, not 30px lower (Jonna, Dec 15, 2026) */
+    inner=inner.replace(/^(<h3 style="[^"]*?)margin:24px 0 10px;([^"]*?)padding-top:6px;/, "$1margin:0 0 10px;$2padding-top:0;");
+    const hdr = (opt==="2" && HDR2_KEYS.includes(s.k)) ? HDR2_BASE+(HDR2_FILE[s.k]||s.k+".jpg") : (secHdr(d, preview)||s.meta.hdr);
     toc.push([anchor,name]);
     blocks.push(
       (hdr ? '<tr><td style="padding:0"><a name="'+anchor+'" id="'+anchor+'" style="display:block;text-decoration:none"><img src="'+esc(hdr)+'" alt="'+esc(name)+'" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;vertical-align:top" border="0"></a></td></tr>'
@@ -395,7 +413,9 @@ function buildEmail(ed, preview, opt){
   });
   /* In This Issue: two columns, numbered down the left column first */
   const half=Math.ceil(toc.length/2), tl=(i)=>{ const t=toc[i]; if(!t) return ''; return '<a href="#'+t[0]+'" style="text-decoration:none;color:'+navy+';'+F+'font-size:14px;font-weight:600"><span style="'+M+'color:#2477b8;font-size:12px;font-weight:500">'+String(i+1).padStart(2,"0")+'</span>&nbsp;&nbsp;'+esc(t[1])+'</a>'; };
-  let tocRows=''; for(let r=0;r<half;r++){ const last=r===half-1; tocRows+='<tr><td width="50%" valign="top" style="padding:0 10px '+(last?0:9)+'px 0">'+tl(r)+'</td><td width="50%" valign="top" style="padding:0 0 '+(last?0:9)+'px 10px">'+tl(r+half)+'</td></tr>'; }
+  /* each column stacks on its own, so a title that wraps in one column doesn't push the other column down (Jonna, Dec 15, 2026) */
+  const tcol=(a,b)=>{ let h=''; for(let i=a;i<b;i++) h+='<div style="margin:0 0 '+(i===b-1?0:9)+'px;line-height:1.4">'+tl(i)+'</div>'; return h; };
+  const tocRows='<tr><td width="50%" valign="top" style="padding:0 10px 0 0">'+tcol(0,half)+'</td><td width="50%" valign="top" style="padding:0 0 0 10px">'+tcol(half,toc.length)+'</td></tr>';
   const out = EMAIL_FONTS+'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f6fa;margin:0;padding:0"><tr><td align="center" style="padding:24px 12px">'+
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #d8e5ef">'+
     '<tr><td style="padding:0"><a name="mm-top" id="mm-top" style="display:block;text-decoration:none"><img src="'+MAST_IMG+'" alt="MISMO Matters" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;vertical-align:top" border="0"></a></td></tr>'+

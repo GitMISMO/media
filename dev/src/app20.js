@@ -21,6 +21,7 @@ function hlNeeded(){
   vals("images").filter(isLogo).forEach(add);
   const ed=curEdition(); if(ed) edSections(ed).filter(s=>s.on).forEach(s=>{ const d=s.doc;
     if(d.imageLib && !d.imageUrl) add(S.images[d.imageLib]);
+    if(d.hdrLib) add(S.images[d.hdrLib]);
     mdBlocks(d.body).forEach(b=>{ if(b.t==="img"){ const r=rtImgInfo(b.ref); if(r.im) add(r.im); } });
     if(isLogoSec(s.k)) logoPicks(ed,s.k).forEach(l=>add(S.images[l.id])); });
   return [...out.values()];

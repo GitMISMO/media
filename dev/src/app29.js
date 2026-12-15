@@ -185,16 +185,27 @@ function cnLogo(x){
   if(!P){ if(typeof cpProviders==="function" && !CN.provAsk){ CN.provAsk=true; cpProviders().then(()=>{ if(TAB==="matters") renderMatters(); }).catch(()=>{}); } return ""; }
   const pv=P[String(x.slug||"").toLowerCase()] || P[x.slug]; return pv && ok(pv.logo) ? String(pv.logo).trim() : "";
 }
+/* each logo's shape, read once, so square and wide logos come out the same visual size (Jonna, Dec 15, 2026) */
+const CN_AR={};
+function cnAr(u){
+  if(CN_AR[u]!==undefined) return CN_AR[u]||2.6;
+  CN_AR[u]=0; try{ const i=new Image(); i.onload=()=>{ CN_AR[u]=(i.naturalWidth&&i.naturalHeight)?i.naturalWidth/i.naturalHeight:2.6; if(typeof TAB!=="undefined" && TAB==="matters" && typeof renderMatters==="function") renderMatters(); }; i.onerror=()=>{ CN_AR[u]=2.6; }; i.src=u; }catch(e){ CN_AR[u]=2.6; }
+  return 2.6;
+}
+/* the same area for every logo, no wider than the box and no taller than about half of it */
+function cnFit(ar, box){ const A=box*box*0.3, maxH=Math.round(box*0.46); let w=Math.sqrt(A*ar), h=Math.sqrt(A/ar);
+  if(w>box){ w=box; h=box/ar; } if(h>maxH){ h=maxH; w=maxH*ar; } return {w:Math.round(w), h:Math.round(h)}; }
 function certNewsEmail(ed){
   const xs=cnFor(ed); if(!xs.length) return "";
-  const logo=(x,w)=>{ const u=cnLogo(x); return u ? '<img src="'+esc(u)+'" width="'+w+'" alt="'+esc(x.org)+' logo" style="display:block;width:'+w+'px;max-width:'+w+'px;height:auto;border:0">' : ""; };
+  const logo=(x,box)=>{ const u=cnLogo(x); if(!u) return ""; const z=cnFit(cnAr(u), box);
+    return '<img src="'+esc(u)+'" width="'+z.w+'" height="'+z.h+'" alt="'+esc(x.org)+' logo" style="display:block;margin:0 auto;width:'+z.w+'px;height:'+z.h+'px;max-width:'+box+'px;border:0">'; };
   const F=EM_F, navy="#0d314c", line="#dde9f2", M="font-family:'IBM Plex Mono',Consolas,monospace;";
   const firsts=xs.filter(x=>x.first), renew=xs.filter(x=>!x.first);
   const head='<div style="'+M+'font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#2477b8;font-weight:600;margin:0 0 6px">New MISMO Certifications</div>'+
     '<div style="'+F+'font-size:20px;line-height:1.25;color:'+navy+';font-weight:700;margin:0 0 12px">'+(firsts.length&&renew.length?'Congratulations to the newest MISMO certified providers and to those who renewed':renew.length?'Congratulations to the providers who renewed their MISMO certification':'Congratulations to the newest MISMO certified providers')+'</div>';
-  const first=x=>'<tr>'+(cnLogo(x)?'<td width="124" valign="middle" style="padding:10px 14px 10px 0;border-bottom:1px solid '+line+'">'+logo(x,110)+'</td>':'')+'<td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
+  const first=x=>'<tr>'+(cnLogo(x)?'<td width="124" align="center" valign="middle" style="padding:10px 14px 10px 0;border-bottom:1px solid '+line+'">'+logo(x,110)+'</td>':'')+'<td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
     '<div style="'+F+'font-size:16px;line-height:1.45;color:'+navy+';font-weight:700">'+esc(x.org)+'</div><div style="'+F+'font-size:15px;line-height:1.55;color:#1d2b36">'+esc(x.text)+'</div></td></tr>';
-  const ren=x=>'<tr>'+(cnLogo(x)?'<td width="96" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+logo(x,84)+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
+  const ren=x=>'<tr>'+(cnLogo(x)?'<td width="108" align="center" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+logo(x,96)+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
   return emGap('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid '+line+';border-top:4px solid #1a8a5c;border-radius:8px"><tr><td style="padding:20px 22px">'+head+
     (firsts.length?'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+firsts.map(first).join("")+'</table>':'')+
     (renew.length?'<div style="'+F+'font-size:14px;font-weight:700;color:'+navy+';margin:'+(firsts.length?'16px':'0')+' 0 4px">Renewed</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+renew.map(ren).join("")+'</table>':'')+
