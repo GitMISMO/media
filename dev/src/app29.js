@@ -29,6 +29,9 @@
 const CN_FEED="/certified/new-certifications.json";
 const CN={busy:false, at:0, err:"", feedAt:"", n:0, all:false};
 const CN_APPROVERS={"jcritchley@mismo.org":"Jonna Critchley","jcritchley@mba.org":"Jonna Critchley"};
+/* Amy can reword a line (Dec 15, 2026: she couldn't change "Remote Online Notarization (RON)"); approving stays with Jonna */
+const CN_EDITORS=Object.assign({"amoses@mismo.org":"Amy Moses","amoses@mba.org":"Amy Moses"}, CN_APPROVERS);
+function cnEditor(){ const s=window.ResourcesSession && window.ResourcesSession.current && window.ResourcesSession.current(); return CN_EDITORS[String((s&&s.email)||"").toLowerCase()]||""; }
 function cnMe(){ const s=window.ResourcesSession && window.ResourcesSession.current && window.ResourcesSession.current(); return CN_APPROVERS[String((s&&s.email)||"").toLowerCase()]||""; }
 /* the tracking key the CMS asked for: slug + program + product + certifiedOn */
 function cnKey(c){ return [c.slug, c.program, c.product||"", c.certifiedOn].map(x=>String(x==null?"":x).trim().toLowerCase()).join("|"); }
@@ -202,8 +205,25 @@ function cnReady(ed){
   if(!(typeof CP!=="undefined" && CP.prov) && typeof cpProviders==="function"){ cnLogo(xs[0]); return false; }
   return xs.every(x=>{ const u=cnLogo(x); if(!u) return true; cnAr(u); return !!CN_AR[u]; });
 }
+/* Amy, Dec 15, 2026: a program's long name is spelled out once ("Remote Online Notarization (RON)"), then just "RON";
+   and each program's certification badge shows in the section. Renewals are grouped under their program's badge and
+   name, so their lines use the short name. */
+const CN_LONG=/\b([A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)+) \(([A-Z][A-Za-z]{1,7})\)/g;
+function cnBadge(x){ const ok=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||"").trim()), f=(x&&x.feed)||{};
+  if(ok(f.badge||f.badgeUrl)) return String(f.badge||f.badgeUrl).trim();
+  const b=typeof CP_BADGE!=="undefined" && CP_BADGE[x.program]; return b && ok(b.url) ? b.url : ""; }
+function cnGroups(xs){ const g=[]; xs.forEach(x=>{ let y=g.find(z=>z.p===x.program); if(!y){ y={p:x.program, items:[]}; g.push(y); } y.items.push(x); }); return g; }
+/* the lines as they print: firsts, then the renewals by program; seen holds the short names already spelled out */
+function cnLines(ed){
+  const xs=cnFor(ed), seen={}, short=t=>String(t||"").replace(CN_LONG,(m,l,ab)=>{ if(seen[ab]) return ab; seen[ab]=1; return m; });
+  const firsts=xs.filter(x=>x.first).map(x=>({x, text:short(x.text)}));
+  const groups=cnGroups(xs.filter(x=>!x.first)).map(g=>{ const label=cnProg(g.p).label; String(label).replace(CN_LONG,(m,l,ab)=>{ seen[ab]=1; return m; });
+    return {p:g.p, label, badge:cnBadge(g.items[0]), items:g.items.map(x=>({x, text:short(x.text)}))}; });
+  return {firsts, groups, n:xs.length};
+}
 function certNewsEmail(ed){
-  const xs=cnFor(ed); if(!xs.length) return "";
+  const xs=cnFor(ed); if(!xs.length) return ""; const L=cnLines(ed), txt={}; L.firsts.forEach(o=>txt[o.x.id]=o.text); L.groups.forEach(g=>g.items.forEach(o=>txt[o.x.id]=o.text));
+  const badgeImg=(u,alt,n)=>u?'<img src="'+esc(u)+'" width="'+n+'" height="'+n+'" alt="'+esc(alt)+'" style="display:block;width:'+n+'px;height:'+n+'px;border:0">':'';
   const logo=(x,box)=>{ const u=cnLogo(x); if(!u) return ""; const z=cnFit(cnAr(u), box);
     return '<img src="'+esc(u)+'" width="'+z.w+'" height="'+z.h+'" alt="'+esc(x.org)+' logo" style="display:block;margin:0 auto;width:'+z.w+'px;height:'+z.h+'px;max-width:'+box+'px;border:0">'; };
   const F=EM_F, navy="#0d314c", line="#dde9f2", M="font-family:'IBM Plex Mono',Consolas,monospace;";
@@ -214,18 +234,22 @@ function certNewsEmail(ed){
   const noLogo=x=>'<div style="'+F+'font-size:13px;line-height:1.3;font-weight:700;color:'+navy+';text-align:center">'+esc(x.org)+'</div>';
   const fLogos=firsts.some(x=>cnLogo(x)), rLogos=renew.some(x=>cnLogo(x));
   const first=x=>'<tr>'+(fLogos?'<td width="124" align="center" valign="middle" style="padding:10px 14px 10px 0;border-bottom:1px solid '+line+'">'+(cnLogo(x)?logo(x,110):noLogo(x))+'</td>':'')+'<td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
-    '<div style="'+F+'font-size:16px;line-height:1.45;color:'+navy+';font-weight:700">'+esc(x.org)+'</div><div style="'+F+'font-size:15px;line-height:1.55;color:#1d2b36">'+esc(x.text)+'</div></td></tr>';
-  const ren=x=>'<tr>'+(rLogos?'<td width="108" align="center" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+(cnLogo(x)?logo(x,96):noLogo(x))+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
+    '<div style="'+F+'font-size:16px;line-height:1.45;color:'+navy+';font-weight:700">'+esc(x.org)+'</div><div style="'+F+'font-size:15px;line-height:1.55;color:#1d2b36">'+esc(txt[x.id])+'</div></td>'+
+    (cnBadge(x)?'<td width="64" align="right" valign="middle" style="padding:10px 0 10px 12px;border-bottom:1px solid '+line+'">'+badgeImg(cnBadge(x), cnProg(x.program).label+' badge', 56)+'</td>':'')+'</tr>';
+  const ren=x=>'<tr>'+(rLogos?'<td width="108" align="center" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+(cnLogo(x)?logo(x,96):noLogo(x))+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(txt[x.id])+'</td></tr>';
+  /* each program's renewals sit under its badge and name */
+  const grpHead=g=>'<tr><td colspan="2" style="padding:12px 0 6px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'+(g.badge?'<td width="52" valign="middle" style="padding:0 10px 0 0">'+badgeImg(g.badge, g.label+' badge', 44)+'</td>':'')+'<td valign="middle" style="'+F+'font-size:14.5px;line-height:1.35;font-weight:700;color:'+navy+'">'+esc(g.label)+'</td></tr></table></td></tr>';
   return emGap('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid '+line+';border-top:4px solid #1a8a5c;border-radius:8px"><tr><td style="padding:20px 22px">'+head+
     (firsts.length?'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+firsts.map(first).join("")+'</table>':'')+
-    (renew.length?'<div style="'+F+'font-size:14px;font-weight:700;color:'+navy+';margin:'+(firsts.length?'16px':'0')+' 0 4px">Renewed</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+renew.map(ren).join("")+'</table>':'')+
+    (renew.length?'<div style="'+F+'font-size:14px;font-weight:700;color:'+navy+';margin:'+(firsts.length?'16px':'0')+' 0 4px">Renewed</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+L.groups.map(g=>grpHead(g)+g.items.map(o=>ren(o.x)).join("")).join("")+'</table>':'')+
     '</td></tr></table>', 6, 22);
 }
 function certNewsText(ed){
   const xs=cnFor(ed); if(!xs.length) return [];
   const out=["New MISMO Certifications"];
-  xs.filter(x=>x.first).forEach(x=>out.push("First certification: "+x.text));
-  const r=xs.filter(x=>!x.first); if(r.length){ out.push("Renewed:"); r.forEach(x=>out.push("• "+x.text)); }
+  const L=cnLines(ed);
+  L.firsts.forEach(o=>out.push("First certification: "+o.text));
+  if(L.groups.length){ out.push("Renewed:"); L.groups.forEach(g=>{ out.push(g.label+":"); g.items.forEach(o=>out.push("• "+o.text)); }); }
   return out;
 }
 
@@ -270,11 +294,11 @@ function cnOpen(id){
     (x.coveredBy?'<div class="hint">Already covered: '+esc(x.coveredBy)+'.</div>':'')+'<div class="hint">From the CMS feed. If something here looks wrong, ask certifications@mismo.org.</div></div>';
   openPane({eye:"New Certification · from the CMS", title:x.org, data:Object.assign({}, x),
     fields:[{k:"_f",type:"html",html:()=>facts},{k:"text",label:"The Line in MISMO Matters",type:"textarea",rows:3,wide:true},{k:"edition",label:"Goes in",type:"select",opts:[["","Next edition being built"]].concat(eds)}],
-    save: me ? async v=>{ await put("certnews", id, Object.assign({}, S.certnews[id], v, {edition:v.edition||x.edition||cnEdition()})); renderMatters(); } : null,
+    save: (me||cnEditor()) ? async v=>{ await put("certnews", id, Object.assign({}, S.certnews[id], v, {edition:v.edition||x.edition||cnEdition()})); renderMatters(); } : null,
     buttons: me ? [x.status!=="approved"?{label:"Approve", run:async v=>{ await cnSet(id, Object.assign({}, v, {status:"approved", edition:v.edition||x.edition||cnEdition()})); closePane(true); renderMatters(); }}:null,
       x.status!=="skipped"?{label:"Skip It", run:async v=>{ await cnSet(id, {status:"skipped"}); closePane(true); renderMatters(); }}:null,
       x.status!=="draft"?{label:"Back to Waiting", run:async v=>{ await cnSet(id, {status:"draft"}); closePane(true); renderMatters(); }}:null].filter(Boolean) : [],
-    noFocus:!me});
+    noFocus:!(me||cnEditor())});
 }
 /* System Health */
 function hhCertNews(){
