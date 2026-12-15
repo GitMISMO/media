@@ -106,7 +106,10 @@ function openSection(ed,k,isNew,recurring){
     : {k:"name",label:"Section Name",ph:"e.g. Summit Sponsor Spotlight",wide:true});
   if(auto){
     const list = k==="newcert" ? (typeof cnFor==="function"?cnFor(ed).map(x=>x.text):[]) : k==="micdup" ? epsInWindow(ed).map(e=>epWord(e)+": "+(e.title||"")+(e.youtubeDone?"":" (not on YouTube yet)")) : newsInWindow(ed).map(n=>(n.kind==="press"?"Press release · ":"")+(n.outlet?n.outlet+" – ":"")+(n.headline||""));
-    fields.push({sec:"What Goes In"},{k:"_auto",type:"html",html:()=>'<div class="ro">'+(list.length?esc(list.join("\n")).replace(/\n/g,"<br>"):(k==="newcert"?"No new certifications approved for this edition yet. They come from the CMS: approve them under New Certifications from the CMS on this page.":"Nothing yet for this window ("+esc(fS(add(prevPublish(ed),1)))+" to "+esc(fS(ed.dates.publish))+"). Add it on the "+(k==="micdup"?"Mic'd Up":"In the News")+" page and it shows up here."))+'</div>'},
+    /* Mic'd Up: each episode as it prints (guest and company), with Edit Episode, so a wrong name or company is fixed on
+       the episode itself (Amy, Dec 14, 2026: "I can't change it since it is automatic") */
+    const muRows=k==="micdup" ? epsInWindow(ed).map(e=>'<div class="mu-row"><div><b>'+esc(epWord(e))+(e.title?': '+esc(e.title):'')+'</b>'+(e.youtubeDone?'':' <i>(not on YouTube yet)</i>')+'<div class="t2">'+(e.guests?esc(e.guests)+(e.company?', '+esc(e.company):' <span class="mu-miss">(no company)</span>'):'<span class="mu-miss">No guest listed</span>')+'</div></div><button type="button" class="btn sm" data-sec-ep="'+esc(e.id)+'">Edit Episode</button></div>').join("") : "";
+    fields.push({sec:"What Goes In"},{k:"_auto",type:"html",html:()=>muRows?'<div class="ro mu-list">'+muRows+'<div class="hint">These come from each episode on the Mic\'d Up page. To change a guest, company or title, press Edit Episode; this section updates on its own.</div></div>':'<div class="ro">'+(list.length?esc(list.join("\n")).replace(/\n/g,"<br>"):(k==="newcert"?"No new certifications approved for this edition yet. They come from the CMS: approve them under New Certifications from the CMS on this page.":"Nothing yet for this window ("+esc(fS(add(prevPublish(ed),1)))+" to "+esc(fS(ed.dates.publish))+"). Add it on the "+(k==="micdup"?"Mic'd Up":"In the News")+" page and it shows up here."))+'</div>'},
       {k:"intro",label:"Intro Line",type:"rich",rows:3,ph:k==="newcert"?"Optional, e.g. Congratulations to the organizations that earned their first MISMO certification.":k==="micdup"?"MISMO Mic'd Up spotlights the voices shaping the future of real estate finance…":"MISMO regularly shares key updates…"});
   } else if(isLogoSec(k)){
     const L=LOGO_SECS[k];
@@ -160,7 +163,7 @@ function openSection(ed,k,isNew,recurring){
       {label:"Request Changes", run:async v=>{ await save(Object.assign(v,{status:"changes"})); toast("Back to Kelly with notes"); closePane(true); }}
     ],
     del: (!SEC[k] && !isRec && S.sections[id]) ? async()=>{ await remove("sections",id); await patch("editions",ed.id,{order:edSections(ed).map(s=>s.k).filter(x=>x!==k)}); } : null,
-    after: b=>{ if(isLogoSec(k)) wireLogos(b, doc, ed, k); else wireImage(b, doc, v=>{ doc.imageId=v; }); if(k==="cert") wireCert(b, doc, ed); if(isRec) wireRec(b, ed, k); }
+    after: b=>{ $$("[data-sec-ep]",b).forEach(x=>x.onclick=()=>openEpisode(x.dataset.secEp)); if(isLogoSec(k)) wireLogos(b, doc, ed, k); else wireImage(b, doc, v=>{ doc.imageId=v; }); if(k==="cert") wireCert(b, doc, ed); if(isRec) wireRec(b, ed, k); }
   });
   PANE.set = out=>{ if(doc.imageId!==undefined) out.imageId=doc.imageId||""; if(doc.imageLib!==undefined) out.imageLib=doc.imageLib||"";
     if(isLogoSec(k) && PANE.logos){ out.logos=PANE.logos().filter(l=>l.id).map(l=>({id:l.id, name:(l.name||"").trim(), group:(l.group||"").trim(), url:(l.url||"").trim()})); } if(k==="thanks" && PANE.sponsorsAuto){ out.sponsorsAuto=!!PANE.sponsorsAuto(); } if(k==="cert" && PANE.certAuto){ out.certAuto=!!PANE.certAuto(); } };
