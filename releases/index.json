@@ -1,5 +1,5 @@
 {
- "live": "20261215-1028",
+ "live": "20261215-1054",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -231,6 +231,13 @@
    "savedAt": "2026-12-15T15:28:58Z",
    "by": "MISMOGH",
    "how": "published from the test copy: MISMO Matters polish; Mic'd Up Edit Episode"
+  },
+  {
+   "version": "20261215-1054",
+   "sha256": "7093d18ade5f417cfb655ee93a32b3bd18ce5f831e07fc8b108316637a214d22",
+   "savedAt": "2026-12-15T15:54:01Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: Sponsor Posts card collapses"
   }
  ],
  "history": [
@@ -457,6 +464,13 @@
    "action": "publish",
    "version": "20261215-1028",
    "replaced": "20261212-1439"
+  },
+  {
+   "at": "2026-12-15T15:54:01Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261215-1054",
+   "replaced": "20261215-1028"
   }
  ]
 }
