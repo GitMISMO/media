@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-15 · Sponsor Posts Collapses on the LinkedIn Page
+
+- Jonna, Dec 15, 2026: the Sponsor Posts card on the LinkedIn page now collapses and opens with its arrow, like the other cards (the arrow turned, but the list stayed open). It remembers how you left it.
+
 ## 2026-12-15 · MISMO Matters Polish: Logos, Contents, Titles, Header Graphics
 
 - Jonna, Dec 15, 2026: the Certifications logos (first and renewed) are now the same visual size whatever their shape. In This Issue stacks each column on its own, so a long title no longer pushes the other column down. Section titles and subheads run the full width before wrapping (no early, balanced line breaks). A section's header graphic can now be picked from the Image Library (it goes to Higher Logic on its own); a link that only works on your own screen is refused. The December MISMO Link section uses the MISMO LINK Header graphic. Tall headshots are no taller than a square one of the same size, so headshots match (Crittora's and Lender Toolkit's now match ICE's). A section that opens with a subhead no longer starts lower than the others.
