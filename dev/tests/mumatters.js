@@ -21,7 +21,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   await put("images","hdr-t",{name:"Test Header",w:1500,h:300,campaign:"matters",hlUrl:"https://higherlogicdownload.s3.amazonaws.com/x/hdr.png"});
   out.hdrLib=secHdr({hdrLib:"hdr-t"},false)==="https://higherlogicdownload.s3.amazonaws.com/x/hdr.png" && secHdr({hdrUrl:"blob:https://resources.mismo.org/abc"},false)==="" && hdrLibOpts("").some(o=>o[0]==="hdr-t");
   const html=buildEmail(ed,false);
-  out.toc=/In This Issue<\/div><table[^>]*><tr><td width="50%" valign="top" style="padding:0 10px 0 0"><div/.test(html) && (html.match(/<tr><td width="50%" valign="top" style="padding:0 10px 0 0">/g)||[]).length===1;
+  /* each column is its own list, and a wrapped title lines up under its first word: the number has its own cell */
+  out.toc=/In This Issue<\/div><table[^>]*><tr><td width="50%" valign="top" style="padding:0 10px 0 0"><table[^>]*><tr><td width="24" valign="top"[^>]*><a href="#mm-[^"]+"[^>]*>01<\/a><\/td><td valign="top"/.test(html) && (html.match(/<tr><td width="50%" valign="top" style="padding:0 10px 0 0">/g)||[]).length===1;
   out.titles=!/<h2 style="[^"]*text-wrap:balance/.test(html) && (!/<h2 /.test(html) || /<h2 style="[^"]*text-wrap:wrap/.test(html));
   /* headshots: a tall one is no taller than a square one; a section opening with a subhead starts at the top */
   await put("images","hs-sq",{name:"Square",w:1000,h:1000,hlUrl:"https://higherlogicdownload.s3.amazonaws.com/x/sq.png"});
@@ -31,6 +32,17 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   const h2=buildEmail(ed,false);
   out.headshots=/sq\.png" alt="Square" width="272"/.test(h2) && /tall\.png" alt="Tall" width="185"/.test(h2);
   out.topGap=/<h3 style="[^"]*margin:0 0 10px;[^"]*padding-top:0;[^"]*">Opening Subhead/.test(h2);
+  /* Dec 15, 2026: Outlook's line break before a picture only when a picture floats above it (it made a big gap) */
+  out.noBlankLine=!/\[if mso\]><br clear="all">/.test(h2);
+  /* a small picture sits in its own column beside the text that fits next to it; nothing wraps under it, and a subhead
+     starts the full-width part below ("can about ice go to the next row under the logo?") */
+  const sp=sideSplit("Each month we recognize a member that supports MISMO through sponsorship. This month we celebrate ICE, a Chair Champion Member and a Platinum Summit Sponsor for many years.\n\n**ABOUT ICE**\n\nWith a long history of navigating rate cycles, ICE delivers solutions.", 1);
+  out.sideSplit=/^Each month/.test(sp.side) && !/ABOUT ICE/.test(sp.side) && /^\*\*ABOUT ICE\*\*/.test(sp.rest) && sideSplit("![Pic](lib:x)\n\nText.",1).side==="";
+  const sk2=(edSections(ed).find(x=>!x.meta.auto && !isLogoSec(x.k) && x.k!=="cert" && x.k!==sk)||{}).k;
+  await put("sections",ed.month+"__"+sk2,{month:ed.month,key:sk2,status:"approved",headline:"",quote:"",imageLib:"hs-sq",imageSize:"small",body:"A first paragraph beside the picture, long enough to run four or five lines in the narrow column next to the picture, the way the sponsor and president sections do each month.\n\n**Next Subhead**\n\nMore text below."});
+  const h3=buildEmail(ed,false);
+  out.sideTable=/<td class="mm-sp" width="162" valign="top"[^>]*><img src="https:\/\/higherlogicdownload\.s3\.amazonaws\.com\/x\/sq\.png"[^>]*><\/td><td class="mm-st" valign="top" style="padding:0"><p[^>]*>A first paragraph beside the picture[^<]*<\/p><\/td><\/tr><\/table><h3[^>]*>Next Subhead/.test(h3) && !/float:left/.test(h3.split("A first paragraph")[0].slice(-600))
+    && /@media only screen and \(max-width:480px\)\{td\.mm-sp,td\.mm-st\{display:block!important/.test(emailForSend(ed));
   out.ok=Object.values(out).every(v=>v===true);
   return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
