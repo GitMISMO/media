@@ -195,6 +195,13 @@ function cnAr(u){
 /* the same area for every logo, no wider than the box and no taller than about half of it */
 function cnFit(ar, box){ const A=box*box*0.3, maxH=Math.round(box*0.46); let w=Math.sqrt(A*ar), h=Math.sqrt(A/ar);
   if(w>box){ w=box; h=box/ar; } if(h>maxH){ h=maxH; w=maxH*ar; } return {w:Math.round(w), h:Math.round(h)}; }
+/* Copy HTML waits until every certification logo and its shape have been read: on a page just opened, the provider list
+   and the logo shapes are still coming in, and the copy would go out with logos missing (Jonna, Dec 15, 2026) */
+function cnReady(ed){
+  const xs=cnFor(ed); if(!xs.length) return true;
+  if(!(typeof CP!=="undefined" && CP.prov) && typeof cpProviders==="function"){ cnLogo(xs[0]); return false; }
+  return xs.every(x=>{ const u=cnLogo(x); if(!u) return true; cnAr(u); return !!CN_AR[u]; });
+}
 function certNewsEmail(ed){
   const xs=cnFor(ed); if(!xs.length) return "";
   const logo=(x,box)=>{ const u=cnLogo(x); if(!u) return ""; const z=cnFit(cnAr(u), box);
@@ -203,9 +210,12 @@ function certNewsEmail(ed){
   const firsts=xs.filter(x=>x.first), renew=xs.filter(x=>!x.first);
   const head='<div style="'+M+'font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#2477b8;font-weight:600;margin:0 0 6px">New MISMO Certifications</div>'+
     '<div style="'+F+'font-size:20px;line-height:1.25;color:'+navy+';font-weight:700;margin:0 0 12px">'+(firsts.length&&renew.length?'Congratulations to the Newest MISMO Certified Providers and to Those Who Renewed':renew.length?'Congratulations to the Providers Who Renewed Their MISMO Certification':'Congratulations to the Newest MISMO Certified Providers')+'</div>';
-  const first=x=>'<tr>'+(cnLogo(x)?'<td width="124" align="center" valign="middle" style="padding:10px 14px 10px 0;border-bottom:1px solid '+line+'">'+logo(x,110)+'</td>':'')+'<td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
+  /* a company with no logo shows its name in the logo column, so the column lines up when the others have logos */
+  const noLogo=x=>'<div style="'+F+'font-size:13px;line-height:1.3;font-weight:700;color:'+navy+';text-align:center">'+esc(x.org)+'</div>';
+  const fLogos=firsts.some(x=>cnLogo(x)), rLogos=renew.some(x=>cnLogo(x));
+  const first=x=>'<tr>'+(fLogos?'<td width="124" align="center" valign="middle" style="padding:10px 14px 10px 0;border-bottom:1px solid '+line+'">'+(cnLogo(x)?logo(x,110):noLogo(x))+'</td>':'')+'<td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
     '<div style="'+F+'font-size:16px;line-height:1.45;color:'+navy+';font-weight:700">'+esc(x.org)+'</div><div style="'+F+'font-size:15px;line-height:1.55;color:#1d2b36">'+esc(x.text)+'</div></td></tr>';
-  const ren=x=>'<tr>'+(cnLogo(x)?'<td width="108" align="center" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+logo(x,96)+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
+  const ren=x=>'<tr>'+(rLogos?'<td width="108" align="center" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+(cnLogo(x)?logo(x,96):noLogo(x))+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
   return emGap('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid '+line+';border-top:4px solid #1a8a5c;border-radius:8px"><tr><td style="padding:20px 22px">'+head+
     (firsts.length?'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+firsts.map(first).join("")+'</table>':'')+
     (renew.length?'<div style="'+F+'font-size:14px;font-weight:700;color:'+navy+';margin:'+(firsts.length?'16px':'0')+' 0 4px">Renewed</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+renew.map(ren).join("")+'</table>':'')+

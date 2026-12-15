@@ -37,7 +37,11 @@ function nmDesigFor(l,im){ l=l||{}; im=im||{}; const its=(typeof NM_ITEMS!=="und
   return nmDesig((it&&it.level)||im.m360Level||""); }
 /* a welcome heading is singular over one logo and plural over more, with no count (Jonna, Dec 7, 2026) */
 function lgLabel(k,g){ if(k!=="welcome") return g.k; const b=String(g.k||"").replace(/s$/,""); return g.items.length>1?b+"s":b; }
-function logoGroups(list){ const g=[]; list.forEach(l=>{ const k=(l.group||"").trim(); let x=g.find(y=>y.k===k); if(!x){ x={k, items:[]}; g.push(x); } x.items.push(l); }); return g; }
+/* membership levels always run Chair, Executive, Associate, then Corporate (Jonna, Dec 15, 2026: "executive, associate,
+   then corporate"); any other groups (sponsor tiers) keep the order they were added in */
+const LG_RANK=g=>/chair/i.test(g)?0:/executive/i.test(g)?1:/associate/i.test(g)?2:/corporate/i.test(g)?3:9;
+function logoGroups(list){ const g=[]; list.forEach(l=>{ const k=(l.group||"").trim(); let x=g.find(y=>y.k===k); if(!x){ x={k, items:[]}; g.push(x); } x.items.push(l); });
+  return g.map((x,i)=>[x,i]).sort((a,b)=>LG_RANK(a[0].k)-LG_RANK(b[0].k)||a[1]-b[1]).map(y=>y[0]); }
 
 /* ---------- the email ---------- */
 function logoWall(ed, s, preview){
