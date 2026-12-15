@@ -309,6 +309,24 @@ function secHdr(d, preview){
 function hdrLibOpts(cur){
   return vals("images").filter(im=>im && !im.archived && (im.id===cur || (+im.w && +im.h && im.w/im.h>=3) || /header/i.test(im.name||""))).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).map(im=>[im.id, (im.name||im.file||"Picture")+(im.hlUrl?"":" (going to Higher Logic)")]);
 }
+/* A small picture sits in its own column beside the paragraphs that fit next to it, so no line wraps under the
+   picture and the rest of the section runs full width below it. A subhead never ends the column; it starts the
+   full-width part instead (Jonna, Dec 15, 2026: "does the leadership have to wrap under the picture?" and
+   "can about ice go to the next row under the logo?"). ar is the picture's height over its width; the text
+   column is 382px of the 544px column, about 47 characters a line at 16px. */
+function sideSplit(md, ar){
+  const target=140*(ar||1)+10, isHead=b=>RT_HEAD.test(b)||/^#{1,6}\s/.test(b);
+  const blocks=String(md||"").replace(/\r/g,"").split(/\n[ \t]*\n/).map(b=>b.trim()).filter(Boolean);
+  const est=b=>b.split("\n").reduce((n,l)=>{ const t=l.replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/[*_#`]/g,""); return n+Math.max(1,Math.ceil(t.length*8.1/382)); },0)*27.2+14;
+  let n=0, h=0;
+  while(n<blocks.length){ const b=blocks[n];
+    if(RT_IMG.test(b) || /^([-*+•–]|\d+[.)])\s/.test(b) || /^[>|]/.test(b)) break;
+    if(isHead(b) && h>=target*0.6) break;
+    h+=isHead(b)?34:est(b); n++;
+    if(h>=target) break; }
+  while(n && isHead(blocks[n-1])) n--;
+  return {side:blocks.slice(0,n).join("\n\n"), rest:blocks.slice(n).join("\n\n")};
+}
 function buildEmail(ed, preview, opt){
   opt = opt || hdrOpt(ed);
   /* Laid out like the hand-built November edition: a 600px column, full-width section header
@@ -320,6 +338,9 @@ function buildEmail(ed, preview, opt){
   const A='color:'+link+';font-weight:600;text-decoration:underline';
   /* subheads flow beside a small picture like the rest of the text, so there's no empty space beside a headshot (Nov 13, 2026) */
   const H3=F+'font-size:17.5px;line-height:1.35;color:'+navy+';margin:24px 0 10px;font-weight:700;padding-top:6px;text-wrap:wrap';
+  /* Outlook on Windows only needs its line break to clear a picture floated beside the text; anywhere else it is an
+     empty line, the big gap above a picture (Jonna, Dec 15, 2026) */
+  let floatOn=false;
   const pic=b=>{ const r=rtImgInfo(b.ref), z=RT_SIZE[rtSize(b.size)], half=z[0]!=="full";
     /* a tall picture (a portrait headshot) is no taller than a square one of the same size, so headshots in one edition
        come out the same size (Jonna, Dec 15, 2026: "the same size as the ICE headshot") */
@@ -328,7 +349,7 @@ function buildEmail(ed, preview, opt){
     const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+pct+'%;max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
     /* a picture in the text starts below a small picture beside the text, so a centered one is centered on the
        whole column, not squeezed into the space beside the headshot (Nov 13, 2026) */
-    const wrap=x=>'<!--[if mso]><br clear="all"><![endif]--><div style="clear:both'+(half?';text-align:center':'')+'">'+x+'</div>';
+    const wrap=x=>(floatOn?'<!--[if mso]><br clear="all"><![endif]-->':'')+'<div style="clear:both'+(half?';text-align:center':'')+'">'+x+'</div>';
     if(r.hl) return wrap(tag(r.hl));
     if(preview && r.im) return wrap(tag(r.src, r.src?'':' data-mmimg="'+esc(r.id)+'"'))+'<div style="font:600 11px/1.3 Arial,Helvetica,sans-serif;color:#9a5b00;background:#fff4e0;border:1px dashed #e0a440;padding:6px 8px;margin:-12px 0 18px">Preview only. Add this picture to Higher Logic\'s image library, then paste its link on the picture in MISMO Media\'s Image Library.</div>';
     return imgBox('PICTURE: '+esc(b.alt||r.name||"from MISMO Media")+' &mdash; add it to Higher Logic and paste its link on the picture in the Image Library'); };
@@ -339,11 +360,15 @@ function buildEmail(ed, preview, opt){
     (sub?'<div style="'+F+'font-size:14.5px;line-height:1.5;color:#456179;margin:5px 0 0">'+sub+'</div>':'')+'</td></tr>';
   const cards=list=>'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 6px">'+list.join('<tr><td height="8" style="font-size:0;line-height:0;height:8px">&nbsp;</td></tr>')+'</table>';
   const imgBox=t=>'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td bgcolor="'+soft+'" style="background:'+soft+';border:1px dashed #9db6c9;color:#456179;'+F+'font-size:12px;padding:20px;text-align:center">'+t+'</td></tr></table>';
+  /* the small picture in its own column beside the text (see sideSplit); on a phone the two columns stack */
+  const topH3=h=>h.replace(/^(<h3 style="[^"]*?)margin:24px 0 10px;([^"]*?)padding-top:6px;/, "$1margin:0 0 10px;$2padding-top:0;");
+  const sideLay=(im, md, ar)=>{ const sp=sideSplit(md, ar); if(!sp.side) return null;
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="mm-sp" width="162" valign="top" style="width:162px;padding:4px 22px 8px 0">'+im+'</td><td class="mm-st" valign="top" style="padding:0">'+topH3(body(sp.side))+'</td></tr></table>'+body(sp.rest); };
   const on=edSections(ed).filter(s=>s.on);
   const blocks=[], toc=[];
   on.forEach(s=>{
     const d=s.doc, name=d.name||s.meta.name, anchor="mm-"+s.k;
-    let inner='';
+    let inner=''; floatOn=false;
     if(s.meta.auto){
       if(d.intro) inner+=body(d.intro);
       if(s.k==="newcert"){ const c=typeof certNewsEmail==="function"?certNewsEmail(ed):""; if(!c) return; inner+=c; }
@@ -386,9 +411,16 @@ function buildEmail(ed, preview, opt){
       let quote='';
       /* every quote box is italic, whether or not the quote was typed with *asterisks* (Jonna, Nov 26, 2026) */
       if(d.quote) quote=emGap('<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#f4f9fd" style="background:#f4f9fd;border-left:4px solid #74bfeb;padding:18px 20px"><div style="'+F+'font-size:16.5px;line-height:1.62;font-style:italic;color:'+ink+'">'+(()=>{ const q=String(d.quote).trim().replace(/^([*_]{1,2})([\s\S]+)\1$/,"$2").trim(), has=/^["“”']/.test(q); return (has?'':'&ldquo;')+mdInline(q,A).replace(/\n/g,"<br>")+(has?'':'&rdquo;'); })()+'</div>'+(d.quoteBy?'<div style="'+F+'font-weight:700;font-size:13.5px;line-height:1.5;color:'+navy+';margin:12px 0 0">&mdash; '+esc(d.quoteBy)+'</div>':'')+'</td></tr></table>', 4, 22);
-      if(cert){ inner+= isz=="small" ? certSpotlight(ed, s, body, clear+quote+cnew, pic) : certSpotlight(ed, s, body, pic+clear+quote+cnew); }
+      const sideSrc = isz==="small" ? (hl||(preview&&local)||"") : "", ar = lib && +lib.w && +lib.h ? lib.h/lib.w : 1;
+      const sideIm = sideSrc ? '<img src="'+esc(sideSrc)+'" alt="'+esc(d.imageAlt||"")+'" width="140" style="display:block;width:140px;height:auto;border:0;border-radius:4px'+(hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">' : '';
+      const sideNote = sideSrc && !hl ? '<div style="font:600 11px/1.3 Arial,Helvetica,sans-serif;color:#9a5b00;background:#fff4e0;border:1px dashed #e0a440;padding:6px 8px;margin:0 0 18px">Preview only. Before you copy the HTML, add this picture to the Higher Logic image library and paste its link into the section\'s Image Link in Higher Logic.</div>' : '';
+      if(cert){ const aft=certSplit(d.body)[1], sl=sideIm && aft.trim() ? sideLay(sideIm, aft, ar) : null;
+        if(sl) inner+=certSpotlight(ed, s, t=>t===aft?sl:body(t), sideNote+quote+cnew, "");
+        else { floatOn=isz==="small" && !!pic; inner+= isz=="small" ? certSpotlight(ed, s, body, clear+quote+cnew, pic) : certSpotlight(ed, s, body, pic+clear+quote+cnew); } }
       else {
-      inner+=pic+body(d.body)+clear+quote+cnew;
+      const sl=sideIm ? sideLay(sideIm, d.body, ar) : null;
+      if(sl) inner+=sl+sideNote+quote+cnew;
+      else { floatOn=isz==="small" && !!pic; inner+=pic+body(d.body)+clear+quote+cnew; }
       const full = !d.noFull && fullArticleUrl(ed, s.k, d);
       if(full) inner+=emGap(emBtn(esc(full), esc(fullWords(s.k, d))+'&nbsp;&rarr;', opt==="2"?'#1a8fe3':navy, '#ffffff'), 2, 18);
       const cm=ctaMode(d, "button");
@@ -412,9 +444,10 @@ function buildEmail(ed, preview, opt){
       '</tr></table></td></tr>');
   });
   /* In This Issue: two columns, numbered down the left column first */
-  const half=Math.ceil(toc.length/2), tl=(i)=>{ const t=toc[i]; if(!t) return ''; return '<a href="#'+t[0]+'" style="text-decoration:none;color:'+navy+';'+F+'font-size:14px;font-weight:600"><span style="'+M+'color:#2477b8;font-size:12px;font-weight:500">'+String(i+1).padStart(2,"0")+'</span>&nbsp;&nbsp;'+esc(t[1])+'</a>'; };
+  /* a title that wraps lines up under its own first word, not under the number (Jonna, Dec 15, 2026) */
+  const half=Math.ceil(toc.length/2), tl=(i,pb)=>{ const t=toc[i]; if(!t) return ''; return '<tr><td width="24" valign="top" style="width:24px;padding:0 0 '+pb+'px;'+M+'color:#2477b8;font-size:12px;font-weight:500;line-height:20px;mso-line-height-rule:exactly"><a href="#'+t[0]+'" style="'+M+'color:#2477b8;font-size:12px;font-weight:500;text-decoration:none">'+String(i+1).padStart(2,"0")+'</a></td><td valign="top" style="padding:0 0 '+pb+'px;line-height:20px;mso-line-height-rule:exactly"><a href="#'+t[0]+'" style="text-decoration:none;color:'+navy+';'+F+'font-size:14px;font-weight:600">'+esc(t[1])+'</a></td></tr>'; };
   /* each column stacks on its own, so a title that wraps in one column doesn't push the other column down (Jonna, Dec 15, 2026) */
-  const tcol=(a,b)=>{ let h=''; for(let i=a;i<b;i++) h+='<div style="margin:0 0 '+(i===b-1?0:9)+'px;line-height:1.4">'+tl(i)+'</div>'; return h; };
+  const tcol=(a,b)=>{ let h=''; for(let i=a;i<b;i++) h+=tl(i, i===b-1?0:7); return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+h+'</table>'; };
   const tocRows='<tr><td width="50%" valign="top" style="padding:0 10px 0 0">'+tcol(0,half)+'</td><td width="50%" valign="top" style="padding:0 0 0 10px">'+tcol(half,toc.length)+'</td></tr>';
   const out = EMAIL_FONTS+'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f6fa;margin:0;padding:0"><tr><td align="center" style="padding:24px 12px">'+
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #d8e5ef">'+
@@ -479,7 +512,9 @@ function emailForSend(ed){
   /* the last two rules stop iPhone Mail and Outlook's phone app turning the street address into an underlined link */
   const css=".f{"+EM_F.replace(/;$/,"")+"}"+EM_CLASSES.map(([c,s])=>"."+c+"{"+s+"}").join("")+
     "a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font-size:inherit!important;font-family:inherit!important;font-weight:inherit!important;line-height:inherit!important}"+
-    "#MessageViewBody a{color:inherit;text-decoration:none;font-size:inherit;font-family:inherit;font-weight:inherit;line-height:inherit}";
+    "#MessageViewBody a{color:inherit;text-decoration:none;font-size:inherit;font-family:inherit;font-weight:inherit;line-height:inherit}"+
+    /* on a phone a small picture sits above its text instead of beside it */
+    "@media only screen and (max-width:480px){td.mm-sp,td.mm-st{display:block!important;width:auto!important;padding-right:0!important}}";
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'+
     '<meta http-equiv="X-UA-Compatible" content="IE=edge">\n<title>MISMO Matters | '+esc(monthName(ed.month))+'</title>\n<style type="text/css">'+css+'</style>\n</head>\n'+
     '<body style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%;">\n'+emailCompact(buildEmail(ed))+'\n</body>\n</html>\n';
