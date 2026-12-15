@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-15 · Mailchimp Email Builder
+
+- Jonna, Dec 15, 2026: the Mailchimp page has an **Email Builder**. Amy (or anyone on the team) types the email in, and MISMO Media builds Outlook-safe HTML in MISMO's Mailchimp design (tables throughout, an Outlook-only section, IBM Plex with Segoe UI and Arial behind it, squared buttons, phone styles, Mailchimp's unsubscribe and browser links). Paste-your-own HTML works too. Every email shows on Desktop and Phone with an **Outlook Check**; **Check Any HTML** runs it on HTML made anywhere. **Send Test** makes the campaign in Mailchimp and sends a test (MISMO and MBA addresses only); **Approve & Schedule** is Amy's alone and only for the HTML that was tested; Mailchimp sends it at the scheduled time. Sending is the new **Mailchimp sends** job in marketing-hq-data (every 5 minutes); System Health has a "Mailchimp Sends" row. New data: `mcdrafts` (the emails) and `mcsend` (what the job did).
+
 ## 2026-12-15 · Certifications: Badges, Short Program Names, Amy Can Reword
 
 - Amy, Dec 15, 2026: the Certifications section shows each program's certification badge. Renewals are grouped under their program's badge and name, and a long program name is spelled out once ("Remote Online Notarization (RON)"), then just "RON". Amy can now reword a certification line herself; approving it stays with Jonna.

@@ -22,7 +22,7 @@ relay after sign-in. This public repository (GitMISMO/media) holds no records.
 | `data/inbox.json`, `data/requests.json`, `data/aifeedback.json` (and the weekly `aifeedback-email.json`) | People who sent a request or a comment | Name, email, role | `at` |
 | `data/member-360/library/` | Member 360's monthly copy of Higher Logic's Library Entry Access History (from Jan 2025) | Name, company, Aptify id | `accessedOn` |
 
-Also held, but not contact records: staff names in `updatedBy`, `owner`, `savedBy` and the health log; guest and
+Also held, but not contact records: staff names in `updatedBy`, `owner`, `savedBy` and the health log; staff test addresses (MISMO and MBA only) in `data/mcdrafts.json` and `data/mcsend.json` (Mailchimp Email Builder, Dec 15, 2026); guest and
 speaker names in published content (Mic'd Up episodes and kits, MISMO Matters sections, press releases). Those are the
 work itself, not people MISMO keeps in touch with.
 
