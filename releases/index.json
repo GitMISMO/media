@@ -1,5 +1,5 @@
 {
- "live": "20261215-1218",
+ "live": "20261215-1250",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -245,6 +245,13 @@
    "savedAt": "2026-12-15T17:18:00Z",
    "by": "MISMOGH",
    "how": "published from the test copy: MISMO Matters test fixes: contents indent, picture beside text, Outlook gaps"
+  },
+  {
+   "version": "20261215-1250",
+   "sha256": "4fd01f12febaa179b19e0cc3e5c116eafcae45ca871c4d966218b8c6123884b3",
+   "savedAt": "2026-12-15T17:50:57Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: Cert logos ready before Copy HTML, member level order, byline above picture"
   }
  ],
  "history": [
@@ -485,6 +492,13 @@
    "action": "publish",
    "version": "20261215-1218",
    "replaced": "20261215-1054"
+  },
+  {
+   "at": "2026-12-15T17:50:57Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261215-1250",
+   "replaced": "20261215-1218"
   }
  ]
 }
