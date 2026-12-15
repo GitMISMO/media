@@ -48,6 +48,11 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   /* a byline at the top goes above the picture and the article starts beside it */
   const sb=sideSplit("**President's VieauxPoint**\n*By Brian Vieaux, CMB, President of MISMO*\n\nWe recently introduced MISMO's eight Business Domains.",1.2);
   out.byline=/^\*\*President/.test(sb.top) && /^We recently/.test(sb.side);
+  /* the text copy lists new certifications once, in the Certifications section when it's on, and quotes once */
+  const tx=buildText(ed); out.textOnce=!newcertOn(ed) || (tx.match(/New MISMO Certifications/g)||[]).length<=1;
+  const sk3=(edSections(ed).find(x=>x.on && !x.meta.auto && !isLogoSec(x.k) && !["cert","vieaux","summit",sk,sk2].includes(x.k))||{}).k;
+  await put("sections",ed.month+"__"+sk3,Object.assign({},S.sections[ed.month+"__"+sk3]||{},{month:ed.month,key:sk3,status:"approved",headline:"Quote Test",body:"Some text.",quote:'"Standards matter."',quoteBy:"Pat Lee , Acme"}));
+  const tq=buildText(ed); out.textQuote=/"Standards matter\." — Pat Lee , Acme/.test(tq) && !/“"Standards/.test(tq);
   out.ok=Object.values(out).every(v=>v===true);
   return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
