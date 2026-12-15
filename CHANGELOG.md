@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-15 · MISMO Matters Polish: Logos, Contents, Titles, Header Graphics
+
+- Jonna, Dec 15, 2026: the Certifications logos (first and renewed) are now the same visual size whatever their shape. In This Issue stacks each column on its own, so a long title no longer pushes the other column down. Section titles and subheads run the full width before wrapping (no early, balanced line breaks). A section's header graphic can now be picked from the Image Library (it goes to Higher Logic on its own); a link that only works on your own screen is refused. The December MISMO Link section uses the MISMO LINK Header graphic. Tall headshots are no taller than a square one of the same size, so headshots match (Crittora's and Lender Toolkit's now match ICE's). A section that opens with a subhead no longer starts lower than the others.
+
 ## 2026-12-15 · Mic'd Up Section: Edit an Episode From MISMO Matters
 
 - Amy, Dec 14, 2026: the MISMO Matters Mic'd Up section now lists each episode with its guest and company as they print, flags a missing company, and has **Edit Episode** to fix it on the spot (the section fills itself from the episode). Fixed the December data: Season 2, Episode 3 (Meghan Tidgewell) is Tidgewell Results, and Episode 4 (Ruth Lee) is ICE.
