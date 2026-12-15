@@ -45,6 +45,9 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
     && /@media only screen and \(max-width:480px\)\{td\.mm-sp,td\.mm-st\{display:block!important/.test(emailForSend(ed));
   /* membership levels run Executive, Associate, Corporate whatever order the logos were added in; sponsor tiers keep theirs */
   out.groupOrder=logoGroups([{group:"Corporate Member"},{group:"Executive Champion"},{group:"Platinum"},{group:"Associate Champion"},{group:"Gold"}]).map(g=>g.k).join("|")==="Executive Champion|Associate Champion|Corporate Member|Platinum|Gold";
+  /* a byline at the top goes above the picture and the article starts beside it */
+  const sb=sideSplit("**President's VieauxPoint**\n*By Brian Vieaux, CMB, President of MISMO*\n\nWe recently introduced MISMO's eight Business Domains.",1.2);
+  out.byline=/^\*\*President/.test(sb.top) && /^We recently/.test(sb.side);
   out.ok=Object.values(out).every(v=>v===true);
   return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
