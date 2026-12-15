@@ -153,7 +153,12 @@ function mcbSendAt(d){
 function mcbTestList(d){ return String(d.testTo||MCB_TEST_DEF).split(/[\s,;]+/).map(s=>s.trim().toLowerCase()).filter(Boolean); }
 
 /* ---------- the card on the Mailchimp page ---------- */
+/* Jonna, Dec 15, 2026: hidden from the team until she has gone over it with Amy and tested it ("i need to go over it with
+   her and test it a few times before we hand it over"). Only Jonna sees the card; empty MCB_PREVIEW to hand it over. */
+const MCB_PREVIEW=["jcritchley@mismo.org","jcritchley@mba.org"];
+const mcbShown=()=>!MCB_PREVIEW.length || MCB_PREVIEW.includes(mcbMe());
 function mcbCard(){
+  if(!mcbShown()) return "";
   const all=vals("mcdrafts").filter(d=>!d.archived).sort((a,b)=>String(b.updatedAt||b.at||"").localeCompare(String(a.updatedAt||a.at||"")));
   const r=mcbRun(), live=r && r.lastOk && (Date.now()-Date.parse(r.lastOk))<3600000;
   const row=d=>{ const s=mcbState(d); return '<tr class="click" data-mcb="'+esc(d.id)+'"><td>'+esc(d.name||d.subject||"Untitled Email")+'<div class="hint">'+esc(d.subject||"")+'</div></td><td class="nw">'+esc(d.sendDate?fS(d.sendDate)+" "+(d.sendTime||""):"—")+'</td><td>'+(s.cls?'<span class="chip '+s.cls+'">'+esc(s.label)+'</span>':esc(s.label))+'</td></tr>'; };
