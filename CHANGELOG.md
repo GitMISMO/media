@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-15 · Certifications: Badges, Short Program Names, Amy Can Reword
+
+- Amy, Dec 15, 2026: the Certifications section shows each program's certification badge. Renewals are grouped under their program's badge and name, and a long program name is spelled out once ("Remote Online Notarization (RON)"), then just "RON". Amy can now reword a certification line herself; approving it stays with Jonna.
+
 ## 2026-12-15 · Plain-Text Copy: Certifications Once, One Pair of Quotes
 
 - Jonna, Dec 15, 2026 (editor's review): Copy Plain Text no longer lists the new certifications twice when the Certifications section is on, and a quote that already has quotation marks no longer gets a second pair.
