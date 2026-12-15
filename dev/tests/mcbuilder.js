@@ -37,8 +37,13 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   const old=window.myaEmail; window.myaEmail=()=>"jcritchley@mismo.org"; const jon=mcbApprover(); window.myaEmail=()=>"amoses@mismo.org"; const amy=mcbApprover(); window.myaEmail=old; out.amyOnly=!jon && amy;
   /* the page and the panel */
   delete S.mcsend["mcb-t1"];
-  await put("mcdrafts","mcb-t1",d); go("mailchimp"); await wait(150);
-  out.card=!!document.querySelector("#mcb-card") && /Test Email/.test(document.querySelector("#mcb-card").innerText);
+  await put("mcdrafts","mcb-t1",d);
+  /* hidden from the team until Jonna hands it over (Dec 15, 2026); Jonna sees it */
+  const oldMe=window.myaEmail; window.myaEmail=()=>"amoses@mismo.org"; go("mailchimp"); await wait(150);
+  const hidden=!document.querySelector("#mcb-card");
+  window.myaEmail=()=>"jcritchley@mismo.org"; go("schedule"); await wait(50); go("mailchimp"); await wait(150);
+  out.card=hidden===(MCB_PREVIEW.length>0) && !!document.querySelector("#mcb-card") && /Test Email/.test(document.querySelector("#mcb-card").innerText);
+  window.myaEmail=oldMe;
   mcbOpen("mcb-t1"); await wait(300);
   const pane=document.querySelector("#pane-body");
   out.pane=!!pane && !!pane.querySelector("#mcb-if") && /Outlook Check/i.test(pane.innerText) && !!document.querySelector("#f-s1Head") && [...document.querySelectorAll("#pane-foot button")].some(x=>/Send Test/.test(x.textContent)) && ![...document.querySelectorAll("#pane-foot button")].some(x=>/Approve/.test(x.textContent));
