@@ -43,6 +43,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   const h3=buildEmail(ed,false);
   out.sideTable=/<td class="mm-sp" width="162" valign="top"[^>]*><img src="https:\/\/higherlogicdownload\.s3\.amazonaws\.com\/x\/sq\.png"[^>]*><\/td><td class="mm-st" valign="top" style="padding:0"><p[^>]*>A first paragraph beside the picture[^<]*<\/p><\/td><\/tr><\/table><h3[^>]*>Next Subhead/.test(h3) && !/float:left/.test(h3.split("A first paragraph")[0].slice(-600))
     && /@media only screen and \(max-width:480px\)\{td\.mm-sp,td\.mm-st\{display:block!important/.test(emailForSend(ed));
+  /* membership levels run Executive, Associate, Corporate whatever order the logos were added in; sponsor tiers keep theirs */
+  out.groupOrder=logoGroups([{group:"Corporate Member"},{group:"Executive Champion"},{group:"Platinum"},{group:"Associate Champion"},{group:"Gold"}]).map(g=>g.k).join("|")==="Executive Champion|Associate Champion|Corporate Member|Platinum|Gold";
   out.ok=Object.values(out).every(v=>v===true);
   return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
