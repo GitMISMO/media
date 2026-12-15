@@ -363,9 +363,11 @@ function renderMailchimp(){
       '<div class="tile"><div class="v">'+done.length+'</div><div class="k">Sent</div><div class="s">logged here</div></div>'+
       '<div class="tile"><div class="v">'+(sent.length?pct(avgOpen):"—")+'</div><div class="k">Average Open Rate</div><div class="s">across sends with results</div></div>'+
     '</div></div>'+
+    (typeof mcbCard==="function"?mcbCard():"")+   /* Email Builder: type it in, Outlook-safe HTML, test and schedule through Mailchimp (Dec 15, 2026) */
     '<div class="card"><div class="ch"><h2>Campaigns</h2><span class="cnt">'+list.length+'</span></div>'+(list.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Send On</th><th>Campaign</th><th>Audience</th><th>Owner</th><th>Status</th><th class="n">Opens</th><th class="n">Clicks</th></tr></thead><tbody>'+pieceRows(up.concat(done,cxd),["aud","stats","review"])+'</tbody></table></div>':'<div class="empty">No campaigns logged. Mailchimp audiences built so far include the compliance list and the tech list.</div>')+'</div>';
   $("#mc-new",el).onclick=()=>newPiece("mailchimp");
   wireMailchimpHero(el);
+  if(typeof wireMcb==="function"){ wireMcb(el); mcbTidy(); }
   wirePieceRows(el);
 }
 
