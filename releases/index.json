@@ -1,5 +1,5 @@
 {
- "live": "20261215-1054",
+ "live": "20261215-1218",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -238,6 +238,13 @@
    "savedAt": "2026-12-15T15:54:01Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Sponsor Posts card collapses"
+  },
+  {
+   "version": "20261215-1218",
+   "sha256": "ad0596cb1de79785ca2dfeac0c3c3f74cd75d51d2bf72399a0ef5b74075e0b41",
+   "savedAt": "2026-12-15T17:18:00Z",
+   "by": "MISMOGH",
+   "how": "published from the test copy: MISMO Matters test fixes: contents indent, picture beside text, Outlook gaps"
   }
  ],
  "history": [
@@ -471,6 +478,13 @@
    "action": "publish",
    "version": "20261215-1054",
    "replaced": "20261215-1028"
+  },
+  {
+   "at": "2026-12-15T17:18:00Z",
+   "by": "MISMOGH",
+   "action": "publish",
+   "version": "20261215-1218",
+   "replaced": "20261215-1054"
   }
  ]
 }
