@@ -4,6 +4,7 @@ Newest first. One line per change people would notice, plus anything that change
 
 ## 2026-12-15 · Mailchimp Email Builder
 
+- Jonna, Dec 15, 2026: the Email Builder card shows only to Jonna until she has gone over it with Amy and tested it ("i need to go over it with her and test it a few times before we hand it over"). To hand it over, empty `MCB_PREVIEW` in app55.js.
 - Jonna, Dec 15, 2026: the Mailchimp page has an **Email Builder**. Amy (or anyone on the team) types the email in, and MISMO Media builds Outlook-safe HTML in MISMO's Mailchimp design (tables throughout, an Outlook-only section, IBM Plex with Segoe UI and Arial behind it, squared buttons, phone styles, Mailchimp's unsubscribe and browser links). Paste-your-own HTML works too. Every email shows on Desktop and Phone with an **Outlook Check**; **Check Any HTML** runs it on HTML made anywhere. **Send Test** makes the campaign in Mailchimp and sends a test (MISMO and MBA addresses only); **Approve & Schedule** is Amy's alone and only for the HTML that was tested; Mailchimp sends it at the scheduled time. Sending is the new **Mailchimp sends** job in marketing-hq-data (every 5 minutes); System Health has a "Mailchimp Sends" row. New data: `mcdrafts` (the emails) and `mcsend` (what the job did).
 
 ## 2026-12-15 · Certifications: Badges, Short Program Names, Amy Can Reword
