@@ -2322,6 +2322,7 @@ tr.cxrow td .t2{display:inline-block;width:100%}
 .imfile.f-mp4,.imfile.f-mov{background:linear-gradient(160deg,#06202f,#0d314c)}
 .imfile.f-zip{background:linear-gradient(160deg,#2f4a5c,#5b7183)}
 .imfile-pv .imfile{min-height:180px;border-radius:8px}
+.mu-list{display:grid;gap:8px}.mu-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:6px;padding:8px 10px;background:var(--surface)}.mu-row .btn{flex:none;white-space:nowrap}.mu-miss{color:var(--bad)}
 </style>
 <style>
 /* ---- the wow layer ---- */
@@ -4147,7 +4148,10 @@ function openSection(ed,k,isNew,recurring){
     : {k:"name",label:"Section Name",ph:"e.g. Summit Sponsor Spotlight",wide:true});
   if(auto){
     const list = k==="newcert" ? (typeof cnFor==="function"?cnFor(ed).map(x=>x.text):[]) : k==="micdup" ? epsInWindow(ed).map(e=>epWord(e)+": "+(e.title||"")+(e.youtubeDone?"":" (not on YouTube yet)")) : newsInWindow(ed).map(n=>(n.kind==="press"?"Press release · ":"")+(n.outlet?n.outlet+" – ":"")+(n.headline||""));
-    fields.push({sec:"What Goes In"},{k:"_auto",type:"html",html:()=>'<div class="ro">'+(list.length?esc(list.join("\n")).replace(/\n/g,"<br>"):(k==="newcert"?"No new certifications approved for this edition yet. They come from the CMS: approve them under New Certifications from the CMS on this page.":"Nothing yet for this window ("+esc(fS(add(prevPublish(ed),1)))+" to "+esc(fS(ed.dates.publish))+"). Add it on the "+(k==="micdup"?"Mic'd Up":"In the News")+" page and it shows up here."))+'</div>'},
+    /* Mic'd Up: each episode as it prints (guest and company), with Edit Episode, so a wrong name or company is fixed on
+       the episode itself (Amy, Dec 14, 2026: "I can't change it since it is automatic") */
+    const muRows=k==="micdup" ? epsInWindow(ed).map(e=>'<div class="mu-row"><div><b>'+esc(epWord(e))+(e.title?': '+esc(e.title):'')+'</b>'+(e.youtubeDone?'':' <i>(not on YouTube yet)</i>')+'<div class="t2">'+(e.guests?esc(e.guests)+(e.company?', '+esc(e.company):' <span class="mu-miss">(no company)</span>'):'<span class="mu-miss">No guest listed</span>')+'</div></div><button type="button" class="btn sm" data-sec-ep="'+esc(e.id)+'">Edit Episode</button></div>').join("") : "";
+    fields.push({sec:"What Goes In"},{k:"_auto",type:"html",html:()=>muRows?'<div class="ro mu-list">'+muRows+'<div class="hint">These come from each episode on the Mic\'d Up page. To change a guest, company or title, press Edit Episode; this section updates on its own.</div></div>':'<div class="ro">'+(list.length?esc(list.join("\n")).replace(/\n/g,"<br>"):(k==="newcert"?"No new certifications approved for this edition yet. They come from the CMS: approve them under New Certifications from the CMS on this page.":"Nothing yet for this window ("+esc(fS(add(prevPublish(ed),1)))+" to "+esc(fS(ed.dates.publish))+"). Add it on the "+(k==="micdup"?"Mic'd Up":"In the News")+" page and it shows up here."))+'</div>'},
       {k:"intro",label:"Intro Line",type:"rich",rows:3,ph:k==="newcert"?"Optional, e.g. Congratulations to the organizations that earned their first MISMO certification.":k==="micdup"?"MISMO Mic'd Up spotlights the voices shaping the future of real estate finance…":"MISMO regularly shares key updates…"});
   } else if(isLogoSec(k)){
     const L=LOGO_SECS[k];
@@ -4181,7 +4185,8 @@ function openSection(ed,k,isNew,recurring){
     {k:"imageUrl",label:"Image Link in Higher Logic",type:"url",ph:"https://"},
     {k:"imageAlt",label:"Image Description",ph:"For screen readers, e.g. Deborah Jones headshot"},
     {k:"imageSize",label:"Picture Size",type:"select",opts:[["","Automatic (headshots go small)"],["full","Full Width"],["half","Half Width, Centered"],["small","Small, Beside the Text"]],hint:"Small puts the picture at the left with the text running beside it. Good for headshots."},
-    {k:"hdrUrl",label:"Section Header Graphic",type:"url",ph:meta.hdr?"Using the October header graphic":"Plain text header",hint:meta.hdr?"Leave blank to use the header graphic from the October edition":"Paste a header graphic link, or leave blank for a text header"});
+    {k:"hdrLib",label:"Section Header Graphic From the Image Library",type:"select",blank:true,opts:hdrLibOpts(doc.hdrLib),hint:"A wide graphic (like the other section headers) uploaded to the Image Library. It goes to Higher Logic on its own, so the email can show it."},
+    {k:"hdrUrl",label:"Or a Header Graphic Link",type:"url",ph:meta.hdr?"Using the October header graphic":"Plain text header",hint:meta.hdr?"Leave blank to use the header graphic from the October edition":"Paste a header graphic link, or leave blank for a text header"});
   if(isRec) fields.push({sec:"Every Month"},{k:"_rec",type:"html",wide:true,html:()=>recPaneHtml(ed,k)});
   fields.push({sec:"Who and Status"},
     {k:"owner",label:"Collecting It",type:"select",opts:PEOPLE},
@@ -4190,6 +4195,8 @@ function openSection(ed,k,isNew,recurring){
     {k:"amyNotes",label:"Amy's Notes",type:"rich",rows:3,ph:"Edits, questions or a request for a different graphic"});
   fields.push({sec:"Also Use It In"},{k:"reuse",label:"Where else this copy and image go",type:"checks",opts:REUSE.map(([v,l])=>[v,l])});
   const save = async v=>{
+    /* a link copied from a picture on this page (blob:) or pasted picture data only works in that browser tab, so the email shows a broken picture (Dec 14, 2026) */
+    if(/^\s*(blob:|data:)/i.test(v.hdrUrl||"")){ toast("That header link only works on your screen. Pick the graphic under Section Header Graphic From the Image Library instead.", 8000); throw new Error("kept"); }
     if(isRec){ const r=recOf(k); const name=String(v.name||"").trim()||(r&&r.name)||"Recurring Section"; delete v.name;
       if(await recSave(k, {name, owner:v.owner||(r&&r.owner)||"Kelly", from:v.from||"", start:(r&&r.start)||ed.month})===false) return false; }
     if(isNew){ const order=edSections(ed).map(s=>s.k); if(!order.includes(k)){ order.push(k); await patch("editions",ed.id,{order}); } } await put("sections",id,Object.assign({},doc,v,{month:ed.month,key:k})); if(isLogoSec(k) && v.logos) rememberLogos(v.logos);
@@ -4201,7 +4208,7 @@ function openSection(ed,k,isNew,recurring){
       {label:"Request Changes", run:async v=>{ await save(Object.assign(v,{status:"changes"})); toast("Back to Kelly with notes"); closePane(true); }}
     ],
     del: (!SEC[k] && !isRec && S.sections[id]) ? async()=>{ await remove("sections",id); await patch("editions",ed.id,{order:edSections(ed).map(s=>s.k).filter(x=>x!==k)}); } : null,
-    after: b=>{ if(isLogoSec(k)) wireLogos(b, doc, ed, k); else wireImage(b, doc, v=>{ doc.imageId=v; }); if(k==="cert") wireCert(b, doc, ed); if(isRec) wireRec(b, ed, k); }
+    after: b=>{ $$("[data-sec-ep]",b).forEach(x=>x.onclick=()=>openEpisode(x.dataset.secEp)); if(isLogoSec(k)) wireLogos(b, doc, ed, k); else wireImage(b, doc, v=>{ doc.imageId=v; }); if(k==="cert") wireCert(b, doc, ed); if(isRec) wireRec(b, ed, k); }
   });
   PANE.set = out=>{ if(doc.imageId!==undefined) out.imageId=doc.imageId||""; if(doc.imageLib!==undefined) out.imageLib=doc.imageLib||"";
     if(isLogoSec(k) && PANE.logos){ out.logos=PANE.logos().filter(l=>l.id).map(l=>({id:l.id, name:(l.name||"").trim(), group:(l.group||"").trim(), url:(l.url||"").trim()})); } if(k==="thanks" && PANE.sponsorsAuto){ out.sponsorsAuto=!!PANE.sponsorsAuto(); } if(k==="cert" && PANE.certAuto){ out.certAuto=!!PANE.certAuto(); } };
@@ -4335,6 +4342,15 @@ function emBtn(href, label, bg, color, o){
   return '<table role="presentation" cellpadding="0" cellspacing="0"'+(o.center?' align="center" style="margin:0 auto"':'')+'><tr><td bgcolor="'+bg+'" style="background:'+bg+';border-radius:3px;padding:'+pad+';'+EM_F+'font-size:'+fs+'px;line-height:1.2;font-weight:700"><a href="'+href+'" style="'+EM_F+'color:'+color+';text-decoration:none;font-weight:700;font-size:'+fs+'px;line-height:1.2;white-space:nowrap">'+label+'</a></td></tr></table>';
 }
 function emGap(inner, top, bottom, center){ return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td'+(center?' align="center"':'')+' style="padding:'+(top||0)+'px 0 '+(bottom||0)+'px'+(center?';text-align:center':'')+'">'+inner+'</td></tr></table>'; }
+/* a section's header graphic: a picture from the Image Library (its Higher Logic link; on screen, the picture itself) or a pasted link */
+function secHdr(d, preview){
+  const im=d && d.hdrLib && S.images[d.hdrLib];
+  if(im && !im.archived){ if(im.hlUrl) return im.hlUrl; if(preview){ const s=imgSrc(im); if(s) return s; } }
+  const u=String((d&&d.hdrUrl)||"").trim(); return /^https?:\/\//i.test(u) ? u : "";
+}
+function hdrLibOpts(cur){
+  return vals("images").filter(im=>im && !im.archived && (im.id===cur || (+im.w && +im.h && im.w/im.h>=3) || /header/i.test(im.name||""))).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).map(im=>[im.id, (im.name||im.file||"Picture")+(im.hlUrl?"":" (going to Higher Logic)")]);
+}
 function buildEmail(ed, preview, opt){
   opt = opt || hdrOpt(ed);
   /* Laid out like the hand-built November edition: a 600px column, full-width section header
@@ -4345,9 +4361,13 @@ function buildEmail(ed, preview, opt){
   const P=F+'font-size:16px;line-height:1.7;margin:0 0 14px;color:'+ink;
   const A='color:'+link+';font-weight:600;text-decoration:underline';
   /* subheads flow beside a small picture like the rest of the text, so there's no empty space beside a headshot (Nov 13, 2026) */
-  const H3=F+'font-size:17.5px;line-height:1.35;color:'+navy+';margin:24px 0 10px;font-weight:700;padding-top:6px';
-  const pic=b=>{ const r=rtImgInfo(b.ref), z=RT_SIZE[rtSize(b.size)], half=z[0]!=="full", w=z[3];
-    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+z[2]+'%;max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
+  const H3=F+'font-size:17.5px;line-height:1.35;color:'+navy+';margin:24px 0 10px;font-weight:700;padding-top:6px;text-wrap:wrap';
+  const pic=b=>{ const r=rtImgInfo(b.ref), z=RT_SIZE[rtSize(b.size)], half=z[0]!=="full";
+    /* a tall picture (a portrait headshot) is no taller than a square one of the same size, so headshots in one edition
+       come out the same size (Jonna, Dec 15, 2026: "the same size as the ICE headshot") */
+    const ar=r.im && +r.im.w && +r.im.h ? r.im.w/r.im.h : 0;
+    let w=z[3], pct=z[2]; if(half && ar && ar<1){ const nw=Math.round(z[3]*1.02*ar); if(nw<w){ pct=Math.round(z[2]*nw/z[3]*10)/10; w=nw; } }
+    const tag=(src,extra)=>'<img src="'+esc(src)+'" alt="'+esc(b.alt||"")+'" width="'+w+'"'+(extra||'')+' style="display:block;width:'+pct+'%;max-width:'+w+'px;height:auto;margin:'+(half?'4px auto 18px':'4px 0 18px')+';border:0'+(r.hl?'':';outline:2px dashed #e0a440;outline-offset:-2px')+'" border="0">';
     /* a picture in the text starts below a small picture beside the text, so a centered one is centered on the
        whole column, not squeezed into the space beside the headshot (Nov 13, 2026) */
     const wrap=x=>'<!--[if mso]><br clear="all"><![endif]--><div style="clear:both'+(half?';text-align:center':'')+'">'+x+'</div>';
@@ -4389,7 +4409,7 @@ function buildEmail(ed, preview, opt){
       const cert=isCertSpot(s);
       const cnew = s.k==="cert" && !newcertOn(ed) && typeof certNewsEmail==="function" ? certNewsEmail(ed) : "";
       if(!cert && !cnew && !d.headline && !d.body && !d.quote) return;
-      if(!cert && d.headline) inner+='<h2 style="'+F+'font-size:24px;line-height:1.27;letter-spacing:-.012em;color:'+navy+';margin:0 0 16px;font-weight:700">'+esc(d.headline)+'</h2>';
+      if(!cert && d.headline) inner+='<h2 style="'+F+'font-size:24px;line-height:1.27;letter-spacing:-.012em;color:'+navy+';margin:0 0 16px;font-weight:700;text-wrap:wrap">'+esc(d.headline)+'</h2>';
       const lib=d.imageLib&&S.images[d.imageLib], local=lib?imgSrc(lib):(d.imageId?"/_blob/"+d.imageId:"");
       const hl=d.imageUrl||(lib&&lib.hlUrl)||"";
       const isz=leadSize(d, lib);
@@ -4418,7 +4438,9 @@ function buildEmail(ed, preview, opt){
       else if(cm==="link") inner+='<p style="margin:2px 0 18px;'+F+'font-size:15.5px;line-height:1.5"><a href="'+esc(safeHref(d.ctaUrl))+'" style="color:#14486e;font-weight:700;text-decoration:underline">'+esc(ctaWords(d))+'&nbsp;&rarr;</a></p>';
       }
     }
-    const hdr = (opt==="2" && HDR2_KEYS.includes(s.k)) ? HDR2_BASE+(HDR2_FILE[s.k]||s.k+".jpg") : (d.hdrUrl||s.meta.hdr);
+    /* a section that opens with a subhead starts at the top like the rest, not 30px lower (Jonna, Dec 15, 2026) */
+    inner=inner.replace(/^(<h3 style="[^"]*?)margin:24px 0 10px;([^"]*?)padding-top:6px;/, "$1margin:0 0 10px;$2padding-top:0;");
+    const hdr = (opt==="2" && HDR2_KEYS.includes(s.k)) ? HDR2_BASE+(HDR2_FILE[s.k]||s.k+".jpg") : (secHdr(d, preview)||s.meta.hdr);
     toc.push([anchor,name]);
     blocks.push(
       (hdr ? '<tr><td style="padding:0"><a name="'+anchor+'" id="'+anchor+'" style="display:block;text-decoration:none"><img src="'+esc(hdr)+'" alt="'+esc(name)+'" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;vertical-align:top" border="0"></a></td></tr>'
@@ -4433,7 +4455,9 @@ function buildEmail(ed, preview, opt){
   });
   /* In This Issue: two columns, numbered down the left column first */
   const half=Math.ceil(toc.length/2), tl=(i)=>{ const t=toc[i]; if(!t) return ''; return '<a href="#'+t[0]+'" style="text-decoration:none;color:'+navy+';'+F+'font-size:14px;font-weight:600"><span style="'+M+'color:#2477b8;font-size:12px;font-weight:500">'+String(i+1).padStart(2,"0")+'</span>&nbsp;&nbsp;'+esc(t[1])+'</a>'; };
-  let tocRows=''; for(let r=0;r<half;r++){ const last=r===half-1; tocRows+='<tr><td width="50%" valign="top" style="padding:0 10px '+(last?0:9)+'px 0">'+tl(r)+'</td><td width="50%" valign="top" style="padding:0 0 '+(last?0:9)+'px 10px">'+tl(r+half)+'</td></tr>'; }
+  /* each column stacks on its own, so a title that wraps in one column doesn't push the other column down (Jonna, Dec 15, 2026) */
+  const tcol=(a,b)=>{ let h=''; for(let i=a;i<b;i++) h+='<div style="margin:0 0 '+(i===b-1?0:9)+'px;line-height:1.4">'+tl(i)+'</div>'; return h; };
+  const tocRows='<tr><td width="50%" valign="top" style="padding:0 10px 0 0">'+tcol(0,half)+'</td><td width="50%" valign="top" style="padding:0 0 0 10px">'+tcol(half,toc.length)+'</td></tr>';
   const out = EMAIL_FONTS+'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f6fa;margin:0;padding:0"><tr><td align="center" style="padding:24px 12px">'+
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #d8e5ef">'+
     '<tr><td style="padding:0"><a name="mm-top" id="mm-top" style="display:block;text-decoration:none"><img src="'+MAST_IMG+'" alt="MISMO Matters" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;vertical-align:top" border="0"></a></td></tr>'+
@@ -8907,6 +8931,7 @@ function hlNeeded(){
   vals("images").filter(isLogo).forEach(add);
   const ed=curEdition(); if(ed) edSections(ed).filter(s=>s.on).forEach(s=>{ const d=s.doc;
     if(d.imageLib && !d.imageUrl) add(S.images[d.imageLib]);
+    if(d.hdrLib) add(S.images[d.hdrLib]);
     mdBlocks(d.body).forEach(b=>{ if(b.t==="img"){ const r=rtImgInfo(b.ref); if(r.im) add(r.im); } });
     if(isLogoSec(s.k)) logoPicks(ed,s.k).forEach(l=>add(S.images[l.id])); });
   return [...out.values()];
@@ -9225,7 +9250,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-12 14:29 ET · c6e0fd5";
+const BUILD = "2026-12-15 10:15 ET · 5b31809";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -11232,16 +11257,27 @@ function cnLogo(x){
   if(!P){ if(typeof cpProviders==="function" && !CN.provAsk){ CN.provAsk=true; cpProviders().then(()=>{ if(TAB==="matters") renderMatters(); }).catch(()=>{}); } return ""; }
   const pv=P[String(x.slug||"").toLowerCase()] || P[x.slug]; return pv && ok(pv.logo) ? String(pv.logo).trim() : "";
 }
+/* each logo's shape, read once, so square and wide logos come out the same visual size (Jonna, Dec 15, 2026) */
+const CN_AR={};
+function cnAr(u){
+  if(CN_AR[u]!==undefined) return CN_AR[u]||2.6;
+  CN_AR[u]=0; try{ const i=new Image(); i.onload=()=>{ CN_AR[u]=(i.naturalWidth&&i.naturalHeight)?i.naturalWidth/i.naturalHeight:2.6; if(typeof TAB!=="undefined" && TAB==="matters" && typeof renderMatters==="function") renderMatters(); }; i.onerror=()=>{ CN_AR[u]=2.6; }; i.src=u; }catch(e){ CN_AR[u]=2.6; }
+  return 2.6;
+}
+/* the same area for every logo, no wider than the box and no taller than about half of it */
+function cnFit(ar, box){ const A=box*box*0.3, maxH=Math.round(box*0.46); let w=Math.sqrt(A*ar), h=Math.sqrt(A/ar);
+  if(w>box){ w=box; h=box/ar; } if(h>maxH){ h=maxH; w=maxH*ar; } return {w:Math.round(w), h:Math.round(h)}; }
 function certNewsEmail(ed){
   const xs=cnFor(ed); if(!xs.length) return "";
-  const logo=(x,w)=>{ const u=cnLogo(x); return u ? '<img src="'+esc(u)+'" width="'+w+'" alt="'+esc(x.org)+' logo" style="display:block;width:'+w+'px;max-width:'+w+'px;height:auto;border:0">' : ""; };
+  const logo=(x,box)=>{ const u=cnLogo(x); if(!u) return ""; const z=cnFit(cnAr(u), box);
+    return '<img src="'+esc(u)+'" width="'+z.w+'" height="'+z.h+'" alt="'+esc(x.org)+' logo" style="display:block;margin:0 auto;width:'+z.w+'px;height:'+z.h+'px;max-width:'+box+'px;border:0">'; };
   const F=EM_F, navy="#0d314c", line="#dde9f2", M="font-family:'IBM Plex Mono',Consolas,monospace;";
   const firsts=xs.filter(x=>x.first), renew=xs.filter(x=>!x.first);
   const head='<div style="'+M+'font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#2477b8;font-weight:600;margin:0 0 6px">New MISMO Certifications</div>'+
     '<div style="'+F+'font-size:20px;line-height:1.25;color:'+navy+';font-weight:700;margin:0 0 12px">'+(firsts.length&&renew.length?'Congratulations to the newest MISMO certified providers and to those who renewed':renew.length?'Congratulations to the providers who renewed their MISMO certification':'Congratulations to the newest MISMO certified providers')+'</div>';
-  const first=x=>'<tr>'+(cnLogo(x)?'<td width="124" valign="middle" style="padding:10px 14px 10px 0;border-bottom:1px solid '+line+'">'+logo(x,110)+'</td>':'')+'<td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
+  const first=x=>'<tr>'+(cnLogo(x)?'<td width="124" align="center" valign="middle" style="padding:10px 14px 10px 0;border-bottom:1px solid '+line+'">'+logo(x,110)+'</td>':'')+'<td style="padding:10px 0;border-bottom:1px solid '+line+'"><div style="'+M+'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1a8a5c;font-weight:700;margin:0 0 3px">First Certification &middot; '+esc(cnProg(x.program).label)+'</div>'+
     '<div style="'+F+'font-size:16px;line-height:1.45;color:'+navy+';font-weight:700">'+esc(x.org)+'</div><div style="'+F+'font-size:15px;line-height:1.55;color:#1d2b36">'+esc(x.text)+'</div></td></tr>';
-  const ren=x=>'<tr>'+(cnLogo(x)?'<td width="96" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+logo(x,84)+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
+  const ren=x=>'<tr>'+(cnLogo(x)?'<td width="108" align="center" valign="middle" style="padding:8px 12px 8px 0;border-bottom:1px solid '+line+'">'+logo(x,96)+'</td>':'<td width="14" valign="top" style="padding:6px 0;'+F+'font-size:11px;line-height:20px;color:#74bfeb">&#11042;</td>')+'<td style="padding:6px 0 6px 6px;border-bottom:1px solid '+line+';'+F+'font-size:14.5px;line-height:20px;color:#1d2b36">'+esc(x.text)+'</td></tr>';
   return emGap('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid '+line+';border-top:4px solid #1a8a5c;border-radius:8px"><tr><td style="padding:20px 22px">'+head+
     (firsts.length?'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+firsts.map(first).join("")+'</table>':'')+
     (renew.length?'<div style="'+F+'font-size:14px;font-weight:700;color:'+navy+';margin:'+(firsts.length?'16px':'0')+' 0 4px">Renewed</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+renew.map(ren).join("")+'</table>':'')+
