@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-15 · Plain-Text Copy: Certifications Once, One Pair of Quotes
+
+- Jonna, Dec 15, 2026 (editor's review): Copy Plain Text no longer lists the new certifications twice when the Certifications section is on, and a quote that already has quotation marks no longer gets a second pair.
+
 ## 2026-12-15 · Certification Logos Ready Before Copy HTML; Member Levels in Order
 
 - Jonna, Dec 15, 2026: a byline at the top of a section with a small picture (like "President's VieauxPoint / By Brian Vieaux") sits under the title above the picture, and the article starts beside the picture.
