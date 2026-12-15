@@ -4,6 +4,7 @@ Newest first. One line per change people would notice, plus anything that change
 
 ## 2026-12-15 · Certification Logos Ready Before Copy HTML; Member Levels in Order
 
+- Jonna, Dec 15, 2026: a byline at the top of a section with a small picture (like "President's VieauxPoint / By Brian Vieaux") sits under the title above the picture, and the article starts beside the picture.
 - Jonna, Dec 15, 2026: Copy HTML now waits until every certification logo has been found (they come from MyMISMO's provider list, which takes a moment on a page just opened); if they aren't in yet, it says so and asks you to press Copy HTML again. A company with no logo shows its name in the logo column, so the Renewed list lines up. New Member Welcome groups always run Executive, Associate, then Corporate (Chair first when there is one), whatever order the logos were added in.
 
 ## 2026-12-15 · MISMO Matters Test Fixes: Contents, Pictures Beside Text, Gaps
