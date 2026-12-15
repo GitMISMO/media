@@ -82,7 +82,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   /* a renewal Jonna approves goes in under Renewed (CN-340, Amy's ask) */
   await cnSet(avenId, {status:"approved", edition:d.edition});
   const h3=buildEmail(ed), t3=buildText(ed);
-  out.renewalIn=cnFor(ed).map(x=>x.org).join()==="Take Three Technologies,Aven" && /Renewed/.test(h3) && /its 6th renewal; certified since September 2020/.test(h3) && /and to those who renewed/.test(h3)
+  out.renewalIn=cnFor(ed).map(x=>x.org).join()==="Take Three Technologies,Aven" && /Renewed/.test(h3) && /its 6th renewal; certified since September 2020/.test(h3) && /and to Those Who Renewed/.test(h3)
     && /Renewed:\n• Aven renewed/.test(t3);
   await cnSet(avenId, {status:"draft"});
   /* the panel: edit the words */
