@@ -15,6 +15,7 @@
    Staff edit; a view-only person sees the same page and saves nothing (put() refuses). Nothing is sent from here. */
 const BC_FORM="https://www.mismo.org/events/bootcamp-instructor";
 const BC_YEAR=2027, BC_LESSONS=[1,2,3,4], BC_SLOTS=["a","b"];
+const BC_REG={"2027-02-22": "https://www.mba.org/conferences-and-education/event/2027/02/22/default-calendar/mismo-boot-camp-february-2027-online-83872", "2027-06-09": "https://www.mba.org/conferences-and-education/event/2027/06/09/default-calendar/mismo-boot-camp-june-2027-salt-lake-city-ut-83881", "2027-07-12": "https://www.mba.org/conferences-and-education/event/2027/07/12/default-calendar/mismo-boot-camp-july-2027-online-83879", "2027-09-15": "https://www.mba.org/conferences-and-education/event/2027/09/15/default-calendar/mismo-boot-camp-september-2027-bethesda-md-83882", "2027-11-15": "https://www.mba.org/conferences-and-education/event/2027/11/15/default-calendar/mismo-boot-camp-november-2027-online-83880"};   /* CN-614: each Boot Camp's MBA.org registration page (public links, not codes) */
 const BC_SESSIONS=[   /* CN-434: the form's five Boot Camps, keyed by the date the form saves (id = date) */
   {id:"2027-02-22", label:"February 22 and 23, Online (12:45 to 4:00 PM ET)", kind:"online", date:"2027-02-22"},
   {id:"2027-06-09", label:"June 9 and 10, Spring Summit, Salt Lake City (9:00 AM to 12:00 PM MT)", kind:"summit", date:"2027-06-09"},
@@ -24,7 +25,24 @@ const BC_SESSIONS=[   /* CN-434: the form's five Boot Camps, keyed by the date t
 const BC_STATUS=[["new","New"],["contacted","Contacted"],["scheduled","Scheduled"],["notthisyear","Not This Year"]];
 const BC = {q:"", status:"", lesson:"", session:""};
 const bcStatusName=s=>(BC_STATUS.find(x=>x[0]===s)||BC_STATUS[0])[1];
-const bcSessions=()=>{ const r=(S.bootcamp||{})["sessions-"+BC_YEAR]; return (r && Array.isArray(r.sessions) && r.sessions.length) ? r.sessions : BC_SESSIONS; };
+const bcSessions=()=>{ const r=(S.bootcamp||{})["sessions-"+BC_YEAR]; return ((r && Array.isArray(r.sessions) && r.sessions.length) ? r.sessions : BC_SESSIONS).map(x=>Object.assign({}, x, {reg:BC_REG[x.id]||""})); };
+/* CN-614: the 2027 Boot Camp codes. Staff type them; they live only in marketing-hq-data (collection bootcamp, records code-<id>), never in this repository, a feed or the website. */
+const BC_CODES=[["complimentary","Complimentary Code","100% off all five "+BC_YEAR+" Boot Camps"],["youngpro","Young Professional Code","$100 off all five "+BC_YEAR+" Boot Camps, for people under 35"]];
+const bcCode=id=>(S.bootcamp||{})["code-"+id]||{};
+function bcCodesCard(ed){
+  const row=([id,name,use])=>{ const c=bcCode(id), v=String(c.code||"");
+    return '<tr><td><b>'+esc(name)+'</b><span class="t2">'+esc(use)+'</span></td><td>'+(v?'<code>'+esc(v)+'</code>':'<span class="chip">Not saved yet</span>')+'</td><td>'+(v&&c.updatedBy?esc(c.updatedBy)+(c.updatedAt?'<span class="t2">'+esc(lbDay(String(c.updatedAt).slice(0,10)))+'</span>':""):"")+'</td><td class="r">'+
+      (v?'<button class="btn sm" type="button" data-bccopy="'+id+'">Copy</button> ':"")+'<button class="btn sm" type="button" data-bccode="'+id+'"'+(ed?"":" disabled")+'>'+(v?"Edit":"Add")+'</button></td></tr>'; };
+  return '<div class="card"><div class="ch"><h2>'+BC_YEAR+' Boot Camp Codes</h2><span class="note">Staff only. Kept in the private records, never on the website.</span></div>'+
+    '<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Code For</th><th>Code</th><th>Saved By</th><th></th></tr></thead><tbody>'+BC_CODES.map(row).join("")+'</tbody></table></div>'+
+    '<p class="foot">The complimentary code is also saved in Member 360, which emails it to members who ask on the Boot Camp page. Give the young professional code to people who email info@mismo.org.</p></div>'; }
+function bcEditCode(id){
+  const d=BC_CODES.find(x=>x[0]===id); if(!d) return; const c=bcCode(id);
+  openPane({eye:"Boot Camp "+BC_YEAR, title:d[1], data:{code:c.code||""},
+    fields:[{k:"_d",type:"html",html:()=>'<p class="hint" style="margin:0">'+esc(d[2])+'. Saved only in the private records.</p>'},{k:"code",label:"Code"}],
+    save:async v=>put("bootcamp","code-"+id,{year:BC_YEAR, kind:id, code:String(v.code||"").trim()})});
+}
+
 const bcSession=id=>bcSessions().find(s=>s.id===id);
 const bcPeople=()=>vals("instructors").filter(r=>r && r.email && !r._deletedAt && !r.archived && (+r.year||BC_YEAR)===BC_YEAR).sort((a,b)=>String(b.sentAt).localeCompare(String(a.sentAt)));
 const bcName=r=>r?([r.firstName,r.lastName].filter(Boolean).join(" ")||r.email||"—"):"Someone removed";
@@ -96,8 +114,9 @@ function renderBootcamp(){
       '<div class="tile"><div class="v">'+regs.length+'</div><div class="k">Free Registrations</div><div class="s">'+regs.filter(r=>r.use&&r.use.usedBy).length+' used</div></div></div></div>'+
     '<div class="card"><div class="ch"><h2>'+BC_YEAR+' Lineup</h2><span class="note">Two places per lesson. Click a name under Offered to place them as Asked, Confirm when they agree, × to take them out.</span></div>'+
       '<div class="tw" tabindex="0"><table class="t bc-grid"><thead><tr><th>Session</th>'+BC_LESSONS.map(l=>'<th>Lesson '+l+'</th>').join("")+'</tr></thead><tbody>'+
-      ss.map(s=>'<tr><td><b>'+esc(s.label)+'</b><span class="t2">'+(s.kind==="online"?"Online":"At the Summit")+(s.date?" · "+esc(lbDay(s.date)):"")+'</span></td>'+BC_LESSONS.map(l=>cell(s,l)).join("")+'</tr>').join("")+'</tbody></table></div></div>'+
+      ss.map(s=>'<tr><td><b>'+esc(s.label)+'</b><span class="t2">'+(s.kind==="online"?"Online":"At the Summit")+(s.date?" · "+esc(lbDay(s.date)):"")+'</span>'+(s.reg?'<a class="t2" href="'+esc(s.reg)+'" target="_blank" rel="noopener">Register on MBA.org</a>':'')+'</td>'+BC_LESSONS.map(l=>cell(s,l)).join("")+'</tr>').join("")+'</tbody></table></div></div>'+
     wow+
+    bcCodesCard(ed)+
     '<div class="card"><div class="ch"><h2>Responses</h2><span class="cnt">'+list.length+'</span><div class="r">'+
       '<select id="bc-fs" aria-label="Status"><option value="">Every Status</option>'+BC_STATUS.map(([v,l])=>'<option value="'+v+'"'+(BC.status===v?" selected":"")+'>'+l+'</option>').join("")+'</select>'+
       '<select id="bc-fl" aria-label="Lesson"><option value="">Every Lesson</option>'+BC_LESSONS.map(l=>'<option value="'+l+'"'+(String(BC.lesson)===String(l)?" selected":"")+'>Lesson '+l+'</option>').join("")+'</select>'+
@@ -112,6 +131,8 @@ function renderBootcamp(){
       regs.map(r=>'<tr><td><b>'+esc(bcName(r.person))+'</b>'+(r.person&&r.person.company?'<span class="t2">'+esc(r.person.company)+'</span>':'')+'</td><td>'+esc(r.why)+'</td><td>'+esc(r.good)+'</td><td>'+(r.use&&r.use.usedBy?esc(r.use.usedBy)+(r.use.usedFor?'<span class="t2">'+esc(r.use.usedFor)+'</span>':''):'<span class="chip">Not used yet</span>')+'</td><td class="r"><button class="btn sm" type="button" data-bcreg="'+esc(r.instructor+"|"+r.key)+'"'+(ed?"":" disabled")+'>Record Use</button></td></tr>').join("")+'</tbody></table></div>'
       :'<div class="empty">None yet. They appear as places are confirmed.</div>')+'</div>'+
     '<p class="foot">The form is at <a href="'+BC_FORM+'" target="_blank" rel="noopener">'+esc(BC_FORM.replace("https://",""))+'</a>. Answers come in by themselves; nobody is added to MISMO Matters and nothing is sent from here.</p>';
+  $$("[data-bccode]",el).forEach(b=>b.onclick=()=>bcEditCode(b.dataset.bccode));
+  $$("[data-bccopy]",el).forEach(b=>b.onclick=()=>copyText(String(bcCode(b.dataset.bccopy).code||""),"Code"));
   $("#bc-link",el).onclick=()=>copyText(BC_FORM,"Boot Camp instructor form link");
   $("#bc-ses",el).onclick=bcEditSessions;
   $$("[data-bcdo]",el).forEach(b=>b.onclick=()=>bcAct(b.dataset.bcdo, b.dataset.bci, b.dataset.bcs, +b.dataset.bcl));

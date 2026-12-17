@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-17 · Boot Camp: MBA.org Links and Codes (CN-614)
+
+- Perry (rule 7c), Dec 17, 2026: each 2027 Boot Camp in the Lineup has a **Register on MBA.org** link (new tab). A **2027 Boot Camp Codes** card (complimentary, young professional) lets staff type, edit and copy the codes; they are saved only in marketing-hq-data (collection `bootcamp`, records `code-complimentary` and `code-youngpro`), never in this repository, a feed or the website.
+
 ## 2026-12-17 · LinkedIn Graphics: New Footer Line
 
 - Amy, Dec 16, 2026 (through Jonna): the line along the bottom of the LinkedIn graphics MISMO Media draws (Session Graphics, New Certifications, Sponsor Posts) now reads "MISMO: Where the Industry Builds What’s Next" instead of "MISMO® · The Mortgage Industry Standards Maintenance Organization". Graphics made from now on carry it.
