@@ -40,3 +40,15 @@ assert.ok(plan({ editions: { '2026-13': { ...dec, month: '2026-13' } } }, before
 assert.ok(plan({ editions: { '2026-12': { ...dec, html: '<html>not a page</html>' } } }, before).why);
 assert.ok(plan({ editions: { '2026-12': { ...dec, sentOn: '' } } }, before).why);
 console.log('matters-web: all checks pass');
+
+// CN-620: vieauxPoint.html, the column body as simple HTML, cleaned
+import { cleanHtml } from './matters-web.mjs';
+assert.equal(cleanHtml('<p class="x" style="a">Hi <b>there</b> <a href="https://x.org/a?b=1&c=2" target="_blank">l</a><script>alert(1)</script><img src=x></p><a href="javascript:1">j</a>'),
+  '<p>Hi <strong>there</strong> <a href="https://x.org/a?b=1&amp;c=2">l</a></p><a>j</a>');
+const d2 = plan({ editions: { '2026-12': { ...dec, vieauxPoint: { ...dec.vieauxPoint, html: '<p>Body <em>text</em>.</p><ul><li>One</li></ul>' } } } }, before, {}, now);
+const e2 = JSON.parse(d2.files['matters/editions.json']).editions[0];
+assert.equal(e2.vieauxPoint.html, '<p>Body <em>text</em>.</p><ul><li>One</li></ul>');
+// a feed without html keeps the body already in the file for the same article
+const d3 = plan({ editions: { '2026-12': dec } }, JSON.parse(d2.files['matters/editions.json']), { '2026-12': dec.html }, now);
+assert.equal(d3.files['matters/editions.json'], undefined);
+console.log('CN-620 ok');

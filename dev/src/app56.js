@@ -2,7 +2,7 @@
    The website's Newsletter Editions pop-up and the About MISMO "President's Vieaux Point" card read
    resources.mismo.org/media/matters/editions.json, and each edition's web version lives at media/matters/YYYY-MM/.
    Once an edition is marked Sent, MISMO Media writes data/feed-matters-web.json in its own project (marketing-hq):
-     {updatedAt, editions:{"YYYY-MM":{month, label, sentOn, version, vieauxPoint:{title, summary}, html, at}}}
+     {updatedAt, editions:{"YYYY-MM":{month, label, sentOn, version, vieauxPoint:{title, summary, html}, html, at}}}
    html is the edition's web page (buildWebPage, the same newsletter that was sent). The "MISMO Matters on the website"
    workflow in GitMISMO/media (.github/matters-web.mjs) reads it every 15 minutes, writes matters/YYYY-MM/index.html and
    puts the edition, newest first, in matters/editions.json. Public content only. The Vieaux Point summary is one
@@ -20,7 +20,21 @@ function mwVieaux(ed){
   const title=String(d.headline||"").trim();
   const text=mdPlain(String(d.body||"")).replace(/\s+/g," ").trim()
     .replace(/^President[’']s Vieaux Point\s*/i,"").replace(/^By Brian Vieaux[^.]*?President of MISMO\s*/i,"").trim();
-  return title ? {title, text} : null;
+  return title ? {title, text, html:mwBodyHtml(d.body)} : null;
+}
+/* CN-620: the column's body as simple HTML for the website (p, h3, ul/ol/li, a, strong, em; no pictures, styles or scripts).
+   Left out: the "President's Vieaux Point" line, the byline and the #VieauxPoint tag, which the website's page adds itself. */
+function mwBodyHtml(body){
+  const lines=String(body||"").replace(/\r/g,"").split("\n").filter(l=>!/^\s*\**President[’']s Vieaux Point\**\s*$/i.test(l) && !/^\s*\*?By Brian Vieaux[^\n]*$/i.test(l) && !/^\s*#VieauxPoint\s*$/i.test(l));
+  const fix=h=>h.replace(/<b>/g,"<strong>").replace(/<\/b>/g,"</strong>").replace(/<i>/g,"<em>").replace(/<\/i>/g,"</em>").replace(/ target="_blank" rel="noopener"/g,"");
+  return mdBlocks(lines.join("\n")).map(b=>{
+    if(b.t==="img") return "";
+    if(b.t==="p"){
+      if(b.lines.length===1 && RT_HEAD.test(b.lines[0].trim())) return "<h3>"+fix(mdInline(b.lines[0].trim().replace(RT_HEAD,"$1")))+"</h3>";
+      return "<p>"+b.lines.map(l=>fix(mdInline(l))).join("<br>")+"</p>";
+    }
+    return "<"+b.t+">"+b.items.map(i=>"<li>"+fix(mdInline(i)).replace(/\n/g,"<br>")+"</li>").join("")+"</"+b.t+">";
+  }).join("");
 }
 /* the article's opening sentence, when no summary can be written */
 function mwFirst(text){ const m=String(text||"").match(/^(.{40,260}?[.!?])(\s|$)/); return (m?m[1]:String(text||"").slice(0,220)).trim(); }
@@ -54,7 +68,7 @@ async function mwSync(){
         const html=pages[ed.month], version=(html.match(/version (\w+)/)||[])[1]||"", c=cur[ed.month]||null, v=mwVieaux(ed);
         const sum=v ? await mwSummary(ed.month, v, c && c.vieauxPoint && {summary:c.vieauxPoint.summary, sig:c.vieauxSig}) : null;
         const e={month:ed.month, label:monthName(ed.month), sentOn:String((ed.dates||{}).publish||"").slice(0,10), version};
-        if(v) e.vieauxPoint={title:v.title, summary:sum.summary};
+        if(v) e.vieauxPoint={title:v.title, summary:sum.summary, html:v.html};
         if(v) e.vieauxSig=sum.sig;
         e.html=html;
         const same=c && c.version===version && c.sentOn===e.sentOn && JSON.stringify(c.vieauxPoint||null)===JSON.stringify(e.vieauxPoint||null) && c.html===html;

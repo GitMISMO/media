@@ -22,6 +22,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   const e=(feed().editions||{})[mo]||{};
   out.sent=!!e.html && /^<!doctype html>/i.test(e.html) && /MISMO Matters \| March 2031/.test(e.html) && e.label==="March 2031" && e.sentOn==="2031-03-20" && !!e.version && !!e.at;
   out.vieaux=!!e.vieauxPoint && e.vieauxPoint.title==="A Test Vieaux Point" && /^Brian Vieaux explains/.test(e.vieauxPoint.summary);
+  out.vieauxHtml=!!e.vieauxPoint && /^<p>This is the opening line of the article for the test\. It goes on from there\.<\/p>$/.test(e.vieauxPoint.html||"");
   out.askedOnce=asked===1;
   /* nothing changed: no new save, no new summary */
   const before=window.__puts; MW.last=""; await mwSync(); out.noRewrite=window.__puts===before && asked===1;

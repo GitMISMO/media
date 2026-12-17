@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-17 · Vieaux Point Column Body on the Website (CN-620)
+
+- Website, approved by Jonna Dec 17, 2026: each edition in matters/editions.json can carry `vieauxPoint.html`, Brian's full column as simple HTML (p, h3, ul/ol/li, a, strong, em; no pictures, styles or scripts; without the title, byline and #VieauxPoint, which the website's page adds). MISMO Media writes it into data/feed-matters-web.json as part of each edition it shares, and the website workflow copies it (cleaned) into editions.json. December 2026 is filled in; title and summary are unchanged.
+
 ## 2026-12-17 · MISMO Matters on the Website, by Itself (CN-615)
 
 - Website, approved by Jonna Dec 17, 2026: the December 2026 edition is on the website (its web version at media/matters/2026-12/ and its entry, with Brian's Vieaux Point, in matters/editions.json). From now on, once an edition is marked Sent, MISMO Media shares it in data/feed-matters-web.json (marketing-hq-data) and the new "MISMO Matters on the website" workflow puts the web version and the editions list up within about 15 minutes. November and earlier stay as they were. System Health has a "MISMO Matters on the Website" line.
