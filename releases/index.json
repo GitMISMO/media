@@ -1,5 +1,5 @@
 {
- "live": "20261217-1132",
+ "live": "20261217-1332",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -280,6 +280,13 @@
    "savedAt": "2026-12-17T16:32:36Z",
    "by": "jycritchley",
    "how": "published from the test copy"
+  },
+  {
+   "version": "20261217-1332",
+   "sha256": "a52e719190989ec9b3a3201e46b552df199032ed9b0bcec8dc62f527d19b8943",
+   "savedAt": "2026-12-17T18:32:26Z",
+   "by": "mismo-systems[bot]",
+   "how": "published from the test copy: CN-614 Boot Camp links and codes card; CN-615 MISMO Matters on the website"
   }
  ],
  "history": [
@@ -555,6 +562,13 @@
    "action": "publish",
    "version": "20261217-1132",
    "replaced": "20261215-1508"
+  },
+  {
+   "at": "2026-12-17T18:32:26Z",
+   "by": "mismo-systems[bot]",
+   "action": "publish",
+   "version": "20261217-1332",
+   "replaced": "20261217-1132"
   }
  ]
 }
