@@ -110,7 +110,7 @@ async function sppDraw(a, logoImg){
   if(logoImg) g.fillText(nm, W/2, ly+lz+30+62);
   g.textAlign="left";
   g.fillStyle="rgba(116,191,235,.55)"; g.fillRect(64, H-56, W-128, 2);
-  g.fillStyle="rgba(169,216,243,.85)"; g.font=F(500,19); g.fillText("MISMO® · The Mortgage Industry Standards Maintenance Organization", 64, H-24);
+  g.fillStyle="rgba(169,216,243,.85)"; g.font=F(500,19); g.fillText("MISMO: Where the Industry Builds What’s Next", 64, H-24);
   return await new Promise(res=>c.toBlob(res, "image/png"));
 }
 /* draw (or redraw) a post's graphic; false while there's no logo */

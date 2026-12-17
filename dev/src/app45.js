@@ -116,7 +116,7 @@ async function sgDraw(x){
       g.textAlign="left"; });
   }
   g.fillStyle="rgba(116,191,235,.55)"; g.fillRect(70, H-56, W-140, 2);
-  g.fillStyle="rgba(169,216,243,.85)"; g.font=F(500,20); g.fillText("MISMO® · The Mortgage Industry Standards Maintenance Organization", 70, H-24);
+  g.fillStyle="rgba(169,216,243,.85)"; g.font=F(500,20); g.fillText("MISMO: Where the Industry Builds What’s Next", 70, H-24);
   return c.toDataURL("image/png");
 }
 function sgImage(x){

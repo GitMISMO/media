@@ -165,7 +165,7 @@ async function cpDraw(x, size, pics){
     g.fillStyle="#74bfeb"; g.font=cpF(700,22); g.fillText(kind.toUpperCase(), m, y+14);
   }
   g.fillStyle="rgba(116,191,235,.55)"; g.fillRect(m, H-(sq?60:48), W-2*m, 2);
-  g.fillStyle="rgba(169,216,243,.85)"; g.font=cpF(500,sq?20:17); g.fillText("MISMO® · The Mortgage Industry Standards Maintenance Organization", m, H-(sq?26:20));
+  g.fillStyle="rgba(169,216,243,.85)"; g.font=cpF(500,sq?20:17); g.fillText("MISMO: Where the Industry Builds What’s Next", m, H-(sq?26:20));
   return c.toDataURL("image/png");
 }
 /* the graphic for one size, or null with the pictures that are missing */
