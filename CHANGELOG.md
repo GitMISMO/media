@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-17 · LinkedIn Graphics: New Footer Line
+
+- Amy, Dec 16, 2026 (through Jonna): the line along the bottom of the LinkedIn graphics MISMO Media draws (Session Graphics, New Certifications, Sponsor Posts) now reads "MISMO: Where the Industry Builds What’s Next" instead of "MISMO® · The Mortgage Industry Standards Maintenance Organization". Graphics made from now on carry it.
+
 ## 2026-12-15 · Mailchimp Email Builder
 
 - Jonna, Dec 15, 2026: the Email Builder card shows only to Jonna until she has gone over it with Amy and tested it ("i need to go over it with her and test it a few times before we hand it over"). To hand it over, empty `MCB_PREVIEW` in app55.js.
