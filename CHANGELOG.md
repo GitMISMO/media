@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-17 · MISMO Matters on the Website, by Itself (CN-615)
+
+- Website, approved by Jonna Dec 17, 2026: the December 2026 edition is on the website (its web version at media/matters/2026-12/ and its entry, with Brian's Vieaux Point, in matters/editions.json). From now on, once an edition is marked Sent, MISMO Media shares it in data/feed-matters-web.json (marketing-hq-data) and the new "MISMO Matters on the website" workflow puts the web version and the editions list up within about 15 minutes. November and earlier stay as they were. System Health has a "MISMO Matters on the Website" line.
+
 ## 2026-12-17 · Boot Camp: MBA.org Links and Codes (CN-614)
 
 - Perry (rule 7c), Dec 17, 2026: each 2027 Boot Camp in the Lineup has a **Register on MBA.org** link (new tab). A **2027 Boot Camp Codes** card (complimentary, young professional) lets staff type, edit and copy the codes; they are saved only in marketing-hq-data (collection `bootcamp`, records `code-complimentary` and `code-youngpro`), never in this repository, a feed or the website.
