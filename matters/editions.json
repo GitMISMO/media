@@ -1,6 +1,16 @@
 {
-  "updated": "2026-11-20T01:19:24Z",
+  "updated": "2026-12-17T17:54:38Z",
   "editions": [
+    {
+      "month": "2026-12",
+      "label": "December 2026",
+      "sentOn": "2026-12-17",
+      "url": "https://resources.mismo.org/media/matters/2026-12/",
+      "vieauxPoint": {
+        "title": "Your Vote Will Shape MISMO’s Eight Business Domains",
+        "summary": "Nominations are in for MISMO’s eight new Business Domains, and Brian Vieaux explains why member companies’ votes will shape which problems each domain tackles first in 2027."
+      }
+    },
     {
       "month": "2026-11",
       "label": "November 2026",
