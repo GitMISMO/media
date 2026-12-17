@@ -53,7 +53,7 @@ function logoWall(ed, s, preview){
   const logo=l=>{ const im=S.images[l.id]||{}; const hl=im.hlUrl||"", src=hl||(preview?imgSrc(im):"");
     const ar=(+im.w && +im.h) ? im.w/im.h : 2.6, h=ar>=2.2?58:ar>=1.4?70:84, w=Math.round(Math.max(64,Math.min(200,h*ar)));
     const inner = src
-      ? '<img src="'+esc(src)+'" alt="'+esc(l.name||im.name||"")+'" width="'+w+'" style="display:block;margin:0 auto;width:'+w+'px;max-width:100%;height:auto;border:0'+(hl?'':';outline:2px dashed #e0a440;outline-offset:3px')+'" border="0"'+(hl||src?'':' data-mmimg="'+esc(l.id)+'"')+'>'
+      ? '<img src="'+esc(src)+'" alt="'+esc(l.name||im.name||"")+'" width="'+w+'" style="display:block;margin:0 auto;width:100%;max-width:'+w+'px;height:auto;border:0'+(hl?'':';outline:2px dashed #e0a440;outline-offset:3px')+'" border="0"'+(hl||src?'':' data-mmimg="'+esc(l.id)+'"')+'>'
       : '<div style="'+F+'font-size:18px;line-height:1.3;font-weight:700;color:'+navy+'">'+esc(l.name||im.name||"")+'</div>';
     const linked = safeHref(l.url) ? '<a href="'+esc(safeHref(l.url))+'" style="text-decoration:none;display:block">'+inner+'</a>' : inner;
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" valign="middle" bgcolor="#ffffff" height="112" style="background:#ffffff;border:1px solid '+cardB+';'+(dark?'border-top:3px solid #74bfeb;':'')+'border-radius:6px;padding:16px 10px;height:112px;text-align:center">'+linked+'</td></tr></table>'; };
@@ -72,7 +72,7 @@ function logoWall(ed, s, preview){
     const ar=(+im.w && +im.h) ? im.w/im.h : 2.6, sq=Math.round(Math.sqrt(T.lw*T.lh)*0.85),
       w=Math.round(Math.max(36, Math.min(T.lw, T.lh*ar), ar<1.6 ? sq*Math.min(1,ar) : 0));
     const inner = src
-      ? '<img src="'+esc(src)+'" alt="'+esc(l.name||im.name||"")+'" width="'+w+'" style="display:block;margin:0 auto;width:'+w+'px;max-width:100%;height:auto;border:0'+(hl?'':';outline:2px dashed #e0a440;outline-offset:3px')+'" border="0">'
+      ? '<img src="'+esc(src)+'" alt="'+esc(l.name||im.name||"")+'" width="'+w+'" style="display:block;margin:0 auto;width:100%;max-width:'+w+'px;height:auto;border:0'+(hl?'':';outline:2px dashed #e0a440;outline-offset:3px')+'" border="0">'
       : '<div style="'+F+'font-size:13px;line-height:1.25;font-weight:700;color:'+navy+'">'+esc(l.name||im.name||"")+'</div>';
     const linked = safeHref(l.url) ? '<a href="'+esc(safeHref(l.url))+'" style="text-decoration:none;display:block">'+inner+'</a>' : inner;
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" valign="middle" bgcolor="#ffffff" height="'+T.h+'" style="background:#ffffff;border:1px solid #dde9f2;border-top:3px solid '+T.c+';border-radius:5px;padding:8px 6px;height:'+T.h+'px;text-align:center">'+linked+'</td></tr></table>'; };

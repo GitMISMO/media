@@ -270,7 +270,7 @@ function buildWebPage(ed){
     /* the website shows this page in a frame (mismo.org/about-mismo/mismo-matters), so links open in a new tab;
        the jump links inside the newsletter stay on the page (Nov 20, 2026) */
     '<base target="_blank">'+
-    '<style>html{scroll-behavior:smooth}body{margin:0;background:#f1f6fa}a[name]{scroll-margin-top:12px}a[data-mm-copy].ok{color:#0f7b5c!important}</style></head><body>'+
+    '<style>html{scroll-behavior:smooth}body{margin:0;background:#f1f6fa}a[name]{scroll-margin-top:12px}a[data-mm-copy].ok{color:#0f7b5c!important}img{max-width:100%;height:auto}'+MM_PHONE_CSS+'</style></head><body>'+
     buildEmail(ed,false,hdrOpt(ed)).replace(/<a (?![^>]*\btarget=)([^>]*?)href="#/g,'<a $1target="_self" href="#')+
     '<script>document.addEventListener("click",function(e){var a=e.target.closest("a[data-mm-copy]");if(!a)return;e.preventDefault();var u=location.href.split("#")[0]+"#"+a.getAttribute("data-mm-copy");history.replaceState(null,"",u);var l=a.querySelector("[data-mm-label]");function ok(){if(!l)return;l.textContent="Link Copied";a.classList.add("ok");setTimeout(function(){l.textContent="Copy Link";a.classList.remove("ok")},2200)}if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,function(){prompt("Copy this link",u)});else prompt("Copy this link",u)});<\/script>'+
     /* inside the website's frame the page has no scroll of its own, so a jump link asks the website to scroll to that section (Nov 20, 2026) */
@@ -406,7 +406,7 @@ function buildEmail(ed, preview, opt){
              table, so it gets the picture floated on its own, with Outlook's own spacing (hspace) as the gap */
           return '<!--[if !mso]><!--><table role="presentation" align="left" cellpadding="0" cellspacing="0" style="float:left"><tr><td style="padding:4px 22px 14px 0">'+im+'</td></tr></table><!--<![endif]-->'+
             '<!--[if mso]><img src="'+esc(src)+'" alt="'+esc(d.imageAlt||"")+'" width="140" align="left" hspace="12" vspace="4" style="width:140px;height:auto" border="0"><![endif]-->'; })()
-        : isz==="half" ? '<img src="'+esc(src)+'" alt="'+esc(d.imageAlt||"")+'" width="272" style="display:block;width:272px;max-width:100%;height:auto;margin:0 auto 18px;border:0" border="0">'
+        : isz==="half" ? '<img src="'+esc(src)+'" alt="'+esc(d.imageAlt||"")+'" width="272" style="display:block;width:100%;max-width:272px;height:auto;margin:0 auto 18px;border:0" border="0">'
         : '<img src="'+esc(src)+'" alt="'+esc(d.imageAlt||"")+'" width="544" style="display:block;width:100%;max-width:544px;height:auto;margin:0 0 18px;border:0" border="0">';
       let pic='';
       if(hl) pic=img(hl);
@@ -440,7 +440,7 @@ function buildEmail(ed, preview, opt){
     blocks.push(
       (hdr ? '<tr><td style="padding:0"><a name="'+anchor+'" id="'+anchor+'" style="display:block;text-decoration:none"><img src="'+esc(hdr)+'" alt="'+esc(name)+'" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;vertical-align:top" border="0"></a></td></tr>'
            : '<tr><td bgcolor="#e4f2fb" style="background:#e4f2fb;padding:38px 28px;border-top:1px solid #cfe1ef;border-bottom:1px solid #cfe1ef"><a name="'+anchor+'" id="'+anchor+'"></a><div style="'+F+'font-size:27px;font-weight:700;letter-spacing:-.012em;color:'+navy+';line-height:1.2">'+esc(name)+'</div></td></tr>')+
-      '<tr><td style="padding:28px 28px 4px">'+inner+'</td></tr>'+
+      '<tr><td class="mm-px" style="padding:28px 28px 4px">'+inner+'</td></tr>'+
       /* the foot of every section: Copy Link on the left (the section's own address on the web version, like the
          Axios editions had), Back to Top on the right */
       '<tr><td style="padding:14px 28px 22px;border-top:1px solid #e5eef5"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'+
@@ -454,7 +454,7 @@ function buildEmail(ed, preview, opt){
   /* each column stacks on its own, so a title that wraps in one column doesn't push the other column down (Jonna, Dec 15, 2026) */
   const tcol=(a,b)=>{ let h=''; for(let i=a;i<b;i++) h+=tl(i, i===b-1?0:7); return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'+h+'</table>'; };
   const tocRows='<tr><td width="50%" valign="top" style="padding:0 10px 0 0">'+tcol(0,half)+'</td><td width="50%" valign="top" style="padding:0 0 0 10px">'+tcol(half,toc.length)+'</td></tr>';
-  const out = EMAIL_FONTS+'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f6fa;margin:0;padding:0"><tr><td align="center" style="padding:24px 12px">'+
+  const out = EMAIL_FONTS+'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f6fa;margin:0;padding:0"><tr><td class="mm-out" align="center" style="padding:24px 12px">'+
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #d8e5ef">'+
     '<tr><td style="padding:0"><a name="mm-top" id="mm-top" style="display:block;text-decoration:none"><img src="'+MAST_IMG+'" alt="MISMO Matters" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;vertical-align:top" border="0"></a></td></tr>'+
     /* the band under the masthead lines up with the masthead picture: the month starts under the MISMO logo and
@@ -513,13 +513,15 @@ function emailCompact(h){
     return (cls.length?' class="'+cls.join(" ")+'"':"")+(s?' style="'+s+'"':"");
   });
 }
+/* on a phone a small picture sits above its text instead of beside it, so the text has the whole width (Dec 15, 2026;
+   the web version too since CN-621, Dec 17, 2026: on a phone the text was squeezed into a strip beside the photo) */
+const MM_PHONE_CSS="@media only screen and (max-width:480px){td.mm-sp,td.mm-st{display:block!important;width:auto!important;padding-right:0!important}td.mm-sp{padding-bottom:14px!important}td.mm-out{padding:10px 0!important}td.mm-px{padding-left:16px!important;padding-right:16px!important}td.mm-cpad{padding:16px 12px!important}}";
 function emailForSend(ed){
   /* the last two rules stop iPhone Mail and Outlook's phone app turning the street address into an underlined link */
   const css=".f{"+EM_F.replace(/;$/,"")+"}"+EM_CLASSES.map(([c,s])=>"."+c+"{"+s+"}").join("")+
     "a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font-size:inherit!important;font-family:inherit!important;font-weight:inherit!important;line-height:inherit!important}"+
     "#MessageViewBody a{color:inherit;text-decoration:none;font-size:inherit;font-family:inherit;font-weight:inherit;line-height:inherit}"+
-    /* on a phone a small picture sits above its text instead of beside it */
-    "@media only screen and (max-width:480px){td.mm-sp,td.mm-st{display:block!important;width:auto!important;padding-right:0!important}}";
+    MM_PHONE_CSS;
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'+
     '<meta http-equiv="X-UA-Compatible" content="IE=edge">\n<title>MISMO Matters | '+esc(monthName(ed.month))+'</title>\n<style type="text/css">'+css+'</style>\n</head>\n'+
     '<body style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%;">\n'+emailCompact(buildEmail(ed))+'\n</body>\n</html>\n';

@@ -78,7 +78,7 @@ function certSpotlight(ed, s, bodyFn, extra, lead){
   const eye='<div style="'+M+'font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#2477b8;font-weight:600;margin:0 0 6px">MISMO Certified &middot; '+count+'</div>';
   const head='<div style="'+F+'font-size:22px;line-height:1.25;letter-spacing:-.012em;color:'+navy+';font-weight:700;margin:0 0 10px">'+esc(title)+'</div>';
   const more='<p style="margin:14px 0 0;'+F+'font-size:14px"><a href="'+esc(listUrl)+'" style="color:#14486e;font-weight:700;text-decoration:none">See every '+esc(p.name.replace(/^Certified /,"certified ").replace(/s$/,""))+' on mismo.org&nbsp;&rarr;</a></p>';
-  const badge=d.certBadge ? '<a href="'+esc(listUrl)+'"><img src="'+esc(d.certBadge)+'" alt="'+esc(p.title)+' badge" width="170" style="display:block;width:170px;max-width:100%;height:auto;margin:0 auto;border:0" border="0"></a>' : '';
+  const badge=d.certBadge ? '<a href="'+esc(listUrl)+'"><img src="'+esc(d.certBadge)+'" alt="'+esc(p.title)+' badge" width="170" style="display:block;width:100%;max-width:170px;height:auto;margin:0 auto;border:0" border="0"></a>' : '';
   let card;
   if(items.length<=10 && badge){
     card='<tr><td width="38%" align="center" valign="middle" style="padding:22px 8px 22px 16px">'+badge+'</td><td width="62%" valign="middle" style="padding:22px 22px 22px 10px">'+eye+head+list(items)+more+'</td></tr>';
