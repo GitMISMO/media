@@ -147,9 +147,10 @@ jobs:
         run: |
           # Commits by the Announcements done workflow (CN-078), the Next summit workflow (CN-098) and the In the News feed
           # (CN-114) touch only announcements-done.json, next-summit.json or inthenews.json, and Publish a Version
-          # (CN-213) only index.html, test/index.html and releases/; none starts a run of its own, so they don't count as
+          # (CN-213) only index.html, test/index.html and releases/, and MISMO Matters on the website (CN-615) only matters/;
+          # none starts a run of its own, so they don't count as
           # a newer change.
-          other=$(git diff --name-only "$GITHUB_SHA" HEAD | grep -vx -e 'announcements-done.json' -e 'next-summit.json' -e 'inthenews.json' -e 'index.html' -e 'test/index.html' -e 'releases/.*' || true)
+          other=$(git diff --name-only "$GITHUB_SHA" HEAD | grep -vx -e 'announcements-done.json' -e 'next-summit.json' -e 'inthenews.json' -e 'index.html' -e 'test/index.html' -e 'releases/.*' -e 'matters/.*' || true)
           if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ] && [ -n "$other" ]; then
             echo "main has moved on since this change was checked; the run for the newer change publishes instead."
             echo "go=no" >> "$GITHUB_OUTPUT"
