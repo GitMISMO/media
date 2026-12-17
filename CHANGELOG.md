@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-17 · MISMO Matters Fits a Phone (CN-621)
+
+- Website, approved by Jonna Dec 17, 2026 (she also pointed out Sponsor Highlight and the Certification Spotlight): on a phone, a small picture beside its text (President’s Vieaux Point, Sponsor Highlight, Certification Spotlight, any section with a headshot) now sits above the text, so the text has the whole width; on a computer it stays beside the text. The edition no longer scrolls sideways on a phone: logos, badges and half-width pictures shrink to fit, and the page and card margins get smaller on narrow screens. Both the email and the web version (which MyMISMO and the website show) carry it; December’s web version is rebuilt with it.
+
 ## 2026-12-17 · Vieaux Point Column Body on the Website (CN-620)
 
 - Website, approved by Jonna Dec 17, 2026: each edition in matters/editions.json can carry `vieauxPoint.html`, Brian's full column as simple HTML (p, h3, ul/ol/li, a, strong, em; no pictures, styles or scripts; without the title, byline and #VieauxPoint, which the website's page adds). MISMO Media writes it into data/feed-matters-web.json as part of each edition it shares, and the website workflow copies it (cleaned) into editions.json. December 2026 is filled in; title and summary are unchanged.
