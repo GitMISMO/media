@@ -9320,7 +9320,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-15 14:50 ET · 08ca364";
+const BUILD = "2026-12-17 11:22 ET · c6a1ffa";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -14174,7 +14174,7 @@ async function sgDraw(x){
       g.textAlign="left"; });
   }
   g.fillStyle="rgba(116,191,235,.55)"; g.fillRect(70, H-56, W-140, 2);
-  g.fillStyle="rgba(169,216,243,.85)"; g.font=F(500,20); g.fillText("MISMO® · The Mortgage Industry Standards Maintenance Organization", 70, H-24);
+  g.fillStyle="rgba(169,216,243,.85)"; g.font=F(500,20); g.fillText("MISMO: Where the Industry Builds What’s Next", 70, H-24);
   return c.toDataURL("image/png");
 }
 function sgImage(x){
@@ -14630,7 +14630,7 @@ async function cpDraw(x, size, pics){
     g.fillStyle="#74bfeb"; g.font=cpF(700,22); g.fillText(kind.toUpperCase(), m, y+14);
   }
   g.fillStyle="rgba(116,191,235,.55)"; g.fillRect(m, H-(sq?60:48), W-2*m, 2);
-  g.fillStyle="rgba(169,216,243,.85)"; g.font=cpF(500,sq?20:17); g.fillText("MISMO® · The Mortgage Industry Standards Maintenance Organization", m, H-(sq?26:20));
+  g.fillStyle="rgba(169,216,243,.85)"; g.font=cpF(500,sq?20:17); g.fillText("MISMO: Where the Industry Builds What’s Next", m, H-(sq?26:20));
   return c.toDataURL("image/png");
 }
 /* the graphic for one size, or null with the pictures that are missing */
@@ -15227,7 +15227,7 @@ async function sppDraw(a, logoImg){
   if(logoImg) g.fillText(nm, W/2, ly+lz+30+62);
   g.textAlign="left";
   g.fillStyle="rgba(116,191,235,.55)"; g.fillRect(64, H-56, W-128, 2);
-  g.fillStyle="rgba(169,216,243,.85)"; g.font=F(500,19); g.fillText("MISMO® · The Mortgage Industry Standards Maintenance Organization", 64, H-24);
+  g.fillStyle="rgba(169,216,243,.85)"; g.font=F(500,19); g.fillText("MISMO: Where the Industry Builds What’s Next", 64, H-24);
   return await new Promise(res=>c.toBlob(res, "image/png"));
 }
 /* draw (or redraw) a post's graphic; false while there's no logo */

@@ -1,5 +1,5 @@
 {
- "live": "20261215-1508",
+ "live": "20261217-1132",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -273,6 +273,13 @@
    "savedAt": "2026-12-15T20:08:55Z",
    "by": "MISMOGH",
    "how": "published from the test copy: Email Builder shown only to Jonna for now"
+  },
+  {
+   "version": "20261217-1132",
+   "sha256": "d0f2bfcea457a607843f649dd66a9a6c2491dae04a3987aef49445435afa10f6",
+   "savedAt": "2026-12-17T16:32:36Z",
+   "by": "jycritchley",
+   "how": "published from the test copy"
   }
  ],
  "history": [
@@ -541,6 +548,13 @@
    "action": "publish",
    "version": "20261215-1508",
    "replaced": "20261215-1432"
+  },
+  {
+   "at": "2026-12-17T16:32:36Z",
+   "by": "jycritchley",
+   "action": "publish",
+   "version": "20261217-1132",
+   "replaced": "20261215-1508"
   }
  ]
 }
