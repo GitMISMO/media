@@ -1,0 +1,60 @@
+# CN-615 (from the Website, approved by Jonna Dec 17, 2026): puts each Sent MISMO Matters edition on the website with no
+# hand step. MISMO Media writes the private GitMISMO/marketing-hq-data's data/feed-matters-web.json once an edition is
+# marked Sent (dev/src/app56.js); this reads it with the read-only secret MARKETING_HQ_DATA_TOKEN and, through
+# .github/matters-web.mjs, writes matters/YYYY-MM/index.html (the web version) and matters/editions.json (the list the
+# website's Newsletter Editions pop-up and President's Vieaux Point card read). Runs every 15 minutes; files change only
+# when an edition does. Without that secret, or if the feed can't be read, nothing changes. Run it by hand from the
+# Actions tab at any time.
+name: MISMO Matters on the website
+on:
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: matters-web
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Read the Sent editions from MISMO Media
+        id: read
+        env:
+          GH_TOKEN: ${{ secrets.MARKETING_HQ_DATA_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::The secret MARKETING_HQ_DATA_TOKEN (read-only access to GitMISMO/marketing-hq-data) isn't set, so the editions can't be updated. They stay as they are."
+            echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if gh api repos/GitMISMO/marketing-hq-data/contents/data/feed-matters-web.json -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/feed.json"; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "No MISMO Matters feed yet (it appears once an edition is marked Sent in MISMO Media). Nothing changed."; echo "go=no" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the files
+        if: steps.read.outputs.go == 'yes'
+        run: |
+          node .github/matters-web.test.mjs
+          node .github/matters-web.mjs "$RUNNER_TEMP/feed.json" .
+          rm -f "$RUNNER_TEMP/feed.json"
+      - name: Publish them
+        if: steps.read.outputs.go == 'yes'
+        run: |
+          git add matters
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "MISMO Matters on the website: the Sent editions and their web versions (CN-615)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then echo "Published."; exit 0; fi
+            sleep $((i*3))
+          done
+          exit 1
