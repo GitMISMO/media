@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-17 · Survey Phone Alerts Go Out by Themselves (CN-623)
+
+- Connected Systems refresh, Dec 17, 2026: MBA Relay Request 17 is live (relay requests 32 and 33), so Summit Survey › Emails and Alerts and Help now say an approved phone alert goes to phones by itself at its time, with no "until then, press Send to Phones" words, so no alert is sent twice.
+
 ## 2026-12-17 · MISMO Matters Fits a Phone (CN-621)
 
 - Website, approved by Jonna Dec 17, 2026 (she also pointed out Sponsor Highlight and the Certification Spotlight): on a phone, a small picture beside its text (President’s Vieaux Point, Sponsor Highlight, Certification Spotlight, any section with a headshot) now sits above the text, so the text has the whole width; on a computer it stays beside the text. The edition no longer scrolls sideways on a phone: logos, badges and half-width pictures shrink to fit, and the page and card margins get smaller on narrow screens. Both the email and the web version (which MyMISMO and the website show) carry it; December’s web version is rebuilt with it.
