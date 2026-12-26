@@ -42,6 +42,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
 const fs=require('fs'), path=require('path'); const src=fs.readFileSync(path.join(__dirname,'..','src','app22.js'),'utf8');
 const hh=src.slice(src.indexOf('System Health (Nov 7, 2026)'));
 r.noAlerts=!/notify\(|\/issues|sendMail|mailto:/.test(hh);
+/* short and background visits report too: a check just after the 2 minutes, and one on coming back to the tab */
+r.shortVisits=/setTimeout\(hhRun, 150000\)/.test(hh) && /visibilitychange[^\n]*hhRun\(\)/.test(hh);
 r.errors=errs;
 r.ok=Object.keys(r).filter(k=>k!=="errors").every(k=>r[k]===true) && !errs.length;
 console.log(JSON.stringify(r)); await b.close(); })();

@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-26 · The Health Report Is Written on Short Visits Too
+
+- System Health's report for the Failure Watcher was only written if MISMO Media was in front at a 5-minute mark, so short or background visits never reported. It now also checks just after the first two minutes and when you come back to the tab. Nothing on screen changes.
+
 ## 2026-12-17 · Survey Phone Alerts Go Out by Themselves (CN-623)
 
 - Connected Systems refresh, Dec 17, 2026: MBA Relay Request 17 is live (relay requests 32 and 33), so Summit Survey › Emails and Alerts and Help now say an approved phone alert goes to phones by itself at its time, with no "until then, press Send to Phones" words, so no alert is sent twice.

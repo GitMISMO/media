@@ -363,6 +363,11 @@ window.addEventListener("mm:err", ()=>{ clearTimeout(HH.shipT); HH.shipT=setTime
 function hhStart(){
   if(HH.started) return; HH.started=true; hhPlace();
   setTimeout(hhRun, 20000); setInterval(()=>{ if(!document.hidden) hhRun(); }, 5*60000); setInterval(hhPlace, 4000);
+/* The report for the Failure Watcher is only written from 2 minutes after loading, so one check runs soon after that
+   (in front or not), and another when someone comes back to a tab that wasn't checked for 5 minutes (Dec 26, 2026:
+   short and background visits never reported, so the watcher thought the check had stopped). */
+setTimeout(hhRun, 150000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && HH.last && Date.now()-Date.parse(HH.last.at)>=5*60000) hhRun(); });
   if((window.__mmErrs||[]).length){ HH.shipT=setTimeout(hhShip, 60000); }
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", hhStart); else hhStart();
