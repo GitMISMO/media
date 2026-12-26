@@ -9322,7 +9322,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-17 15:26 ET · 144e22b";
+const BUILD = "2026-12-26 14:23 ET · 0aa5875";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -9681,6 +9681,11 @@ window.addEventListener("mm:err", ()=>{ clearTimeout(HH.shipT); HH.shipT=setTime
 function hhStart(){
   if(HH.started) return; HH.started=true; hhPlace();
   setTimeout(hhRun, 20000); setInterval(()=>{ if(!document.hidden) hhRun(); }, 5*60000); setInterval(hhPlace, 4000);
+/* The report for the Failure Watcher is only written from 2 minutes after loading, so one check runs soon after that
+   (in front or not), and another when someone comes back to a tab that wasn't checked for 5 minutes (Dec 26, 2026:
+   short and background visits never reported, so the watcher thought the check had stopped). */
+setTimeout(hhRun, 150000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && HH.last && Date.now()-Date.parse(HH.last.at)>=5*60000) hhRun(); });
   if((window.__mmErrs||[]).length){ HH.shipT=setTimeout(hhShip, 60000); }
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", hhStart); else hhStart();
