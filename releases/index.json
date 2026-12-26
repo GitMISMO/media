@@ -1,5 +1,5 @@
 {
- "live": "20261217-1538",
+ "live": "20261226-1444",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -301,6 +301,13 @@
    "savedAt": "2026-12-17T20:38:46Z",
    "by": "jycritchley",
    "how": "published from the test copy: CN-621 phone layout fix and CN-623 survey alert wording"
+  },
+  {
+   "version": "20261226-1444",
+   "sha256": "9445a573780a78e4a73bee31eeaa6af25ddf40a4e9f0227e0efe84e13c5c0b81",
+   "savedAt": "2026-12-26T19:44:37Z",
+   "by": "mismo-systems[bot]",
+   "how": "published from the test copy: Health report is written on short and background visits too"
   }
  ],
  "history": [
@@ -597,6 +604,13 @@
    "action": "publish",
    "version": "20261217-1538",
    "replaced": "20261217-1449"
+  },
+  {
+   "at": "2026-12-26T19:44:37Z",
+   "by": "mismo-systems[bot]",
+   "action": "publish",
+   "version": "20261226-1444",
+   "replaced": "20261217-1538"
   }
  ]
 }
