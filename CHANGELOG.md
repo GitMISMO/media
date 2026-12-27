@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-27 · Help Brought Up to Date (Map Check, CN-740)
+
+- Help now matches how things work today: Amy's quote answer goes to Perry and is recorded on the release; LinkedIn posts are posted in LinkedIn (the never-used posting flow is gone); the Boot Camp lineup and its email to Perry; Mailchimp reports are read by themselves; MISMO Media sends the summit survey emails; and the old Claude-version notes are gone. Nothing else changes.
+
 ## 2026-12-26 · The Health Report Is Written on Short Visits Too
 
 - System Health's report for the Failure Watcher was only written if MISMO Media was in front at a 5-minute mark, so short or background visits never reported. It now also checks just after the first two minutes and when you come back to the tab. Nothing on screen changes.
