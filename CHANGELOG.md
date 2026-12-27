@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-27 · Help: Email Builder Is Jonna's Only for Now (Map Check, CN-772)
+
+- Help now says the Mailchimp Email Builder card shows only to Jonna until she has gone over it with Amy and tested it. Nothing else changes.
+
 ## 2026-12-27 · Help Brought Up to Date (Map Check, CN-740)
 
 - Help now matches how things work today: Amy's quote answer goes to Perry and is recorded on the release; LinkedIn posts are posted in LinkedIn (the never-used posting flow is gone); the Boot Camp lineup and its email to Perry; Mailchimp reports are read by themselves; MISMO Media sends the summit survey emails; and the old Claude-version notes are gone. Nothing else changes.

@@ -154,7 +154,8 @@ function mcbTestList(d){ return String(d.testTo||MCB_TEST_DEF).split(/[\s,;]+/).
 
 /* ---------- the card on the Mailchimp page ---------- */
 /* Jonna, Dec 15, 2026: hidden from the team until she has gone over it with Amy and tested it ("i need to go over it with
-   her and test it a few times before we hand it over"). Only Jonna sees the card; empty MCB_PREVIEW to hand it over. */
+   her and test it a few times before we hand it over"). Only Jonna sees the card; empty MCB_PREVIEW to hand it over, and take the
+   "shows only to Jonna" sentence out of Help (app6.js) then. */
 const MCB_PREVIEW=["jcritchley@mismo.org","jcritchley@mba.org"];
 const mcbShown=()=>!MCB_PREVIEW.length || MCB_PREVIEW.includes(mcbMe());
 function mcbCard(){

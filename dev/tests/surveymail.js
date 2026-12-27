@@ -7,6 +7,8 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
+/* the made-up summits are in January 2027, so the page's clock starts in December 2026 whatever today is (CN-280) */
+await p.clock.install({time:new Date('2026-12-10T12:00:00-05:00')});
 await p.goto('file://'+process.cwd()+'/live.html');await p.waitForTimeout(2500);
 const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
   document.querySelectorAll('[id^=mn-pop]').forEach(e=>e.remove());
