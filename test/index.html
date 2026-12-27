@@ -5889,7 +5889,7 @@ const HELP = [
   <h3>Mailchimp, Read Automatically</h3>
   <p>The <b>Mailchimp reports</b> workflow in marketing-hq-data reads every sent campaign's report through Mailchimp's API a few times a day (it's set for every 6 hours; GitHub often runs it less often; read only, it never sends anything). Each campaign fills in its Mailchimp record here (matched by campaign, or the same subject within a day), and campaigns nobody logged are added. <b>Bots:</b> Mailchimp's count includes opens and clicks from bots and email security scanners, and its API can't leave them out, while its report screen does. So the API's numbers are kept as <b>Opens Counting Bots</b> and <b>Clicks Counting Bots</b>, and the real opens and clicks are typed in from the report screen (bot filtering on) into <b>Unique Opens</b> and <b>Unique Clicks</b>. A send waiting for them shows <b>Real Numbers Due</b>; open and click rates count only real numbers. Results' Mailchimp panel shows <b>Real People and Bots</b>: the bot opens and clicks left out, the rates with and without bots, and MISMO Matters' rate beside them. It needs a Mailchimp API key saved as the <b>MAILCHIMP_API_KEY</b> secret on marketing-hq-data: in Mailchimp, open your profile › <b>Extras</b> › <b>API keys</b> › <b>Create A Key</b>, then paste the whole key (it ends in -us16) into the secret. System Health shows whether it's reading.</p>
   <h3>Mailchimp Email Builder</h3>
-  <p>On the <b>Mailchimp</b> page, <b>Email Builder</b> makes a Mailchimp email from typed copy (since Dec 15, 2026).</p>
+  <p>On the <b>Mailchimp</b> page, <b>Email Builder</b> makes a Mailchimp email from typed copy (since Dec 15, 2026). For now the card shows only to Jonna, until she has gone over it with Amy and tested it; the steps below are how it works once it is handed over.</p>
   <ol>
    <li><b>+ New Email</b>. Fill in the campaign name, subject line, preview text, the audience and who in it gets the email (everyone, or a tag or segment), and the send date and time (Eastern, on a quarter hour).</li>
    <li>Type the email in: the header picture (from the Image Library or a link), the title, tagline, opening and buttons, up to four sections, and the Questions? box. MISMO Media builds the HTML in MISMO's Mailchimp design, laid out in tables so Outlook on Windows keeps it, with IBM Plex where email apps allow it and Segoe UI or Arial where they don't. Or choose <b>Paste my own HTML</b>.</li>
@@ -9315,7 +9315,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-27 05:46 ET · 273ca25";
+const BUILD = "2026-12-27 12:29 ET · c944b89";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -16011,7 +16011,8 @@ function mcbTestList(d){ return String(d.testTo||MCB_TEST_DEF).split(/[\s,;]+/).
 
 /* ---------- the card on the Mailchimp page ---------- */
 /* Jonna, Dec 15, 2026: hidden from the team until she has gone over it with Amy and tested it ("i need to go over it with
-   her and test it a few times before we hand it over"). Only Jonna sees the card; empty MCB_PREVIEW to hand it over. */
+   her and test it a few times before we hand it over"). Only Jonna sees the card; empty MCB_PREVIEW to hand it over, and take the
+   "shows only to Jonna" sentence out of Help (app6.js) then. */
 const MCB_PREVIEW=["jcritchley@mismo.org","jcritchley@mba.org"];
 const mcbShown=()=>!MCB_PREVIEW.length || MCB_PREVIEW.includes(mcbMe());
 function mcbCard(){
