@@ -59,6 +59,7 @@ out=$(node sponsorfeed.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok
 out=$(node mattersweb.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node phonefit.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node liapi.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
+out=$(node liposted.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node certnews.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node informz.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
 out=$(node writerjson.js 2>&1) || true; echo "$out"; echo "$out" | grep -q '"ok":true' || fail=1
