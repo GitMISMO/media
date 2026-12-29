@@ -2,7 +2,7 @@
    When a Mark License Agreement is signed, the CMS emails the company its service mark with the program's badge
    attached, read from Higher Logic at the address below (GitMISMO/cms-data data/service-marks.json, which names
    our image ids as mediaImage). Keep these at the same Higher Logic addresses. If one is replaced, retired or
-   added (a Product, Certified Product Integration, badge say), Jonna posts a Change Notice For "CMS & Assessors"
+   added (one not listed below), Jonna posts a Change Notice For "CMS & Assessors"
    with the program and the new Higher Logic address. This file only warns; it never changes a record or sends.
    Contract: Connections Map row "MISMO Media -> CMS: certification badges". Test: tests/cmsbadges.js. */
 const CMS_BADGES={
@@ -54,5 +54,5 @@ function hhCmsBadges(){
   if(typeof hhRow!=="function") return null;
   const t="Certification Badges for the CMS", n=Object.keys(CMS_BADGES).length, iss=cmsBadgeIssues();
   if(iss.length) return hhRow("cmsbadges",t,"warn",iss.length+" certification badge"+(iss.length===1?" differs":"s differ")+" from what the CMS emails with a signed Mark License Agreement. Ask Jonna to post a Change Notice For CMS & Assessors with the program and the Higher Logic address (or put the old link back).",iss);
-  return hhRow("cmsbadges",t,"ok",n+" badges at the Higher Logic addresses the CMS sends. There is no Product (Certified Product Integration) badge yet; when one is added, ask Jonna for a Change Notice For CMS & Assessors.");
+  return hhRow("cmsbadges",t,"ok",n+" badges at the Higher Logic addresses the CMS sends. If one is added, ask Jonna for a Change Notice For CMS & Assessors.");
 }

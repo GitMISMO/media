@@ -2,6 +2,10 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-29 · Product Certifications Have a Badge (CN-792)
+
+- New Certifications draws Product certifications with the Product Integration badge, the one the CMS uses. Help and System Health no longer say there is no Product badge.
+
 ## 2026-12-29 · Email Builder Card Tidied
 
 - The Email Builder card's explanation now has room around it and reads at normal size, and the empty state is one short line under it (no empty space).

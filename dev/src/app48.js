@@ -16,7 +16,8 @@
      company's provider page www.mismo.org/standards-resources/<slug> (resources.mismo.org/mymismo/data/providers.json,
      providers[slug].logo, read only; Connections Map row "MyMISMO (provider logos) → MISMO Media").
      Badge: badgeUrl (by hand), else the feed's badge field, else CP_BADGE: the 400 x 400 certification badges in our
-     Image Library at the Higher Logic addresses the CMS sends as service marks (CN-151). Product has no badge yet.
+     Image Library at the Higher Logic addresses the CMS sends as service marks (CN-151). Product's badge (CN-792) is the Product Integration one from the
+     website company pages; it isn't in the Image Library, so it has no id.
      A picture that's missing or won't load holds the item as Needs Pictures, saying which; no graphic is made without
      both. Amy can add it by hand (a link, saved; or a file from her computer, kept in this tab only).
    - Amy marks it Scheduled (with the date) or Skipped; either leaves the waiting list. Nothing is posted or sent from
@@ -34,7 +35,7 @@ const CP_BADGE={
   Consultant:{id:"imgsp-52", url:CP_HL+"Certification-Badge-Certified-Consultant-400x400.png", cert:"MISMO Certified Consultant"},
   "SMART Doc":{id:"imgsp-46", url:CP_HL+"Certification-Badge-SMART-Doc-System-400x400.png", cert:"MISMO Certified SMART Doc System"},
   "AI Governance":{id:"imgsp-53", url:CP_HL+"Certification-Badge-AI-Governance-400x400.png", cert:"MISMO Certified AI Governance"},
-  Product:{id:"", url:"", cert:"MISMO Certified Product"}
+  Product:{id:"", url:"https://higherlogicdownload.s3.amazonaws.com/MISMO/b0af7660-1193-44cf-ad90-4073559f7527/UploadedImages/badge-product-integration-640.png", cert:"MISMO Certified Product"}
 };
 const CP_SIZES={wide:{w:1200, h:627, label:"1200 × 627", name:"Post"}, square:{w:1080, h:1080, label:"1080 × 1080", name:"Square"}};
 const cpId=c=>cnId(c).replace(/^cn-/,"cp-");
@@ -89,7 +90,7 @@ function cpBadgeSrc(x){
   const b=CP_BADGE[x.program]; if(!b || !b.url) return null;
   const im=b.id && S.images && S.images[b.id];
   const hl=im && !im.archived && /^https:\/\/higherlogicdownload\.s3\.amazonaws\.com\//.test(im.hlUrl||"") ? im.hlUrl : b.url;
-  return {src:hl, from:"the Image Library (the badge the CMS sends)"};
+  return {src:hl, from:b.id?"the Image Library (the badge the CMS sends)":"the website's badge (the one the CMS uses)"};
 }
 async function cpLogoSrc(x){
   const f=x.feed||{};
@@ -107,7 +108,7 @@ async function cpPics(x){
   const sig=[L&&L.src, B&&B.src].join("|");
   const have=CP.pic[x.id]; if(have && have.sig===sig) return have.p;
   const p=Promise.all([L?mlLoadImg(L.src):null, B?mlLoadImg(B.src):null]).then(([li,bi])=>{
-    const miss=[]; if(!li) miss.push(L?"the company logo (it couldn't be loaded)":"the company logo"); if(!bi) miss.push(B?"the certification badge (it couldn't be loaded)":"the certification badge"+(x.program==="Product"?" (there's no Product badge yet)":""));
+    const miss=[]; if(!li) miss.push(L?"the company logo (it couldn't be loaded)":"the company logo"); if(!bi) miss.push(B?"the certification badge (it couldn't be loaded)":"the certification badge");
     /* a picture that didn't load isn't remembered, so the next look tries it again */
     if(miss.length && CP.pic[x.id] && CP.pic[x.id].p===p) delete CP.pic[x.id];
     return {logo:li, badge:bi, L, B, miss, sig};

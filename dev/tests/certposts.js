@@ -12,7 +12,8 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   document.querySelectorAll('[id^=mn-pop]').forEach(e=>e.remove());
   const pic=(w,h,col)=>{ const c=document.createElement("canvas"); c.width=w; c.height=h; const g=c.getContext("2d"); g.fillStyle=col; g.fillRect(0,0,w,h); return c.toDataURL("image/png"); };
   const logo=pic(300,100,"#c33"), badge=pic(200,200,"#3a3");
-  CP_BADGE.RON.url=badge; CP_BADGE.RON.id="";
+  out.productBadge=/badge-product-integration-640\.png$/.test(CP_BADGE.Product.url);   /* CN-792 */
+  CP_BADGE.RON.url=badge; CP_BADGE.RON.id=""; CP_BADGE.Product.url=badge;
   let provReads=0;
   const real=window.fetch; window.fetch=(u,o)=>String(u).indexOf("/mymismo/data/providers.json")>=0 ? (provReads++, Promise.resolve(new Response(JSON.stringify({providers:{acme:{slug:"acme", logo:"https://example.org/never-used.png"}}}),{status:200}))) : real(u,o);
   const d=n=>add(T(),-n);
@@ -32,7 +33,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.tile=[...document.querySelectorAll("#page-linkedin .tile")].some(t=>/New Certifications/.test(t.innerText) && t.querySelector(".v").textContent==="2");
   const acme=all[0], beta=all[1];
   out.drawn=/^data:image\/png/.test((card().querySelector('[data-cpimg="'+acme.id+'"]')||{}).getAttribute?.("src")||"");
-  out.missing=/Needs Pictures/.test(card().querySelector('[data-cp="'+beta.id+'"]').innerText) && /badge/.test(card().querySelector('[data-cp="'+beta.id+'"]').innerText) && !card().querySelector('[data-cpdl^="'+beta.id+'"]');
+  out.missing=/Needs Pictures/.test(card().querySelector('[data-cp="'+beta.id+'"]').innerText) && /company logo/.test(card().querySelector('[data-cp="'+beta.id+'"]').innerText) && !card().querySelector('[data-cpdl^="'+beta.id+'"]');
   const size=async s=>{ const x=await cpImage(acme,s); const im=new Image(); if(!x.url) return [0,0]; await new Promise(r=>{ im.onload=r; im.onerror=r; im.src=x.url; }); return [im.width, im.height]; };
   out.sizes=JSON.stringify(await size("wide"))==="[1200,627]" && JSON.stringify(await size("square"))==="[1080,1080]";
   window.__cpPng=[(await cpImage(acme,"wide")).url, (await cpImage(acme,"square")).url];
