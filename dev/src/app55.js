@@ -161,12 +161,16 @@ const mcbShown=()=>!MCB_PREVIEW.length || MCB_PREVIEW.includes(mcbMe());
 function mcbCard(){
   if(!mcbShown()) return "";
   const all=vals("mcdrafts").filter(d=>!d.archived).sort((a,b)=>String(b.updatedAt||b.at||"").localeCompare(String(a.updatedAt||a.at||"")));
-  const r=mcbRun(), live=r && r.lastOk && (Date.now()-Date.parse(r.lastOk))<3600000;
+  const r=mcbRun();
+  /* the header note says what the Mailchimp sends job last reported (Jonna, Dec 29, 2026: "text is crowded"; it also said
+     the job hadn't reported in whenever its last check was over an hour old, though GitHub runs it less often than set) */
+  const note=!r ? 'waiting for the first Mailchimp check' : r.ok ? 'Mailchimp connected · checked '+mcbWhen(r.lastOk||r.at) : 'Mailchimp’s last check failed';
   const row=d=>{ const s=mcbState(d); return '<tr class="click" data-mcb="'+esc(d.id)+'"><td>'+esc(d.name||d.subject||"Untitled Email")+'<div class="hint">'+esc(d.subject||"")+'</div></td><td class="nw">'+esc(d.sendDate?fS(d.sendDate)+" "+(d.sendTime||""):"—")+'</td><td>'+(s.cls?'<span class="chip '+s.cls+'">'+esc(s.label)+'</span>':esc(s.label))+'</td></tr>'; };
-  return '<div class="card" id="mcb-card"><div class="ch"><h2>Email Builder</h2><span class="cnt">'+all.length+'</span><span class="note">'+(live?'Mailchimp connected':'the Mailchimp sends job hasn\'t reported in yet')+'</span><div class="r"><button class="btn" type="button" id="mcb-check">Check Any HTML</button><button class="btn pri" type="button" id="mcb-new">+ New Email</button></div></div>'+
-    '<p class="hint" style="margin:0 0 12px">Type the email in, and MISMO Media builds Outlook-safe HTML in MISMO\'s design. Send Test puts it in Mailchimp and sends a test to the team; Amy approves the test, and it\'s scheduled for the send time.</p>'+
-    (all.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Email</th><th>Sends</th><th>Where It Is</th></tr></thead><tbody>'+all.map(row).join("")+'</tbody></table></div>'
-      :'<div class="empty">No emails yet. Press + New Email and type the copy in; the HTML builds itself.</div>')+'</div>';
+  const txt='margin:0;font-size:13px;line-height:1.55;color:var(--ink-2)';
+  return '<div class="card" id="mcb-card"><div class="ch"><h2>Email Builder</h2><span class="cnt">'+all.length+'</span><span class="note" title="'+esc(note)+'">'+esc(note)+'</span><div class="r"><button class="btn" type="button" id="mcb-check">Check Any HTML</button><button class="btn pri" type="button" id="mcb-new">+ New Email</button></div></div>'+
+    '<div class="mcb-intro" style="padding:14px 16px '+(all.length?'12px':'16px')+'"><p style="'+txt+'">Type the email in, and MISMO Media builds Outlook-safe HTML in MISMO’s design. <b>Send Test</b> puts it in Mailchimp and sends a test to the team; once Amy approves the test, it’s scheduled for the send time.</p>'+
+    (all.length?'':'<p style="'+txt+';margin-top:8px;color:var(--ink-3)">No emails yet. Press <b>+ New Email</b> to start one.</p>')+'</div>'+
+    (all.length?'<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Email</th><th>Sends</th><th>Where It Is</th></tr></thead><tbody>'+all.map(row).join("")+'</tbody></table></div>':'')+'</div>';
 }
 function wireMcb(el){
   const n=$("#mcb-new",el); if(n) n.onclick=()=>mcbOpen(null);
