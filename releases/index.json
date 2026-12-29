@@ -1,5 +1,5 @@
 {
- "live": "20261227-1239",
+ "live": "20261229-1202",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -322,6 +322,13 @@
    "savedAt": "2026-12-27T17:39:46Z",
    "by": "mismo-systems[bot]",
    "how": "published from the test copy"
+  },
+  {
+   "version": "20261229-1202",
+   "sha256": "cd0aa66edf8b934279c50a5266ded7a2baa147c6fe4152ed5208ba0997cbb4f3",
+   "savedAt": "2026-12-29T17:02:17Z",
+   "by": "jycritchley",
+   "how": "published from the test copy: LinkedIn posts show Posted everywhere they belong"
   }
  ],
  "history": [
@@ -639,6 +646,13 @@
    "action": "publish",
    "version": "20261227-1239",
    "replaced": "20261227-0556"
+  },
+  {
+   "at": "2026-12-29T17:02:17Z",
+   "by": "jycritchley",
+   "action": "publish",
+   "version": "20261229-1202",
+   "replaced": "20261227-1239"
   }
  ]
 }

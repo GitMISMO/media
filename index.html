@@ -3395,7 +3395,8 @@ const S = {content:{}, micplan:{}, editions:{}, sections:{}, episodes:{}, pieces
 /* Tour mode (CN-059): the MMS's Work Request Journey runs MISMO Media on practice records; see app36.js and dev/shim.html */
 const TOUR=!!window.__mmTourOn; /* CN-213 (Dec 5, 2026): the test copy at resources.mismo.org/media/test/ (dev/test_copy.py sets MM_TEST): reads the real records, saves and sends nothing, runs no background job */ const TEST=window.MM_TEST===true;
 let DB=null, ASSETS=null, SAMPLE=null, LIVE=false, LOADED=new Set(), CONNECTED=false, FIRST_LOAD=0; const HOST_AT_BOOT=!!(window.claude && window.claude.use);
-function vals(c){ return Object.values(S[c]); }
+/* pieces marked sameAs are a second copy of a LinkedIn post that has its own record (liFold, Dec 29, 2026): kept, not counted */
+function vals(c){ const a=Object.values(S[c]); return c==="pieces" ? a.filter(p=>!(p && p.sameAs)) : a; }
 async function getClaude(){
   for(let i=0;i<40 && !(window.claude && window.claude.use);i++) await new Promise(r=>setTimeout(r,100));
   return (window.claude && window.claude.use) ? window.claude : null;
@@ -5770,7 +5771,7 @@ const HELP = [
    <li>Tick tasks off as they're done. Click one to change its date, owner, where it goes or its copy. <b>+ New Task</b> adds your own.</li>
    <li><b>Summit Photos</b> (from MyMISMO): attendees take selfies and photos with friends in the summit frame and send them to MISMO, ticking the box that says MISMO may use them and everyone in them is OK with it. Amy picks the ones she wants in MyMISMO and presses <b>Send to MISMO Media</b>. Each send shows here as a batch, newest first, with each photo's caption, who took it, the Photo Challenge, who's in it and Amy's note. MISMO Media keeps a copy of each photo in SharePoint (Image Library, Summits) and drafts one summit post per batch, set to Ready for Review for Amy, with the captions in the copy and the people to tag in the notes. <b>Nothing posts on its own</b>: Amy reads it, picks the photos and decides whether to post it. Photos without the consent box ticked never come over.</li>
    <li>Summit planning (the agenda, Run of Show, hotel) stays in Summit HQ. This page is only the marketing.</li>
-   <li><b>Session Graphics for LinkedIn</b>: when a General Session or Workshop segment is marked <b>Final</b> in Summit HQ, its LinkedIn graphic (1200 × 1200, MISMO's colors) appears here: the session's title, the summit, the day, date and time, and each speaker's headshot, name, title and company (and role, such as Moderator). It's made from Summit HQ each time, so a change there (the title, the times, a speaker or a headshot) shows at once; to fix something, change it in Summit HQ. A graphic waits until every speaker has a headshot in Summit HQ. Click a graphic to see it full size, <b>Download</b> it, and press <b>Approve</b> once it's right; one that changes after it was approved shows <i>Changed Since Approved</i>. Nothing is posted from here. A session that's no longer Final in Summit HQ drops off and is listed as set aside.</li>
+   <li><b>Session Graphics for LinkedIn</b>: when a General Session or Workshop segment is marked <b>Final</b> in Summit HQ, its LinkedIn graphic (1200 × 1200, MISMO's colors) appears here: the session's title, the summit, the day, date and time, and each speaker's headshot, name, title and company (and role, such as Moderator). It's made from Summit HQ each time, so a change there (the title, the times, a speaker or a headshot) shows at once; to fix something, change it in Summit HQ. A graphic waits until every speaker has a headshot in Summit HQ. Click a graphic to see it full size, <b>Download</b> it, and press <b>Approve</b> once it's right; one that changes after it was approved shows <i>Changed Since Approved</i>. Nothing is posted from here. Once MISMO's LinkedIn page has a post naming the session's speakers (from 60 days before the session up to its day), the graphic shows <i>Posted</i> with the date and <b>See the Post</b>, whether or not it was approved here first. A session that's no longer Final in Summit HQ drops off and is listed as set aside.</li>
   </ul>`},
  {id:"mymismo-team", t:"MyMISMO: Summit Alerts, Next Summit, Updates, Slides, Survey, Reports and Trivia", g:"Channels", b:`
   <p>Everything the MISMO team does with MyMISMO, MISMO's app, is in MISMO Media (since Nov 27, 2026; it used to be on Team HQ). <b>MyMISMO</b> in the left menu, under Channels just below Mailchimp, has <b>Summit Alerts</b>, <b>Next Summit</b> (the next summit's announcement, since Nov 28, 2026; it moved here from Summit HQ), <b>Send an Update</b> (since Nov 28, 2026), <b>Slides</b> (Summit Alerts and Slides moved here from Summit HQ on Nov 27, 2026), <b>Summit Survey</b> (since Nov 28, 2026), <b>Attendee Reports</b> and <b>MISMO Trivia</b>. MyMISMO's numbers are on <b>Results</b>, Summit Photos are on <b>Summits</b>, and <b>Push to MyMISMO</b> is on each MISMO Matters edition and Mic'd Up episode. The agenda, the attendee list and the check-in sessions still come from Summit HQ.</p>
@@ -6073,7 +6074,7 @@ const HELP = [
    <tr><td>YouTube</td><td><b>Every morning, by itself.</b> The <b>Results feed</b> workflow in marketing-hq-data reads views and likes for every video from the channel's public pages.</td><td>Nothing. Watch time and other Studio numbers still come from the monthly YouTube Studio export, if wanted.</td></tr>
    <tr><td>MISMO Matters (Informz)</td><td>Typed in from Higher Logic's report with <b>Record Stats</b>, once a month. The automatic read (the <b>MISMO Matters email numbers (Informz)</b> workflow in marketing-hq-data, every 6 hours) is paused since Dec 5, 2026 until Higher Logic fixes MISMO's API access; System Health says "Updated by hand while the Higher Logic connection is paused" meanwhile, and numbers typed in win over anything read before the pause.</td><td>Nothing for now. When Higher Logic has fixed the access, the workflow is turned back on and the numbers fill in by themselves again.</td></tr>
    <tr><td>Mailchimp</td><td><b>A few times a day, by itself.</b> The <b>Mailchimp reports</b> workflow in marketing-hq-data reads each sent campaign's report and the unsubscribed people, read only.</td><td>Only the real opens and clicks, typed in from Mailchimp's report screen.</td></tr>
-   <tr><td>LinkedIn</td><td><b>Every 3 hours, by itself</b> (live since Nov 25, 2026; nothing is typed in by hand). The <b>LinkedIn page</b> workflow in marketing-hq-data reads the page through the "MISMO Media Page Reporting" app, read only, into <code>data/linkedin.json</code>: every post with its link and numbers, the page's daily totals and followers. MISMO Media matches each post to its record, marks it Posted with its link and fills in the numbers; posts it didn't know about are added. (From Nov 28 to Dec 6, 2026 a copy of the newest posts was also published for MyMISMO's MISMO on LinkedIn tile; since CN-341 that tile opens MISMO's LinkedIn page itself, so the copy is no longer made.)</td><td>A page admin makes a new token about every 60 days; System Health warns ten days ahead.</td></tr>
+   <tr><td>LinkedIn</td><td><b>Every 3 hours, by itself</b> (live since Nov 25, 2026; nothing is typed in by hand). The <b>LinkedIn page</b> workflow in marketing-hq-data reads the page through the "MISMO Media Page Reporting" app, read only, into <code>data/linkedin.json</code>: every post with its link and numbers, the page's daily totals and followers. MISMO Media matches each post to its record, marks it Posted with its link and fills in the numbers; posts it didn't know about are added. A MISMO Matters post Amy rewords before posting is still found (from the day before the edition went out to 45 days after), and a Mic'd Up post is found by the episode's guest or YouTube link even before the episode has an air date. If the read had already added such a post on its own, that copy is folded into MISMO Media's record so the post is counted once. (From Nov 28 to Dec 6, 2026 a copy of the newest posts was also published for MyMISMO's MISMO on LinkedIn tile; since CN-341 that tile opens MISMO's LinkedIn page itself, so the copy is no longer made.)</td><td>A page admin makes a new token about every 60 days; System Health warns ten days ahead.</td></tr>
    <tr><td>In the News</td><td><b>Every morning, by itself.</b> The <b>In the News web search</b> workflow searches Google News and Bing News for MISMO; Brittney's FYI emails come in as they're sent.</td><td>Nothing.</td></tr>
    <tr><td>Website traffic (www.mismo.org)</td><td><b>Every 3 hours, by itself, with today so far.</b> The <b>Web traffic</b> workflow in marketing-hq-data reads Cloudflare Web Analytics (cookie-free; site admins aren't counted) into <code>data/webtraffic.json</code>, plus a month-by-month archive in <code>data/webtraffic-archive/</code> that keeps every day for good. Results shows visits, page views, top pages, where visitors come from, devices and countries; System Health shows a failed pull. Counting started Nov 20, 2026. <b>Bot Traffic:</b> Nov 20, Nov 21, Nov 27 and Nov 28, 2026 are mostly an automated crawler, not people (about 98% US, 99% desktop, no referrer, 1 page per visit). Those days show as grey bars marked Bot; their raw counts stay in the bars and totals, and they're left out of the averages, pages per visit, busiest day and the top pages, sources, devices and countries. Any later day with the same signature (US and desktop 95% or more, no referrer 95% or more, 1.1 pages per visit or less, and at least twice a normal day and over 1,650 visits) is marked the same way by itself. Since Nov 28, 2026 the website no longer counts browsers that say they are automated.</td><td>Nothing. The read-only token expires Nov 20, 2027; System Health warns a month before. For traffic before Nov 20, 2026, use Higher Logic's Site Traffic report.</td></tr>
    <tr><td>AI answer feedback and website problems</td><td>As they happen, from the website through the Subscribe form's flow: "Not helpful" comments on Mimi and Ask MISMO answers, and problem reports from a page or through Mimi (spam is dropped first). Both show on Results, and Vanessa gets the day before's in a morning email, Jonna copied.</td><td>Nothing.</td></tr>
@@ -9315,7 +9316,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-27 12:29 ET · c944b89";
+const BUILD = "2026-12-29 11:45 ET · 5ac7d4a";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -11071,26 +11072,60 @@ function liSim(a,b){ const A=liWords(String(a||"").slice(0,500)), B=liWords(Stri
 const liDays=(a,b)=>Math.abs((P(a)-P(b))/864e5);
 const liNums=x=>({impressions:+x.impressions||0, uniqueImpressions:+x.uniqueImpressions||0, clicks:+x.clicks||0, reactions:+x.likes||0, comments:+x.comments||0, reposts:+x.shares||0});
 /* which of MISMO Media's own records a post on the page is */
+/* A record the read added by itself ("LinkedIn page (read automatically)") is the last choice: MISMO Media's own record
+   for the same post wins, so a post Amy wrote from a MISMO Matters draft shows Posted on that draft, not as a second,
+   separate post (Jonna, Dec 29, 2026: "once amy has posted something on linkedin, it's reflecting it as posted in all
+   related places"). The November Sponsor and Member Highlights had been added twice that way. */
+const LI_AUTO="LinkedIn page (read automatically)";
 function liFindPiece(x, taken){
   const id=String(x.urn).split(":").pop();
-  const own=vals("pieces").filter(p=>p.channel==="linkedin" && !liIsDay(p) && !p.archived && p.status!=="canceled" && !taken.has(p.id));
-  const exact=own.find(p=>p.liUrn===x.urn || (p.postedUrl && p.postedUrl.indexOf(id)>=0)); if(exact) return exact;
+  const all=vals("pieces").filter(p=>p.channel==="linkedin" && !liIsDay(p) && !p.archived && p.status!=="canceled" && !taken.has(p.id));
+  const hit=p=>p.liUrn===x.urn || (p.postedUrl && p.postedUrl.indexOf(id)>=0);
+  const own=all.filter(p=>p.source!==LI_AUTO), auto=all.filter(p=>p.source===LI_AUTO);
+  const exact=own.find(hit); if(exact) return exact;
   let best=null, score=0;
-  own.filter(p=>!p.liUrn).forEach(p=>{ const near=p.date ? liDays(p.date, x.date)<=3 : true; if(!near) return;
-    const s=liSim(p.copy||p.title, x.text); const need=p.date?0.6:0.75; if(s>=need && s>score){ best=p; score=s; } });
-  return best;
+  own.filter(p=>!p.liUrn).forEach(p=>{ const need=liNeed(p, x); if(need==null) return;
+    const s=liSim(p.copy||p.title, x.text); if(s>=need && s>score){ best=p; score=s; } });
+  return best || auto.find(hit) || null;
+}
+/* how alike a record's words must be to the post's: 0.6 when its date is within 3 days. A MISMO Matters draft has no
+   date until it's posted, so it matches a post from the day before its edition went out to 45 days after at 0.5
+   (Amy rewords them: the November Highlights were 0.58 and 0.62); any other undated record needs 0.75. null = not this one. */
+function liNeed(p, x){
+  if(p.date) return liDays(p.date, x.date)<=3 ? 0.6 : null;
+  const ed=p.fromEdition && S.editions && S.editions[p.fromEdition], pub=ed && ed.dates && ed.dates.publish;
+  if(pub) return (x.date>=add(pub,-1) && x.date<=add(pub,45)) ? 0.5 : null;
+  return 0.75;
 }
 function liFindEpisode(x, taken){
   const id=String(x.urn).split(":").pop();
   const eps=vals("episodes").filter(e=>!taken.has(e.id));
   const exact=eps.find(e=>e.liUrn===x.urn || (e.linkedinUrl && e.linkedinUrl.indexOf(id)>=0)); if(exact) return exact;
   const m=String(x.text||"").match(/mic['’]?d up[\s\S]{0,40}?ep(?:isode)?\.?\s*(\d{1,3})/i) || (/mic['’]?d up/i.test(x.text||"") && String(x.text).match(/\bep(?:isode)?\.?\s*(\d{1,3})\b/i));
-  return eps.find(e=>!e.liUrn && ((m && +e.num===+m[1] && e.airDate && liDays(e.airDate, x.date)<=14) || (e.linkedinCopy && liDate(e) && liDays(liDate(e), x.date)<=3 && liSim(e.linkedinCopy, x.text)>=0.6))) || null;
+  const hit=eps.find(e=>!e.liUrn && ((m && +e.num===+m[1] && e.airDate && liDays(e.airDate, x.date)<=14) || (e.linkedinCopy && liDate(e) && liDays(liDate(e), x.date)<=3 && liSim(e.linkedinCopy, x.text)>=0.6)));
+  if(hit) return hit;
+  /* an episode with no air date yet (Jonna, Dec 29, 2026: Season 2, Ep. 6 went up on YouTube Dec 22 and LinkedIn Dec 23
+     but stayed not posted here): a Mic'd Up post that carries the episode's YouTube link, or names its guest, within
+     14 days of the day YouTube published it */
+  if(!/mic['’]?d up/i.test(x.text||"")) return null;
+  const vids=((typeof feed==="function" && feed("youtube"))||{}).videos||{}, txt=String(x.text||"").replace(/@\[([^\]]+)\]\([^)]*\)/g,"$1").toLowerCase();
+  return eps.find(e=>{ if(e.liUrn || e.linkedinDone) return false; const yid=typeof ytId==="function" ? ytId(e.youtubeUrl) : "";
+    const pub=String(((yid && vids[yid])||{}).published||e.airDate||"").slice(0,10); if(!pub || liDays(pub, x.date)>14) return false;
+    if(yid && txt.indexOf(yid.toLowerCase())>=0) return true;
+    const guests=String(e.guests||"").split(/\s*(?:,|;|&|\band\b)\s*/).map(g=>g.trim().toLowerCase()).filter(g=>g.length>4);
+    return guests.length>0 && guests.every(g=>txt.indexOf(g)>=0); }) || null;
 }
 /* a post sharing news coverage of MISMO (Nov 29, 2026): it starts with 📰, 🧾, LISTEN or WATCH, says In the News or
    #InTheNews, or opens "In a new editorial". The same test the morning In the News search uses (news-linkedin.mjs). */
 function liIsNews(t){ const s=String(t||"").trim(); return /^(📰|🧾|🎙️?\s*LISTEN\b|📺\s*WATCH\b)/u.test(s) || /\bin the news\b|#inthenews\b/i.test(s) ||
   /^In an? (new|recent) (editorial|feature|article|interview)\b/i.test(s) || /coverage from @\[/i.test(s) || /^♨️?\s*Coming in hot with more .{0,40}coverage/iu.test(s); }
+/* the read had already added this post as a record of its own before MISMO Media's own record for it was found: that copy
+   is marked sameAs the record that has it (vals("pieces") leaves it out, so it isn't counted twice); nothing is deleted */
+async function liFold(x, to){
+  const dup=Object.values(S.pieces||{}).filter(q=>q && q.source===LI_AUTO && q.liUrn===x.urn && !q.sameAs);
+  for(const q of dup) await patch("pieces", q.id, {sameAs:to});
+  return dup.length;
+}
 const liSame=(rec, part)=>Object.keys(part).every(k=>String(rec[k]==null?"":rec[k])===String(part[k]==null?"":part[k]));
 function liSoon(){ clearTimeout(LI_API.timer); LI_API.timer=setTimeout(liSync, 3000); }
 async function liSync(){
@@ -11103,14 +11138,16 @@ async function liSync(){
     for(const x of liApiPosts().sort((a,b)=>String(b.at).localeCompare(String(a.at)))){
       const nums=liNums(x);
       const ep=liFindEpisode(x, taken);
-      if(ep){ taken.add(ep.id); const part={liUrn:x.urn, linkedinDone:true, linkedinUrl:ep.linkedinUrl||x.url, liImpressions:nums.impressions, liClicks:nums.clicks, liReactions:nums.reactions};
-        if(!liSame(ep, part)){ await patch("episodes", ep.id, part); n++; } continue; }
+      if(ep){ taken.add(ep.id); const part=Object.assign({liUrn:x.urn, linkedinDone:true, linkedinUrl:ep.linkedinUrl||x.url, liImpressions:nums.impressions, liClicks:nums.clicks, liReactions:nums.reactions}, liDate(ep)?{}:{linkedinDate:x.date});
+        if(!liSame(ep, part)){ await patch("episodes", ep.id, part); n++; }
+        n+=await liFold(x, "episodes/"+ep.id); continue; }
       const p=liFindPiece(x, taken);
       if(p){ taken.add(p.id); const part=Object.assign({liUrn:x.urn, postedUrl:p.postedUrl||x.url, date:p.date||x.date}, nums, p.status==="done"?{}:{status:"done", autoPost:false, postedBy:"LinkedIn page (read automatically)", postedAt:x.at},
           p.source==="LinkedIn page (read automatically)" && p.kind==="Other" && liIsNews(x.text)?{kind:"In the News"}:{});
-        if(!liSame(p, part)){ await patch("pieces", p.id, part); n++; } continue; }
+        if(!liSame(p, part)){ await patch("pieces", p.id, part); n++; }
+        if(p.source!==LI_AUTO) n+=await liFold(x, "pieces/"+p.id); continue; }
       if(x.date < LI_API.from) continue;
-      const nid="li-"+String(x.urn).split(":").pop(); if(S.pieces[nid]) continue;
+      const nid="li-"+String(x.urn).split(":").pop(); if(S.pieces[nid] || (TRASH.pieces && TRASH.pieces[nid])) continue;
       const text=String(x.text||""), first=text.split("\n").map(s=>s.trim()).find(Boolean)||"";
       await put("pieces", nid, Object.assign({channel:"linkedin", title:(first.length>90?first.slice(0,87)+"…":first)||("Post on "+fS(x.date)), copy:text, date:x.date, status:"done",
         postedUrl:x.url, liUrn:x.urn, kind:liIsNews(text)?"In the News":/mic['’]?d up/i.test(text)?"Mic'd Up":/sponsor/i.test(text)?"Sponsor Highlight":"Other", owner:"",
@@ -14084,7 +14121,23 @@ function sgEntries(sid){
     .sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")) || String(a.start||"").localeCompare(String(b.start||"")));
 }
 const sgApproved=()=>((S.settings["session-graphics"]||{}).approved)||{};
+/* posted on MISMO's LinkedIn page (Jonna, Dec 29, 2026: "once amy has posted something on linkedin, it's reflecting it as
+   posted in all related places"; she posted six of the Winter Summit sessions without pressing Approve here): the
+   automatic read of the page (S.linkedin, every 3 hours) has a post from 60 days before the session up to its day that
+   names its speakers (two of them by last name, or the only one), or reads like its title. Earliest one wins. Nothing is saved. */
+function sgLast(n){ const w=String(n||"").replace(/,.*$/,"").replace(/\b(dr|mr|mrs|ms|jr|sr|iii|ii)\.?(?=\s|$)/gi," ").trim().split(/\s+/).filter(Boolean); return (w[w.length-1]||"").toLowerCase(); }
+function sgLinked(x){
+  if(!S.linkedin) return null;
+  const day=String(x.date||"").slice(0,10), from=day?add(day,-60):"";
+  const last=(x.people||[]).map(p=>sgLast(p.name)).filter(w=>w.length>2), need=Math.min(2, last.length);
+  return Object.values(S.linkedin).filter(p=>p && p.urn && p.text && (!day || (String(p.date||"")>=from && String(p.date||"")<=day)))
+    .filter(p=>{ const t=String(p.text).replace(/@\[([^\]]+)\]\([^)]*\)/g,"$1").toLowerCase();
+      const named=last.filter(w=>new RegExp("(^|[^a-z])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z])").test(t)).length;
+      return (need && named>=need) || (x.title && liSim(x.title, p.text)>=0.8); })
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0] || null;
+}
 function sgState(x){
+  const lp=sgLinked(x); if(lp) return {k:"posted", label:"Posted "+fS(String(lp.date).slice(0,10)), cls:"ok", url:lp.url||"", a:sgApproved()[x.key]};
   const miss=(x.people||[]).filter(p=>!p.hasPhoto);
   if(miss.length) return {k:"wait", label:"Waiting for Headshot"+(miss.length>1?"s":""), cls:"wait", miss};
   const a=sgApproved()[x.key];
@@ -14192,16 +14245,16 @@ function sessionGraphicsCard(s){
   const list=sgEntries(s?s.id:undefined), ap=sgApproved(), keys=new Set(sgEntries().map(x=>x.key));
   if(!s && !list.length && !SG.err) return '';
   const aside=s ? Object.keys(ap).filter(k=>!keys.has(k) && String(k).split("|")[0] && (ap[k].summit||"")===s.id) : [];
-  const ready=list.filter(x=>sgState(x).k==="review"||sgState(x).k==="changed").length, waiting=list.filter(x=>sgState(x).k==="wait").length;
+  const ready=list.filter(x=>sgState(x).k==="review"||sgState(x).k==="changed").length, waiting=list.filter(x=>sgState(x).k==="wait").length, posted=list.filter(x=>sgState(x).k==="posted").length;
   return '<div class="card sgc" style="margin-top:22px"><div class="ch"><h2>'+(s?'Session Graphics for LinkedIn':'Session Graphics from Summit HQ')+'</h2><span class="cnt">'+list.length+'</span>'+
-      '<span class="note">'+(SG.err?'<span style="color:var(--bad)">Couldn\'t read Summit HQ: '+esc(SG.err)+'</span>':!SG.feed?'Reading Summit HQ…':[ready?ready+' to review':'', waiting?waiting+' waiting for headshots':'', list.length&&!ready&&!waiting?'all approved':''].filter(Boolean).join(' · '))+'</span></div>'+
+      '<span class="note">'+(SG.err?'<span style="color:var(--bad)">Couldn\'t read Summit HQ: '+esc(SG.err)+'</span>':!SG.feed?'Reading Summit HQ…':[posted?posted+' posted':'', ready?ready+' to review':'', waiting?waiting+' waiting for headshots':'', list.length&&!ready&&!waiting&&posted<list.length?(posted?'the rest approved':'all approved'):''].filter(Boolean).join(' · '))+'</span></div>'+
     (list.length ? '<div class="sg-grid">'+list.map(x=>{ const st=sgState(x);
         return '<div class="sg-i" data-sg="'+esc(x.key)+'">'+
           (st.k==="wait" ? '<div class="sg-wait"><b>Waiting for '+esc(st.miss.map(p=>p.name||"a speaker").join(", "))+'\'s headshot</b><span>The graphic is made once Summit HQ has '+(st.miss.length>1?'their headshots':'it')+'.</span></div>'
             : '<button type="button" class="sg-th" data-sgview="'+esc(x.key)+'" title="See it full size"><img alt="LinkedIn graphic for '+esc(x.title||"")+'" data-sgimg="'+esc(x.key)+'"></button>')+
           '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.title||"Untitled")+'</b><span>'+esc([s?'':((SUMMITS.find(z=>z.id===sgSummitOf(x))||{}).name||(x.summit||{}).name||''), x.part, sgWhen(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.people||[]).map(p=>p.name).filter(Boolean).join(", ")||"No speakers listed")+'</span></div>'+
           (st.k==="wait" ? '' : '<div class="sg-b"><button class="btn sm" type="button" data-sgdl="'+esc(x.key)+'">Download</button>'+
-            (st.k==="ok" ? '<span class="t2">Approved by '+esc(st.a.by||"")+' '+esc(fS(String(st.a.at||"").slice(0,10)))+'</span>' : '<button class="btn sm pri" type="button" data-sgok="'+esc(x.key)+'">Approve</button>')+'</div>')+
+            (st.k==="posted" ? (st.url?'<a class="btn sm" href="'+esc(st.url)+'" target="_blank" rel="noopener">See the Post ↗</a>':'') : st.k==="ok" ? '<span class="t2">Approved by '+esc(st.a.by||"")+' '+esc(fS(String(st.a.at||"").slice(0,10)))+'</span>' : '<button class="btn sm pri" type="button" data-sgok="'+esc(x.key)+'">Approve</button>')+'</div>')+
           '</div>'; }).join("")+'</div>'
       : '<div class="empty">'+(SG.err?"Summit HQ's session list couldn't be read.":!SG.feed?"Reading Summit HQ…":"No session for this summit is marked Final in Summit HQ yet. When Amy marks a General Session or Workshop segment Final there, its LinkedIn graphic appears here.")+'</div>')+
     (aside.length?'<p class="sg-aside">No longer Final in Summit HQ, so set aside: '+esc(aside.map(k=>ap[k].title||k).join(", "))+'.</p>':'')+'</div>';
