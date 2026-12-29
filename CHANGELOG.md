@@ -2,6 +2,11 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-29 · Email Builder Card Tidied
+
+- The Email Builder card's explanation now has room around it and reads at normal size, and the empty state is one short line under it (no empty space).
+- The note beside the title says when Mailchimp was last checked ("Mailchimp connected · checked …"). It used to say the Mailchimp sends job hadn't reported in whenever its last check was over an hour old, though the job was fine.
+
 ## 2026-12-29 · LinkedIn Posts Show Posted Everywhere They Belong
 
 - A MISMO Matters post Amy rewords before posting is now matched to its draft (from the day before the edition went out to 45 days after), so the draft shows Posted with its link and numbers. The November Member Highlight and Sponsor Highlight now show Posted.
