@@ -325,7 +325,8 @@ function rsSrc(k){
   const eds=editionsSorted().filter(e=>!e.archived && +edStats(e).recipients), ed=eds[eds.length-1], mcL=mcSends().map(m=>m.date).filter(Boolean).sort().pop();
   const li=typeof liLive==="function" && liLive(), lr=typeof liRun==="function"?liRun():null, yt=feed("youtube");
   const S_={
-    mm:{a:"hand", t:"Typed in from Higher Logic's mailing report (Record Stats). Higher Logic has no way for MISMO Media to read it by itself.", w:ed&&edStats(ed).asOf?"numbers as of "+String(edStats(ed).asOf).split(",")[0]:""},
+    mm:(typeof izLive==="function" && izLive())?{a:"mix", t:"Sent, delivered, opens, clicks, bounces and unsubscribes are read from Higher Logic every 6 hours; the most-clicked links, total opens, forwards and where people read come from Higher Logic's report through Record Stats.", w:ago(izRun().lastOk)}
+      :{a:"hand", t:"Typed in from Higher Logic's mailing report (Record Stats) while the automatic read from Higher Logic isn't working.", w:ed&&edStats(ed).asOf?"numbers as of "+String(edStats(ed).asOf).split(",")[0]:""},
     mc:(typeof mcLive==="function" && mcLive())?{a:"mix", t:"Sends, deliveries, bounces, unsubscribes and the counts with bots are read from Mailchimp a few times a day; the real (bot-filtered) opens and clicks come from Mailchimp's report screen"+(mcNeedsReal().length?" ("+mcNeedsReal().length+" send"+(mcNeedsReal().length===1?"":"s")+" waiting)":"")+".", w:ago(mcRun().lastOk)}:{a:"hand", t:"From the Mailchimp campaigns export, dropped into Bring In the Numbers"+((typeof mcRun==="function" && mcRun() && mcRun().waiting)?" (the automatic read starts once the Mailchimp API key is saved).":"."), w:mcL?"latest send logged "+fS(mcL):""},
     web:{a:"auto", t:"Counted by Cloudflare every night, plus today so far.", w:typeof wtUpdated==="function"&&wtUpdated()?"last "+wtUpdated():""},
     li:li?{a:"auto", t:"Read from MISMO's LinkedIn page a few times a day.", w:lr?ago(lr.lastOk):""}:{a:"hand", t:"From the LinkedIn page analytics export.", w:lr&&lr.lastOk?"last read "+wtStamp(lr.lastOk):""},
@@ -565,7 +566,7 @@ function rsToDo(x){
   const ed=x.edLast, st=ed?edStats(ed):null, due=typeof mcNeedsReal==="function"?mcNeedsReal():[];
   const row=(t,s,btn)=>'<div class="rs-todo"><div><b>'+t+'</b><small>'+s+'</small></div>'+(btn||'')+'</div>';
   return '<div class="rs-box" id="rs-todo"><h3>Still Needs Someone</h3>'+
-    row("MISMO Matters"+(ed?" · "+esc(monthName(ed.month)):""), ed?(st&&st.asOf?"Numbers as of "+esc(String(st.asOf).split(",").slice(0,2).join(",")):"No numbers yet")+". Typed in from Higher Logic\'s report, which MISMO Media can\'t read by itself.":"No edition sent yet.", ed?'<button class="btn sm" type="button" id="rs-tl-mm">Record Stats</button>':'')+
+    row("MISMO Matters"+(ed?" · "+esc(monthName(ed.month)):""), ed?(st&&st.asOf?"Numbers as of "+esc(String(st.asOf).split(",").slice(0,2).join(",")):"No numbers yet")+(typeof izLive==="function" && izLive()?". The main numbers come from Higher Logic by themselves; the top links from Higher Logic\'s report.":". Typed in from Higher Logic\'s report."):"No edition sent yet.", ed?'<button class="btn sm" type="button" id="rs-tl-mm">Record Stats</button>':'')+
     (due.length ? due.map(p=>row("Mailchimp · "+esc(p.mcName||p.title||"Campaign"), esc(fS(p.date))+". Real Numbers Due: type the opened and clicked counts from Mailchimp\'s report (bot filtering on).", '<button class="btn sm" type="button" data-rs-piece="'+esc(p.id)+'">Open</button>')).join("")
       : row("Mailchimp", "Every send has its real (bot-filtered) opens and clicks. A new campaign shows here when it needs them.", ""))+
   '</div>';
@@ -589,6 +590,7 @@ function rsFeedSay(k){
   if(k==="linkedin"){ const r=typeof liRun==="function"?liRun():null; return rsFeedOn(k)?"Automatic, a few times a day"+(r&&r.lastOk?" · last "+wtStamp(r.lastOk):""):"Not reading right now: drop the export by hand"; }
   if(k==="mailchimp" && typeof mcLive==="function" && mcLive()) return "Automatic a few times a day, except the real (bot-filtered) opens and clicks · last "+wtStamp(mcRun().lastOk);
   if(feed(k)) return "Automatic, once a day · last "+wtStamp(feed(k).updated);
+  if(k==="matters" && typeof izLive==="function" && izLive()) return "Automatic every 6 hours, except the top links · last "+wtStamp(izRun().lastOk);
   return k==="matters"?"By hand: Record Stats from Higher Logic's report":k==="mailchimp"?"By hand: drop the campaigns export":"By hand";
 }
 const RS_SEC={

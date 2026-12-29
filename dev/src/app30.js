@@ -11,8 +11,12 @@
    set: System Health shows a quiet row (never late or failing, so nothing reaches the Failure Watcher), numbers typed
    by hand win over anything read before the pause, and the MISMO Matters page says the numbers are typed in by hand.
    When Jonna says Higher Logic has fixed the access and the workflow is turned back on, set IZ_PAUSED to null. */
-let IZ_PAUSED = {since:"2026-12-05", note:"Updated by hand while the Higher Logic connection is paused."};
+/* Back on Dec 29, 2026 (Jonna: "Mark from Higher Logic emailed said to the API again"): the read signs in with Jonna's own
+   Informz user and sends its request compressed the way Higher Logic requires, and it read all four MISMO Matters sends. */
+let IZ_PAUSED = null;
 function izRun(){ return (S.informz||{})._run || null; }
+/* the automatic read is on and had a good read in the last two days (Results and the monthly line say so) */
+function izLive(){ const r=izRun(); return !IZ_PAUSED && !!(r && r.ok && r.lastOk && (Date.now()-Date.parse(r.lastOk))<2*864e5); }
 function izSends(){ return Object.values(S.informz||{}).filter(d=>d && d.instanceId && d.date && +d.sent); }
 const izIsMM = d=>/mismo\s*matters/i.test((d.name||"")+" "+(d.subject||""));
 /* the edition's sends: MISMO Matters sends from the day before its publish date up to the day before the next one */
@@ -27,7 +31,7 @@ function izFor(ed){
   const xs=izEdSends(ed); if(!xs.length) return null;
   const sum=k=>xs.reduce((n,d)=>n+(+d[k]||0),0);
   const o={recipients:sum("sent"), delivered:sum("delivered"), opens:sum("opensUnique"), clicks:sum("clicksUnique"), unsubs:sum("unsubs")+sum("optOuts"),
-    bounces:sum("bounces"), hard:sum("hardBounces"), soft:sum("softBounces"), blocked:sum("blocked"), forwards:sum("forwards"), unsubsHL:sum("unsubs")+sum("optOuts"),
+    bounces:sum("bounces")+sum("blocked"), hard:sum("hardBounces"), soft:sum("softBounces"), blocked:sum("blocked"), forwards:sum("forwards"), unsubsHL:sum("unsubs")+sum("optOuts"),
     fromInformz:true, informzAt:xs.map(d=>d.statsAt||"").sort().pop()||"", informzSends:xs.length};
   /* where people read, as a share of the unique opens (the edition's fields are percentages) */
   if(o.opens && (sum("opensMobile")||sum("opensDesktop"))){ o.cMobile=Math.round(sum("opensMobile")/o.opens*1000)/10; o.cDesktop=Math.round(sum("opensDesktop")/o.opens*1000)/10; }
@@ -41,6 +45,11 @@ function izMerge(ed){
   const iz=izFor(ed); if(!iz) return null;
   const out=Object.assign({}, typed, iz);
   ["w1Label","w2Label"].forEach(k=>{ if(typed[k] && out[k]) out[k]=typed[k]; });
+  /* Dec 29, 2026: Unsubscribes are Higher Logic's plus MISMO's own unsubscribe page (typed as Unsubscribes on MISMO's Page),
+     the way Record Stats counts them; Bounces are everything not delivered, blocked included (sent minus delivered); and a
+     typed Forwards stays, since it's the report's total forwards and Higher Logic's API gives only the people who forwarded */
+  if(+typed.unsubsPage) out.unsubs=(+iz.unsubs||0)+(+typed.unsubsPage);
+  if(+typed.forwards) out.forwards=+typed.forwards;
   return out;
 }
 /* System Health */
