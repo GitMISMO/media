@@ -2,6 +2,13 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-29 · LinkedIn Posts Show Posted Everywhere They Belong
+
+- A MISMO Matters post Amy rewords before posting is now matched to its draft (from the day before the edition went out to 45 days after), so the draft shows Posted with its link and numbers. The November Member Highlight and Sponsor Highlight now show Posted.
+- A Mic'd Up post is matched to its episode by the guest's name or the YouTube link, near the day YouTube published it, even when the episode has no air date yet. Season 2, Episode 6 now shows Posted on LinkedIn (Dec 23).
+- Session Graphics (LinkedIn page and each Summit's page) show **Posted** with the date and See the Post once MISMO's LinkedIn page has a post naming the session's speakers.
+- Saved data: when the read had already added one of these posts as its own record, that copy gets `sameAs` (the record that now has the post) and is left out of lists and counts, so nothing is counted twice. Nothing is deleted.
+
 ## 2026-12-27 · Help: Email Builder Is Jonna's Only for Now (Map Check, CN-772)
 
 - Help now says the Mailchimp Email Builder card shows only to Jonna until she has gone over it with Amy and tested it. Nothing else changes.
