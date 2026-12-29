@@ -1,5 +1,5 @@
 {
- "live": "20261229-1243",
+ "live": "20261229-1347",
  "versions": [
   {
    "version": "20261205-1621-before",
@@ -336,6 +336,13 @@
    "savedAt": "2026-12-29T17:43:00Z",
    "by": "mismo-systems[bot]",
    "how": "published from the test copy: Product certification badge (CN-792)"
+  },
+  {
+   "version": "20261229-1347",
+   "sha256": "be8ea02d746b297ff6cdeccba4d32a2b075698e064cc83d7ceedb22b519a79bd",
+   "savedAt": "2026-12-29T18:47:39Z",
+   "by": "jycritchley",
+   "how": "published from the test copy: MISMO Matters numbers from Higher Logic again"
   }
  ],
  "history": [
@@ -667,6 +674,13 @@
    "action": "publish",
    "version": "20261229-1243",
    "replaced": "20261229-1202"
+  },
+  {
+   "at": "2026-12-29T18:47:39Z",
+   "by": "jycritchley",
+   "action": "publish",
+   "version": "20261229-1347",
+   "replaced": "20261229-1243"
   }
  ]
 }
