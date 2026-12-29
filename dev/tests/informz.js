@@ -10,7 +10,7 @@ await p.goto('file://'+process.cwd()+'/live.html#matters');await p.waitForTimeou
 const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
   if(typeof RSP!=="undefined") RSP.range="all"; /* fixed 2026 dates below: show All Time on Results */
   const m=document.getElementById("mn-pop"); if(m) m.remove();
-  const PAUSE=IZ_PAUSED; IZ_PAUSED=null;   /* the connected behaviour first; the paused one at the end */
+  const WAS=IZ_PAUSED, PAUSE=IZ_PAUSED||{since:"2026-12-05", note:"Updated by hand while the Higher Logic connection is paused."}; IZ_PAUSED=null;   /* the connected behaviour first; the paused one at the end */
   out.healthNone=hhInformz()===null || (hhInformz()||{}).level==="off";
   const eds=editionsSorted(), ed=eds[eds.length-1];
   ed.dates=Object.assign({}, ed.dates, {publish:"2026-11-19"});
@@ -31,6 +31,11 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.waves=st.w1Sent===4000 && st.w2Sent===1000 && /Wave 1/.test(st.w1Label);
   out.keepsTyped=/Winter Summit registration/.test(st.topLinks);
   out.clients=st.cMobile===30 && st.cDesktop===60;
+  /* Dec 29, 2026: page unsubscribes are added, blocked counts as a bounce, a typed total Forwards stays */
+  const keepStats=ed.stats; ed.stats=Object.assign({}, keepStats, {unsubsPage:4, forwards:9});
+  S.informz["send-2"]=Object.assign({}, S.informz["send-2"], {blocked:5});
+  const st2=edStats(ed); out.addsPageUnsubs=st2.unsubs===12 && st2.unsubsHL===8; out.blockedBounces=st2.bounces===65; out.typedForwards=st2.forwards===9;
+  ed.stats=keepStats; S.informz["send-2"]=Object.assign({}, S.informz["send-2"], {blocked:0});
   /* the MISMO Matters page says where the numbers came from */
   MS.sub="stats"; go("matters"); await wait(400);
   const main=document.getElementById("main").innerText;
@@ -60,7 +65,7 @@ const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,m
   out.pausedKeepsRead=edStats(ed).recipients===5000;
   go("matters"); await wait(300);
   out.pausedReadNote=/before the connection was paused/.test(document.getElementById("main").innerText);
-  ed.stats=keep;
+  ed.stats=keep; IZ_PAUSED=WAS; out.backOn=IZ_PAUSED===null;   /* Dec 29, 2026: the read is back on */
   out.ok=Object.values(out).every(v=>v===true); return out; });
 console.log(JSON.stringify(r), errs.length?errs:"errors []"); if(errs.length) r.ok=false;
 await b.close(); process.exit(r.ok?0:1);})();
