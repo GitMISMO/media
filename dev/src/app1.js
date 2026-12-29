@@ -163,7 +163,8 @@ const S = {content:{}, micplan:{}, editions:{}, sections:{}, episodes:{}, pieces
 /* Tour mode (CN-059): the MMS's Work Request Journey runs MISMO Media on practice records; see app36.js and dev/shim.html */
 const TOUR=!!window.__mmTourOn; /* CN-213 (Dec 5, 2026): the test copy at resources.mismo.org/media/test/ (dev/test_copy.py sets MM_TEST): reads the real records, saves and sends nothing, runs no background job */ const TEST=window.MM_TEST===true;
 let DB=null, ASSETS=null, SAMPLE=null, LIVE=false, LOADED=new Set(), CONNECTED=false, FIRST_LOAD=0; const HOST_AT_BOOT=!!(window.claude && window.claude.use);
-function vals(c){ return Object.values(S[c]); }
+/* pieces marked sameAs are a second copy of a LinkedIn post that has its own record (liFold, Dec 29, 2026): kept, not counted */
+function vals(c){ const a=Object.values(S[c]); return c==="pieces" ? a.filter(p=>!(p && p.sameAs)) : a; }
 async function getClaude(){
   for(let i=0;i<40 && !(window.claude && window.claude.use);i++) await new Promise(r=>setTimeout(r,100));
   return (window.claude && window.claude.use) ? window.claude : null;

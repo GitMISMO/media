@@ -26,7 +26,23 @@ function sgEntries(sid){
     .sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")) || String(a.start||"").localeCompare(String(b.start||"")));
 }
 const sgApproved=()=>((S.settings["session-graphics"]||{}).approved)||{};
+/* posted on MISMO's LinkedIn page (Jonna, Dec 29, 2026: "once amy has posted something on linkedin, it's reflecting it as
+   posted in all related places"; she posted six of the Winter Summit sessions without pressing Approve here): the
+   automatic read of the page (S.linkedin, every 3 hours) has a post from 60 days before the session up to its day that
+   names its speakers (two of them by last name, or the only one), or reads like its title. Earliest one wins. Nothing is saved. */
+function sgLast(n){ const w=String(n||"").replace(/,.*$/,"").replace(/\b(dr|mr|mrs|ms|jr|sr|iii|ii)\.?(?=\s|$)/gi," ").trim().split(/\s+/).filter(Boolean); return (w[w.length-1]||"").toLowerCase(); }
+function sgLinked(x){
+  if(!S.linkedin) return null;
+  const day=String(x.date||"").slice(0,10), from=day?add(day,-60):"";
+  const last=(x.people||[]).map(p=>sgLast(p.name)).filter(w=>w.length>2), need=Math.min(2, last.length);
+  return Object.values(S.linkedin).filter(p=>p && p.urn && p.text && (!day || (String(p.date||"")>=from && String(p.date||"")<=day)))
+    .filter(p=>{ const t=String(p.text).replace(/@\[([^\]]+)\]\([^)]*\)/g,"$1").toLowerCase();
+      const named=last.filter(w=>new RegExp("(^|[^a-z])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z])").test(t)).length;
+      return (need && named>=need) || (x.title && liSim(x.title, p.text)>=0.8); })
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0] || null;
+}
 function sgState(x){
+  const lp=sgLinked(x); if(lp) return {k:"posted", label:"Posted "+fS(String(lp.date).slice(0,10)), cls:"ok", url:lp.url||"", a:sgApproved()[x.key]};
   const miss=(x.people||[]).filter(p=>!p.hasPhoto);
   if(miss.length) return {k:"wait", label:"Waiting for Headshot"+(miss.length>1?"s":""), cls:"wait", miss};
   const a=sgApproved()[x.key];
@@ -134,16 +150,16 @@ function sessionGraphicsCard(s){
   const list=sgEntries(s?s.id:undefined), ap=sgApproved(), keys=new Set(sgEntries().map(x=>x.key));
   if(!s && !list.length && !SG.err) return '';
   const aside=s ? Object.keys(ap).filter(k=>!keys.has(k) && String(k).split("|")[0] && (ap[k].summit||"")===s.id) : [];
-  const ready=list.filter(x=>sgState(x).k==="review"||sgState(x).k==="changed").length, waiting=list.filter(x=>sgState(x).k==="wait").length;
+  const ready=list.filter(x=>sgState(x).k==="review"||sgState(x).k==="changed").length, waiting=list.filter(x=>sgState(x).k==="wait").length, posted=list.filter(x=>sgState(x).k==="posted").length;
   return '<div class="card sgc" style="margin-top:22px"><div class="ch"><h2>'+(s?'Session Graphics for LinkedIn':'Session Graphics from Summit HQ')+'</h2><span class="cnt">'+list.length+'</span>'+
-      '<span class="note">'+(SG.err?'<span style="color:var(--bad)">Couldn\'t read Summit HQ: '+esc(SG.err)+'</span>':!SG.feed?'Reading Summit HQ…':[ready?ready+' to review':'', waiting?waiting+' waiting for headshots':'', list.length&&!ready&&!waiting?'all approved':''].filter(Boolean).join(' · '))+'</span></div>'+
+      '<span class="note">'+(SG.err?'<span style="color:var(--bad)">Couldn\'t read Summit HQ: '+esc(SG.err)+'</span>':!SG.feed?'Reading Summit HQ…':[posted?posted+' posted':'', ready?ready+' to review':'', waiting?waiting+' waiting for headshots':'', list.length&&!ready&&!waiting&&posted<list.length?(posted?'the rest approved':'all approved'):''].filter(Boolean).join(' · '))+'</span></div>'+
     (list.length ? '<div class="sg-grid">'+list.map(x=>{ const st=sgState(x);
         return '<div class="sg-i" data-sg="'+esc(x.key)+'">'+
           (st.k==="wait" ? '<div class="sg-wait"><b>Waiting for '+esc(st.miss.map(p=>p.name||"a speaker").join(", "))+'\'s headshot</b><span>The graphic is made once Summit HQ has '+(st.miss.length>1?'their headshots':'it')+'.</span></div>'
             : '<button type="button" class="sg-th" data-sgview="'+esc(x.key)+'" title="See it full size"><img alt="LinkedIn graphic for '+esc(x.title||"")+'" data-sgimg="'+esc(x.key)+'"></button>')+
           '<div class="sg-t"><span class="chip '+st.cls+'">'+esc(st.label)+'</span><b>'+esc(x.title||"Untitled")+'</b><span>'+esc([s?'':((SUMMITS.find(z=>z.id===sgSummitOf(x))||{}).name||(x.summit||{}).name||''), x.part, sgWhen(x)].filter(Boolean).join(" · "))+'</span><span>'+esc((x.people||[]).map(p=>p.name).filter(Boolean).join(", ")||"No speakers listed")+'</span></div>'+
           (st.k==="wait" ? '' : '<div class="sg-b"><button class="btn sm" type="button" data-sgdl="'+esc(x.key)+'">Download</button>'+
-            (st.k==="ok" ? '<span class="t2">Approved by '+esc(st.a.by||"")+' '+esc(fS(String(st.a.at||"").slice(0,10)))+'</span>' : '<button class="btn sm pri" type="button" data-sgok="'+esc(x.key)+'">Approve</button>')+'</div>')+
+            (st.k==="posted" ? (st.url?'<a class="btn sm" href="'+esc(st.url)+'" target="_blank" rel="noopener">See the Post ↗</a>':'') : st.k==="ok" ? '<span class="t2">Approved by '+esc(st.a.by||"")+' '+esc(fS(String(st.a.at||"").slice(0,10)))+'</span>' : '<button class="btn sm pri" type="button" data-sgok="'+esc(x.key)+'">Approve</button>')+'</div>')+
           '</div>'; }).join("")+'</div>'
       : '<div class="empty">'+(SG.err?"Summit HQ's session list couldn't be read.":!SG.feed?"Reading Summit HQ…":"No session for this summit is marked Final in Summit HQ yet. When Amy marks a General Session or Workshop segment Final there, its LinkedIn graphic appears here.")+'</div>')+
     (aside.length?'<p class="sg-aside">No longer Final in Summit HQ, so set aside: '+esc(aside.map(k=>ap[k].title||k).join(", "))+'.</p>':'')+'</div>';
