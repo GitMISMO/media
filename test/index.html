@@ -5032,7 +5032,8 @@ function rsSrc(k){
   const eds=editionsSorted().filter(e=>!e.archived && +edStats(e).recipients), ed=eds[eds.length-1], mcL=mcSends().map(m=>m.date).filter(Boolean).sort().pop();
   const li=typeof liLive==="function" && liLive(), lr=typeof liRun==="function"?liRun():null, yt=feed("youtube");
   const S_={
-    mm:{a:"hand", t:"Typed in from Higher Logic's mailing report (Record Stats). Higher Logic has no way for MISMO Media to read it by itself.", w:ed&&edStats(ed).asOf?"numbers as of "+String(edStats(ed).asOf).split(",")[0]:""},
+    mm:(typeof izLive==="function" && izLive())?{a:"mix", t:"Sent, delivered, opens, clicks, bounces and unsubscribes are read from Higher Logic every 6 hours; the most-clicked links, total opens, forwards and where people read come from Higher Logic's report through Record Stats.", w:ago(izRun().lastOk)}
+      :{a:"hand", t:"Typed in from Higher Logic's mailing report (Record Stats) while the automatic read from Higher Logic isn't working.", w:ed&&edStats(ed).asOf?"numbers as of "+String(edStats(ed).asOf).split(",")[0]:""},
     mc:(typeof mcLive==="function" && mcLive())?{a:"mix", t:"Sends, deliveries, bounces, unsubscribes and the counts with bots are read from Mailchimp a few times a day; the real (bot-filtered) opens and clicks come from Mailchimp's report screen"+(mcNeedsReal().length?" ("+mcNeedsReal().length+" send"+(mcNeedsReal().length===1?"":"s")+" waiting)":"")+".", w:ago(mcRun().lastOk)}:{a:"hand", t:"From the Mailchimp campaigns export, dropped into Bring In the Numbers"+((typeof mcRun==="function" && mcRun() && mcRun().waiting)?" (the automatic read starts once the Mailchimp API key is saved).":"."), w:mcL?"latest send logged "+fS(mcL):""},
     web:{a:"auto", t:"Counted by Cloudflare every night, plus today so far.", w:typeof wtUpdated==="function"&&wtUpdated()?"last "+wtUpdated():""},
     li:li?{a:"auto", t:"Read from MISMO's LinkedIn page a few times a day.", w:lr?ago(lr.lastOk):""}:{a:"hand", t:"From the LinkedIn page analytics export.", w:lr&&lr.lastOk?"last read "+wtStamp(lr.lastOk):""},
@@ -5272,7 +5273,7 @@ function rsToDo(x){
   const ed=x.edLast, st=ed?edStats(ed):null, due=typeof mcNeedsReal==="function"?mcNeedsReal():[];
   const row=(t,s,btn)=>'<div class="rs-todo"><div><b>'+t+'</b><small>'+s+'</small></div>'+(btn||'')+'</div>';
   return '<div class="rs-box" id="rs-todo"><h3>Still Needs Someone</h3>'+
-    row("MISMO Matters"+(ed?" · "+esc(monthName(ed.month)):""), ed?(st&&st.asOf?"Numbers as of "+esc(String(st.asOf).split(",").slice(0,2).join(",")):"No numbers yet")+". Typed in from Higher Logic\'s report, which MISMO Media can\'t read by itself.":"No edition sent yet.", ed?'<button class="btn sm" type="button" id="rs-tl-mm">Record Stats</button>':'')+
+    row("MISMO Matters"+(ed?" · "+esc(monthName(ed.month)):""), ed?(st&&st.asOf?"Numbers as of "+esc(String(st.asOf).split(",").slice(0,2).join(",")):"No numbers yet")+(typeof izLive==="function" && izLive()?". The main numbers come from Higher Logic by themselves; the top links from Higher Logic\'s report.":". Typed in from Higher Logic\'s report."):"No edition sent yet.", ed?'<button class="btn sm" type="button" id="rs-tl-mm">Record Stats</button>':'')+
     (due.length ? due.map(p=>row("Mailchimp · "+esc(p.mcName||p.title||"Campaign"), esc(fS(p.date))+". Real Numbers Due: type the opened and clicked counts from Mailchimp\'s report (bot filtering on).", '<button class="btn sm" type="button" data-rs-piece="'+esc(p.id)+'">Open</button>')).join("")
       : row("Mailchimp", "Every send has its real (bot-filtered) opens and clicks. A new campaign shows here when it needs them.", ""))+
   '</div>';
@@ -5296,6 +5297,7 @@ function rsFeedSay(k){
   if(k==="linkedin"){ const r=typeof liRun==="function"?liRun():null; return rsFeedOn(k)?"Automatic, a few times a day"+(r&&r.lastOk?" · last "+wtStamp(r.lastOk):""):"Not reading right now: drop the export by hand"; }
   if(k==="mailchimp" && typeof mcLive==="function" && mcLive()) return "Automatic a few times a day, except the real (bot-filtered) opens and clicks · last "+wtStamp(mcRun().lastOk);
   if(feed(k)) return "Automatic, once a day · last "+wtStamp(feed(k).updated);
+  if(k==="matters" && typeof izLive==="function" && izLive()) return "Automatic every 6 hours, except the top links · last "+wtStamp(izRun().lastOk);
   return k==="matters"?"By hand: Record Stats from Higher Logic's report":k==="mailchimp"?"By hand: drop the campaigns export":"By hand";
 }
 const RS_SEC={
@@ -5878,7 +5880,7 @@ const HELP = [
   <p>Results puts every channel's numbers side by side: MISMO Matters open rate, LinkedIn impressions, Mic'd Up views, Mailchimp open rate, subscribers, the most-watched episodes, the posts that reached the most people, and what people download most. For the people MyMISMO lets in, a <b>MyMISMO</b> card shows the app's numbers for each summit and MISMO Trivia players by month, and the summit survey response counts (see <b>MyMISMO: Summit Alerts, Updates, Slides, Survey, Reports and Trivia</b>).</p>
   <p>Results opens on the <b>last 30 days</b>. Pick another period at the top; it holds until MISMO Media is closed.</p>
   <h3>Automatic or By Hand</h3>
-  <p>Each card is tagged. <b>Automatic</b> numbers come in by themselves: the website (Cloudflare, every night), LinkedIn (a few times a day), Mic'd Up's YouTube views (once a day) and MISMO's LinkedIn Live numbers, visitor comments, downloads and sign-ups. <b>By Hand</b> numbers need someone: MISMO Matters (typed in from Higher Logic's report). Mailchimp is <b>Partly by Hand</b>: everything but the real opens and clicks is read a few times a day (see below). <b>Partly by Hand</b> mixes the two. The navy band lists which is which, and each card's panel says where its numbers come from and when they last came in.</p>
+  <p>Each card is tagged. <b>Automatic</b> numbers come in by themselves: the website (Cloudflare, every night), LinkedIn (a few times a day), Mic'd Up's YouTube views (once a day) and MISMO's LinkedIn Live numbers, visitor comments, downloads and sign-ups. <b>By Hand</b> numbers need someone. Mailchimp is <b>Partly by Hand</b>: everything but the real opens and clicks is read a few times a day (see below). MISMO Matters is <b>Partly by Hand</b> too: the main numbers come from Higher Logic every 6 hours, and the most-clicked links are added from Higher Logic's report with Record Stats. <b>Partly by Hand</b> mixes the two. The navy band lists which is which, and each card's panel says where its numbers come from and when they last came in.</p>
   <h3>Bringing Numbers In by Hand</h3>
   <table class="t"><thead><tr><th>Platform</th><th>Where the Export Is</th><th>How It's Matched</th></tr></thead><tbody>
    <tr><td>YouTube</td><td>YouTube Studio › Analytics › Advanced mode › Content › Export</td><td>By the episode number in the title</td></tr>
@@ -6072,7 +6074,7 @@ const HELP = [
   <p>Where each number comes from today (Nov 7, 2026). The daily ones are written into one file, <code>data/feeds.json</code> in marketing-hq-data, which MISMO Media reads to fill in Results, the edition stats and the episode views. Typed or imported numbers always win over the feed. The rest stay on the monthly checklist at the top of Results, and each line there ticks itself once its numbers arrive.</p>
   <table class="t"><thead><tr><th>Source</th><th>How It Comes In</th><th>What's Needed</th></tr></thead><tbody>
    <tr><td>YouTube</td><td><b>Every morning, by itself.</b> The <b>Results feed</b> workflow in marketing-hq-data reads views and likes for every video from the channel's public pages.</td><td>Nothing. Watch time and other Studio numbers still come from the monthly YouTube Studio export, if wanted.</td></tr>
-   <tr><td>MISMO Matters (Informz)</td><td>Typed in from Higher Logic's report with <b>Record Stats</b>, once a month. The automatic read (the <b>MISMO Matters email numbers (Informz)</b> workflow in marketing-hq-data, every 6 hours) is paused since Dec 5, 2026 until Higher Logic fixes MISMO's API access; System Health says "Updated by hand while the Higher Logic connection is paused" meanwhile, and numbers typed in win over anything read before the pause.</td><td>Nothing for now. When Higher Logic has fixed the access, the workflow is turned back on and the numbers fill in by themselves again.</td></tr>
+   <tr><td>MISMO Matters (Informz)</td><td><b>Every 6 hours, by itself</b> (back on since Dec 29, 2026). The <b>MISMO Matters email numbers (Informz)</b> workflow in marketing-hq-data reads each send from Higher Logic's API (read only, signed in as Jonna's Informz user, the request compressed the way Higher Logic requires): sent, delivered, unique opens and clicks, bounces (blocked included), unsubscribes, the people who forwarded and mobile and desktop opens. Each edition's one or two waves are added together. Higher Logic's unsubscribes are added to MISMO's own unsubscribe page count typed in Record Stats. The most-clicked links, total opens, total forwards and webmail, browser and unknown shares still come from Higher Logic's report through <b>Record Stats</b>; what's typed there stays.</td><td>If Jonna changes her Informz password, the <b>INFORMZ_PASSWORD</b> secret on marketing-hq-data needs the new one; System Health shows the read failing until then.</td></tr>
    <tr><td>Mailchimp</td><td><b>A few times a day, by itself.</b> The <b>Mailchimp reports</b> workflow in marketing-hq-data reads each sent campaign's report and the unsubscribed people, read only.</td><td>Only the real opens and clicks, typed in from Mailchimp's report screen.</td></tr>
    <tr><td>LinkedIn</td><td><b>Every 3 hours, by itself</b> (live since Nov 25, 2026; nothing is typed in by hand). The <b>LinkedIn page</b> workflow in marketing-hq-data reads the page through the "MISMO Media Page Reporting" app, read only, into <code>data/linkedin.json</code>: every post with its link and numbers, the page's daily totals and followers. MISMO Media matches each post to its record, marks it Posted with its link and fills in the numbers; posts it didn't know about are added. A MISMO Matters post Amy rewords before posting is still found (from the day before the edition went out to 45 days after), and a Mic'd Up post is found by the episode's guest or YouTube link even before the episode has an air date. If the read had already added such a post on its own, that copy is folded into MISMO Media's record so the post is counted once. (From Nov 28 to Dec 6, 2026 a copy of the newest posts was also published for MyMISMO's MISMO on LinkedIn tile; since CN-341 that tile opens MISMO's LinkedIn page itself, so the copy is no longer made.)</td><td>A page admin makes a new token about every 60 days; System Health warns ten days ahead.</td></tr>
    <tr><td>In the News</td><td><b>Every morning, by itself.</b> The <b>In the News web search</b> workflow searches Google News and Bing News for MISMO; Brittney's FYI emails come in as they're sent.</td><td>Nothing.</td></tr>
@@ -8718,7 +8720,7 @@ function mnTasks(per){
       how:(typeof mcLive==="function" && mcLive()) ? 'Sends, deliveries and bounces come in by themselves. For each campaign sent in <b>'+m+'</b> that still shows <b>Real Numbers Due</b>, open its Mailchimp report (Bot filtered data on) and type the opened and clicked counts into <b>Unique Opens</b> and <b>Unique Clicks</b> on its Mailchimp record'+(mcNeedsReal(per).length?' ('+mcNeedsReal(per).length+' waiting)':'')+'.' : 'In <b>Mailchimp › Campaigns › Reports</b>, export the campaigns sent in <b>'+m+'</b> (CSV). Drop the file into <b>Mailchimp Campaigns Export</b> below.',
       why:'Sends, opens, clicks and unsubscribes for each campaign.', link:["Open Mailchimp Reports","https://admin.mailchimp.com/reports/"], drop:"rs-mcfile"},
     {k:"mm", t:"MISMO Matters", feed:"matters", skip:!ed,
-      how: ed ? 'Open Higher Logic\'s report for the <b>'+esc(monthName(ed.month))+'</b> mailing and type Sent To, Delivered, Opens, Clicks, Unsubscribes and the most-clicked links into <b>Record Stats</b>.' : 'No MISMO Matters went out in '+m+'.',
+      how: !ed ? 'No MISMO Matters went out in '+m+'.' : (typeof izLive==="function" && izLive()) ? 'Sent To, Delivered, Opens, Clicks, Bounces and Unsubscribes come in from Higher Logic by themselves. For the most-clicked links, open Higher Logic\'s report for the <b>'+esc(monthName(ed.month))+'</b> mailing and add them in <b>Record Stats</b>.' : 'Open Higher Logic\'s report for the <b>'+esc(monthName(ed.month))+'</b> mailing and type Sent To, Delivered, Opens, Clicks, Unsubscribes and the most-clicked links into <b>Record Stats</b>.',
       why:'The open rate and clicks for the edition.', auto: ed && +edStats(ed).recipients, act: ed ? ["Record Stats", ()=>openStats(ed)] : null},
     {k:"sp", t:"Spotify", skip:MU_PAUSED.spotify,
       how:'In <b>Spotify for Creators › Analytics</b>, look up each Mic\'d Up episode\'s plays and type them into <b>Spotify Plays</b> on the episode (MISMO Mic\'d Up › the episode › Results).',
@@ -9316,7 +9318,7 @@ function wireCert(b, doc, ed){
    Delete (with a way to bring it back). Also: the background-job runner, one autopilot tab per browser,
    the spreadsheet reader loaded on demand, keyboard access to clickable rows, and
    a download of all the data. (Approvals show in Home's On Your Plate list, not a card of their own.) */
-const BUILD = "2026-12-29 12:32 ET · 091129a";
+const BUILD = "2026-12-29 13:36 ET · 9d91fc7";
 
 /* ---------- one autopilot tab per browser ----------
    Two tabs open in the same browser used to both run the Mic'd Up autopilot (two kits written, two emails
@@ -11500,8 +11502,12 @@ function hhCertNews(){
    set: System Health shows a quiet row (never late or failing, so nothing reaches the Failure Watcher), numbers typed
    by hand win over anything read before the pause, and the MISMO Matters page says the numbers are typed in by hand.
    When Jonna says Higher Logic has fixed the access and the workflow is turned back on, set IZ_PAUSED to null. */
-let IZ_PAUSED = {since:"2026-12-05", note:"Updated by hand while the Higher Logic connection is paused."};
+/* Back on Dec 29, 2026 (Jonna: "Mark from Higher Logic emailed said to the API again"): the read signs in with Jonna's own
+   Informz user and sends its request compressed the way Higher Logic requires, and it read all four MISMO Matters sends. */
+let IZ_PAUSED = null;
 function izRun(){ return (S.informz||{})._run || null; }
+/* the automatic read is on and had a good read in the last two days (Results and the monthly line say so) */
+function izLive(){ const r=izRun(); return !IZ_PAUSED && !!(r && r.ok && r.lastOk && (Date.now()-Date.parse(r.lastOk))<2*864e5); }
 function izSends(){ return Object.values(S.informz||{}).filter(d=>d && d.instanceId && d.date && +d.sent); }
 const izIsMM = d=>/mismo\s*matters/i.test((d.name||"")+" "+(d.subject||""));
 /* the edition's sends: MISMO Matters sends from the day before its publish date up to the day before the next one */
@@ -11516,7 +11522,7 @@ function izFor(ed){
   const xs=izEdSends(ed); if(!xs.length) return null;
   const sum=k=>xs.reduce((n,d)=>n+(+d[k]||0),0);
   const o={recipients:sum("sent"), delivered:sum("delivered"), opens:sum("opensUnique"), clicks:sum("clicksUnique"), unsubs:sum("unsubs")+sum("optOuts"),
-    bounces:sum("bounces"), hard:sum("hardBounces"), soft:sum("softBounces"), blocked:sum("blocked"), forwards:sum("forwards"), unsubsHL:sum("unsubs")+sum("optOuts"),
+    bounces:sum("bounces")+sum("blocked"), hard:sum("hardBounces"), soft:sum("softBounces"), blocked:sum("blocked"), forwards:sum("forwards"), unsubsHL:sum("unsubs")+sum("optOuts"),
     fromInformz:true, informzAt:xs.map(d=>d.statsAt||"").sort().pop()||"", informzSends:xs.length};
   /* where people read, as a share of the unique opens (the edition's fields are percentages) */
   if(o.opens && (sum("opensMobile")||sum("opensDesktop"))){ o.cMobile=Math.round(sum("opensMobile")/o.opens*1000)/10; o.cDesktop=Math.round(sum("opensDesktop")/o.opens*1000)/10; }
@@ -11530,6 +11536,11 @@ function izMerge(ed){
   const iz=izFor(ed); if(!iz) return null;
   const out=Object.assign({}, typed, iz);
   ["w1Label","w2Label"].forEach(k=>{ if(typed[k] && out[k]) out[k]=typed[k]; });
+  /* Dec 29, 2026: Unsubscribes are Higher Logic's plus MISMO's own unsubscribe page (typed as Unsubscribes on MISMO's Page),
+     the way Record Stats counts them; Bounces are everything not delivered, blocked included (sent minus delivered); and a
+     typed Forwards stays, since it's the report's total forwards and Higher Logic's API gives only the people who forwarded */
+  if(+typed.unsubsPage) out.unsubs=(+iz.unsubs||0)+(+typed.unsubsPage);
+  if(+typed.forwards) out.forwards=+typed.forwards;
   return out;
 }
 /* System Health */
