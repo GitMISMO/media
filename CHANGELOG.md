@@ -2,6 +2,13 @@
 
 Newest first. One line per change people would notice, plus anything that changes how data is saved.
 
+## 2026-12-29 · MISMO Matters Numbers Come From Higher Logic by Themselves Again
+
+- The automatic read from Higher Logic is back on (paused since Dec 5, CN-187). It signs in with Jonna's Informz user and sends its request compressed the way Higher Logic requires; its first read matched the November and December numbers in Higher Logic's reports.
+- Each edition's Sent To, Delivered, Opens, Clicks, Bounces and Unsubscribes fill in every 6 hours. The most-clicked links, total opens, total forwards and webmail, browser and unknown shares still come from Record Stats, and what's typed there stays.
+- Unsubscribes are Higher Logic's plus MISMO's own unsubscribe page (as typed in Record Stats), and Bounces include blocked, the same as the typed numbers.
+- Results, the monthly numbers checklist and Help say MISMO Matters is now Partly by Hand; they go back to By Hand by themselves if the read stops working.
+
 ## 2026-12-29 · Product Certifications Have a Badge (CN-792)
 
 - New Certifications draws Product certifications with the Product Integration badge, the one the CMS uses. Help and System Health no longer say there is no Product badge.
